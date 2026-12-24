@@ -20,7 +20,7 @@ import { AFF_RAMP } from './afframps.js';
 import { thirstOf, ageOf, edgeOf } from './techs.js';
 import { famLevel, famPow, movesAt, MOVES, UNLOCK, xpForLevel } from './famkin.js';
 import { SETS } from './kit.js';
-import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf } from './magic.js';
+import { iconOf, equip, wornIn, stat, gift, defence, spellPower, setCount, packOf, change } from './magic.js';
 import { ROOMS, TILE } from './rooms.js';
 import { AREA } from './castle.js';
 import { forSale, toSell, buy, sell, buyPrice, sellPrice, worn as isWorn, MAX_DRAUGHTS } from './shop.js';
@@ -264,7 +264,9 @@ function cardFacts(id) {   // [words, colour, set close to the one before]
   if (k === 'spell') return [['Mana ' + it.mp, BLUE[4]], ...(it.kind === 'ward' || it.kind === 'haste' ? [] : [['Power ' + spellPower(it), PALE]])];
   if (k === 'fam') return [[low(FAM_NOTE[it.kind]), PALE]];
   if (k === 'chart') { const c = chartCount(id); return [['+' + (c.rooms - c.walked) + ' rooms', GREEN]]; }
-  return giftWords(it).slice(0, 2).map((w) => [low(w), PALE]);
+  const on = berth(id), d = G.save.eq[on] && G.save.eq[on] !== id ? change(on, id) : null, o = [];   // each gift, and how it stands to what he wears there
+  for (const [g, nm, suf] of GIFTS.filter(([g]) => typeof it[g] === 'number' && it[g]).slice(0, 2)) { o.push([low(nm + ' +' + it[g] + (suf || '')), PALE]); if (d && d[g]) o.push([(d[g] > 0 ? '▲' : '▼') + Math.abs(d[g]), d[g] > 0 ? GREEN : RED[5], true]); }
+  return o;
 }
 const TAB_H = 24, TAB_IN = 8, TAB_OUT = 10, WELL = 5, NAME_X = 29, TAB_PAD = 9;
 const tabIns = (j) => Math.round((j * 4) / (TAB_H - 1));   // its sides lean in toward the foot: a tab hung from the edge
@@ -434,9 +436,11 @@ export function updateMenu() {
   const inList = (m.page === 1 && m.focus === 'list') || (m.page === OUTFIT_PAGE && m.ofocus === 'list') || (m.page === CONTROLS_PAGE && m.cf >= 0);
   if (pressed.menu || (pressed.dash && !inList) || (act && act.close)) { setMenu(null); storeSave(); sfx('tick'); return; }
   if (m.page === MAP_PAGE) { m.pan = m.pan || [0, 0]; if (G.tick % 3 === 0) { if (held.up) m.pan[1]--; if (held.down) m.pan[1]++; if (held.attack && held.left) m.pan[0] -= 2; if (held.attack && held.right) m.pan[0] += 2; } }   // up and down slide the chart; strike held, left and right do
+  const order = pressed.attack2 || (pressed.spell && lastDevice !== 'pad');   // (on a pad the bumper that casts turns the page)
   const turn = (d) => { const n = pages().length; m.page = (m.page + d + n) % n; m.cf = -1; m.focus = 'slots'; m.ofocus = 'slots'; if (m.page === 1) m.slot = d > 0 ? 0 : SLOTS.length - 1; if (m.page === OUTFIT_PAGE) m.oslot = d > 0 ? 0 : PLACES.length - 1; sfx('tick'); };
   // on the equipment page left and right walk the row of places first, and only turn the page from its ends
   const was = m.page;
+  if (pressed.pageL || pressed.pageR) { const sl = m.slot, os = m.oslot; turn(pressed.pageR ? 1 : -1); m.slot = sl; m.oslot = os; m.sure = null; return; }   // two keys that turn it from anywhere, and leave each page as it stood
   if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && m.page !== CODEX_PAGE && !(m.page === MAP_PAGE && held.attack) && !(m.page === CONTROLS_PAGE && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
   if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; m.ofocus = 'slots'; m.cf = -1; sfx('tick'); }
   else if (m.page === CONTROLS_PAGE && was === CONTROLS_PAGE) {
@@ -459,7 +463,7 @@ export function updateMenu() {
     const open = () => { m.ofocus = 'list'; m.osel = cur; m.otop = cur - (rows >> 1); sfx('tick'); };
     const show = () => { const v = list[m.osel]; if ((s.outfit[slot] ?? null) === v) { sfx('tick'); return; } s.outfit[slot] = v; storeSave(); sfx('ok'); };
     if (act && act.oslot !== undefined) { m.oslot = act.oslot; const l2 = outChoices(PLACES[m.oslot]); m.ofocus = 'list'; m.osel = Math.max(0, l2.indexOf(s.outfit[PLACES[m.oslot]] ?? null)); m.otop = m.osel - (rows >> 1); sfx('tick'); }
-    else if ((act && act.oreset) || pressed.spell) { for (const k of OUTFIT) s.outfit[k] = null; if (m.ofocus === 'list') m.osel = 0; storeSave(); sfx('ok'); }   // everything as he wears it again
+    else if ((act && act.oreset) || order) { for (const k of OUTFIT) s.outfit[k] = null; if (m.ofocus === 'list') m.osel = 0; storeSave(); sfx('ok'); }   // everything as he wears it again
     else if (act && act.oitem !== undefined) { if (m.ofocus === 'list' && m.osel === act.oitem) show(); else { m.ofocus = 'list'; m.osel = act.oitem; sfx('tick'); } }
     else if (act && act.oshow) show();
     else if (act && act.oscroll) { m.ofocus = 'list'; m.osel = clamp((m.osel || 0) + act.oscroll * rows, 0, n - 1); m.otop = (m.otop || 0) + act.oscroll * rows; sfx('tick'); }
@@ -510,7 +514,7 @@ export function updateMenu() {
     else if (act && act.equip) wear();
     else if (act && act.sort) sort();
     else if (act && act.scroll) { m.focus = 'list'; m.sel = clamp(m.sel + act.scroll * rows, 0, n - 1); m.top += act.scroll * rows; sfx('tick'); }
-    else if (pressed.spell) sort();
+    else if (order) sort();
     else if (m.focus === 'slots') {
       if (pressed.right) { if (m.slot < SLOTS.length - 1) { m.slot++; sfx('tick'); } else turn(1); }
       else if (pressed.left) { if (m.slot > 0) { m.slot--; sfx('tick'); } else turn(-1); }
@@ -622,15 +626,27 @@ function specials(w) {
 const giftWords = (g) => GIFTS.filter(([k]) => typeof g[k] === 'number' && g[k]).map(([k, nm, suf]) => nm + ' +' + g[k] + (suf || ''));
 const reachWord = (w) => (w.cls === 'throw' || w.cls === 'shoot' ? 'AFAR' : w.cls === 'whip' ? (w.lash > 70 ? 'VERY LONG' : 'LONG') : w.reach < 25 ? 'SHORT' : w.reach < 40 ? 'FAIR' : w.reach < 53 ? 'LONG' : 'VERY LONG');
 const speedWord = (w) => (w.speed > 1.12 ? 'QUICK' : w.speed > 1.03 ? 'BRISK' : w.speed < 0.86 ? 'SLOW' : w.speed < 0.95 ? 'HEAVY' : 'STEADY');
-function describe(ctx, id, px, py, pw, yMax, worn) {
+// what would be different with this on instead of what he has there: [word, better?] each. slot: the place (a trader's desk: the one it would most likely take)
+const berth = (id) => { const k = kindOf(id), e = G.save.eq; return k !== 'ring' ? k : !e.ring1 ? 'ring1' : !e.ring2 ? 'ring2' : powerOf(ITEM(e.ring2)) < powerOf(ITEM(e.ring1)) ? 'ring2' : 'ring1'; };
+function unlike(slot, id) {
+  const was = G.save.eq[slot], A = was && ITEM(was), B = id && ITEM(id), o = []; if (!was || was === id) return null;
+  const put = (nm, v, suf = '', good = v > 0) => { if (v) o.push([(v > 0 ? '▲' : '▼') + Math.abs(v) + suf + ' ' + nm, good]); };
+  if (slot === 'spell') { if (B) { const pw = (q) => (q.kind === 'ward' || q.kind === 'haste' ? 0 : spellPower(q)); if (pw(A) && pw(B)) put('POWER', pw(B) - pw(A)); put('MANA', B.mp - A.mp, '', B.mp < A.mp); } return o; }
+  if (slot === 'fam' && A.pow && B && B.pow) { const pw = (q, i) => famPow(q.pow, famLevel((G.save.famXp || {})[i])); put('POWER', pw(B, id) - pw(A, was)); }
+  const d = change(slot, id); for (const [k, nm, suf] of GIFTS) if (d[k]) put(nm, d[k], suf || '');
+  return o;
+}
+function describe(ctx, id, px, py, pw, yMax, worn, slot = null) {
   const it = ITEM(id), kind = id ? kindOf(id) : null, s = G.save; let ly = py + 12;
   const words = (list, col) => { let gx = px; for (const g of list) { if (gx > px && gx + textW(g) > px + pw) { gx = px; ly += 9; } if (ly + 8 > yMax) return; text(ctx, g, gx, ly, col); gx += textW(g) + 8; } ly += 9; };
-  if (!it) { text(ctx, 'NOTHING', px, py, GOLD[4]); text(ctx, 'LEAVE THIS PLACE EMPTY.', px, py + 12, DIM); return; }
+  const differs = (sl, head) => { const L = unlike(sl, id); if (!L) return; if (head) { if (ly + 8 > yMax) return; text(ctx, fit('INSTEAD OF ' + ITEM(s.eq[sl]).name.toUpperCase(), pw), px, ly, DIM); ly += 9; } if (!L.length) return words(['NO DIFFERENCE'], DIM);
+    let gx = px; for (const [w, good] of L) { if (gx > px && gx + textW(w) > px + pw) { gx = px; ly += 9; } if (ly + 8 > yMax) return; text(ctx, w, gx, ly, good ? GREEN : RED[5]); gx += textW(w) + 8; } ly += 9; };
+  if (!it) { text(ctx, 'NOTHING', px, py, GOLD[4]); text(ctx, 'LEAVE THIS PLACE EMPTY.', px, py + 12, DIM); if (slot && !slot.startsWith('weapon')) { ly = py + 24; differs(slot); } return; }
   text(ctx, fit(it.name, pw), px, py, it.rare ? GOLD[5] : GOLD[4]); R(ctx, it.rare ? GOLD[3] : GOLD[1], px, py + 9, pw, 1);
   if (kind === 'weapon') {
     need(packOf(id));   // its pictures are fetched while he reads about it, so the first swing after he takes it up is never an empty hand
     const T = TYPES[it.type]; words([T ? T.label : it.cls.toUpperCase(), 'ATTACK ' + (it.oath ? atkOf(it) + edgeOf(id) : atkOf(it))], PURPLE[4]);   // (a sworn blade's edge is the live one: it follows the depths he has reached)
-    if (worn && id !== worn) { const d = atkOf(it) - atkOf(WEAPONS[worn]), t = (d >= 0 ? '+' : '') + d; text(ctx, t, px + pw, py + 12, d >= 0 ? BLUE[4] : RED[5], { align: 1 }); }
+    if (worn && id !== worn) { const d = atkOf(it) - atkOf(WEAPONS[worn]), t = d ? (d > 0 ? '▲' : '▼') + Math.abs(d) : '='; text(ctx, t, px + pw, py + 12, d > 0 ? GREEN : d ? RED[5] : DIM, { align: 1 }); }
     words(['REACH ' + reachWord(it), 'SPEED ' + speedWord(it), it.rare ? 'RELIC' : 'DEPTH ' + (it.tier || 0)], DIM);
     const sp = specials(it); if (it.aff && sp.length) words([sp.shift()], AFF_RAMP[it.aff][3]); if (sp.length) words(sp, BLUE[4]);   // (its affliction in the affliction's own colour)
     for (const [oid, o] of [[s.equip, WEAPONS[s.equip]], [s.equip2, WEAPONS[s.equip2]], [s.eq.fam, ITEM(s.eq.fam)]]) { const m = o && oid !== id && meetOf(it.aff, o.aff); if (m) words(['WITH ' + o.name.toUpperCase() + ': ' + m], GOLD[3]); }   // what it makes with what else he bears (src/afflict.js)
@@ -646,6 +662,7 @@ function describe(ctx, id, px, py, pw, yMax, worn) {
       if (it.kind === 'blade' && WEAPONS['oath_' + id]) words([s.weapons.includes('oath_' + id) ? 'OATH KEPT: HIS TO WIELD' : 'AT LEVEL 50: HIS TO WIELD'], s.weapons.includes('oath_' + id) ? GOLD[3] : FAINT);
     }
     const g = giftWords(it); if (g.length) words(g, BLUE[4]);
+    if (kind !== 'chart') differs(slot || berth(id), !slot);
     const set = it.set && SETS[it.set];
     if (set) { const n = setCount(it.set); words([set.name + ' ' + n + '/4'], PURPLE[4]); words(['2: ' + giftWords(set.two).join(' '), '4: ' + giftWords(set.four).join(' ')], n >= 2 ? BLUE[4] : FAINT); }
   }
@@ -698,7 +715,8 @@ export function drawMenu(ctx) {
   else text(ctx, label('menu') + ' CLOSE', x + W - 16, y + 17, FAINT, { align: 1 });
   { const bx = Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)); if (bx >= tx - gap + 2) grid(ctx, bx, y + 13, BELL_S, GP); }   // the bell, where the page names leave it room
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
-  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE    ← → TURN THE PAGE') : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE    ← → FROM THE ENDS: TURN THE PAGE' : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION, AND FROM THE ENDS: TURN THE PAGE' : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ALL AS WORN') : m.page !== 1 ? '← → TURN THE PAGE' : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('spell') + ': ORDER', x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  const TURN = '    ' + label('pageL') + ' ' + label('pageR') + ': TURN THE PAGE';
+  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE' + TURN) : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE' + TURN : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION' + TURN : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ALL AS WORN' + TURN) : m.page !== 1 ? TURN.trim() : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ORDER' + TURN, x + W / 2, y + H - 21, FAINT, { align: 0.5 });
   if (m.page === 0) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
@@ -744,7 +762,7 @@ export function drawMenu(ctx) {
     let top = m.focus === 'list' ? (m.top || 0) : sel - (rows >> 1); if (sel < top) top = sel; if (sel >= top + rows) top = sel - rows + 1; top = clamp(top, 0, Math.max(0, n - rows)); if (m.focus === 'list') m.top = top;
     // the head of the list: what it holds, how many, and the order (a tap, or the spell key, changes it)
     text(ctx, PLURAL[slotId] + ' ' + (n - (list[0] === null ? 1 : 0)), X + 7, By + 4, GOLD[4]);
-    { const sl = (touch ? '' : label('spell') + ': ') + modes[mode], sw = textW(sl); text(ctx, sl, X + lw - 8, By + 4, touch ? PURPLE[4] : DIM, { align: 1 }); if (touch) R(ctx, PURPLE[2], X + lw - 8 - sw, By + 12, sw, 1); m.hot.push({ x: X + lw - sw - 14, y: By - 2, w: sw + 14, h: 16, sort: true }); }
+    { const sl = (touch ? '' : label('attack2') + ': ') + modes[mode], sw = textW(sl); text(ctx, sl, X + lw - 8, By + 4, touch ? PURPLE[4] : DIM, { align: 1 }); if (touch) R(ctx, PURPLE[2], X + lw - 8 - sw, By + 12, sw, 1); m.hot.push({ x: X + lw - sw - 14, y: By - 2, w: sw + 14, h: 16, sort: true }); }
     R(ctx, GOLD[1], X + 4, By + 12, lw - 8, 1);
     // the rows, in two passes: the bars and rules first, so an icon a pixel taller than its row is never cut by the next
     for (let k = 0; k < rows && top + k < n; k++) { const i = top + k, ry = ry0 + k * RH;
@@ -766,7 +784,7 @@ export function drawMenu(ctx) {
       m.hot.push({ x: sx - 4, y: By, w: 13, h: (Hb >> 1), scroll: -1 }, { x: sx - 4, y: By + (Hb >> 1), w: 13, h: Hb - (Hb >> 1), scroll: 1 }); }
     // what the chosen thing is and does
     const dx = X + lw + 4, dw = X + Wc - dx, id = list[sel], px = dx + 7, pw = dw - 14;
-    panel(ctx, dx, By, dw, Hb); describe(ctx, id, px, By + 5, pw, By + Hb - (touch ? 20 : 12), worn);
+    panel(ctx, dx, By, dw, Hb); describe(ctx, id, px, By + 5, pw, By + Hb - (touch ? 20 : 12), worn, slotId);
     if (OUTFIT.includes(slotId) && s.outfit[slotId] && shownId(slotId) !== worn) text(ctx, 'THE OUTFIT PAGE SHOWS ANOTHER', px, By + Hb - (touch ? 30 : 21), PURPLE[4]);
     const ay = By + Hb - 18;
     if (m.focus === 'list') {
@@ -1162,7 +1180,7 @@ export function updateShop() {
   let act = null; for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
   if (pressed.menu || pressed.dash || (act && act.close)) { G.shop = null; storeSave(); sfx('tick'); return; }
   const turn = (tab) => { if (tab === m.tab) return; m.tab = tab; m.sel = 0; m.top = 0; m.sure = null; m.say = shopList(m).length ? m.say : say(tab ? 'empty' : 'bare'); sfx('tick'); };
-  if (act && act.tab !== undefined) turn(act.tab); else if (pressed.left) turn(0); else if (pressed.right) turn(1);
+  if (act && act.tab !== undefined) turn(act.tab); else if (pressed.left || pressed.pageL) turn(0); else if (pressed.right || pressed.pageR) turn(1);
   let list = shopList(m);
   const deal = () => {
     const id = list[m.sel]; if (!id) { sfx('deny'); return; }

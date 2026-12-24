@@ -8,7 +8,7 @@ import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, updateScenario, drawScenario } from './scenario.js';
 import { prologue } from './prologue.js';
 import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
-import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI } from './input.js';
+import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI, book } from './input.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
@@ -232,7 +232,7 @@ function walkThrough() {
   if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
 }
 function update() {
-  poll(); G.tick++; score();
+  book.on = !!(G.menu || G.shop); poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.ending) { updateEnding(); return; }   // the end of the journey (src/ending.js): the world waits under it
   if (G.wantHome) {   // the ending's "Home to Bellmourn": he wakes by the East Gate's font at dawn, and the town has things to say (src/lore.js)
