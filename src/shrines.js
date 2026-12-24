@@ -51,6 +51,8 @@ export function updateShrine(e, p) {
     return;
   }
   stepFont(e, p, !!(G.rite && G.rite.e === e));
+  // the first rest of a journey: what the font is, a slip hung over it when the notice has gone (src/lore.js)
+  if (e.tell && !G.rite && !G.banner && !G.msg && Math.abs(p.x - e.x) < 200) { e.tell = false; (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y - 144, life: 330 }; storeSave(); }
   if (!G.rite && Math.abs(p.x - e.x) < 62 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 132, text: 'REST' }; if (pressed.up) G.rite = { kind: 'save', e, t: 0 }; }
 }
 export function drawShrine(ctx, e, cx, cy) {
@@ -92,8 +94,7 @@ export function tickRite() {
     if (u === BURN) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; r.filled = s.vials < DRAUGHT.rest; s.vials = Math.max(s.vials, DRAUGHT.rest); s.room = G.roomId; s.heart = e.id || G.roomId; s.px = e.x; s.py = e.y; storeSave(); burn(e); if (!still()) G.shake = Math.max(G.shake || 0, 3); sfx('heartBurn'); if (!still()) for (let i = 0; i < 22; i++) out(hx + rnd(-8, 8), hy + rnd(-10, 10), BLOOD, rnd(1.2, 3.2), { life: irnd(16, 30) }); }
     if (!still() && u > BACK + 10 && u < WHOLE && u % 6 === 0) out(p.x + rnd(-6, 6), p.y - 40 + rnd(-12, 10), BLOOD, 0.7, { life: 12 });   // (it goes home in him)
     if (u === WHOLE) { G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: r.filled ? 'LIFE AND MANA RESTORED. YOUR FLASKS ARE FILLED.' : 'LIFE AND MANA RESTORED.', t: 0 }; sfx('get'); }
-    // the first rest of a journey: what the font is, a slip hung over it under the notice (src/lore.js)
-    if (u === WHOLE && G.save && !(G.save.loreSeen && G.save.loreSeen.heartfont_0)) { (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y - 58, life: 330 }; storeSave(); }
+    if (u === WHOLE && !(G.save.loreSeen && G.save.loreSeen.heartfont_0)) e.tell = true;
     if (t >= SAVE_LEN || (r.struck && t >= WHOLE)) { G.rite = null; force(null); }
     return null;
   }

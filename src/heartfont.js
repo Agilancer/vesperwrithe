@@ -28,13 +28,13 @@ const fresh = (e) => { if (e.o === undefined) { const m = holds(e); Object.assig
 const rising = (e) => 3 + round(9 * e.o) + (e.way ? 2 : 0);   // how many drops are on their way up
 export function stepFont(e, p, busy) {
   fresh(e); need(packOf(fontLand())); need('bloodglass'); const mine = holds(e), d = abs(p.x - e.x), dy = abs(p.y - e.y), by = d < NEAR && dy < 40 && !p.dead;
-  const want = by || busy ? 1 : mine ? 0.3 : 0; if (want === 1 && !e.by) { e.by = true; if (e.o < 0.6) sfx('fontWake'); } else if (want < 1 && e.by && (d > NEAR + 14 || dy > 56 || p.dead)) { e.by = false; sfx('fontShut'); }
+  const want = by || busy ? 1 : mine ? 0.3 : 0; if (want === 1 && !e.by) { e.by = true; need('hero_moves'); if (e.o < 0.6) sfx('fontWake'); } else if (want < 1 && e.by && (d > NEAR + 14 || dy > 56 || p.dead)) { e.by = false; sfx('fontShut'); }
   e.vo = (e.vo + ((e.by ? 1 : want) - e.o) * 0.014) * 0.86; e.o = clamp01(e.o + e.vo);   // it has weight: slow to start, and it settles
   if (!busy) { e.f += ((mine ? 1 : 0.32 + 0.1 * e.o) - e.f) * 0.03; e.w = mine ? 9 : max(0, e.w - 0.2); e.give = e.gone = e.knee = e.flow = 0; e.way = 0; e.hush = false; e.from = undefined; }
   { const was = e.ph; e.ph += 0.0032 + 0.0042 * e.o + (busy ? 0.006 : 0); for (let i = 0; i < N_DROPS; i++) { const k = ((i * 5) % N_DROPS) / N_DROPS; if (floor(e.ph + k) > floor(was + k)) e.on[i] = i < rising(e); } }   // (a drop joins the rest, or leaves them, only at the font's own blood: never in the air)
   if (e.burn > 0) e.burn--; e.rip++;
   if (!e.hush) { e.bt++; const P = busy ? 30 : e.o > 0.5 ? 52 : 84; if (e.bt >= P) { e.bt = 0; e.rip = 0; if (d < LISTEN && abs(p.y - e.y) < 160) sfx(busy ? 'heartLoud' : d < NEAR ? 'heartNear' : 'heartFar'); } } }
-const beatOf = (e) => (e.burn > 10 ? 3 : still() || e.hush ? 0 : e.bt < 6 ? 1 : e.bt > 9 && e.bt < 15 ? 2 : 0);
+const beatOf = (e) => (e.burn > 10 ? 3 : e.burn > 5 ? 1 : e.burn > 0 ? 2 : still() || e.hush ? 0 : e.bt < 6 ? 1 : e.bt > 9 && e.bt < 15 ? 2 : 0);
 
 // ---------------------------------------------------------------- the rite's hand on it (src/shrines.js): t from 0 to 1 all through
 // (the threads run from `gone` to `give`, both told from the end they set out from: they reach across, and then their tail follows them over)
@@ -68,7 +68,7 @@ export function drawFont(ctx, e, cx, cy, again = false) {
 function rays(ctx, x, y, t) { for (let i = 0; i < 13; i++) { const h = ((i * 37 + 11) % 13) / 13, a = ((i + (h - 0.5) * 0.9) / 13) * PI * 2 + 0.2, L = 11 + h * 19, c = cos(a), s = sin(a), r0 = 15 + t * (1.4 + h * 1.1), r1 = 17 + L * min(1, 0.45 + t * 0.2) + t * 1.7; for (let r = r0; r < r1; r++) { const q = (r - r0) / (r1 - r0), w = q < 0.4 ? 3 : q < 0.75 ? 2 : 1, up = abs(c) > abs(s); R(ctx, BLOOD[q < 0.3 ? 5 : q < 0.66 ? 4 : 3], x + c * r - (up ? 0 : w >> 1), y + s * r - (up ? w >> 1 : 0), up ? 1 : w, up ? w : 1); } } }
 // three threads of blood between him and it, twined, with the flow in them seen; given (way 1) they are dark, given back they are bright
 export function drawGift(ctx, e, cx, cy) { const p = G.player; if (!e || !e.give || !p) return;
-  if (e.way < 0) { const x = round(p.x - cx + p.face * 16); ctx.save(); ctx.beginPath(); ctx.rect(p.face > 0 ? x : x - 140, round(e.y - cy) - 160, 140, 170); ctx.clip(); drawFont(ctx, e, cx, cy, true); ctx.restore(); }   // (the rose window of his oath opens BEHIND the font: what stands past his sword is laid over it again)
+  if (e.way < 0 && !G.enemies.some((f) => !f.dead && abs(f.x - e.x) < 110 && abs(f.y - e.y) < 150)) { const x = round(p.x - cx + p.face * 16); ctx.save(); ctx.beginPath(); ctx.rect(p.face > 0 ? x : x - 140, round(e.y - cy) - 160, 140, 170); ctx.clip(); drawFont(ctx, e, cx, cy, true); ctx.restore(); }   // (the rose window of his oath opens BEHIND the font: what stands past his sword is laid over it again. Never over a foe who has come between: he must be seen)
   const ax = p.x + p.face * 5 - cx, ay = p.y - 40 + 7 * e.knee - cy, bx = e.x - p.face * 9 - cx, by = e.y - FONT.HEART + 3 - cy, N = 30, C = e.way > 0 ? [1, 2, 3] : [3, 4, 5];
   for (let s = 0; s < 3; s++) for (let i = 0; i <= N; i++) { const u = i / N, q = e.way > 0 ? u : 1 - u; if (q > e.give || q < e.gone) continue; const m = sin(u * PI), v = sin(u * 7 + s * 2.09 + (still() ? 0 : e.flow * 0.22)), f = (((i - floor(e.flow) + s * 3) % 8) + 8) % 8;
     const X = ax + (bx - ax) * u, Y = ay + (by - ay) * u - 9 * m + v * 7 * m; R(ctx, BLOOD[f < 2 ? C[2] : f < 6 ? C[1] : C[0]], X, Y, 2, f < 2 ? 3 : 2); } }
