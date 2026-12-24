@@ -146,7 +146,7 @@ export default {
         if (e.state === 'taut' && e.n >= HOLD[P2]) { go(e, F, 'blast'); e.jolt = -3; F.sfx('choir'); F.sfx('swingHeavy'); F.shake(11); e.vx = -e.face * 1.2; }
         break; }
       case 'blast':
-        if (e.n >= 4 && e.n < 16) { const blow = (a, b, up) => hitBox(F, e, [e.face > 0 ? e.x + a : e.x - b, floor - REACH[2], b - a, REACH[2] - up], Math.round(atk * DMG.blast)); blow(REACH[0], REACH[0] + 30, 36); blow(REACH[0] + 30, e.n < 9 ? REACH[0] + 88 : REACH[1], 0); }   // (it opens downward: close in under the horn it goes over a man who crouches)
+        if (e.n >= 4 && e.n < 16) { const blow = (a, b, up) => hitBox(F, e, [e.face > 0 ? e.x + a : e.x - b, floor - REACH[2], b - a, REACH[2] - up], Math.round(atk * DMG.blast)); if (e.n < 9) blow(REACH[0], REACH[0] + 30, 36); blow(REACH[0] + 30, e.n < 9 ? REACH[0] + 88 : REACH[1], 0); }   // (it opens downward: close in under the horn it goes over a man who crouches)
         if (e.n === 6) for (const k of [150, 190, 235]) F.spawnFx('dust', e.x + e.face * k, floor);
         if (fin) rest(e, F, 34); break;
       // ---- the spit
@@ -188,7 +188,7 @@ export default {
         if (e.n === fuse) { F.shake(6); F.sfx('choir'); }
         if (e.n === fuse + 4 && e.fx.some((f) => f.k === 'mark' && Math.abs(f.x - e.x) < 34)) { discord(e, F, true); break; }   // its own pillar, under its own glass
         for (const f of e.fx) if (f.k === 'mark' && e.n >= fuse + 4 && e.n < fuse + 34) hitBox(F, e, [f.x - 13, f.y - 200, 26, 200], Math.round(atk * DMG.pillar));
-        if (e.n > fuse + 40) { e.fx = e.fx.filter((f) => f.k !== 'mark'); rest(e, F, 40); }
+        if (e.n > fuse + 40) { for (const f of e.fx) if (f.k === 'mark') { f.k = 'planks'; f.t = 0; } rest(e, F, 40); }
         break; }
       // ---- the discord: slumped and senseless, then roused
       case 'discord':
@@ -240,7 +240,7 @@ export default {
     const cx = e.x - sx, cy = e.y - sy, G = F.G, floor = G.rh - 2 * TILE, S = e.score, put = (n, x, y, f) => still(ctx, e, F, n, x - cx, y - cy, f);
     if (e.rem) { left(ctx, e, F, cx, cy); return; }
     for (const f of e.pud) put('pud_' + f.i + ((f.t >> 3) & 1 ? 'b' : ''), f.x, f.y);
-    for (const f of e.fx) if (f.k === 'mark') { const n = e.n, fuse = T2(e, 56); if (n < fuse) put('mark_' + (((n * n) / 260) % 3 | 0), f.x, f.y); else { const t = n - fuse; put('pipe_' + (t < 4 ? 0 : t < 32 ? 1 + ((t >> 2) & 1) : 3), f.x, f.y); if (t >= 4 && t < 32) put('toot_' + ((t >> 2) % 3), f.x, f.y - 202); } }
+    for (const f of e.fx) if (f.k === 'mark') { const n = e.n, fuse = T2(e, 56); if (n < fuse) put('mark_' + (((n * n) / 260) % 3 | 0), f.x, f.y); else { const t = n - fuse, lo = t < 4 ? 150 - t * 50 : t < 34 ? 0 : (t - 33) * (t - 33) * 5; if (lo < 200) { ctx.save(); ctx.beginPath(); ctx.rect(Math.round(f.x - cx) - 20, Math.round(f.y - cy) - 210, 40, 210); ctx.clip(); put('pipe', f.x, f.y + lo); ctx.restore(); } put('planks_' + (t < 4 ? 1 : t < 36 ? 2 : 3), f.x, f.y); if (t >= 4 && t < 34) put('toot_' + ((t >> 2) % 3), f.x, f.y - 202); } }
     for (const L of e.legs) solve(e, L);
     leg(ctx, e, F, e.legs[0], cx, cy);
     const J = e.flr > 27 && e.flr < 58 && lip(e, F); if (J) { const y0 = Math.round(J[1] - cy), y1 = Math.round(floor - cy); ctx.save(); ctx.beginPath(); ctx.rect(Math.round(J[0] - cx) - 20, y0, 40, Math.min(y1 - y0, (e.flr - 27) * 12)); ctx.clip(); put('pour_' + ((e.flr >> 2) % 3), J[0], J[1]); ctx.restore(); if (e.flr > 30) put('douse_' + ((e.flr >> 2) % 3), J[0], floor); }
@@ -263,7 +263,7 @@ export default {
     const mark = (x, w, hot) => { const c = HOT[hot && (e.t >> 1) & 1 ? 1 : 0]; r(X(x) - w, Y - 1, w * 2, 2, c); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) r(X(x) + s * w - (s > 0 ? 2 : 0) - s * i * 2, Y - 7 + i * 2, 2, 6 - i * 2, i ? c : HOT[2]); };
     if (e.state === 'lift' && e.n > 6) mark(e.leg.fx, Math.min(28, 8 + e.n), e.n > 24);
     if (e.flr > 0 && e.flr < 58) mark(e.x, 16, e.flr > 8);
-    for (const m of e.aim) if (m.at && (e.state === 'spit' ? e.n > 13 : m.t > 0 || (e.state === 'spat' && !e.let))) { const x = X(m.at[0]), y = Math.round(sy + m.at[1] - e.y), w = 11, c = HOT[e.state !== 'spit' && (e.t >> 1) & 1 ? 1 : 0]; r(x - w, y - 1, w * 2, 2, c); for (const s of [-1, 1]) r(x + s * w - (s > 0 ? 2 : 0), y - 5, 2, 4, HOT[2]); }
+    for (const m of e.aim) if (m.at && (e.state === 'spit' ? e.n > 11 : m.t > 0 || (e.state === 'spat' && !e.let))) { const x = X(m.at[0]), y = Math.round(sy + m.at[1] - e.y), w = 11, c = HOT[e.state !== 'spit' && (e.t >> 1) & 1 ? 1 : 0]; r(x - w, y - 1, w * 2, 2, c); for (const s of [-1, 1]) r(x + s * w - (s > 0 ? 2 : 0), y - 5, 2, 4, HOT[2]); }
     if (e.state === 'inhale' || e.state === 'taut') {   // a crescendo, written on the boards from under the horn to where the breath gives out
       const u = e.state === 'taut' ? 1 : Math.min(1, e.n / 30), hot = e.state === 'taut' && (e.t >> 1) & 1, a = REACH[0], n = Math.round((REACH[1] - a) * u / 4), c = HOT[hot ? 1 : 0];
       for (let i = 0; i < n; i++) { const q = X(e.x + e.face * (a + i * 4)) - (e.face < 0 ? 4 : 0), h = Math.round((i * 4) / 8); r(q, Y - 3, 4, 2, c); r(q, Y - 5 - h, 4, 2, c); if (i % 6 === 5) r(q + 1, Y - 3 - h, 1, h, HOT[0]); }
@@ -324,7 +324,7 @@ function sung(e, F, floor) {
 // the page rolled up again; whatever still hangs on it drops off
 function shut(e) { const S = e.score; for (const q of S.notes) if (q.on) { q.on = false; e.fx.push({ k: 'drop', hi: q.hi, x: q.x, y: q.y, vx: S.d * 0.5, vy: -1.4, t: 0, d: S.d }); } S.end = 1; }
 function note(e, F, x, y, d, hi, song) {
-  F.shoot(e, { x, y, vx: d * FAST[e.p2 ? 1 : 0], vy: 0, r: 10, dmg: Math.round(F.st(e).atk * DMG.note), life: 320, hi, song, own: true,
+  F.shoot(e, { x, y, vx: d * FAST[e.p2 ? 1 : 0], vy: 0, r: hi ? 7 : 10, dmg: Math.round(F.st(e).atk * DMG.note), life: 320, hi, song, own: true,
     think(s) { if (!s.hi || s.dead) return; const p = F.p, ab = F.atkBox(); if (ab && p.atk && F.overlap(ab, [s.x - 10, s.y - 14, 20, 24])) { s.dead = true; s.struck = true; p.atk.parried = true; homeward(e, F, s.x, s.y); } },
     onEnd(s) { const p = F.p; if (!s.struck && e.carry !== s.song && s.t < s.life && Math.abs(s.x - p.x) < 24 && Math.abs(s.y - (p.y - 27)) < 38) carry(e, F, s.song); },
     draw: (ctx, s, sx, sy) => blown(ctx, e, F, s, sx, sy) });
@@ -360,6 +360,7 @@ function legs(e, F, floor) {
   const gy = floor - ANKLE; let stepping = false, worst = null, wd = STRIDE;
   for (const L of e.legs) {
     if (e.leg === L && (e.state === 'lift' || e.state === 'stamp')) { stepping = true; continue; }
+    if (e.leg === L && e.state === 'set') { L.fy = gy; L.up = 0; continue; }   // (it stands where it came down until he has got his breath: the leg to hit)
     const home = e.bx + restOf(e, L);
     if (e.state === 'death') { const u = e.rem ? F.clamp((e.sink - 18) / (FELL - 18), 0, 1) : 0, rx = e.bx + (e.rem ? splay(L, u) : restOf(e, L)); if (e.rem && Math.abs(rx - L.fx) > 3 && e.t % 4 === 0) F.debris(L.fx, floor - 2, 2, BOARDS); L.fx += F.clamp((rx - L.fx) * (e.rem ? 0.6 : 0.1), e.rem ? -7 : -2, e.rem ? 7 : 2); L.fy = Math.min(gy, L.fy + 6); L.up = 0; L.step = 0; continue; }
     if (e.state === 'turn') {   // coming about: each paw picked up and set down again the other way, one after another, the leading one first
@@ -389,12 +390,12 @@ function solve(e, L) {
 }
 function leg(ctx, e, F, L, cx, cy) {
   const fl = e.face < 0, m = (i) => (fl ? (NA - i) % NA : i), far = L.far ? 'F' : '', j = L.hum > 0 ? ((e.t >> 1) & 1 ? 1 : -1) : 0, fx = L.fx + j - cx, fy = L.fy - cy, kx = L.kx + j - cx, ky = L.ky - cy;
-  if (e.leg === L && (e.state === 'stamp' || (e.state === 'set' && e.n < 6))) { const g = L.fy - (L.y0 ?? L.fy); if (g > 26) still(ctx, e, F, 'sweep_' + (e.state === 'set' ? 3 : g > 78 ? 2 : g > 52 ? 1 : 0), fx, fy, L.side < 0); }   // (the way the paw has just come)
+  if (e.leg === L && (e.state === 'stamp' || (e.state === 'set' && e.n < 6))) { const g = L.fy - (L.y0 ?? L.fy); if (g > 20) still(ctx, e, F, 'sweep_' + (e.state === 'set' ? 3 : g > 60 ? 2 : g > 40 ? 1 : 0), fx, fy, fl); }   // (the way the paw has just come)
   still(ctx, e, F, `shin${far}_${m(L.i2)}`, fx, fy, fl);
   still(ctx, e, F, `thigh${far}_${m(L.i1)}`, kx, ky, fl);
   still(ctx, e, F, 'knee' + far, kx, ky, fl);
   if (!L.far && !e.rem) still(ctx, e, F, 'hip', L.hx - cx, L.hy - cy, fl);
-  const T = e.state === 'turn', o = e.tf ?? -e.face; still(ctx, e, F, (T && L.tn === 1 ? 'footT' : L.up ? 'footUp' : 'foot') + far, fx, fy, T ? (L.tn === 0 ? o < 0 : L.tn === 2 ? o > 0 : fl) : fl);
+  const T = e.state === 'turn', o = e.tf ?? -e.face; still(ctx, e, F, (T && L.tn === 1 ? 'footT' : L.up && !(e.leg === L && e.state === 'stamp' && L.fy > e.gy - ANKLE - 16) ? 'footUp' : 'foot') + far, fx, fy, T ? (L.tn === 0 ? o < 0 : L.tn === 2 ? o > 0 : fl) : fl);
   if (L.hum > 0) still(ctx, e, F, 'hum_' + (L.hum > 150 ? 2 : L.hum > 60 ? 1 : 0), (L.fx + L.kx) / 2 - cx, (L.fy + L.ky) / 2 - cy + ((e.t >> 2) & 1 ? 6 : -6));
 }
 // THE DISCORD. A blow on a leg rings it; all three ringing at once drowns the song
@@ -470,7 +471,7 @@ function effects(e, F, floor) {
     else if (f.k === 'drop') { f.vy += 0.25; f.x += f.vx; f.y += f.vy; if (f.y > floor - 7) { off(f); F.sfx(f.hi ? 'ting' : 'clank'); F.debris(f.x, floor - 5, 4, f.hi ? GLASS : BRASS); } }
     else if (f.k === 'home') { const tx = f.L.fx, ty = f.L.fy - 24, d = Math.hypot(tx - f.x, ty - f.y) || 1, v = Math.min(9, 3 + f.t * 0.5); if (d <= v + 4 || f.t > 70) { off(f); if (!QUIET[e.state]) ring(e, F, f.L, tx, ty); } else { f.vx = ((tx - f.x) / d) * v; f.x += f.vx; f.y += ((ty - f.y) / d) * v; } }
     else if (f.k === 'pass') { f.x += f.vx; if (f.t > 300 || f.x < -60 || f.x > F.G.rw + 60) off(f); }
-    else if (f.t > ({ wisp: f.n, puff: 7, splash: 26, ting: f.dull ? 16 : 6, ring: 14 }[f.k] ?? 60)) off(f);
+    else if (f.t > ({ wisp: f.n, puff: 7, splash: 26, planks: 22, ting: f.dull ? 16 : 6, ring: 14 }[f.k] ?? 60)) off(f);
   }
   if (dead) e.fx = e.fx.filter((f) => !f.dead); if (add.length) e.fx.push(...add);
 }
@@ -482,6 +483,7 @@ function bits(ctx, e, F, cx, cy) {
     else if (f.k === 'drop') still(ctx, e, F, (f.hi ? 'high_' : 'low_') + (1 + ((f.t >> 3) & 1)), x, y, f.d < 0);
     else if (f.k === 'pass' || f.k === 'home') blown(ctx, e, F, f, x, y);
     else if (f.k === 'splash') still(ctx, e, F, 'splash_' + (f.t < 6 ? 0 : f.t < 17 ? 1 : 2), x, y);
+    else if (f.k === 'planks') { if (f.t < 14 || (f.t >> 1) & 1) still(ctx, e, F, 'planks_3', x, y); }
     else if (f.k === 'puff') still(ctx, e, F, 'puff_' + (f.t > 3 ? 1 : 0), x, y, f.d < 0);
     else if (f.k === 'ting') still(ctx, e, F, f.dull || f.t < 3 ? 'ting_0' : 'ting_1', x, y);
     else if (f.k === 'ring') still(ctx, e, F, 'ring_' + Math.min(2, Math.floor(f.t / 5)), x, y);
