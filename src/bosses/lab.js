@@ -21,10 +21,11 @@
 //                 the horn, or out past the end of the mark; or run right under and put a blade in the swollen bellows from behind: they burst, with a noise nobody
 //                 in the choir will own to, and it is as senseless as in the discord
 //   THE SPIT      the coals blaze, the liquor boils, the horn is thrown back; then the whole vessel snaps forward and lobs the liquor where he will be. It burns where
-//                 it lands (a puddle that burns him is spent). With him underfoot it first shuffles back off him
+//                 it lands (a puddle that burns him is spent); where each will come down is marked on the boards. With him underfoot it first shuffles back off him
 //   THE STAMP     near it, it leans off one leg, lifts it high and follows him with it; the paw stops, and comes down where it stopped, on the mark on the boards. His own
 //                 blade skating on the singing glass stings it: each skate brings the next stamp sooner
-//   THE FLARE     a man who lingers under the belly has the pan of coals tipped on him: a jet of fire straight down
+//   THE FLARE     a man who lingers under the belly has the pan of coals tipped on him: it sits down to it, the pan swings back, the three crane over the edge
+//                 to look, and its hind chain is hauled up: the coals go straight down
 // At half its life the soprano goes for a note that is not there, and the glass cracks. It leaks (the drips burn on the boards), it moves and sings faster,
 // the score is three notes, then four, and they learn
 //   THE CHORUS    arms up, the horn straight up; rings on the boards under him and to either side, and organ pipes of sound go up out of them. Stand a stride off it and one
@@ -36,7 +37,7 @@
 // the breath 19, a glob 15, a puddle 3, the flare 23, a pillar 24; no five of them end him. His blade on the glass: 8 singing, 20 braced, 40 in the discord.
 const TILE = 16, WHOLE = 'boss_lab', CRACKED = 'boss_lab_cracked', LOOSE = 'boss_lab_loose';
 // the rig, as tools/art/bosses/_choir_kit.mjs draws it: the vessel's middle hangs HIGH over the boards
-const THIGH = 58, SHIN = 66, NA = 64, STEP = (Math.PI * 2) / NA, RB = 46, RV = 41, ANKLE = 10, STRIDE = 34, HIGH = 116;
+const THIGH = 58, SHIN = 66, NA = 64, STEP = (Math.PI * 2) / NA, RB = 46, RV = 41, ANKLE = 10, STRIDE = 34, HIGH = 116, FELL = 65;   // (FELL: how far it has sunk when the empty collar is on the boards)
 const LEGS = [{ k: 'mid', side: 0, far: true }, { k: 'a', side: -1 }, { k: 'b', side: 1 }];   // the far leg first: it is drawn behind the glass
 const idx = (dx, dy, n) => ((Math.round(Math.atan2(dx, dy) / ((Math.PI * 2) / n)) % n) + n) % n;   // 0 down, n/4 forward
 const T2 = (e, n) => Math.round(n * (e.p2 ? 0.72 : 1));
@@ -44,7 +45,7 @@ const T2 = (e, n) => Math.round(n * (e.p2 ? 0.72 : 1));
 const hitBox = (F, e, b, dmg) => { const l = e.liveCycle; e.liveCycle = true; const h = F.strike(e, e.face > 0 ? [b[0] - e.x, b[1] - e.y, b[2], b[3]] : [e.x - b[0] - b[2], b[1] - e.y, b[2], b[3]], dmg); e.liveCycle = l; return h; };
 const LIQ = ['#2a6a34', '#4c923c', '#8cbc4c', '#d0e888'], GLASS = ['#3a7a86', '#76b2b0', '#c8ecdc'], BRASS = ['#6b4421', '#b58d3e', '#dcbf6c'], EMBER = ['#c83a0c', '#f47a18', '#ffc23c'], RING = ['#8fb4ee', '#cfeeff', '#ffffff'], BOARDS = ['#45271a', '#653c22', '#8f662a'], HOT = ['#ffd84a', '#ff7a6a', '#fff7d6'];
 // how low it rides by what it is doing (the score is drawn for 0, the breath for 26)
-const SINK = { spit: 8, spat: 0, lift: 5, set: 26, chorus: -4, discord: 40, inhale: 26, taut: 26, blast: 26, curtain: 4, shriek: -4 };
+const SINK = { spit: 20, spat: 0, lift: 5, stamp: 15, set: 26, chorus: -4, discord: 40, inhale: 26, taut: 26, blast: 26, curtain: 4, shriek: -4 };
 const QUIET = { shriek: 1, discord: 1, rouse: 1, death: 1, tune: 1, curtain: 1 };   // states in which the legs will not be rung, nor the coals flare
 // its blows, as shares of its attack; and what reaches the glass of a blade's blow (singing; braced on a set paw; in the discord)
 const DMG = { stamp: 1.0, shock: 0.8, note: 0.95, blast: 0.95, glob: 0.85, puddle: 0.55, flare: 1.05, pillar: 1.07 };
@@ -63,7 +64,7 @@ const guarded = (e) => { const q = e.counterArt; return !!(q && !q.fired && !q.c
 const ptOf = (e, F, name) => { const an = F.an(e); return (an && an[name] && an[name][F.frame(e)]) || null; };
 const pt = (e, F, name, d = [0, 0]) => { const q = ptOf(e, F, name) || d; return [e.x + e.face * q[0], e.by + q[1]]; };
 const K = (e, F, name) => { const an = F.an(e), k = an && an.key ? an.key[name] : undefined; return k === undefined ? 99 : k; };
-const until = (an, i) => { let t = 0; for (let k = 0; k < i; k++) t += Array.isArray(an.dur) ? an.dur[k] : an.dur; return t; };
+const until = (an, i) => { let t = 0; if (an) for (let k = 0; k < Math.min(i, an.frames.length); k++) t += Array.isArray(an.dur) ? an.dur[k] : an.dur; return t; };
 const show = (e, F, clip, fresh = true) => { if (!fresh && e.anim === clip) return; e.atlas = e.p2 ? CRACKED : WHOLE; F.anim(e, clip, true); };
 // what is not the vessel: never flashed with it
 const still = (ctx, e, F, name, x, y, flip = false) => { const a = e.atlas; e.atlas = LOOSE; F.drawFrame(ctx, e, name, Math.round(x), Math.round(y), flip, null); e.atlas = a; };
@@ -87,14 +88,14 @@ export default {
     const G = F.G, floor = G.rh - 2 * TILE;
     e.hipH = Math.min(92, floor - 24 - 2 * TILE - 108); e.bx = e.x; e.ox = 0; e.oxT = 0; e.base = e.by = floor - e.hipH - 24; e.sink = 0; e.jolt = 0; e.face = -1; e.vx = 0; e.atlas = WHOLE; e.anim = 'idle';
     e.legs = LEGS.map((d) => ({ ...d, fx: e.bx + restOf(e, d), fy: floor - ANKLE, up: 0, step: 0, from: 0, to: 0, hum: 0 }));
-    e.fx = []; e.pud = []; e.bag = []; e.last = ''; e.cd = 24; e.scd = 0; e.box = [0, 0, 0, 0]; e.leak = 60; e.still = 0; e.under = 0; e.flr = 0; e.flrCd = 0; e.landT = 0; e.song = 0; e.score = null; e.rem = null; e.bk = 0; e.ph = 1; e.h = -33;   // (h: what it says is hung at its feet, not across the glass: src/lore.js bossSays)
+    e.fx = []; e.pud = []; e.bag = []; e.last = ''; e.cd = 24; e.scd = 0; e.box = [0, 0, 0, 0]; e.leak = 60; e.still = 0; e.under = 0; e.flr = 0; e.flrCd = 0; e.landT = 0; e.song = 0; e.score = null; e.rem = null; e.bk = 0; e.aim = []; e.pw = e.pv = e.hv = 0; e.hx = e.x; e.ph = 1; e.h = -33;   // (h: what it says is hung at its feet, not across the glass: src/lore.js bossSays)
    
     F.need(CRACKED); F.need(LOOSE); go(e, F, 'tune'); place(e); for (const L of e.legs) solve(e, L);
     // what is left of it in the room once it is gone, and the three of them
     F.shoot(e, { x: G.rw / 2, y: floor - 60, r: -999, life: 1e9, ghost: true, room: true, dmg: 0, think: (s) => { s.vx = s.vy = 0; if (e.rem) after(e, F, floor); }, draw: (ctx, s, sx, sy) => { if (e.dead && e.rem) left(ctx, e, F, s.x - sx, s.y - sy); } });
     if (G.save && G.save.bosses && G.save.bosses[e.area]) {
-      e.beaten = true; e.p2 = true; e.harmless = true; e.state = 'death'; e.bx = e.x = F.clamp(e.x, 24 * TILE, G.rw - 24 * TILE); e.sink = 49; place(e); e.box = [e.x, -999, 1, 1]; ruin(e, F, floor, true);
-      for (const L of e.legs) { L.fx = e.bx + restOf(e, L) * 1.22; solve(e, L); }
+      e.beaten = true; e.p2 = true; e.harmless = true; e.state = 'death'; e.bx = e.x = F.clamp(e.x, 24 * TILE, G.rw - 24 * TILE); e.sink = FELL; place(e); e.box = [e.x, -999, 1, 1]; ruin(e, F, floor, true);
+      for (const L of e.legs) { L.fx = e.bx + splay(L, 1); solve(e, L); }
     }
   },
 
@@ -116,6 +117,7 @@ export default {
         if (e.shy > 0) { want *= 1.5; e.shy--; if (e.shyNote && ad >= SONG) { e.shy = 0; e.cd = Math.min(e.cd, 1); } }   // (backing off to sing, it sings as soon as it has its distance)
         if (e.scd > 0) e.scd--;
         if (e.counterArt && !e.counterArt.cancelled && e.counterArt.age < 6) { go(e, F, 'curtain'); F.sfx('door'); break; }
+        if (e.flr > 0) { want = 0; e.cd = Math.max(e.cd, 8); break; }   // tipping the coals: it stands to it, and nothing else is begun
         e.bk = dx * e.face < -24 ? e.bk + 1 : 0;
         if (e.cd <= 1 && (guarded(e) || aloft(e, F) || e.score) && (e.air = (e.air || 0) + 1) < AIR) e.cd = 1;   // one thing to read at a time
         else if (--e.cd <= 0) {
@@ -123,7 +125,7 @@ export default {
             e.air = 0; e.leg = e.legs[dx > 0 ? 2 : 1]; if (e.leg.step) { e.leg.fx = e.leg.to; e.leg.step = 0; } e.leg.up = 1; go(e, F, 'lift', e.leg.side === e.face ? 'liftF' : 'liftB'); e.scd = T2(e, 180); F.sfx('groan'); break; }
           if (dx * e.face < 0) { e.cd = 1; e.bk += 8; } else { e.air = 0; if (begin(e, F, ad)) break; }
         }
-        if (e.bk > 7) { e.bk = 0; go(e, F, 'turn'); F.sfx('step'); }
+        if (e.bk > 7) { e.bk = 0; e.tf = e.face; go(e, F, 'turn'); F.sfx('step'); }
         break; }
       // ---- the score: a breath, and the music comes out of the horn written; then it is sung off the page, the note nearest him first
       case 'score':
@@ -148,13 +150,10 @@ export default {
         if (e.n === 6) for (const k of [150, 190, 235]) F.spawnFx('dust', e.x + e.face * k, floor);
         if (fin) rest(e, F, 34); break;
       // ---- the spit
-      case 'spit': if (fin) { go(e, F, 'spat'); e.vx = -e.face * 1.6; e.jolt = -4; } break;
+      case 'spit': if (e.n === 1) { e.aim = []; e.let = false; e.jit = [0, 1, 2, 3, 4].map(() => F.rnd(-6, 6)); } if (e.n > 7) aims(e, F); if (fin) { go(e, F, 'spat'); e.vx = -e.face * 1.6; e.jolt = -4; } break;
       case 'spat':
-        if (on('spat')) { const [mx, my] = pt(e, F, 'mouth', [100, -79]), n = e.p2 ? 5 : 3;
-          let ahead = F.clamp((p.vx || 0) * F.clamp(Math.abs(p.x - mx) / 3.2, 40, 64) * 0.7, -70, 70);   // it spits where a man on the move will be:
-          const toG = Math.sign(e.x - p.x) || 1; if (p.atk && p.onGround) ahead = 0; else if (ahead * toG > 0) ahead = toG * Math.min(Math.abs(ahead), Math.max(0, Math.abs(e.x - p.x) - 46));   // (where he stands to swing, and one closing on the glass stops at it)
-          for (let i = 0; i < n; i++) { const mid = i === (n - 1) / 2, tx = p.x + ahead + (i - (n - 1) / 2) * 46 + (mid ? 0 : F.rnd(-6, 6)), T = F.clamp(Math.abs(tx - mx) / 3.2, 40, 64), g = 0.16, ty = floor - 4;   // (the middle one true)
-            lob(e, F, mx, my, (tx - mx) / T, (ty - my - 0.5 * g * T * T) / T, g); }
+        if (on('spat')) { const [mx, my] = pt(e, F, 'mouth', [100, -79]); if (!e.aim.length) aims(e, F); e.let = true;
+          for (const m of e.aim) { m.at = flight(F, mx, my, m.x, floor); m.t = m.at[2]; lob(e, F, mx, my, m.at[3], m.at[4], m.at[5]); }
           F.sfx('shot'); F.debris(mx, my, 4, LIQ); }
         if (fin) rest(e, F, 36); break;
       // ---- the stamp: the leg up and following him, then down
@@ -164,7 +163,7 @@ export default {
         const tx = F.clamp(p.x, Math.min(e.bx + L.side * 24, e.bx + L.side * 130), Math.max(e.bx + L.side * 24, e.bx + L.side * 130)), ty = e.by + 8;
         if (e.n <= track) { L.fx += (tx - L.fx) * 0.12; L.fy += (ty - L.fy) * 0.15; L.fx += Math.sin(e.n * 1.3) * 0.8; }
         if (e.n === track) { F.sfx('tick'); F.telegraph(e, 'heavy', hold + 4, { hold: false }); }
-        if (e.n > track + hold) { e.state = 'stamp'; L.vy = 2; F.sfx('swingHeavy'); }
+        if (e.n > track + hold) { e.state = 'stamp'; show(e, F, e.anim === 'liftF' ? 'dropF' : 'dropB'); e.lf = -1; L.vy = 2; L.y0 = L.fy; F.sfx('swingHeavy'); }
         break; }
       case 'stamp': {
         const L = e.leg; L.vy = Math.min(14, L.vy + 2.4); L.fy += L.vy; const gy = floor - ANKLE;
@@ -206,18 +205,19 @@ export default {
     e.vx += (want * sp - e.vx) * 0.08; if (e.state !== 'walk') e.vx *= 0.8;
     e.bx = F.clamp(e.bx + e.vx, lo, hi);
     const st = SINK[e.state] || 0, cap = Math.max(0, e.hipH - 46), sk = st > 0 ? Math.min(st, cap) : st;
-    e.sink += F.clamp(sk - e.sink, -1.3, e.state === 'discord' || e.state === 'set' ? 3.5 : 1.6); e.jolt *= 0.72;
+    e.sink += F.clamp((e.flr > 0 && e.flr < 58 && e.state === 'walk' ? 10 : sk) - e.sink, e.state === 'spat' ? -3 : -1.3, e.state === 'discord' || e.state === 'set' || e.state === 'stamp' ? 3.5 : 1.6); e.jolt *= 0.72;
     legs(e, F, floor);
     if (e.state === 'walk') {   // its picture as it walks: by which paw is off the boards and how far it has got; its hands to its ears while the brass rings
       const st = e.legs.find((L) => L.step > 0), goes = st || e.landT > 0 || Math.abs(e.vx) > 0.03 || Math.abs(e.ox - e.oxT) > 0.3;
-      if (e.legs.some((L) => L.hum > 0)) show(e, F, 'wince', false);
+      if (e.flr > 0) show(e, F, 'peek', false); else if (e.legs.some((L) => L.hum > 0)) show(e, F, 'wince', false);
       else if (goes) { show(e, F, 'walk', false); e.at = 6 * (st ? (st.far ? 1 : st.side === e.face ? 0 : 2) * 4 + Math.min(3, Math.floor((st.step / (e.p2 ? 11 : 14)) * 4)) : e.landT > 0 ? K(e, F, 'land') : K(e, F, 'rest')) + 1; }
       else show(e, F, 'idle', false);
       if (st && !st.far) e.oxT = -st.side * 3;
     }
     e.ox = Math.abs(e.oxT - e.ox) < 0.3 ? e.oxT : e.ox + (e.oxT - e.ox) * 0.18;
     place(e); for (const L of e.legs) solve(e, L);
-    if (!QUIET[e.state]) { rung(e, F); coals(e, F, floor); } else { e.flr = 0; e.under = 0; }
+    if (!QUIET[e.state]) { rung(e, F); coals(e, F, floor); } else { e.flr = 0; e.under = 0; } swing(e, F);
+    for (const m of e.aim) if (m.t > 0) m.t--; if (e.aim.length && e.state !== 'spit' && e.state !== 'spat' && e.aim.every((m) => !(m.t > 0))) e.aim = [];
     // the leak: drips from the crack that burn where they fall (it drips as it walks and sings; slumped or braced it hangs still)
     if (e.p2 && !QUIET[e.state] && e.state !== 'set' && --e.leak <= 0) { e.leak = F.irnd(34, 54); const c = pt(e, F, 'crack', [-6, -24]); e.fx.push({ k: 'drip', x: c[0] + F.rnd(-9, 9), y: e.by + 34, vy: 0 }); }
     effects(e, F, floor);
@@ -229,7 +229,7 @@ export default {
   hit(e, dmg, a, F) {
     if (e.state === 'shriek') { e.flash = 0; return false; }
     if (e.state === 'discord' || e.state === 'set') return true;   // the song drowned, or struck square on its set paw: the blade bites
-    if (e.state === 'walk' && !a.quiet && e.t > (e.hurtT || 0) && F.rnd() < 0.3) { e.hurtT = e.t + 150; go(e, F, 'hurt'); e.vx = -Math.sign(F.p.x - e.x || 1) * 1.4; e.jolt = 3; }   // it still flinches back a step now and then
+    if (e.state === 'walk' && !e.flr && !a.quiet && e.t > (e.hurtT || 0) && F.rnd() < 0.3) { e.hurtT = e.t + 150; go(e, F, 'hurt'); e.vx = -Math.sign(F.p.x - e.x || 1) * 1.4; e.jolt = 3; }   // it still flinches back a step now and then
     // singing, the blade only skates on the glass: a grey number, a chip of glass, no flash (and it never breaks it)
     e.flash = 0; e.hp = Math.max(1, e.hp - dmg); if (!a.quiet && !a.soft && !a.echo && !a.fam && !a.projectile) e.scd = Math.max(0, e.scd - SPUR);   // (and his own swung blade stings it: the next stamp comes sooner)
     if (!a.quiet) { const hx = F.clamp(F.p.x + F.p.face * 24, e.x - RB + 6, e.x + RB - 6), hy = F.clamp(F.p.y - 50, e.by - RV + 12, e.by + RV - 12); F.number(hx, hy - 6, dmg, '#8f98b5'); F.debris(hx, hy, 2, GLASS); }   // (where the blade met the glass, low enough to read on a phone)
@@ -240,13 +240,14 @@ export default {
     const cx = e.x - sx, cy = e.y - sy, G = F.G, floor = G.rh - 2 * TILE, S = e.score, put = (n, x, y, f) => still(ctx, e, F, n, x - cx, y - cy, f);
     if (e.rem) { left(ctx, e, F, cx, cy); return; }
     for (const f of e.pud) put('pud_' + f.i + ((f.t >> 3) & 1 ? 'b' : ''), f.x, f.y);
-    for (const f of e.fx) if (f.k === 'mark') { const n = e.n, fuse = T2(e, 56); if (n < fuse) put('mark_' + (((n * n) / 260) % 3 | 0), f.x, f.y); else { const t = n - fuse; put('pipe_' + (t < 4 ? 0 : t < 32 ? 1 + ((t >> 2) & 1) : 3), f.x, f.y); } }
+    for (const f of e.fx) if (f.k === 'mark') { const n = e.n, fuse = T2(e, 56); if (n < fuse) put('mark_' + (((n * n) / 260) % 3 | 0), f.x, f.y); else { const t = n - fuse; put('pipe_' + (t < 4 ? 0 : t < 32 ? 1 + ((t >> 2) & 1) : 3), f.x, f.y); if (t >= 4 && t < 32) put('toot_' + ((t >> 2) % 3), f.x, f.y - 202); } }
     for (const L of e.legs) solve(e, L);
     leg(ctx, e, F, e.legs[0], cx, cy);
-    if (e.flr > 26) put('flare_' + ((e.flr >> 2) % 3), e.x, floor);
+    const J = e.flr > 27 && e.flr < 58 && lip(e, F); if (J) { const y0 = Math.round(J[1] - cy), y1 = Math.round(floor - cy); ctx.save(); ctx.beginPath(); ctx.rect(Math.round(J[0] - cx) - 20, y0, 40, Math.min(y1 - y0, (e.flr - 27) * 12)); ctx.clip(); put('pour_' + ((e.flr >> 2) % 3), J[0], J[1]); ctx.restore(); if (e.flr > 30) put('douse_' + ((e.flr >> 2) % 3), J[0], floor); }
     const an = F.an(e), i = F.frame(e), x = Math.round(e.x - cx), y = Math.round(e.by - cy);
     if (an) for (const n of [an.frames[i], ...((an.more && an.more[i]) || [])]) if (n) F.drawFrame(ctx, e, n, x, y);
-    if (e.flr > 0 && e.flr <= 26) { const q = pt(e, F, 'pan', [0, 50]); for (let i = 0; i < 4; i++) { const t = (e.flr * 3 + i * 17) % 44; ctx.fillStyle = EMBER[(i + e.flr) % 3]; ctx.fillRect(Math.round(q[0] - cx) - 9 + ((i * 7 + e.flr) % 17), Math.round(q[1] - cy) + 6 + t, 2, 3); } }
+    coalpan(ctx, e, F, cx, cy);
+    if (e.flr > 0 && e.flr <= 26) { const q = pt(e, F, 'hook', [0, 44]); for (let i = 0; i < 4; i++) { const t = (e.flr * 3 + i * 17) % 44; ctx.fillStyle = EMBER[(i + e.flr) % 3]; ctx.fillRect(Math.round(q[0] - cx) - 9 + ((i * 7 + e.flr) % 17), Math.round(q[1] - cy) + 22 + t, 2, 3); } }
     leg(ctx, e, F, e.legs[1], cx, cy); leg(ctx, e, F, e.legs[2], cx, cy);
     if (S) {   // the page, and what hangs on it: the next to be sung lit
       const k = S.end ? 3 - (S.end >> 2) : Math.min(3, S.t >> 2); if (k >= 0) put(`stave${S.n}_${k}`, S.x + S.d * PAGE.x, floor - PAGE.y, S.d < 0);
@@ -262,6 +263,7 @@ export default {
     const mark = (x, w, hot) => { const c = HOT[hot && (e.t >> 1) & 1 ? 1 : 0]; r(X(x) - w, Y - 1, w * 2, 2, c); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) r(X(x) + s * w - (s > 0 ? 2 : 0) - s * i * 2, Y - 7 + i * 2, 2, 6 - i * 2, i ? c : HOT[2]); };
     if (e.state === 'lift' && e.n > 6) mark(e.leg.fx, Math.min(28, 8 + e.n), e.n > 24);
     if (e.flr > 0 && e.flr < 58) mark(e.x, 16, e.flr > 8);
+    for (const m of e.aim) if (m.at && (e.state === 'spit' ? e.n > 13 : m.t > 0 || (e.state === 'spat' && !e.let))) { const x = X(m.at[0]), y = Math.round(sy + m.at[1] - e.y), w = 11, c = HOT[e.state !== 'spit' && (e.t >> 1) & 1 ? 1 : 0]; r(x - w, y - 1, w * 2, 2, c); for (const s of [-1, 1]) r(x + s * w - (s > 0 ? 2 : 0), y - 5, 2, 4, HOT[2]); }
     if (e.state === 'inhale' || e.state === 'taut') {   // a crescendo, written on the boards from under the horn to where the breath gives out
       const u = e.state === 'taut' ? 1 : Math.min(1, e.n / 30), hot = e.state === 'taut' && (e.t >> 1) & 1, a = REACH[0], n = Math.round((REACH[1] - a) * u / 4), c = HOT[hot ? 1 : 0];
       for (let i = 0; i < n; i++) { const q = X(e.x + e.face * (a + i * 4)) - (e.face < 0 ? 4 : 0), h = Math.round((i * 4) / 8); r(q, Y - 3, 4, 2, c); r(q, Y - 5 - h, 4, 2, c); if (i % 6 === 5) r(q + 1, Y - 3 - h, 1, h, HOT[0]); }
@@ -284,7 +286,7 @@ export default {
       if (e.dt % (e.dt < 24 ? 5 : 13) === 0) { const c = pt(e, F, 'crack', [-6, -24]); F.debris(c[0] + F.rnd(-24, 24), c[1] + F.rnd(-6, 40), 4, GLASS); F.debris(e.x + F.rnd(-30, 30), e.by + 20, 2, LIQ); F.shake(e.dt < 24 ? 4 : 2); F.sfx('tick'); }
       e.sink = Math.min(18, e.sink + 0.5); e.jolt *= 0.7; e.ox *= 0.9;
       if (e.dt >= 100) ruin(e, F, floor);
-    } else e.sink = Math.min(HIGH - 67, e.sink + 2.4);   // the legs fold under what is left
+    } else if (e.rem.t > 5 && e.sink < FELL) { e.rem.v += 0.34; e.sink += e.rem.v; if (e.sink >= FELL) { e.sink = FELL; e.jolt = -5; F.shake(9); F.sfx('thud'); F.sfx('clank'); for (const s of [-46, 0, 46]) F.spawnFx('dust', e.x + s, floor); F.debris(e.x, floor - 6, 8, BRASS); } } else e.jolt *= 0.8;   // the legs go out from under what is left, and it comes down on the boards
     legs(e, F, floor); place(e); e.box = [e.x, -999, 1, 1]; for (const L of e.legs) solve(e, L); effects(e, F, floor);
     if (e.rem && e.dt > 236) F.gone(e);
   },
@@ -359,7 +361,11 @@ function legs(e, F, floor) {
   for (const L of e.legs) {
     if (e.leg === L && (e.state === 'lift' || e.state === 'stamp')) { stepping = true; continue; }
     const home = e.bx + restOf(e, L);
-    if (e.state === 'death') { const rx = e.bx + restOf(e, L) * (e.rem ? 1.22 : 1); L.fx += F.clamp((rx - L.fx) * 0.1, -2, 2); L.fy = Math.min(gy, L.fy + 6); L.up = 0; L.step = 0; continue; }
+    if (e.state === 'death') { const u = e.rem ? F.clamp((e.sink - 18) / (FELL - 18), 0, 1) : 0, rx = e.bx + (e.rem ? splay(L, u) : restOf(e, L)); if (e.rem && Math.abs(rx - L.fx) > 3 && e.t % 4 === 0) F.debris(L.fx, floor - 2, 2, BOARDS); L.fx += F.clamp((rx - L.fx) * (e.rem ? 0.6 : 0.1), e.rem ? -7 : -2, e.rem ? 7 : 2); L.fy = Math.min(gy, L.fy + 6); L.up = 0; L.step = 0; continue; }
+    if (e.state === 'turn') {   // coming about: each paw picked up and set down again the other way, one after another, the leading one first
+      const j = L.far ? 1 : L.side === (e.tf ?? -e.face) ? 0 : 2, u = (e.n - 1 - j * 6.5) / 8; L.tn = u < 0.3 ? 0 : u < 0.72 ? 1 : 2;
+      if (!L.step) { L.fy = u > 0 && u < 1 ? gy - Math.sin(u * Math.PI) * 9 : gy; L.up = 0; if (L.on && u >= 1) { e.jolt += 1.4; F.sfx('step'); if (!L.far && F.seen(e, 60)) F.spawnFx('dust', L.fx, floor); } L.on = u > 0 && u < 1; continue; }
+    }
     if (L.fy < gy && !L.step) { L.fy = Math.min(gy, L.fy + 6); L.up = L.fy < gy ? 1 : 0; }   // a leg left in the air (the discord took it mid-stamp) is set down
     if (L.step > 0) {
       stepping = true; L.step++; const n = e.p2 ? 11 : 14, t = Math.min(1, L.step / n), s = t * t * (3 - 2 * t); L.fx = L.from + (L.to - L.from) * s; L.fy = gy - Math.sin(t * Math.PI) * 22; L.up = t > 0.12 && t < 0.9 ? 1 : 0;
@@ -383,11 +389,12 @@ function solve(e, L) {
 }
 function leg(ctx, e, F, L, cx, cy) {
   const fl = e.face < 0, m = (i) => (fl ? (NA - i) % NA : i), far = L.far ? 'F' : '', j = L.hum > 0 ? ((e.t >> 1) & 1 ? 1 : -1) : 0, fx = L.fx + j - cx, fy = L.fy - cy, kx = L.kx + j - cx, ky = L.ky - cy;
+  if (e.leg === L && (e.state === 'stamp' || (e.state === 'set' && e.n < 6))) { const g = L.fy - (L.y0 ?? L.fy); if (g > 26) still(ctx, e, F, 'sweep_' + (e.state === 'set' ? 3 : g > 78 ? 2 : g > 52 ? 1 : 0), fx, fy, L.side < 0); }   // (the way the paw has just come)
   still(ctx, e, F, `shin${far}_${m(L.i2)}`, fx, fy, fl);
   still(ctx, e, F, `thigh${far}_${m(L.i1)}`, kx, ky, fl);
   still(ctx, e, F, 'knee' + far, kx, ky, fl);
   if (!L.far && !e.rem) still(ctx, e, F, 'hip', L.hx - cx, L.hy - cy, fl);
-  still(ctx, e, F, (L.up ? 'footUp' : e.state === 'turn' && e.n > 4 && e.n < 19 ? 'footT' : 'foot') + far, fx, fy, fl);
+  const T = e.state === 'turn', o = e.tf ?? -e.face; still(ctx, e, F, (T && L.tn === 1 ? 'footT' : L.up ? 'footUp' : 'foot') + far, fx, fy, T ? (L.tn === 0 ? o < 0 : L.tn === 2 ? o > 0 : fl) : fl);
   if (L.hum > 0) still(ctx, e, F, 'hum_' + (L.hum > 150 ? 2 : L.hum > 60 ? 1 : 0), (L.fx + L.kx) / 2 - cx, (L.fy + L.ky) / 2 - cy + ((e.t >> 2) & 1 ? 6 : -6));
 }
 // THE DISCORD. A blow on a leg rings it; all three ringing at once drowns the song
@@ -410,14 +417,34 @@ function discord(e, F, own, clip = 'discord') {
   F.shake(10); F.freeze(8); if (e.loud) { e.fx.push({ k: 'ring', x: e.x, y: e.by, t: 0 }); F.sfx('toll'); F.sfx('groan'); F.debris(e.x, e.by, 10, RING); }
   if (own) { const d = Math.min(e.hp - 1, Math.round(e.hpMax * 0.05)); if (d > 0) { e.hp -= d; F.number(e.x, e.by - RV - 8, d, '#ffd84a', true); } e.flash = 6; F.debris(e.x, e.by, 10, GLASS); }
 }
-// THE FLARE: the pan of coals under the belly is tipped on whoever lingers there
+// THE FLARE: the pan of coals under the belly is tipped on whoever lingers there (only as it walks: never on top of something else it is doing)
 function coals(e, F, floor) {
   const p = F.p, under = Math.abs(p.x - e.x) < 24 && p.y > e.by + 46 && e.state !== 'set' && e.state !== 'stamp';
   if (e.flrCd > 0) e.flrCd--;
-  if (e.flr > 0) { e.flr++; if (e.flr === 27) { F.sfx('hiss'); F.shake(3); } if (e.flr > 30 && e.flr < 58) hitBox(F, e, [e.x - 16, e.by + 58, 32, floor - e.by - 58], Math.round(F.st(e).atk * DMG.flare)); if (e.flr > 60) { e.flr = 0; e.flrCd = 150; e.under = 0; } return; }
+  if (e.flr > 0) { e.flr++; if (e.flr === 27) { F.sfx('hiss'); F.shake(3); } if (e.flr > 30 && e.flr < 58) { hitBox(F, e, [e.x - 16, e.by + 58, 32, floor - e.by - 58], Math.round(F.st(e).atk * DMG.flare)); if (e.flr % 5 === 0) F.debris(e.x + F.rnd(-12, 12), floor - 3, 1, EMBER); } if (e.flr > 61) { e.flr = 0; e.flrCd = 150; e.under = 0; e.pw = -e.face * 28; e.pv = 0; if (e.state === 'walk') show(e, F, 'idle', false); } return; }
   e.under = under ? e.under + 1 : Math.max(0, e.under - 2);
-  if (e.under > 44 && e.flrCd <= 0 && e.sink < 12) { e.flr = 1; F.sfx('tick'); F.sfx('candle'); }
+  if (e.under > 44 && e.flrCd <= 0 && e.sink < 12 && e.state === 'walk') { e.flr = 1; F.sfx('tick'); F.sfx('candle'); }
 }
+// the pan swings from its hook as a weight on a chain does, by how the hook is thrown about (pw: how far out, deg, toward +x)
+function swing(e, F) {
+  const h = pt(e, F, 'hook', [0, 44])[0], v = F.clamp(h - e.hx, -5, 5), a = (v - e.hv) * 0.3; e.hx = h; e.hv += a;
+  if (e.flr > 0) { const to = -e.face * 28; e.pw += (to - e.pw) * 0.3; if (e.flr > 9 && e.flr < 20) e.pw = to + ((e.t >> 1) & 1 ? 2.6 : -2.6); e.pv = 0; return; }
+  e.pv += -0.03 * e.pw - 0.045 * e.pv - a * 5.5; e.pw = F.clamp(e.pw + e.pv, -30, 30);
+}
+const LIP = [4, 17], lip = (e, F) => { const h = pt(e, F, 'hook', [0, 44]); return [h[0] + e.face * LIP[0], h[1] + LIP[1]]; };
+function coalpan(ctx, e, F, cx, cy) {
+  const h = pt(e, F, 'hook', [0, 44]), f = e.flr, b = (e.t >> 3) & 1 ? 'b' : '', hot = f > 0 || e.state === 'spit' || e.state === 'spat' ? 2 : e.state === 'discord' ? 0 : 1;
+  const n = f > 20 ? 'tip_' + (f < 23 || f > 60 ? 0 : f < 26 || f > 58 ? 1 : 2) + b : `pan${hot}_${Math.round((F.clamp(-e.face * e.pw, -30, 30) + 30) / 5)}${hot ? b : ''}`; still(ctx, e, F, n, h[0] - cx, h[1] - cy, e.face < 0);
+}
+// the spit: where each of them is meant for, a man on the move led (he sees it on the boards; it is settled when the horn goes)
+function aims(e, F) {
+  const p = F.p, n = e.p2 ? 5 : 3, mx = e.x + e.face * 100, toG = Math.sign(e.x - p.x) || 1; let ahead = F.clamp((p.vx || 0) * F.clamp(Math.abs(p.x - mx) / 3.2, 40, 64) * 0.7, -70, 70);
+  if (p.atk && p.onGround) ahead = 0; else if (ahead * toG > 0) ahead = toG * Math.min(Math.abs(ahead), Math.max(0, Math.abs(e.x - p.x) - 46));   // (where he stands to swing, and one closing on the glass stops at it)
+  for (let i = 0; i < n; i++) { const to = p.x + ahead + (i - (n - 1) / 2) * 46 + (i === (n - 1) / 2 ? 0 : e.jit[i]), m = e.aim[i] || (e.aim[i] = { x: to, t: 0 }); m.x += (to - m.x) * 0.4; m.at = flight(F, mx, e.base - 70, m.x, e.base + HIGH); }   // (the middle one true)
+}
+// how it is thrown to come down there, and what it comes down on
+const flight = (F, mx, my, x, floor) => { const T = F.clamp(Math.abs(x - mx) / 3.2, 40, 64), g = 0.16, vx = (x - mx) / T, vy = (floor - 4 - my - 0.5 * g * T * T) / T; return [...down(F, mx, my, vx, vy, g), vx, vy, g]; };
+const down = (F, x, y, vx, vy, g) => { for (let t = 1; t < 200; t++) { vy += g; x += vx; y += vy; if (vy > 0) { const f = F.floorAt(x, y, y + vy + 1); if (f !== null) return [x, f, t]; } } return [x, y, 60]; };
 // a glob lobbed out of the horn: drawn at the heading it flies; it lands on any boards and leaves a burning puddle
 function lob(e, F, x, y, vx, vy, g) {
   F.shoot(e, { x, y, vx, vy, g, r: 5, dmg: Math.round(F.st(e).atk * DMG.glob), life: 200, own: true,
@@ -464,25 +491,34 @@ function bits(ctx, e, F, cx, cy) {
 
 // ---------------------------------------------------------------- after it: the glass gone, the organ on the boards, and the three of them out of it at last
 // was: he has come back to the room, and it is all as it was left
+const splay = (L, u) => (L.side ? L.side * (72 + 76 * u) : 20 + 66 * u);   // how far out its paws have slid as the collar comes down (u: 1 on the boards)
 function ruin(e, F, floor, was = false) {
-  const G = F.G, d = e.face, spot = (x) => F.clamp(x, 6 * TILE, G.rw - 6 * TILE), one = (k, x, vx, to) => ({ k, x, y: was ? floor : e.by + 6, vx, vy: -3.2, st: was ? 'stay' : 'fall', t: 0, f: d, to: spot(e.x + to), h: 0 });
-  e.rem = { t: 0, x: e.x, organ: { x: e.x + d * (was ? 104 : 4), y: was ? floor : e.by, vx: d * 1.9, vy: -3.6, s: was ? 3 : 0 }, L: [one('B', e.x - d * 20, -d * 1.5, -d * 122), one('T', e.x + d * 4, d * 0.5, d * 30), one('S', e.x + d * 22, d * 1.6, -d * 78)] };
+  const G = F.G, d = e.face, spot = (x) => F.clamp(x, 6 * TILE, G.rw - 6 * TILE), one = (k, x, y, vx, to) => ({ k, x: e.x + d * x, y: was ? floor : e.by + y, vx: d * vx, vy: 0, st: was ? 'stay' : 'hang', t: 0, f: d, to: spot(e.x + d * to), h: 0 });
+  e.rem = { t: 0, v: 0, x: e.x, organ: { x: e.x + d * (was ? 132 : 0), y: was ? floor : e.by - 42, vx: d * 2.5, vy: -3.6, s: was ? 6 : 0, t: 0 }, pan: { x: e.x + d * (was ? -66 : 0), y: was ? floor : e.by + 66, vx: -d * 1.5, vy: -0.6, on: was }, L: [one('B', -20, 41, -1.5, -122), one('T', 3, 31, 0.6, 34), one('S', 23, 37, 1.7, 80)] };
   if (was) { for (const q of e.rem.L) q.x = q.to; return; }
   e.jolt = 0; e.ox = 0; F.shake(16); F.freeze(6); F.sfx('smash'); F.sfx('squelch'); F.sfx('door');
-  for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, v = F.rnd(1.4, 4.2); e.fx.push({ k: 'shard', s: i % 3 ? 1 : 0, a: F.irnd(0, 7), sp: F.rnd() < 0.5 ? 1 : 7, x: e.x + Math.cos(a) * 34, y: e.by + Math.sin(a) * 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, t: 0 }); }
+  for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, v = F.rnd(3.4, 7.4); e.fx.push({ k: 'shard', s: i % 3 ? 1 : 0, a: F.irnd(0, 7), sp: F.rnd() < 0.5 ? 1 : 7, x: e.x + Math.cos(a) * 40, y: e.by + Math.sin(a) * 36, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.4, t: 0 }); }
   e.fx.push({ k: 'splash', x: e.x, y: floor, t: 0 }); for (const [x, i] of [[0, 2], [-36, 1], [40, 2], [-74, 0], [82, 1]]) e.pud.push({ x: e.x + x, y: floor, i, t: 0, life: 400, harmless: true }); F.debris(e.x, e.by, 16, LIQ);
 }
-const POSE = { fall: () => 'fall_0', sit: () => 'sit_0', up: (q) => 'up_' + (q.t % 170 > 163 || (q.t > 8 && q.t < 14) ? 1 : 0), gape: () => 'gape_0', joy: (q) => 'joy_' + ((q.t >> 3) & 1), bow: (q) => 'bow_' + (q.t < 8 || q.t > 38 ? 0 : 1), go: (q) => 'go_' + ((q.t >> 3) & 3), sing: (q) => 'sing_' + (q.m ? 1 : 0) };
-const NEXT = { sit: [62, 'up'], up: [24, 'gape'], gape: [52, 'joy'], joy: [56, 'bow'], bow: [46, 'go'] };
+const POSE = { hang: (q) => 'hang_' + (q.t < 7 ? 0 : 1), fall: (q) => 'fall_' + (q.vy < 2.6 ? 0 : 1), flop: () => 'flop_0', sit: (q) => 'sit_' + ((q.t >> 4) & 1), up: (q) => 'up_' + (q.t % 170 > 163 || (q.t > 8 && q.t < 14) ? 1 : 0), gape: () => 'gape_0', joy: (q) => 'joy_' + ((q.t >> 3) & 1), bow: (q) => 'bow_' + (q.t < 8 || q.t > 38 ? 0 : 1), go: (q) => 'go_' + ((q.t >> 3) & 3), sing: (q) => 'sing_' + (q.m ? 1 : 0) };
+const NEXT = { sit: [40, 'up'], up: [24, 'gape'], gape: [52, 'joy'], joy: [56, 'bow'], bow: [46, 'go'] };
 function after(e, F, floor) {
   const R = e.rem, O = R.organ, p = F.p; R.t++; if (R.t === 118 && !e.beaten) F.lordFalls({ area: e.area, x: e.x, y: floor + 40 });   // (once they have picked themselves up)
-  if (O.s < 3) { O.vy += 0.26; O.x += O.vx; O.y += O.vy; O.s = O.vy < -1.4 ? 0 : O.vy < 1.6 ? 1 : 2; if (O.y >= floor + 30) { O.y = floor; O.s = 3; O.t = 0; F.sfx('clang'); F.sfx('raspberry'); F.shake(7); F.spawnFx('dust', O.x - 40, floor); F.spawnFx('dust', O.x + 40, floor); F.debris(O.x, floor - 4, 6, BRASS); } }
+  // the organ: over it goes and on to its corner; it jumps once, rocks back, and lies there with the wind going out of it
+  O.t++; const land = (n, k) => { O.y = floor; O.s = n; O.t = 0; F.shake(k); F.sfx('clang'); F.spawnFx('dust', O.x - 40, floor); F.spawnFx('dust', O.x + 44, floor); F.debris(O.x + e.face * 30, floor - 4, k, BRASS); };
+  if (O.s < 3) { O.vy += 0.26; O.x += O.vx; O.y += O.vy; O.s = O.vy < -1 ? 0 : O.vy < 2.4 ? 1 : 2; if (O.y >= floor) land(3, 9); }
+  else if (O.s === 3) { if (O.t > 4) { O.s = 4; O.vy = -2.3; } }
+  else if (O.s === 4) { O.vy += 0.26; O.x += O.vx * 0.45; O.y += O.vy; if (O.y >= floor) land(5, 5); }
+  else if (O.s === 5 && O.t > 7) { O.s = 6; O.t = 0; F.sfx('raspberry'); F.spawnFx('dust', O.x - e.face * 60, floor); }
+  const U = R.pan; if (!U.on) { U.vy += 0.26; U.x += U.vx; U.y += U.vy; if (U.y >= floor) { U.y = floor; if (U.vy > 2) { U.vy *= -0.36; U.vx *= 0.7; F.sfx('clank'); F.debris(U.x, floor - 4, 6, EMBER); } else U.on = true; } }
   // they sing when he has been there a while: nobody asked them to
   const song = R.t % 1500, near = Math.abs(p.x - R.x) < 260 && R.L.every((q) => q.st === 'stay' || q.st === 'sing');
   if (near && song === 700) for (const q of R.L) { q.st = 'sing'; q.t = 0; q.f = Math.sign(p.x - q.x) || 1; }
   R.L.forEach((q, i) => {
     q.t++; const see = () => { if (Math.abs(p.x - q.x) > 12) q.f = Math.sign(p.x - q.x); };
-    if (q.st === 'fall') { q.vy += 0.24; q.x += q.vx; q.y += q.vy; if (q.y >= floor) { q.y = floor; q.st = 'sit'; q.t = -i * 12; F.sfx('squelch'); F.debris(q.x, floor - 3, 4, LIQ); } return; }
+    if (q.st === 'hang') { if (q.t > 13 + i * 2) { q.st = 'fall'; q.t = 0; if (!i) F.sfx('gasp'); } return; }   // the glass has gone and they have not noticed; they look down
+    if (q.st === 'fall') { q.vy += 0.26; q.x += q.vx; q.y += q.vy; if (q.y >= floor) { q.y = floor; q.st = 'flop'; q.t = 0; F.sfx('squelch'); F.shake(2); F.debris(q.x, floor - 3, 5, LIQ); F.spawnFx('dust', q.x, floor); } return; }
+    if (q.st === 'flop') { q.h = q.t < 12 ? Math.max(0, Math.sin((q.t / 12) * Math.PI)) * 5 : 0; if (q.t > 24 + i * 8) { q.st = 'sit'; q.t = -i * 6; q.h = 0; } return; }
     if (q.st === 'gape') { const o = R.L[(i + (q.t < 26 ? 1 : 2)) % 3]; q.f = Math.sign(o.x - q.x) || 1; }
     if (q.st === 'joy') { q.h = Math.abs(Math.sin((q.t * Math.PI) / 16)) * 5; if (q.t === 1 && !i) F.sfx('choir'); } else q.h = 0;
     if (q.st === 'bow' && q.t === 1) see();
@@ -497,7 +533,7 @@ function left(ctx, e, F, cx, cy) {
   const R = e.rem, O = R.organ, G = F.G, floor = G.rh - 2 * TILE, put = (n, x, y, f) => still(ctx, e, F, n, x - cx, y - cy, f);
   for (const f of e.pud) if (!e.dead) put('pud_' + f.i + ((f.t >> 3) & 1 ? 'b' : ''), f.x, f.y);
   leg(ctx, e, F, e.legs[0], cx, cy); put('wreck', e.x, e.by, e.face < 0); leg(ctx, e, F, e.legs[1], cx, cy); leg(ctx, e, F, e.legs[2], cx, cy);
-  put('organ_' + O.s, O.x, O.s === 3 ? floor + 34 : O.y, e.face < 0);
+  put('panlie', R.pan.x, R.pan.y, e.face < 0); put('organ_' + O.s, O.x, O.y, e.face < 0);
   for (const q of R.L) put(`${q.k}_${(POSE[q.st === 'stay' ? 'up' : q.st === 'bow2' ? 'bow' : q.st] || POSE.up)(q)}`, q.x, q.y - q.h, q.f < 0);
   if (!e.dead) bits(ctx, e, F, cx, cy);
 }
