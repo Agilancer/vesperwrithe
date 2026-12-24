@@ -2,7 +2,7 @@
 // days to, who had no horns then and no crown, only the nose; across the bed from him Lisandra, whom he was to marry; and nine candles on the sill, one a
 // night. The ninth was never lit: it was morning. Nothing in it is a joke, and nothing of it is Tessariel's.
 //   nine / nine_d       the room by candle light; and as the sun comes up, when the panes keep the colours of the only other coloured slide, the morning
-//   nine_bed / _bed_d   the cot and the child, laid over whoever sits behind it
+//   nine_bed / _bed_d   the cot and the child, laid over whoever sits behind it; by night her head is kid_0 .. kid_8, one for each candle there is
 //   nh_*, nl_*          him and her: w watching, b bowed; _d by the dawn
 //   *_x                 the same when he has put the morning out: no candle, no sun, the last grey of the night on one edge of things
 // The candles are bare here; their flames are the scene's (sill: where each wick is).
@@ -107,37 +107,82 @@ export function room(day) {
 }
 // ---------------------------------------------------------------- the cot, and who is in it
 const steps = (rows) => grid(rows, Object.fromEntries(TONE.map((c, i) => [String(i), c])));   // drawn in the slide's own steps
-// (on her back, her nose to the ceiling, her eyes shut, her hair over the pillow; one arm out on the blanket)
-const CHILD = steps([
-  '............7..........',
-  '...555.6777.777........',
-  '.55522677777277767.7...',
-  '5552212277777777777665.',
-  '55212212267777777766655',
-  '5521212122266677665555.',
-  '55221221222255555555...',
-  '.55221221222255555.....',
-  '..5552222222555........']);
+// She sits against her pillow, looking to the window. Her head is built on Lord Straker's own skull (tools/art/straker/heads.mjs), a child's length of jaw: the ear at 8-9, a
+// brow over the eye (12-14), white, dark and a lit px under it, the nose a px proud at 15, the mouth at 12-13 with skin before it. It is the one thing in the slide that a
+// colourist has touched, in his own skin's ramp, and with every candle there is less of it: KID[0] before the first, KID[n] by the light of n, KID.dawn when it is over.
+//   1-5 hair; a s m l L skin, shadow to light; c the rose in her cheek; w e eye, a child's, two rows of it; o lid; - the lashes of an eye that is shut; u under the eye;
+//   N M mouth; h the hollow of her cheek; T t her ribbon
+const KIDHEAD = `
+  ......34443......
+  ....344554443....
+  ..TT3455444444...
+  ..tTT4544443444..
+  ...Tt344433l34l..
+  ....3443lLmmweL..
+  ....3442sLmlweLl.
+  ...34432.sccmll..
+  ...3443..smmNMl..
+  ...3443..asmmm...
+  ...2343...asm....
+  ...2343..asmm....
+  ....343..........
+  ....234..........
+  .....3...........`.split('\n').map((r) => r.trim()).filter(Boolean);
+const LN = A.linen, SKINS = { well: [H.skin[1], H.skin[2], H.skin[3], H.skin[4], H.skin[4]], pale: [H.skin[2], H.skin[3], H.skin[4], H.skin[4], H.skin[4]], wan: [LN[2], LN[3], LN[4], LN[4], A.ivory[4]], ash: [LN[1], LN[2], LN[3], LN[3], LN[4]] };
+// what a night does: skin; how far she has sunk; a patch of rows over the level face ([column, row, rows]); the rose in her cheek
+const HALF = [12, 5, 'oo'], SHUT = [[12, 5, 'mm'], [11, 6, 'm--']], RING = [12, 7, 'uu'], LANK = [[11, 4, '3'], [11, 5, '3']];
+const NIGHTS = [
+  { skin: 'well', c: A.crimson[4], at: [[11, 8, 'mNM']] },
+  { skin: 'well', c: H.skin[2], at: [[11, 8, 'mNM']] },
+  { skin: 'pale', c: H.skin[2] },
+  { skin: 'pale', y: 1, c: H.skin[3], at: [HALF] },
+  { skin: 'pale', y: 1, at: [HALF, RING, [13, 4, '3']] },
+  { skin: 'wan', y: 2, at: [HALF, RING, ...LANK] },
+  { skin: 'wan', y: 2, at: [HALF, RING, [10, 7, 'h'], [10, 8, 'h'], [12, 9, 'N'], ...LANK] },
+  { skin: 'wan', y: 3, at: [...SHUT, [10, 7, 'h'], [10, 8, 'h'], [12, 9, 'N'], ...LANK] },
+  { skin: 'ash', y: 4, at: [...SHUT, [10, 7, 'h'], [10, 8, 'h'], [12, 9, 'N'], ...LANK] },
+];
+const DAWN = { skin: 'wan', y: 4, at: [...SHUT, [9, 7, 'mmm'], [11, 8, 'mMM']] };
+function kidHead(n) {
+  const R = KIDHEAD.map((r) => [...r]), K = SKINS[n.skin]; for (const [x, y, t] of n.at || []) [...t].forEach((c, i) => { R[y][x + i] = c; });
+  const lip = n.skin === 'well' ? [H.skin[1], H.skin[2]] : n.skin === 'pale' ? [H.skin[1], H.skin[2]] : [LN[1], LN[2]];
+  const P = { 1: TONE[1], 2: TONE[2], 3: TONE[3], 4: TONE[4], 5: TONE[n.skin === 'well' || n.skin === 'pale' ? 5 : 4], a: K[0], s: K[1], m: K[2], l: K[3], L: K[4], c: n.c || K[2], w: A.ivory[4], e: F.black[0], o: K[1], '-': K[0], u: K[1], h: K[1], N: lip[0], M: lip[1], T: A.crimson[3], t: A.crimson[2] };
+  const O = new Img(40, 26), y = n.y || 0; O.blit(grid(R.map((r) => r.join('')), P), 0, y); O.blit(grid(['ml..', 'mmml', 'ss..'], P), 29, 18); return O;   // (and her hand, at the end of her sleeve)
+}
+const KIDAT = [COT[0] + 5, f - 46], KID = NIGHTS.map(kidHead), KIDDAWN = kidHead(DAWN);
+// her shoulders in a linen gown, against the pillow
+const GOWN = steps([
+  '......4444444.........',
+  '....345555554.........',
+  '...3455666654.........',
+  '..34455666654.........',
+  '..344556666654........',
+  '..3444566666554.......',
+  '..34434566665554......',
+  '..334434566665555.....',
+  '...3344345666665555...',
+  '...33344434566666555..',
+  '....3334444344555555..']);
 // her arm on the blanket, and at the foot of it a rag rabbit with a button for an eye: one ear up, one ear down
-const ARM = steps(['..6777777.....', '.777777777766.', '66666666677776', '.......666655.']), RABBIT = steps(['..11.......', '.1651......', '.1651.1111.', '.1651165551', '.1655555111', '1666655551.', '1606655551.', '1666655511.', '.1166655551', '..166666551', '..166516651', '...111.111.']);
-export function cot(day) {
-  const P = pane(day), [x0, x1] = COT, w = x1 - x0, LIN = { R: F.cream, b: day ? 1.9 : 1.3, amp: 2.3, tex: 'cloth' }, WOOL = { R: F.apron, b: day ? 1.7 : 1.55, amp: 2.5, tex: 'cloth' };
+const ARM = steps(['..566666......', '.566666666....', '44555555566...', '...4444444....']), RABBIT = steps(['..11.......', '.1651......', '.1651.1111.', '.1651165551', '.1655555111', '1666655551.', '1606655551.', '1666655511.', '.1166655551', '..166666551', '..166516651', '...111.111.']);
+export function cot(day) {   // day: 0 by candle light, and her head is laid in by the scene; 1 the dawn; 2 when it is out
+  const P = pane(day === 1), [x0, x1] = COT, w = x1 - x0, LIN = { R: F.cream, b: day === 1 ? 1.9 : 1.3, amp: 2.3, tex: 'cloth' }, WOOL = { R: F.apron, b: day === 1 ? 1.7 : 1.55, amp: 2.5, tex: 'cloth' };
   const K = new Town(P, x0 - 6, f - 52, w + 16, 54), X = 6, F0 = 52, top = F0 - 24, L = 74, bump = (a) => { const u = clamp((a - X - 26) / 52); return sin(u * PI) ** 0.7 * (5 + 2.6 * sin(u * 5.2)); };
   for (const a of [X + 2, X + w - 3]) K.timber(a, a < X + 9 ? F0 - 33 : F0 - 30, a, F0, 5, M.oak, { sq: 1, z: a < X + 9 ? 8 : 20, wob: 0 }); K.slab(quad(X, F0 - 12, w, 6), M.oak, { z: 10, bev: 1.4 }); K.slab(quad(X + 2, top + 2, w - 4, 11), LIN, { z: 6, bev: 3, h: 3 });
-  K.slab(worn(inPoly([[X + 3, top + 4], [X + 4, top - 4], [X + 10, top - 7], [X + 26, top - 3], [X + 29, top + 4]]), 3, 0.7), LIN, { box: [X, top - 10, X + 32, top + 6], z: 8, bev: 4, h: 4 });
+  K.slab(worn(inPoly([[X + 2, top + 4], [X + 3, top - 11], [X + 7, top - 15], [X + 13, top - 14], [X + 18, top - 4], [X + 28, top + 4]]), 3, 0.7), LIN, { box: [X, top - 18, X + 32, top + 6], z: 8, bev: 4, h: 4 });
   // the blanket, over somebody small: it is flat for half its length
   K.field([X + 24, top - 9, X + w - 1, F0 - 3], (a, b) => a >= X + 26 && a < X + w - 2 && b >= top + 1 - bump(a) && b < F0 - 6 - (floor((a - X) / 9) % 2 ? 1 : 0), (a, b) => 14 + 1.5 * sin((a - X) * 0.42 + (b - F0) * 0.06) * clamp((b - top) / 8) - (b < top + 4 - bump(a) ? (top + 4 - bump(a) - b) * 0.9 : 0), WOOL, { t: (a, b) => { const d = (a - X) % 16 < 2 || (b - top + 60) % 12 < 2; return d ? -0.7 : 0; } });
   K.slab((a, b) => a >= X + 24 && a < X + 33 && b >= top + 1 - bump(a + 4) && b < top + 9, LIN, { box: [X + 22, top - 8, X + 36, top + 10], z: 16, bev: 2.4, h: 2.6 });
   K.put('back', { tidy: false }); const I = P.back; 
   // the light comes down on the bed: the crown of the blanket and the turned sheet bright, its fall in shade
   const O = slide(I, { scarf: false }), top0 = Array.from({ length: SW }, (_, x) => { let y = f - 34; while (y < f && !I.get(x, y)) y++; return y; });
-  const B = grade(O, (i, x, y) => { if (x < x0 + 36 || x > x1 - 5) return min(i, 5); const d = y - top0[x]; return d < 2 ? max(i, day ? 6 : 5) : d < 6 ? i + 2 : d < 11 ? i + 1 : i; });
-  B.blit(CHILD, x0 + 4, f - 24 - 11); B.blit(ARM, x0 + 27, f - 24 - 6); B.blit(RABBIT, x0 + 72, f - 24 - 9); for (let y = f - 7; y < f - 1; y++) for (let x = x0 + 9; x < x1 - 9; x++) B.px(x, y, TONE[y > f - 3 ? 0 : 1]); return lone(B);
+  const B = grade(O, (i, x, y) => { if (x < x0 + 36 || x > x1 - 5) return min(i + (x < x0 + 26 && y < f - 24 && i > 2 ? 1 : 0), 5); const d = y - top0[x]; return d < 2 ? max(i, day === 1 ? 6 : 5) : d < 6 ? i + 2 : d < 11 ? i + 1 : i; });
+  B.blit(GOWN, x0 + 6, f - 35); B.blit(ARM, x0 + 24, f - 24 - 5); if (day === 1) B.blit(KIDDAWN, KIDAT[0], KIDAT[1]); if (day === 2) B.blit(slide(kidHead({ ...DAWN, skin: 'ash' }), { scarf: false, blood: false }), KIDAT[0], KIDAT[1]); B.blit(RABBIT, x0 + 72, f - 24 - 9); for (let y = f - 7; y < f - 1; y++) for (let x = x0 + 9; x < x1 - 9; x++) B.px(x, y, TONE[y > f - 3 ? 0 : 1]); return lone(B);
 }
 // ---------------------------------------------------------------- all of it, for the pack: { name: { img, ox, oy } }
 export function nineNights() {
   const out = {}, put = (n, img, ox = 0, oy = 0) => { out[n] = { img, ox, oy }; }, bits = (n, p) => { const b = p.img.bounds(); put(n, lone(slide(p.img.crop(b.x, b.y, b.w, b.h), { scarf: false, blood: false })), p.ox - b.x, p.oy - b.y); };
-  put('s_nine', room(0)); put('s_nine_d', room(1)); for (const d of [0, 1]) { const c = cot(d), b = c.bounds(); put('nine_bed' + (d ? '_d' : ''), c.crop(b.x, b.y, b.w, b.h), -b.x, -b.y); }
+  put('s_nine', room(0)); put('s_nine_d', room(1)); KID.forEach((k, i) => put('kid_' + i, k, -KIDAT[0], -KIDAT[1])); for (const d of [0, 1, 2]) { const c = cot(d), b = c.bounds(); put('nine_bed' + ['', '_d', '_x'][d], c.crop(b.x, b.y, b.w, b.h), -b.x, -b.y); }
   const hw = still(healer, seat(healer.B, 18, { lean: 14, hn: [15, -33], hf: [26, -34], handF: 'cup', hd: 9 })), hb = still({ ...healer, B: { ...healer.B, hunch: 5 }, headU: -5.4 }, seat(healer.B, 18, { lean: 44, hn: [15, -23], hf: [18, -25], handF: 'open', hd: 14, face: 'shut' }));
   const lw = still(lis, seat(LB, 18, { lean: 12, hn: [15, -31], hf: [17, -32], hd: 9 })), lb = still({ ...lis, B: { ...LB, hunch: 3.4 }, headU: -2.6 }, seat(LB, 18, { lean: 44, hn: [19, -27], hf: [22, -28], hd: 14, face: 'blink' }));
   for (const [n, p] of [['nh_w', hw], ['nh_b', hb]]) { bits(n, lit(p, 1, -1, 1.3)); bits(n + '_d', lit(p, 1, -1, 1.7)); } for (const [n, p] of [['nl_w', turned(lw)], ['nl_b', turned(lb)]]) { bits(n, lit(p, 1, -1, 1.25)); bits(n + '_d', lit(p, 1, -1, 1.6)); }
@@ -145,12 +190,13 @@ export function nineNights() {
   const gone = grade(room(0), (i, x, y) => (inPane(x, y) ? (i > 4 ? 4 : isBar(x, y) ? 0 : y > SILL - 16 ? 3 : 2) : y >= f ? min(i, 2) - 1 : y >= DADO ? min(i - 1, 0) : min(i - 1, 1))), edge = (n, dx) => { const p = out[n], I = lone(p.img); out[n.replace('_b', '_x')] = { ...p, img: grade(I, (i, x, y) => ((!I.get(x + dx, y) || !I.get(x, y - 1)) && y < I.h - 22 ? 5 : min(3, i - 2))) }; };
   // (what stands in front of the glass, on its own: the dead go by behind it)
   { const W = new Img(SW, SH), wax = (x, y) => CANDLES.some(([a, b]) => abs(x - a) <= 1 && y >= b); for (let y = WINY; y < SILL; y++) for (let x = WINX; x < WINX + WINW; x++) if (isBar(x, y) || wax(x, y)) W.px(x, y, gone.get(x, y)); put('nine_win_x', W.crop(WINX, WINY, WINW, SILL - WINY), -WINX, -WINY); }
-  put('s_nine_x', gone); { const c = out.nine_bed; put('nine_bed_x', grade(c.img, (i, x, y) => (!c.img.get(x, y - 1) ? 2 : min(1, i - 3))), c.ox, c.oy); } edge('nh_b', 1); edge('nl_b', 1);
+  put('s_nine_x', gone); { const c = out.nine_bed_x; put('nine_bed_x', grade(c.img, (i, x, y) => (!c.img.get(x, y - 1) ? 2 : min(1, i - 3))), c.ox, c.oy); } edge('nh_b', 1); edge('nl_b', 1);
   return out;
 }
 export const NINE = { him: HIM, her: HER, sill: CANDLES, glass: [WINX, WINY, WINW, SILL - WINY] };
 // node tools/art/nine_nights.mjs <out.png> [scale]: night, dawn, and after
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
   const N = nineNights(), k = +(process.argv[3] || 2), S = new Img(SW * 3 + 12, SH);
-  [['', 'w'], ['_d', 'b'], ['_x', 'x']].forEach(([e, w], i) => { const at = (n, x, y) => { const p = N[n]; S.blit(p.img, i * (SW + 6) + x - p.ox, y - p.oy); }, d = e === '_d' ? '_d' : ''; at('s_nine' + e, 0, 0); at('nl_' + w + d, HER[0], HER[1]); at('nine_bed' + e, 0, 0); at('nh_' + w + d, HIM[0], HIM[1]); }); S.save(process.argv[2], k);
+  [['', 'w'], ['_d', 'b'], ['_x', 'x']].forEach(([e, w], i) => { const at = (n, x, y) => { const p = N[n]; S.blit(p.img, i * (SW + 6) + x - p.ox, y - p.oy); }, d = e === '_d' ? '_d' : ''; at('s_nine' + e, 0, 0); at('nl_' + w + d, HER[0], HER[1]); at('nine_bed' + e, 0, 0); if (!e) at('kid_0', 0, 0); at('nh_' + w + d, HIM[0], HIM[1]); }); S.save(process.argv[2], k);
+  const Z = new Img(9 * 66, 60); for (let i = 0; i < 9; i++) for (const n of ['s_nine', 'nine_bed', 'kid_' + i, 'nh_w']) { const p = N[n], [x, y] = n === 'nh_w' ? HIM : [0, 0], q = new Img(SW, SH); q.blit(p.img, x - p.ox, y - p.oy); Z.blit(q.crop(80, 84, 64, 60), i * 66, 0); } Z.save(process.argv[2].replace('.png', '_nights.png'), 4);   // her nine nights, side by side
 }
