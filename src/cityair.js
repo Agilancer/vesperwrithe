@@ -148,7 +148,7 @@ function rain(g, [x0, x1, out, lean = 0.16, heavy], t, cx, cy) {
 }
 // a fall: out over its lip, drawing in as it drops and coming apart low down, each in its own place; what it throws up where it lands. A broad one hangs
 // painted in the room (its last word 1: sheet in tools/art/phobos/dyeworks.mjs), and only what moves in it is laid here
-const FALL = { spring: ['#1e3c6a', '#2e6c94', '#5296b4', '#cceeee'], liquor: ['#17482e', '#2a6a34', '#4c923c', '#8cbc4c'], water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
+const FALL = { spring: ['#1e3c6a', '#2e6c94', '#5296b4', '#cceeee'], deep: ['#122a52', '#1e3c6a', '#2e6c94', '#5296b4'], liquor: ['#17482e', '#2a6a34', '#4c923c', '#8cbc4c'], water: ['#152850', '#234474', '#3d6cc0', '#74a8e8'], madder: ['#5c2220', '#8e3e26', '#c26a3a', '#eea468'], woad: ['#141a52', '#1e2e88', '#2c4cb6', '#94b8f2'], weld: ['#52280c', '#7e4414', '#cc8e34', '#ecbe62'], lime: ['#544248', '#74625e', '#988676', '#e2dccc'], slate: ['#1c224e', '#38467c', '#4f6094', '#b9c4d6'] };
 // a sheet of falling water that runs on into itself: streaks as long as it falls fast, ragged at its sides; torn: come apart, so what is behind shows
 // through it. A few small pictures, painted when they are first met, no more than a dozen kept, and none once he has left the room
 const SHEETS = new Map(); let sheetsOf = null;
