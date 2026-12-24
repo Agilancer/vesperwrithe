@@ -1374,6 +1374,10 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   is floor under all of it, and the ceiling clears the lintel. `node tools/check_doors.mjs` reads every doorway of
   every room against this (size, solid, floor, thing, prop, pair), its crown (cut by nothing), the lights painted into the
   room (none against a crown or where a leaf rests: `lamp`), and every baked leaf (its hinges at the jamb, its lock at the free edge, its second skin), and must report 0 faults; `-v` lists them.
+  The lantern on its bracket by each door of six areas is `doorLamps` in `tools/art/castle/clock.mjs` (`LAMPS=1` on a bake
+  says which doorways have none and why). Left over: in about eighty rooms a small painted thing (a barrel, a crate, hay, a
+  bench) stands against the wall where a leaf comes to rest, and the open door stands in front of it. It reads as depth, so
+  they were let be; no check sees painted furniture, so look with `door_sheets` when you lay a room out.
   `node tools/door_sheets.mjs <out dir> <room> ...` photographs each door of a room as the game draws it: shut with
   Straker beside it, swinging, open, and Straker in the doorway (`SWING=1`: six angles of the swing, close to). A candle set in a door's way is stood clear of it
   when the room is built, and a generated set piece there is left out (`clearSwings` in `src/doorkinds.js`); a
