@@ -1015,7 +1015,7 @@ function keen(e, st, p) {
 const headOf = (e) => { const st = fst(e), an = animOf(e, 'idle') || animOf(e, e.anim), f = an && ART.atlases[e.atlas].frames[an.frames[0]]; return clamp(f ? f.oy : st.h, st.h - 6, st.h + 24); };
 const REELS = { fam: famOf, head: headOf, has: (e, n) => !!animOf(e, n), box: (e) => box(e), blocked: (e, st) => wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h)) };
 // a blow of its own that he has just slipped at the last moment (src/player.js): it goes on its bar, once a step
-function slipFrom(e) { const p = G.player; if (!e || p.slipAt !== G.tick || p.slipPaid === G.tick) return; p.slipPaid = G.tick; shakeSlip(e, fst(e)); }
+function slipFrom(e) { const p = G.player; if (!e || p.slipAt !== G.tick || p.slipPaid === G.tick) return; p.slipPaid = G.tick; if (!kindOf(e)) e = activeFoe; if (e) shakeSlip(e, fst(e)); }   // (a city lord strikes through a stand-in, src/bosses/_phobos.js zap: it is his)
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {
@@ -1117,7 +1117,7 @@ function updateShots(p, ab, pb) {
 // A body whose picture of death ends with it lying there whole (the repainted kinds: WHOLE) goes the way the older kinds'
 // painted deaths go, in three steps of five ticks, eaten away in 2 px flecks; otherwise it would vanish between one tick
 // and the next. e.melt counts the ticks (its think has ended by then), and its cloth goes with it.
-const WHOLE = /^foe_(rd|procession)_/, MELT = 15, MW = 480, MH = 320, MX = 240, MY = 250;
+const WHOLE = /^(foe_(rd|procession)_|boss_aqueduct)/, MELT = 15, MW = 480, MH = 320, MX = 240, MY = 250;
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let meltX = null; const eaten = [];
 function eat(i) {
   if (eaten[i]) return eaten[i];
@@ -1137,7 +1137,8 @@ export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
     if (!e.fam || e.dead || e.severed || !ART.atlases[e.atlas]) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.turnT > 0) twoTone(e.atlas, 'turned', '#ffffff', '#7c8ca8', 50); if (e.tg) tints(e.atlas);
-    const held = heldTint(e); if (held) { twoTone(e.atlas, held, ...HELD_TONES[held]); if (e.tech && ART.atlases[e.atlas].orders && ART.atlases[ART.atlases[e.atlas].orders]) twoTone(ART.atlases[e.atlas].orders, held, ...HELD_TONES[held]); }
+    const held = heldTint(e); if (fam.pages) for (const at of fam.pages) { twoTone(at, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(at, 'hit2', '#ff7a6a', '#981020', 50); twoTone(at, 'turned', '#ffffff', '#7c8ca8', 50); if (held) twoTone(at, held, ...HELD_TONES[held]); }   // a lord whose body is in more than one atlas
+    if (held) { twoTone(e.atlas, held, ...HELD_TONES[held]); if (e.tech && ART.atlases[e.atlas].orders && ART.atlases[ART.atlases[e.atlas].orders]) twoTone(ART.atlases[e.atlas].orders, held, ...HELD_TONES[held]); }
     e.td = (e.td || 0) + ((e.ground && !e.boss && e.x === e.lx ? treadDy(e.x, e.y) : 0) - (e.td || 0)) * 0.25; e.lx = e.x; const ty = Math.round(e.td);   // as the hero: along the ramp while it moves, onto the tread when it stands   // on a stair, standing on the painted tread
     const page = !e.dying && e.tech && ART.atlases[e.atlas].orders;
     if (page && need(page)) {

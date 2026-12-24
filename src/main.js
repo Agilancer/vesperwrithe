@@ -55,6 +55,7 @@ import { throneWatch } from './throne.js';   // Velscour: the talk on his throne
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
 import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleFront, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
 import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
+import { boxStart, report } from './blackbox.js';   // where the browser fell over, for a console that cannot say
 
 // Two canvases, one over the other: the world below, and over it the HUD, the book, the touch controls and the title.
 const wv = document.getElementById('world'), wctx = wv.getContext('2d', { alpha: false });
@@ -476,7 +477,8 @@ function titleLoop(now) {
   if (n >= 5 || acc < 0) acc = 0; if (n && !started) titleScreen.draw(ctx);
 }
 async function boot() {
-  resize(); initTouch(); document.body.classList.add('title'); loadDoors();
+  if (Q.has('report')) { report(); return; }   // what this browser calls itself, and where it last fell over (src/blackbox.js)
+  boxStart(); resize(); initTouch(); document.body.classList.add('title'); loadDoors();
   WAVE.on = true;   // flags out of doors wave in the game (src/flags.js; a room painted only to be looked at keeps them baked)
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });

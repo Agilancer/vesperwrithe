@@ -6,7 +6,7 @@
 //         stay:<room>              one room, its foes stood up again as they fall
 //         doors:<room>,<room>...   in and out of these and nothing else, as fast as the screen allows
 //         book:<room>              the book, page after page, open and shut
-// QUERY=lean=1 plays as a console. WHO=1 lists who made the canvases that are alive at the end. ROWS=<n> how many lines. TICKS=<n> ticks a room.
+// QUERY=lean=0 plays without the short measures (docs/MEMORY.md). WHO=1 lists who made the canvases that are alive at the end. ROWS=<n> how many lines. TICKS=<n> ticks a room.
 // GPU=1 draws its canvases through the graphics process, as a console's browser does (in software here: slower, but its pictures are held the same way).
 // DUMP=1 ends with the browser's own account of the page's memory (its allocators, in MB: Chromium's memory-infra).
 import { spawn } from 'node:child_process';

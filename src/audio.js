@@ -235,7 +235,7 @@ function fetchBytes(name) {
   const p = (CAN_OGG ? get('.ogg').then((b) => ['.ogg', b], () => get('.mp3').then((b) => ['.mp3', b])) : get('.mp3').then((b) => ['.mp3', b]));
   p.catch(() => bytes.delete(name)); bytes.set(name, p); for (const k of bytes.keys()) { if (bytes.size <= FILES) break; if (!pinned.has(k)) bytes.delete(k); } return p;
 }
-// (a console takes its tracks at 32 kHz: a third less to hold, and nothing the ear misses in a room with a fight in it)
+// (with the short measures a cue is unpacked at 32 kHz: a third less to hold, and nothing the ear misses in a room with a fight in it)
 let lean = null; const decoder = () => (LEAN && window.OfflineAudioContext ? lean || (lean = new OfflineAudioContext(2, 1, 32000)) : ac);
 const decode = (buf) => new Promise((ok, no) => { try { const q = decoder().decodeAudioData(buf.slice(0), ok, no); if (q && q.then) q.then(ok, no); } catch (e) { no(e); } });
 async function load(name) {
@@ -246,7 +246,7 @@ async function load(name) {
   const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > LOOSE) decoded.delete(loose.shift());   // the pinned are never let go
   return ab;
 }
-// A console's looping tracks are never unpacked whole (30 to 70 MB each, and twice over while it is done): a deck, an <audio> that plays into the
+// With the short measures (LEAN: every Chromium) a looping track is never unpacked whole (30 to 70 MB each, and twice over while it is done): a deck, an <audio> that plays into the
 // same gains, unpacks the file a moment at a time. Every track that loops ends in silence, so its join is not heard; a cue that does not
 // loop (the victory, the death) is short, must start on the instant, and is unpacked as anywhere. Two or three decks do for the whole sitting.
 const decks = []; let STREAM = LEAN && typeof Audio === 'function';
