@@ -19,6 +19,11 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
 - Laws the checker holds every room to: nobody in his face at any way in or at the foot of the stair he comes down by; no big room empty or with one
   foe; two to four kinds; no two of one soldier side by side; everyone where his kind can stand; the dead only out of earth.
 
+- **The Rootmaw is back** (24 December, the owner's order). The overhaul had written him out of Rootfall Hollow by mistake. He sleeps there again, alone, with the great cap at the
+  end of his reach, and stands up to today's hero: life 330 where he had 106 (he fell to a plain masher in under four seconds), a fifth of his life a bite, venom for the man no lunge can
+  reach, and hurt, sometimes a second lunge. A masher now loses nearly a whole life to him in twelve seconds; a man who reads him needs about fifty and can come away unhurt.
+- The same mistake had put soldiers on the ground of five lords who wait in the open, and holes in the floor of two (Caldris, the Last Procession). Their floors are whole and theirs again.
+
 ## Platforming
 - The main way jumps: at least a third of every area's fighting rooms have a leap on the road he would take. Floors have fallen in, bridges are broken,
   streets are flooded, each with a painted cause.

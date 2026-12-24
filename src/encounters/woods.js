@@ -13,9 +13,9 @@ export default {
   woods_3: { why: 'dodge: the thieves\' camp: one at the fire, one on the woodpile over him, and their log on a rope swinging across the way out',
     foes: [['footpad', 31, 19], ['hedgeknife', 55, 16], ['waylayer', 47, 19]],
     gins: [{ k: 'bob', x: 61, y: 14, len: 4, arc: 31, r: 12, stuff: 'log' }] },
-  woods_4: { why: 'climb: down Rootfall Hollow into the mist, where the ghouls wait for him to reach the bottom, and out up the far bank under a poacher\'s bow; the cap throws him to the box in the willow',
-    foes: [['shroom', 34, 42], ['mireghoul', 45, 45, RISE], ['mireghoul', 50, 45, RISE], ['willowisp', 45, 27], ['poacher', 59, 37]],
-    gins: [{ k: 'bounce', x: 41.5, y: 44, w: 3, v: 8.6 }] },
+  woods_4: { why: 'hold: down Rootfall Hollow, and nothing stirs at the bottom but a long shell among the roots, to be walked over: the Rootmaw, asleep, and his alone. The cap at the end of his reach throws him over the lunge, or to the box in the willow; then out up the far bank under a poacher\'s bow',
+    foes: [['shroom', 22, 32], ['mandrake', 29, 39], ['rootmaw', 36.5, 45], ['poacher', 66, 30]],   // the Rootmaw is the owner's favourite: he stays (tools/check_rootmaw.mjs)
+    gins: [{ k: 'bounce', x: 49.5, y: 44, w: 3, v: 8.6 }] },
   woods_5: { why: 'cross: the stones of the fallen bridge, what lives under them, and one light over the long gap; the miller\'s bank is dry and has a reeve on it',
     foes: [['grindylow', 28, 24], ['nix', 40.5, 24], ['willowisp', 52, 12], ['weirwarden', 61, 24], ['grindylow', 86, 24], ['willowisp', 82, 11]] },
   woods_6: { why: 'hunt: the hanging tree. The pack\'s eldest lies along the limb till he is under it, her whelp on the hill cuts him off, and the howler stands on the brow',

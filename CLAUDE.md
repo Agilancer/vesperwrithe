@@ -134,6 +134,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (nobody in his face at any way in, no big room empty or with one, two to four kinds, no copied neighbours, everyone standing where his kind can). See a room as letters with
   `node tools/room_map.mjs <room>`. A change to a room's grid is baked again (`bake_rooms`, `bake_stairs --write`).
   The main way must jump: `node tools/room_flow.mjs [area]` (a leap on the road he would take in at least a third of an area's fighting rooms) must report 0 faults.
+  **The Rootmaw** (the great centipede asleep in Rootfall Hollow, `woods_4`, `src/foes/rootmaw.js`) is the owner's favourite: he is never taken out, and the hollow is his alone (`node tools/check_rootmaw.mjs`; `named: true` in a
+  kind's stats keeps its life from being bent by `toughness`). A lord who waits on open ground (`BOSSES[id].field`: Caldris, the Procession's eight great ones, the road's, the hall's, the alpha) has that floor whole and to himself: anyone else
+  who stands there gets `{ after: '<his id>' }`. `check_muster` holds both; after a change to a room run its old checks too (`check_sallowrun`, `check_procession`, `check_vigil`).
   A gap is never cut under a painted pier, hearth, shelf or candle: look at the baked room. What was changed and why: `docs/GAMEPLAY_OVERHAUL.md`.
 - **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
   ride (`lift swing wheel scale slab pane bounce`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.

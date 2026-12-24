@@ -81,7 +81,7 @@ const kindOf = (e) => (e.boss ? BOSSES[e.area] : KINDS[e.kind]);
 const scaled = new Map();
 export function fst(e) {
   const k = (e.boss ? '!' + e.area : e.kind) + ':' + (e.lv || 0); let st = scaled.get(k); if (st) return st; const b = kindOf(e), lv = e.lv || 0, hb = e.boss ? 0.6 : 0.5;
-  st = { ...b, hp: e.boss ? Math.round(b.hp * (1 + hb * lv)) : toughness(b.hp * (1 + hb * lv), lv), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk) * depthOf(lv)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
+  st = { ...b, hp: e.boss ? Math.round(b.hp * (1 + hb * lv)) : (b.named ? Math.round(b.hp * (1 + hb * lv)) : toughness(b.hp * (1 + hb * lv), lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk) * depthOf(lv)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
   scaled.set(k, st); return st;
 }
 // where it can be struck (blade, spell, familiar, art): e.box, or the box of its stats. Where it hurts to touch is the same,

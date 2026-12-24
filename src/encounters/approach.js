@@ -3,7 +3,7 @@
 // storm magus in it; the loose boards are the masons', over a pit that costs nothing; and on top of the viaduct there is the wind, a loose span and a missing one.
 const thing = (r, type, x, y, far) => { const c = r.ents.find((e) => e.type === type); c.x = x * 16 + 8; c.y = y * 16; if (far) c.far = true; };
 export default {
-  approach_4: { why: 'cross: the Barracks\' gatehouse: a spear by the guardroom fire, and past the parade gate a halberd under the stair, with the whole bay to swing it in', foes: [['redspear', 26, 23], ['redhalberd', 57, 23]] },
+  approach_4: { why: 'cross: the Barracks\' gatehouse: a spear by the guardroom fire, and past the parade gate a halberd under the stair, with the whole bay to swing it in', foes: [['redspear', 26, 23, { after: 'procession_17' }], ['redhalberd', 57, 23]] },
   approach_5: { why: 'cross: the Road\'s Foot: between the two kings, where the wind off the crag is first felt, where he goes over the second one\'s feet with a shield of the red guard between them; a crossbow and a spear under the postern stair', foes: [['redshield', 71, 23], ['redbow', 92, 23], ['redspear', 100, 23]],
     grid: (r, K) => { K.solid(67, 21, 69, 22).solid(73, 21, 75, 22); },
     gins: [{ k: 'gust', x0: 58, y0: 15, x1: 80, y1: 23, v: -0.7 }] },
@@ -38,5 +38,5 @@ export default {
   approach_j: { why: 'rest: a shut ledge', calm: 1, foes: [] },
   approach_7: { why: 'rest: the warded gate\'s lodge', calm: 1, foes: [] },
   approach_k: { why: 'rest: the cleft in the rock', calm: 1, foes: [] },
-  approach_6: { why: 'hold: the warded gate: a shield under the stair\'s arches, and a halberd between the two iron knights with a spear before him', foes: [['redshield', 24, 23], ['redhalberd', 61, 23], ['redspear', 54, 23]] },
+  approach_6: { why: 'hold: the warded gate: a shield under the stair\'s arches, and a halberd between the two iron knights with a spear before him', foes: [['redshield', 24, 23], ['redhalberd', 61, 23, { after: 'procession_39' }], ['redspear', 54, 23, { after: 'procession_39' }]] },
 };

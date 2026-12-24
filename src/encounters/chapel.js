@@ -5,7 +5,7 @@
 const put = (r, type, x, y, far) => { const e = r.ents.find((q) => q.type === type || q.kind === type); if (e) { e.x = x * 16 + 8; e.y = y * 16; if (far) e.far = true; } };   // a thing of the room's set in another place; far: only a ride comes there
 export default {
   chapel_15: { why: 'hunt: over the chancel wall by the raven\'s step, and the first penitent on the far side of it; a second kneels out past the founder\'s tomb, near enough to hear',
-    foes: [['flagellant', 50, 23], ['flagellant', 63, 23]] },
+    foes: [['flagellant', 50, 23, { after: 'procession_18' }], ['flagellant', 63, 23, { after: 'procession_18' }]] },
   chapel_16: { why: 'hold: the first candelabrum to walk, alone by the font: three flames thrown, and they burn where they land', foes: [['candelabrum', 27, 23]] },
   chapel_17: { why: 'dodge: the great censer swings across the chantry step, and the step is broken under it: leap the break between two of its swings, and the hole in the aisle past it, under a winding sheet',
     foes: [['flagellant', 35, 21], ['shroud', 52, 2]],
