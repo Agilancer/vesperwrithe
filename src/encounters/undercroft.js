@@ -53,7 +53,7 @@ export default {
   undercroft_y: { why: 'climb: four flights beside the rain cistern, over what the wet has brought down of three landings: a spider under two of them, one of its young on either side of the worst; the far wayring at the head',
     foes: [['thornling', 5, 60], ['thornling', 19, 60], ['spider', 30, 49], ['spider', 7, 36], ['slime', 34, 47], ['slime', 21, 23]],
     grid: (r, K) => { K.air(8, 60, 10, 61).air(14, 60, 16, 61).air(17, 47, 19, 48).air(24, 23, 27, 24); } },
-  undercroft_10: { why: 'hunt: the first hound, out of its kennel and down the step at him; the salt bins and the rack are a way over its head, and one of the brood has the rack', foes: [['hound', 2, 20], ['thornling', 19, 14]] },
+  undercroft_10: { why: 'hunt: the last of the pack by the butcher\'s door, out of its kennel and down the step at him; the salt bins and the rack are a way over its head, and one of the brood has the rack', foes: [['hound', 2, 20], ['thornling', 19, 14]] },
   undercroft_12: { why: 'rest: the butcher\'s walk, his font, and nothing alive on the rail', calm: 1, foes: [] },
   undercroft_13: { why: 'the lord\'s own ground', calm: 1, foes: [] },
   undercroft_14: { why: 'rest: what the butcher kept', calm: 1, foes: [] },
