@@ -50,6 +50,10 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   is open: `book.on`). At a trader's desk they go between BUY and SELL. The order of a list is on the second weapon's button (keyboard I still does it).
 - **Every piece says what it would change** against what he wears there, a set's bonus counted (`change` in `src/magic.js`): a green ▲ or a red ▼ beside each gift, in the book, at a
   trader's desk (where it also names what it would stand in place of) and on the tab of a thing just found.
+- **The ways he could not pass are kept on his map** (`src/barred.js`): a lock is set on the corner map and the book's Map when he comes within sight of a barrier he has nothing
+  for (a relic's gate, a gatehouse of Phobos, a cracked floor, a prize too high to reach). It springs open, in gold, the moment he has what it wants, and a slip tells him how many
+  marked ways will open to him now; the Wayrings' map shows the gold ones. It is gone once he has been through, or has taken what lay behind. Everything is read from the rooms, nothing
+  is placed by hand. A false wall is left unsaid until he has the Reading Glass. An older journey has its locks filled in from what he has walked.
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room

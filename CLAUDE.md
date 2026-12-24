@@ -285,6 +285,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
   each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
   rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
+- **Barred ways** (`src/barred.js`): a lock on every map where he has met a gate he cannot pass, gold once he has what it wants, gone once he is through (`save.barred`). What bars a room is read from
+  the room (`r.gate`, `r.ph`, `r.bars`, a `seal`, `r.crack`, `WOODS_SECRETS`): a new kind of gate needs its line in `NEEDS` (`src/castle.js`), nothing else.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it
