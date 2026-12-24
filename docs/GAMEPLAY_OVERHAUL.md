@@ -30,6 +30,10 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
 - Every kind was fought by three bots (`tools/foe_duel.mjs`: one who stands, one who mashes, one who reads) and the dull or unfair ones were given new
   attacks and movement. Kind by kind: `docs/research/foe_worklist.md`.
 
+- A critic of fights went over the first hour and the harshest: the Barbican's soldiers stand up to more than two blows and hit like soldiers, a shield stays
+  up through its own wind-up, three blows that were meant to be ducked or jumped and could not be now can, a heavy's quick second blow costs less than
+  its big one, the crossbowman never shoots from where he cannot be seen and shoots high, then low, and the waltzer spins at two heights.
+
 ## Scenarios
 - The old ten kinds told better, new kinds added (their list is the header of `src/scenario.js` and section 7 of the bible).
 

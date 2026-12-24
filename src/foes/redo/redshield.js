@@ -18,7 +18,7 @@ export default soldier('redshield', {
   first(e, F, adx) { if (!e.counter || e.cd > 0 || adx >= 48 || !level(e, F, 40)) return false; counter(e, F); return true; },
   want: (e, F, adx) => (e.cd > 0 && adx > 28 && adx < 170 && level(e, F, 50) ? 28 : 0),
   shield(e, F) {
-    if (e.state === 'gbreak' && F.frame(e) < 4) return true;   // it is up in the counter's tell too: get clear of it
+    if (/^(gbreak|check|attack)$/.test(e.state) && F.frame(e) < (e.state === 'gbreak' ? 4 : 3)) return true;   // it is up in the counter's tell too: get clear of it
     if (e.state !== 'idle' && e.state !== 'walk' && e.state !== 'block') return false;
     force(e, F, 'block'); e.kb = -e.face * 1.2; count(e); return true;
   },
