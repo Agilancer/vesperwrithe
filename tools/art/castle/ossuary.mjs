@@ -64,7 +64,7 @@ const ROOM = {
   ossuary_3y(r) { const B = G.mason(r, { floor: 'bones', plat: 'stone' }), { K, P } = B, f = 768, cx = 640, air = { motes: [[440, 840, 200, 740, 34], [60, 1220, 60, 740, 24]], mist: [[20, 1260, 762, 1, 1]], wisps: [[500, 780, 420, 700, 4]] };
     wall(B, { seed: 12 }); cold(P, cx, 250, 430, 1.5); cold(P, 330, 420, 250, 0.7); cold(P, 950, 420, 250, 0.7);
     G.boneWall(K, () => true, [16, 32, 1264, f], { rows: 'skkkskk', dim: 1.1 });
-    LW.pitMouth(K, cx, f, 420, 560); LW.giantRibs(K, cx, 84, f, 7);
+    LW.pitMouth(K, cx, f, 420, 560); LW.giantRibs(K, cx, 84, f, 7); chain(K, cx, 118, 326, { big: 1 });   // (the chain the third of the bone lights hung by, snapped: the Colossus wears the light for a collar)
     G.crown(B, 250, 330, 54, { r: 300, n: 9 }); G.crown(B, 1030, 330, 54, { r: 300, n: 9 });
     for (const x of [40, 1240]) G.columnBone(K, x, 480, f, 30); for (const [a, b] of [[80, 208], [1072, 1200]]) { G.racks(K, a + 4, b - 4, [740], {}); }
     for (const x of [252, 1028]) lampStand(B, x, f, {}); lamps(B, air, [[140, 560, { r: 190 }], [1140, 560, { r: 190 }]]);
