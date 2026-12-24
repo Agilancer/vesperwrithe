@@ -147,7 +147,7 @@ export default {
         break; }
       case 'blast':
         if (e.n >= 4 && e.n < 16) { const blow = (a, b, up) => hitBox(F, e, [e.face > 0 ? e.x + a : e.x - b, floor - REACH[2], b - a, REACH[2] - up], Math.round(atk * DMG.blast)); if (e.n < 9) blow(REACH[0], REACH[0] + 30, 36); blow(REACH[0] + 30, e.n < 9 ? REACH[0] + 88 : REACH[1], 0); }   // (it opens downward: close in under the horn it goes over a man who crouches)
-        if (e.n === 6) for (const k of [150, 190, 235]) F.spawnFx('dust', e.x + e.face * k, floor);
+        if (e.n === 6 || e.n === 10) for (const k of e.n < 9 ? [150, 190, 235] : [212, 236, REACH[1] - 6]) F.spawnFx('dust', e.x + e.face * k, floor);   // (the dust goes as far as the blow does)
         if (fin) rest(e, F, 34); break;
       // ---- the spit
       case 'spit': if (e.n === 1) { e.aim = []; e.let = false; e.jit = [0, 1, 2, 3, 4].map(() => F.rnd(-6, 6)); } if (e.n > 7) aims(e, F); if (fin) { go(e, F, 'spat'); e.vx = -e.face * 1.6; e.jolt = -4; } break;
