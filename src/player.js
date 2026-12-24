@@ -17,15 +17,15 @@ import { SCARF, TAIL_A, TAIL_B, SWING, kick, chain, airOf, turnTails, settleScar
 import { dress } from './coat.js';
 import { shownId, coatShown, bootsShown, wearFx, drawAura, trailOf, quiet } from './coatfx.js';
 import { ITEM } from './gear.js';
-import { G, WEAPONS, HARD, xpFor, raise, wound, lesson, clamp, rnd, irnd, storeSave } from './state.js';
-import { held, pressed, touchActive, touchUI } from './input.js';
+import { G, WEAPONS, HARD, xpFor, raise, wound, lesson, clamp, rnd, irnd, overlap, storeSave } from './state.js';
+import { held, pressed, touchActive, touchUI, label } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
 import { daisLift, drawLit } from './wayring.js';
 import { T, TILE, deckHead, flightAt } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
 import { sfx } from './audio.js';
-import { stat, gift, defence, loose, cast, boomOut, flaskOut, thorns, packOf, inHand, wornIn } from './magic.js';
+import { stat, gift, defence, loose, cast, boomOut, flaskOut, thorns, packOf, inHand, wornIn, teach } from './magic.js';
 import { plungeLand, heelHit } from './enemies.js';
 import { wardBroke } from './familiars.js';
 import { deckAt, landOn, onSpikes } from './gins.js';   // what he rides
@@ -36,6 +36,10 @@ const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly i
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
 const BUF = 6;                                                               // ticks an early press of strike, dodge or cast is remembered (jump keeps its own seven)
 const DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
+// The well-timed step (the owner's list, 24 December 2026: a reward for the dodge, no parry). A blow that falls within BRINK ticks of his starting back, on him
+// or on the place he has just left, is slipped whole: nothing of it touches him, the foes go at half their pace for SLOW ticks, a little of his mana comes back,
+// and his next blow within SURE ticks goes in as a critical one. Before Shade Step only this much of the dodge is safe; with it the rest is too, and still pays nothing.
+const BRINK = 12, SLOW = 36, SURE = 110, SLIP = [['#f0d87a', '#6a3a20', 0, 0], ['#f0d87a', '#6a3a20', 8, 0], ['#b8782c', '#3a1c1c', 12, 8]];
 const TURN = 5, SKID = 5;                                                    // the pivot at a run and the brake: short, and never a step backwards
 const LAUNCH = 0.22;                                                         // a blow worth this much of his whole life (or a heavy one) throws him; less only staggers him
 const LEAD = { idleTurn: 1, runStart: 1, turn: 1, landRun: 1 };            // run lead-ins that play out before the cycle starts
@@ -77,6 +81,19 @@ export const hbox = (p) => {
   if (an && an.sh) { const [i] = animAt(an, p.atk.t), lean = an.sh[i] ? an.sh[i][0] + 5 : 0; dx = clamp(lean - 7, 0, 20) * p.face; }   // (eased in from a shoulder 2 px out, so a turned shoulder never hops the box)
   return [p.x - HW + dx, p.y - h, HW * 2, h];
 };
+let struckN = 0;
+// is he in the first of a backdash (and not only out of reach because he has just been struck)?
+const brink = (p) => p.state === 'dash' && p.dashT <= BRINK && !p.dead && (p.inv <= 2 || p.slipT > 0);
+// a blow has fallen on [x, y, w, h]: did it fall where he stood a moment ago? (asked by the foes' own blows and missiles; true, and it is paid for)
+export function slipped(b) { const p = G.player; if (!brink(p) || !p.stood || !overlap(b, p.stood)) return false; slip(p); return true; }
+function slip(p) {
+  p.inv = Math.max(p.inv, 18); if (p.slipT) return;   // (one step pays once, however many blows fall in it)
+  const s = G.save, v = Math.min(Math.max(3, Math.round(s.mpMax * 0.12)), s.mpMax - s.mp); p.slipT = 1; p.slipAt = G.tick; p.sure = G.tick + SURE; G.slowT = SLOW; G.freeze = Math.max(G.freeze, 4); G.shake = Math.max(G.shake, 2);
+  if (v > 0) { s.mp += v; number(p.x, p.y - 74, '+' + v, '#74a8e8'); } number(p.stood[0] + HW, p.y - 60, 'DODGED', '#ffd84a', true); sfx('slip'); ghost(p, SLIP); s.slips = (s.slips || 0) + 1;
+  teach('slip', 'JUST IN TIME. MANA COMES BACK TO YOU, AND YOUR NEXT BLOW CUTS DEEP.');
+}
+// the blow after it: critical, once, on everything it goes through
+export function sureBlow(a) { const p = G.player; if (!a.id || a.quiet || a.echo) return false; if (a.sureAt !== undefined && G.tick - a.sureAt < 8) return true; if (!(p.sure > G.tick)) return false; p.sure = 0; a.sureAt = G.tick; return true; }
 // one blow of the weapon in his hand: its attack as its kind hits, its edge, and his strength weighed by the swing (src/heft.js)
 export const atkPower = () => { const id = inHand(); return armAtk(id) + edgeOf(id) + strPart(id, stat('str'), gift('atk')); };
 const setAnim = (p, name) => { if (p.anim !== name) { p.anim = name; p.at = 0; } };
@@ -123,7 +140,7 @@ export function gainXp(n, lv) {
 // o.share: what the castle itself does to him (a fall, a spike, a press, lava): that much of his whole life, whatever he wears;
 // o.heavy: a blow that throws him whatever it costs; o.plant: he keeps his feet whatever it costs (set back on the ledge after a fall)
 export function hurtPlayer(dmg, fromX, o = {}) {
-  const p = G.player, s = G.save; if (p.inv > 0 || p.dead) return;
+  const p = G.player, s = G.save; if (!o.share && !o.touch && brink(p)) { slip(p); return; } if (p.inv > 0 || p.dead) return;
   // a familiar's ward turns one ordinary blow whole and breaks in a ring of light (a lord's blow goes through it)
   { const w = G.buffs.ward; if (w && w.turn && !o.boss) { G.buffs.ward = null; p.inv = 36; p.flash = 6; wardBroke(p.x, p.y - 30); sfx('clang'); number(p.x, p.y - 62, 'WARDED', '#f0d87a', true); G.shake = Math.max(G.shake, 3); return; } }
   const d = o.share ? Math.max(1, Math.round(s.hpMax * o.share)) : Math.min(Math.max(1, wound(dmg, defence()) + irnd(-1, 1)), o.boss ? 1e9 : Math.ceil(s.hpMax * HARD.cap)), away = Math.sign(p.x - fromX || -p.face); s.hp = Math.max(0, s.hp - d);
@@ -134,6 +151,7 @@ export function hurtPlayer(dmg, fromX, o = {}) {
   if (s.hp > 0 && o.plant) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = p.vy = 0; p.onGround = true; p.inv = 90; p.hurtT = 14; p.setAt = G.tick; p.jumpBuf = 0; kick(p, -away, -1); }   // put back on his feet: a stagger and a long moment no one can touch him
   else if (s.hp > 0 && p.onGround && !o.heavy && d < s.hpMax * LAUNCH) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
   else { p.state = 'hurt'; setAnim(p, 'hurt'); p.at = 0; p.vx = away * 2.3; p.vy = -3.1; p.onGround = false; p.inv = 80; p.hurtT = 26; kick(p, -away * 2, -2); }
+  if (s.hp > 0 && !o.share && !o.touch && !s.slips && ++struckN === 2 && !G.msg && !G.scen) teach('dodge', 'STEP BACK WITH ' + label('dash') + ' JUST AS A BLOW FALLS, AND IT MISSES YOU.');   // told once, when it would have helped him
   if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; s.deaths = (s.deaths || 0) + 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
 }
 
@@ -279,7 +297,7 @@ export function updatePlayer() {
     if (p.castT > 0) { p.castT--; p.castAt++; }
     // ---- the dodge (a backdash): a long hop back. Airborne for the first fourteen ticks, then the heel catches and he skids to a stop (about 55 px in all).
     // He may dodge out of a blow struck on the ground once it has been delivered (its hit frames have begun), never out of its wind-up.
-    if (p.dashBuf > 0 && p.onGround && (!p.atk || (p.atk.swung && p.atk.stance !== 'air')) && p.dashCd <= 0 && p.state !== 'dash' && p.state !== 'slide' && !(held.down && s.abil.slide)) { p.dashBuf = 0; p.atk = null; p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 6.2; p.dashCd = DASH_CD; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
+    if (p.dashBuf > 0 && p.onGround && (!p.atk || (p.atk.swung && p.atk.stance !== 'air')) && p.dashCd <= 0 && p.state !== 'dash' && p.state !== 'slide' && !(held.down && s.abil.slide)) { p.dashBuf = 0; p.atk = null; p.stood = hbox(p); p.slipT = 0; p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 6.2; p.dashCd = DASH_CD; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
     if (p.state === 'dash' && s.abil.shade) { p.inv = Math.max(p.inv, 2); p.shadeUntil = G.tick + 1; }   // Shade Step: through the dead and the spirit gates
     if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 14 ? 0.66 : 0.93; mv = 0; if (p.dashT === 14) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 22 || !p.onGround) p.state = 'idle'; else if (p.dashT >= DASH_TAIL && held.down && !p.atk) { p.state = 'crouch'; p.vx = 0; } }   // down in the skid: straight into the crouch
     // ---- running, the skid, crouching, turning
@@ -452,6 +470,7 @@ export function updatePlayer() {
   p.peekT = p.onGround && held.down && p.state === 'crouch' && !p.atk && !p.dead ? p.peekT + 1 : 0;   // long enough on one knee and the view looks down (world.js camera)
   if (--p.blink < -4) p.blink = irnd(150, 320);
 
+  if (p.sure > G.tick && G.tick % 9 === 0) spawnFx('spark', p.x + p.face * irnd(8, 20), p.y - irnd(24, 46));   // the edge he has on them, till he spends it
   // ---- afterimages and scarf
   const fast = !p.dead && (p.state === 'dash' || p.state === 'dive' || p.state === 'heel' || p.state === 'grapple' || p.runT > 50 && s.abil.wolf || (!p.onGround && p.vy > 3.4) || (p.atk && p.atk.stance === 'air') || (G.buffs && G.buffs.haste && G.buffs.haste.id && p.onGround && Math.abs(p.vx) > 1));   // core: a wind spell (Tailwind) leaves his afterimages as he runs
   // a living coat (src/coat.js) leaves its own in place of the blue: in its colours and drawn in lines, whenever he runs or is in the air, three at most and well apart
