@@ -19,25 +19,30 @@ export const paint = (st, f, p) => {
     c.body({ f: wingForm(H.P, H.B, 0.4), at: FH.at, M: FH.M, k: BIG, mid: [7, 3, 0], r: 14.6, R: WB, d: d > 0 ? -1 : 0, th: STUFF.skin, id: order, ramps: [BN], tone: hW }); c.body({ f: wingForm(armP, armB, 0.45), at: FA.at, M: FA.M, k: BIG, mid: [5, 3, 0], r: 10, R: WB, d: d > 0 ? -1 : 0, th: STUFF.skin, id: order, ramps: [BN], tone: aW }); };
   wing(1, 1); wing(-1, p.cx ? 12 : 1);
   // the feet, and what is held in them
-  const hg = p.hang || [0, 0], CA = go([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [hg[0], 9.6 + hg[1], 3], at);
-  for (const s of [-1, 1]) { const a = T.p([0.6, 4.4, s * 2]), held = cr > 0 && !p.open, t = held ? [CA[0] + s * (cr * 0.72 + 0.3), CA[1] - cr * 0.62, 4.6] : [a[0] + s * 1.4, a[1] + (p.ft ?? 3), 1]; c.body({ f: join(0.3, bar([0, 0, 0], t.map((v, i) => v - a[i]), 0.95, 0.7), ...[-0.8, 0.8].map((q) => bar(t.map((v, i) => v - a[i]), held ? [t[0] - a[0] + q * 0.9 - s * 0.7, t[1] - a[1] + 2.4, t[2] - a[2] + 1.4] : [t[0] - a[0] + q - s * 0.4, t[1] - a[1] + 1.8, t[2] - a[2]], held ? 0.6 : 0.55, 0.3))), at: a, mid: [(t[0] - a[0]) / 2, (t[1] - a[1]) / 2, 0], r: 7, R: IV, d: -2, id: 9, tone: ({ y }) => (held && y > t[1] - a[1] + 0.4 ? { c: IV[3] } : 0) }); }
-  if (cr > 0) coal(c, CA, cr, w, 8, cr > 4.2);
+  const claws = [], hg = p.hang || [0, 0], CA = go([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [hg[0], 9.6 + hg[1], 3], at);
+  for (const s of [-1, 1]) { const a = T.p([0.6, 4.4, s * 2]), held = cr > 0 && !p.open, t = held ? [CA[0] + s * (cr + 0.5), CA[1] - cr * 0.7, 4.6] : [a[0] + s * 1.4, a[1] + (p.ft ?? 3), 1], v = t.map((q, i) => q - a[i]);
+    c.body({ f: join(0.3, bar([0, 0, 0], v, 0.95, 0.8), ...(held ? [] : [-0.8, 0.8].map((q) => bar(v, [v[0] + q - s * 0.4, v[1] + 1.8, v[2]], 0.55, 0.3)))), at: a, mid: v.map((q) => q / 2), r: 7, R: FU, d: -1, lo: 1, id: 9 });
+    // (three talons laid in over the coal from the side of it, the fire showing between them)
+    if (held) claws.push([s, t]); }
+  if (cr > 0) { coal(c, CA, cr, w, 8, cr > 4.2); for (const [s, t] of claws) { const e = c.body({ f: ball([0, 0, 0], 0.7), at: [t[0], t[1] + 0.6, 7], r: 1.4, R: FU, d: -1, lo: 1, id: 9.5 }), n = Math.max(2, Math.round(cr * 0.7)); c.dot(e, [0, 0, 0], [0, 2, 4].flatMap((y) => Array.from({ length: n + (y === 2 ? 1 : 0) }, (_, i) => [-s * i, y, i === n - 1 + (y === 2 ? 1 : 0) ? IV[4] : FU[3]])), 99, [8, 9, 9.5]); } }
   const fire = cr > 0 ? clamp((cr - 1) * 0.5) : 0, up = ({ ny, y: v }) => (fire && ny > 0.35 && v > -2 ? { R: PK, d: ny > 0.7 && cr > 2.4 ? 1 : 0 } : 0);
   c.body({ f: trunk, at: T.at, M: T.M, k: 1.16, mid: [0, 0.8, 0], r: 7.6, R: FU, d: -1, th: FT, id: 5, ramps: [PK], tone: (q) => { const l = up(q); if (l) return l; const a = Math.atan2(q.z, q.x) * 3 + Math.floor((q.y + 20) / 2.2) * 1.3, k = ((q.y + 20) % 2.2) / 2.2; return k > 0.5 && S(a) > 0.45 ? -1 : k < 0.4 && S(a) < -0.5 ? 1 : 0; } });
   const HF = T.on([hd[0], hd[1], hd[2] || 0], [1.2, -3.8, 0]), sq = p.shut || p.dead;
-  for (const s of [-1, 1]) { const e = HF.on([s * -8, -8 - (p.ear || 0) * 26, s * -(24 + (p.ear || 0) * 14)], [-0.9, -4.6, s * 3]); c.body({ f: (x, v, z) => ear(z * s, v, x), at: e.at, M: e.M, mid: [0, -4.4, 0], r: 7.6, R: FU, d: 0, id: 6, ramps: [PK], tone: ({ x, y: v, z }) => (x > 0.05 && Math.hypot((z * s - 0.3) / 1.25, (v + 3.6) / 4.6) < 1 ? { R: PK, d: -1 } : 0) }); }
+  for (const s of [-1, 1]) { const e = p.eb ? HF.on([s * -8, -p.eb, s * -10], [-1.4, -3.8, s * 2.6]) : HF.on([s * -8, -8 - (p.ear || 0) * 26, s * -(24 + (p.ear || 0) * 14)], [-0.9, -4.6, s * 3]); c.body({ f: (x, v, z) => ear(z * s, v, x), at: e.at, M: e.M, mid: [0, -4.4, 0], r: 7.6, R: FU, d: 0, id: 6, ramps: [PK], tone: ({ x, y: v, z }) => (x > 0.05 && Math.hypot((z * s - 0.3) / 1.25, (v + 3.6) / 4.6) < 1 ? { R: PK, d: p.eb && !p.dead ? 1 : -1 } : p.eb && !p.dead ? 1 : 0) }); }
   if (mo > 0) c.body({ f: egg([3, 0.2 + mo * 0.7, 0], [2, 0.8 + mo * 0.8, 1.8]), at: HF.at, M: HF.M, mid: [3, 0.6, 0], r: 3.8, R: FL, ghost: 1, id: 7, tone: p.hotmo ? ({ y: v }) => ({ c: v > 0.6 ? FL[4] : FL[3] }) : () => ({ c: B.vamp[1] }) });
-  const b = c.body({ f: skull, at: HF.at, M: HF.M, mid: [0.8, -2.4, 0], r: 6.6, R: FU, d: 0, th: FT, id: 7, ramps: [PK], tone: ({ x, y: v }) => (x > 4.3 ? { R: PK, d: 0 } : x > 2.9 && v > -1.2 ? { R: PK, d: -1 } : x > 1.4 ? 1 : 0) });
+  const b = c.body({ f: skull, at: HF.at, M: HF.M, mid: [0.8, -2.4, 0], r: 6.6, R: FU, d: 0, th: FT, id: 7, ramps: [PK], tone: ({ x, y: v }) => (x > 4.3 ? { R: PK, d: p.dead && p.lies ? 2 : 0 } : x > 2.9 && v > -1.2 ? { R: PK, d: -1 } : x > 1.4 ? 1 : 0) });
   for (const s of [-1, 1]) c.dot(b, [2.7, -3.4, s * 2.5], sq ? [[-1, 0, INK], [0, 0, INK]] : [[0, 0, FL[5]], [s > 0 ? -1 : 1, 0, FL[4]], [0, 1, FL[3]], [s > 0 ? -1 : 1, 1, INK], [s > 0 ? 1 : -1, 0, INK], [0, -1, INK], [s > 0 ? -1 : 1, -1, INK]], 1.8);
   if (!p.dead) for (const s of [-1, 1]) c.dot(b, [3.9, -0.6, s * 1.5], mo > 0.5 ? [[0, 0, IV[5]], [0, 1, IV[5]], [0, 2, IV[4]]] : [[0, 1, IV[5]], [0, 2, IV[5]]], 3);
-  if (p.maw) { const q = HF.p([5.4, 1.4, 0]); coal(c, [q[0], q[1], q[2] + 6], p.maw, w, 13, p.maw > 3); }
+  if (p.maw) { const q = HF.p([5.4 + p.maw * 1.1, 1.8, 0]); coal(c, [q[0], q[1], q[2] + 6], p.maw, w, 13, p.maw > 3); }
   if (p.shell) { const q = go([[1, 0, 0], [0, 1, 0], [0, 0, 1]], [0, p.shell, 7], at); coal(c, q, 2.2, w, 13); }
   const { box } = c.bake(); return { lies: p.lies, body: p.body || [Math.max(box[0], (p.x || 0) - 10), box[1], Math.min(box[2], 20), box[3]], keep: (q) => FL.indexOf(q) > 2 || q === IV[5] || q === BN[4] || q === BN[5] };
 };
 const BT = [[36, 54, 1, 0], [22, 46, 1, 0.8], [-8, 18, 1, 1.6], [-32, -28, 1, 0.8], [-16, -34, 0.55, -0.6], [18, -12, 0.5, -0.8]], bt = (i, o = {}) => { const [a, b, sp, u] = BT[i % 6]; return { wg: [a, b], sp, y: 11 + u, hang: [S(i) * 0.5, -u * 0.6], ear: i % 6 === 3 ? 0.4 : 0.1, w: i, ...o }; };
 // the tongue of fire it belches: out of its mouth and thinning, four pictures
 // a drawn bow: side on, its wings swept behind its spine, its belly pushed out and its head thrown back
-const bow = (i, o = {}) => bt(2, { yaw: 14, rear: 1, sp: 0.9, cr: 0, open: 1, hotmo: 1, ear: 1.2, y: 11.6 + i * 0.6, w: i, ...o });
+const bow = (i, o = {}) => bt(2, { yaw: 14, rear: 1, sp: 0.9, cr: 0, open: 1, hotmo: 1, eb: 84, y: 11.6 + i * 0.6, w: i, ...o });
+// flat on its breast, its jaw on the stones and its ears along its back; one wing spread over the floor, the other fallen in under it
+const dead = (o) => ({ lies: 1, y: 3.4, nod: 88, yaw: 24, hd: [8, -66], eb: 106, rear: 1, wg: [-9, -24], wf: [6, -20], sp: 0.6, dead: 1, mo: 0.4, flat: 78, hang: [13, -7.8], open: 1, ft: -1, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, bt(i)]) },
   fly: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [4, bt(i, { yaw: 44, nod: 12, hang: [-2.4, -0.6] })]) },
@@ -56,7 +61,7 @@ const TABLE = {
   jolt: { keys: [[4, { y: 11, x: -2, cx: 1, wg: [-18, -46], sp: 0.7, ear: 1.4, lean: 14, cr: 4.2, hot: 2, hang: [0, -4] }], [5, bt(2, { mo: 0.7, x: -1, cr: 3.4 })], [5, bt(4)]] },
   hurt: { keys: [[3, bt(0, { nod: -30, mo: 1.4, shut: 1, ear: 1.4, wg: [50, 20], wf: [10, -30], lean: 16, y: 12, cr: 3.6, hang: [-3, 0] })], [5, bt(4, { nod: -14, mo: 0.8, shut: 1, lean: -10, wg: [-26, -70], wf: [30, 40], hang: [2, 0] })], [4, bt(1, { mo: 0.4 })]] },
   // its own fire has it: the coal goes up its fur, the wings go to holes, and what comes down is a burnt rag round a light that dies
-  death: { keys: [[4, bt(0, { nod: -34, mo: 1.5, shut: 1, ear: 1.4, wg: [58, 30], wf: [20, -20], lean: 18, y: 12, cr: 4.4, hot: 2 })], [9, { y: 11, nod: 20, wg: [64, 84], sp: 0.5, dead: 1, mo: 0.8, lean: 10, ear: 0.8, cr: 3.4, hang: [-2, -7], hot: 1 }], [4, { lies: 1, y: 5.4, nod: 30, yaw: 50, wg: [10, -26], sp: 0.6, dead: 1, mo: 0.6, flat: 40, ear: 1.6, cr: 2.8, hang: [9, -6.8], open: 1, ft: -1 }], [6, { lies: 1, y: 4.6, nod: 24, yaw: 44, wg: [-4, -20], sp: 0.45, dead: 1, mo: 0.4, flat: 60, ear: 2, cr: 2.2, hang: [12, -7.8], open: 1, ft: -2 }], [9, { lies: 1, y: 4.4, nod: 22, yaw: 42, wg: [-6, -14], sp: 0.4, dead: 1, mo: 0.4, flat: 64, ear: 2.2, cr: 1.4, hang: [12.4, -7.2], open: 1, ft: -2, hot: -1 }], [40, { lies: 1, y: 4.4, nod: 22, yaw: 42, wg: [-6, -14], sp: 0.4, dead: 1, mo: 0.4, flat: 64, ear: 2.2, cr: 0, open: 1, ft: -2, hot: -2 }]] },
+  death: { keys: [[4, bt(0, { nod: -34, mo: 1.5, shut: 1, ear: 1.4, wg: [58, 30], wf: [20, -20], lean: 18, y: 12, cr: 4.4, hot: 2 })], [9, { y: 11, nod: 20, wg: [64, 84], sp: 0.5, dead: 1, mo: 0.8, lean: 10, ear: 0.8, cr: 3.4, hang: [-2, -7], hot: 1 }], [4, { lies: 1, y: 5.4, nod: 30, yaw: 50, wg: [10, -26], sp: 0.6, dead: 1, mo: 0.6, flat: 40, ear: 1.6, cr: 2.8, hang: [9, -6.8], open: 1, ft: -1 }], [6, dead({ y: 5.6, cr: 2.2, hang: [12, -6.6] })], [9, dead({ cr: 1.4, hot: -1 })], [40, dead({ cr: 0, hot: -2 })]] },
 };
 // what it lets fall, burning where it lies; and the breath: one mass with one light in it, bitten at its edge, thinning as it goes
 const shot = (o, name, j, n, fn, ink = INK) => { const s = stage({ ...o, n }, { name, j }), c = clay(s), z = s.P([0, -o.at]).map(Math.round); fn(c); c.bake(); const L = s.frame.img; if (ink) L.outline(ink); return { img: L, ox: z[0], oy: z[1] }; };
