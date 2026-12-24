@@ -248,6 +248,7 @@ const BUILD = {
     k.log(40, 45, 16);
     k.rock(62, 3, 17); k.rock(30, 2, 17);   // the second a boulder in the road, three screens before the first foe: the first thing he has to jump
     k.bough(85, 88, 18); k.bough(83, 89, 14); k.bough(89, 96, 11); k.bough(100, 107, 14); k.bough(106, 112, 10);   // the first a low limb to step up by: no bough hangs at the height of his head
+    k.ent('chest', 47, 18, { item: 'throw04', id: 'woods_0:knife', glint: true });   // over the log and before the first of the dead: something for his other hand, and something to throw it at
     k.ent('chest', 108, 10, { item: 'gold', id: 'woods_0:gold' });
     k.zones(48, 118, ['walker', 'footpad', 'crow', 'bramble', 'lycan'], { max: 2, every: 260 });
     k.air(30, 110, 19, ['willowisp']);
@@ -266,6 +267,7 @@ const BUILD = {
     k.stand('plamp', 34, { foot: 31, dx: 4, dy: 0 });
     k.bough(21, 29, 22); k.bough(39, 44, 22); k.bough(46, 56, 19); k.bough(55, 63, 22);
     k.bough(61, 68, 25); k.bough(51, 60, 28); k.bough(61, 65, 32); k.bough(56, 60, 35); k.bough(61, 68, 38); k.bough(56, 61, 41);
+    k.ent('chest', 13, 44, { item: 'spark', id: 'woods_1:spell', glint: true });   // on the bank as he comes in: his first spell, with the bats of the crowns to try it on
     k.ent('chest', 51, 19, { item: 'gold', id: 'woods_1:gold' });
     k.sign(61, 'CUT IN THE OAK: THE OLD CAPS THROW A MAN WHO LANDS ON THEM. SO DOES A SKULL. IN THE AIR, DOWN AND JUMP.');   // the heel (src/player.js), beside the first cap that throws him
     // high in the middle crown, out of reach of anything that only jumps: a life vessel
