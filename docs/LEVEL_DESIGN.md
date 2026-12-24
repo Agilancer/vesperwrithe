@@ -4,6 +4,9 @@ What the area rework builds to. Distilled from a study of the Igavania castles (
 and three DS games) and of the platformer-design literature (sources at the foot). The Marble Cloister
 (`src/areas/cloister.js`) is the worked example; the look to match is the Grand Entrance and the Library.
 
+What happens in a room (who stands where, what moves, how its way jumps, what a good fight is) follows `docs/GAMEPLAY_BIBLE.md`, which came after
+this and wins where the two differ.
+
 ## Rooms
 * **One purpose a room**, written in its comment before it is drawn: arrive, teach, develop, twist, test, rest, hub,
   reward, set piece. One set piece a room gives it its identity (a fountain, a yew, a tomb, a bell frame).
@@ -46,6 +49,7 @@ and three DS games) and of the platformer-design literature (sources at the foot
 ## Scenarios (`src/scenario.js`)
 A room may carry one (`r.scen`). It fires the first time he comes in and one visit in fifteen after; the doors and
 hatches lock and glow red, a notice says what is happening and what to do, and they open when it is done.
+(The twenty-two kinds as they are now, the twelve small games among them: section 7 of `docs/GAMEPLAY_BIBLE.md` and the header of `src/scenario.js`.)
 `ambush` (waves from the room's own places), `vigil` (stay alive until the bell), `snuff` (put out every candle while
 its keepers come), and each a different thing to do: `hunt` (cut down the marked man of a crowd), `kindle` (light the
 cold braziers with UP while the dark comes out beside them), `toll` (ring every bell up the room before the hour),

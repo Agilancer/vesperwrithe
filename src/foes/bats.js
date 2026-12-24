@@ -63,7 +63,7 @@ export default {
     broodmother: { name: 'Brood Mother', areas: ['woods', 'aqueduct', 'ossuary', 'oubliette', 'menagerie'], hp: 60, atk: 10, xp: 32, gold: [4, 12], w: 18, h: 44, fly: true, spawn: 'air', rare: 0.5, weak: ['fire', 'storm'], touch: 0.5, reel: 6 },
     vampbat: { name: 'Vampire Bat', areas: ['woods', 'chapel', 'mirrors', 'oubliette', 'keep', 'spire'], hp: 14, atk: 8, xp: 10, gold: [1, 4], w: 7, h: 22, fly: true, spawn: 'air', weak: ['holy', 'fire'], resist: ['blood', 'dark'], touch: 0.5 },
     screecher: { name: 'Screech Bat', areas: ['woods', 'stacks', 'aqueduct', 'ossuary', 'observatory', 'oubliette'], hp: 12, atk: 8, xp: 9, gold: [1, 3], w: 7, h: 22, fly: true, spawn: 'air', weak: ['wind'], touch: 0.5 },
-    lanternbat: { name: 'Ember Bat', flame: { rate: 0.15, embers: 0.06, size: 1, at: [[0, -12, 2]] }, areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 12, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
+    lanternbat: { name: 'Ember Bat', flame: { rate: 0.15, embers: 0.06, size: 1, at: [[0, -12, 2]] }, areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 17, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
     batswarm: { name: 'Bat Cloud', areas: ['woods', 'undercroft', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 16, atk: 4, xp: 12, gold: [1, 4], w: 14, h: 28, fly: true, spawn: 'air', weak: ['fire', 'wind', 'storm'], touch: 0.6, reel: 0, bloodless: true },
     gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts'], hp: 30, atk: 12, def: 1, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
     grotesque: { name: 'Rainspout Grotesque', turns: false, areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
@@ -81,7 +81,7 @@ export default {
       case 'grotesque': go(e, 'sit', F, 'idle'); e.cd = F.irnd(20, 60); break;
       case 'crow': go(e, 'walk', F, 'walk'); break;
       case 'batswarm': { e.m = []; for (let i = 0; i < 8; i++) e.m.push({ a: (i / 8) * Math.PI * 2, s: F.rnd(0.04, 0.07) * (i & 1 ? 1 : -1), ph: F.irnd(0, 12), r: F.rnd(0.7, 1.15), dx: 0, dy: 0, vy: 0, up: (i % 3) - 1 }); e.rad = 16; go(e, 'drift', F, 'fly'); break; }
-      case 'lanternbat': go(e, 'hover', F, 'fly'); e.cd = F.irnd(20, 44); { const self = e; F.G.lights.push({ get x() { return self.x; }, get y() { return self.y - 4; }, a: 0.45, ent: { get broken() { return self.dead || self.dying; } } }); } break;
+      case 'lanternbat': go(e, 'hover', F, 'fly'); e.cd = F.irnd(8, 24); { const self = e; F.G.lights.push({ get x() { return self.x; }, get y() { return self.y - 4; }, a: 0.45, ent: { get broken() { return self.dead || self.dying; } } }); } break;
       default: go(e, 'hover', F, 'fly');
     }
   },
@@ -236,7 +236,7 @@ export default {
   lanternbat(e, F, p) {
     const s = e.state, dx = p.x - e.x;
     if (s === 'hover') {
-      F.fly(e, p.x + Math.sin(e.t * 0.02) * 40, p.y - 84, 0.07, 1.3); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); F.anim(e, 'fly');
+      F.fly(e, p.x + Math.sin(e.t * 0.02) * 40, p.y - 100, 0.07, 1.3); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); F.anim(e, 'fly');
       if (--e.cd > 0 || !F.seen(e, 0)) return;
       if (e.turn) { if (F.claimToken(e, 1, 200, 'ranged')) { e.turn = false; e.side = -Math.sign(dx) || 1; go(e, 'aside', F, 'fly'); } else e.cd = 16; }
       else if (Math.abs(dx) < 40 && F.claimToken(e, 1, 90, 'ranged')) { e.turn = true; go(e, 'drip', F, 'attack'); e.fired = false; F.rune(e.x + e.vx * 6, F.floorAt(e.x, e.y, e.y + 200) ?? p.y, 34, { w: 20 }); F.telegraph(e, 'glint', 22, { hold: false, tip: [0, -4] }); }
