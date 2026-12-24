@@ -4,9 +4,9 @@
 // no alpha blends (things appear and leave as ordered-dither wipes; the touch controls alone are see-through, as far
 // as the player asks), nothing scaled.
 import { atkOf } from './heft.js';
-import { ART, draw, canvasOf, screen, veil, need } from './assets.js';
+import { ART, draw, canvasOf, screen, veil, need, swept } from './assets.js';
 import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
-import { text, textW, title, titleW, wrap, read, readW, sentence, titled } from './font.js';
+import { text, textW, title, titleW, wrap, read, readW, sentence, titled, trimText } from './font.js';
 import { number, motes } from './fx.js';
 import { pressed, held, label, lastDevice, touchUI, touchActive, taps, TOUCH_KEYS, TOUCH_ALPHA, TOUCH_SIZE, touchCfg, setTouchCfg, saveTouch, isDefaultTouch, clearInput } from './input.js';
 import { atkPower, heroAs, scarfLook } from './player.js';
@@ -53,6 +53,7 @@ export function grid(c, x, y, rows, pal, fx = false, fy = false) {
   const h = rows.length, w = rows[0].length;
   for (let j = 0; j < h; j++) { const row = rows[fy ? h - 1 - j : j]; for (let i = 0; i < w; i++) { const col = pal[row[fx ? w - 1 - i : i]]; if (col) R(c, col, x + i, y + j); } }
 }
+swept(trimText);
 const memo = new Map();
 export const cached = (key, w, h, paint) => { let c = memo.get(key); if (!c) { if (memo.size > 240) memo.clear(); c = canvasOf(w, h); paint(c.getContext('2d'), w, h); memo.set(key, c); } return c; };
 export const GP = { o: INK, 0: GOLD[0], 1: GOLD[1], 2: GOLD[2], 3: GOLD[3], 4: GOLD[4], 5: GOLD[5], p: PURPLE[2], P: PURPLE[4], k: PURPLE[0], i: IRON[2], I: IRON[4], n: NIGHT };

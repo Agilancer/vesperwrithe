@@ -213,7 +213,7 @@ export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') retu
 const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
 const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last one or two are kept)
 const pinned = new Set();                        // decoded tracks held ready whatever else is played (the victory cue in a boss's room)
-const FILES = 6, LOOSE = LEAN ? 1 : 2;           // files kept as fetched (3 MB each: the browser's own cache has the rest), and tracks kept decoded (30 to 70 MB each)
+const FILES = LEAN ? 3 : 6, LOOSE = LEAN ? 1 : 2;   // files kept as fetched (3 MB each: the browser's own cache has the rest), and tracks kept decoded (30 to 70 MB each)
 let cur = null, req = 0, ended = false;          // cur: { name, src, g, t0, dur } playing now
 function fetchBytes(name) {
   if (bytes.has(name)) return bytes.get(name);
@@ -232,6 +232,18 @@ async function load(name) {
   const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > LOOSE) decoded.delete(loose.shift());   // the pinned are never let go
   return ab;
 }
+// A console's looping tracks are never unpacked whole (30 to 70 MB each, and twice over while it is done): a deck, an <audio> that plays into the
+// same gains, unpacks the file a moment at a time. Every track that loops ends in silence, so its join is not heard; a cue that does not
+// loop (the victory, the death) is short, must start on the instant, and is unpacked as anywhere. Two or three decks do for the whole sitting.
+const decks = []; let STREAM = LEAN && typeof Audio === 'function';
+function rest(d) { d.name = null; d.el.onerror = null; d.el.pause(); try { d.node.disconnect(); } catch { } d.el.removeAttribute('src'); d.el.load(); URL.revokeObjectURL(d.url); d.url = null; }
+async function stream(name) {
+  const [ext, buf] = await fetchBytes(name); let d = decks.find((q) => !q.name);
+  if (!d) { const el = new Audio(); el.loop = true; d = { el, node: ac.createMediaElementSource(el), name: null, url: null }; decks.push(d); }
+  d.name = name; d.url = d.el.src = URL.createObjectURL(new Blob([buf], { type: ext === '.ogg' ? 'audio/ogg' : 'audio/mpeg' }));
+  try { await d.el.play(); } catch (e) { rest(d); throw e; }
+  return d;
+}
 function fadeOut(c, t) { if (!c) return; const now = ac.currentTime; c.g.gain.cancelScheduledValues(now); c.g.gain.setValueAtTime(Math.max(0.0001, c.g.gain.value), now); c.g.gain.exponentialRampToValueAtTime(0.0001, now + t); try { c.src.stop(now + t + 0.05); } catch { } }
 function stopSynth() { if (timer) { clearInterval(timer); timer = null; } }
 // o.xfade (s): a crossfade, the old track fading out as the new one comes up over the same time (linear, so the two
@@ -241,14 +253,22 @@ function start(name, o = {}) {
   fadeOut(cur, xf || (T && T[2] < 0.5 ? T[2] : 1.6)); cur = null; ended = false;
   if (!T) { stopSynth(); if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } return; }
   stopSynth();
-  load(name).then((buf) => {
+  const up = (node, src, dur) => {   // it sounds: brought up as its track asks
+    const g = ac.createGain(), now = ac.currentTime; g.gain.setValueAtTime(0.0001, now); if (xf) g.gain.linearRampToValueAtTime(T[1] * 2, now + xf); else g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]);
+    node.connect(g); g.connect(musicGain); return (cur = { name, src, g, t0: now, dur });
+  };
+  const synth = () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } };   // offline: the synth, or quiet
+  const whole = () => load(name).then((buf) => {
     if (id !== req || !ac) return;
-    const src = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime; src.buffer = buf; src.loop = T[3] !== false;
-    g.gain.setValueAtTime(0.0001, now); if (xf) g.gain.linearRampToValueAtTime(T[1] * 2, now + xf); else g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]);
-    src.connect(g); g.connect(musicGain);
-    const c = { name, src, g, t0: now, dur: buf.duration }; src.onended = () => { if (cur === c) { cur = null; ended = true; } };
-    src.start(now); cur = c;
-  }, () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } });   // offline: the synth, or quiet
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = T[3] !== false;
+    const c = up(src, src, buf.duration); src.onended = () => { if (cur === c) { cur = null; ended = true; } }; src.start(c.t0);
+  }, synth);
+  if (!STREAM || T[3] === false) { whole(); return; }
+  stream(name).then((d) => {
+    if (id !== req || !ac) { rest(d); return; }
+    const c = up(d.node, { loop: true, el: d.el, stop: (at) => setTimeout(() => { rest(d); c.g.disconnect(); }, Math.max(0, at - ac.currentTime) * 1000) }, d.el.duration);
+    d.el.onerror = () => { if (cur === c) { STREAM = false; start(name); } };   // (what cannot be played so is unpacked whole, as anywhere)
+  }, (e) => { if (e && e.name === 'NotSupportedError') STREAM = false; if (id === req && ac) whole(); });   // (not this browser's; or no button pressed yet, or the file did not come: this once)
 }
 export function music(name, o) { if (!name || song === name) return; song = name; step = 0; if (ac) start(name, o); }
 export const musicPrefetch = (name) => { if (TRACKS[name]) fetchBytes(name); };
@@ -264,4 +284,4 @@ export const musicResume = () => {
   if (TRACKS[song]) { if (!cur && !ended) { const s = song; song = null; music(s); } return; }
   if (!timer) { nextT = ac.currentTime + 0.1; timer = setInterval(schedule, 60); } else nextT = Math.max(nextT, ac.currentTime + 0.1);
 };
-document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (!ac) return; const el = cur && cur.src.el; if (document.hidden) { ac.suspend(); if (el) el.pause(); } else { ac.resume(); if (el) el.play().catch(() => {}); } });
