@@ -3,7 +3,7 @@
 import { INK, stage, clay, egg, ball, rope, slab, join, cut, STUFF, PAL, bakeTable, S, TAU, lerp, turn3, go, mul, frame3, joint, at3, bar } from '../small/_dead.mjs';
 import { C1, unit, cross, sub, crys, mid } from '../small/_ice.mjs';
 const { ENV: E, PHOBOS: P } = PAL, FR = P.frost, WH = P.plate[6], GO = E.gold, G5 = GO[5], K0 = FR[0], ICE = [0.07, 0.2, 0.38, 0.58, 0.8];
-export const K = { w: 8, h: 40, back: -90 };
+export const K = { w: 8, h: 40, back: -90, fore: 20 };
 // p: hy the hip's height, hx; lean, bend; hd [turn, nod, tilt]; hn hf the hands from between the shoulders; wn wf the wrists (deg up); cn cf how closed; tr how far
 // the icicles trail; w their sway; mo the mouth; ey 0 shut 1 2 lit; frost n the cold gathered in his near hand; ice the slab before him; lies
 export const paint = (st, f, p) => {

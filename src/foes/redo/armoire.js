@@ -21,4 +21,4 @@ export default own('armoire', {
     if (e.cd <= 0 && d < 190 && F.seen(e) && begin(e, F, 'hurl', 'ranged')) return;
     const go = d < 80 ? -1 : d > 140 ? 1 : 0; if (go && !F.step(e, e.face * go * 0.25)) { if (e.anim !== 'walk') F.anim(e, 'walk'); if ((e.t & 15) === 0 && F.seen(e, 20)) { F.sfx('thud'); F.shake(1); } } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
-});
+}, { bits: ['#2b1814', '#45271a', '#653c22', '#8a5a30'] });

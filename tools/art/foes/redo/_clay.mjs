@@ -46,6 +46,7 @@ export function clay(st) {
   const api = {
     // f: the form; at: where its origin stands, from the feet; turn; k: its size; mid, r: a ball that holds it all; R: its ramp; th: a stuff
     // tone({ x, y, z, v, nx, ny, nz }) -> undefined | n (tones up or down) | { R, d, th } another stuff | { c } a colour as it is
+    // lo, cap: the lowest and the highest step of its ramp it may take
     // ghost: casts no shade; id: forms of one id have no line between them
     body(o) { const b = { mid: [0, 0, 0], k: 1, th: STUFF.matte, id: L.length + 1, ...o, M: o.M || turn3(o.turn), at: [o.at[0], o.at[1], o.at[2] || 0] }; b.o = go(b.M, b.mid.map((v) => v * b.k), b.at); b.rr = o.r * b.k; L.push(b); b.P = (p) => go(b.M, p.map((v) => v * b.k), b.at); return b; },
     // a pixel (or a few) set in at a place on a body, if it is seen there: px [[dx, dy, colour] ...]
@@ -66,7 +67,7 @@ export function clay(st) {
           let sh = 1; if (B.shade !== 0) { let t = 1.2; for (let k = 0; k < 9 && t < 16; k++) { const d = world(x + nx * 0.5 + LIGHT[0] * t, y + ny * 0.5 + LIGHT[1] * t, bz + nz * 0.5 + LIGHT[2] * t); if (d < 0.1) { sh = 0; break; } sh = Math.min(sh, (3 * d) / t); t += Math.max(0.7, d); } }
           const v = clamp((nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) * 0.78 + 0.22) * clamp(ao, 0.2, 1) * (0.62 + 0.38 * sh), p = back(B.M, x - B.at[0], y - B.at[1], bz - B.at[2]).map((q) => q / B.k); let R0 = B.R, th = B.th, d = B.d || 0, c = 0;
           if (B.tone) { const t = B.tone({ x: p[0], y: p[1], z: p[2], v, ao, nx, ny, nz }); if (typeof t === 'number') d += t; else if (t) { if (t.c) c = t.c; else { R0 = t.R || R0; th = t.th || th; d += t.d || 0; } } }
-          if (!c) { const n6 = step(v, th) * ((R0.length - 1) / 5); c = R0[clamp(Math.round(n6) + d, B.lo ?? 0, R0.length - 1)]; }
+          if (!c) { const n6 = step(v, th) * ((R0.length - 1) / 5); c = R0[clamp(Math.round(n6) + d, B.lo ?? 0, Math.min(B.cap ?? 99, R0.length - 1))]; }
           tot++; let e = 0; while (e < n && (cs[e] !== c || cb[e] !== B.id)) e++; if (e === n) { cs[n] = c; cn[n] = 0; cb[n] = B.id; cz[n] = -1e9; n++; } cn[e]++; if (bz > cz[e]) cz[e] = bz;
         }
         if (tot < SS * SS * 0.5) continue; let b = 0; for (let e = 1; e < n; e++) if (cn[e] > cn[b] || (cn[e] === cn[b] && cz[e] > cz[b])) b = e; const k = j * w + i; img.d[k] = cs[b]; id[k] = cb[b]; dep[k] = cz[b];

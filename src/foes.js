@@ -120,7 +120,7 @@ export const F = {
     const track=clips[pose.name];
     return {track,i:animAt(track,pose.tick)[0],tick:pose.tick}
   },
-  frame: (e) => { const an = F.an(e); return an ? animAt(an, e.at)[0] : 0; },
+  frame: (e) => { const an = F.an(e); return an ? animAt(an, (e.byWay && walkT(e, an, e.anim)) ?? e.at)[0] : 0; },
   done: (e) => { const an = F.an(e); return !an || e.at >= animLen(an); },
   len: (e, name) => { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; return an ? animLen(an) : 30; },
   // ground: walk a step if the way is clear (no wall, and ground ahead unless it may drop); true if it moved
@@ -415,9 +415,9 @@ function frameOf(e) {
 // is not a lord: measured with tools/foot_slip.mjs, their walks gained nothing by it; a lord's walk that carries its
 // own way, adv, is planted already).
 function walkT(e, an, name) {
-  if (!e.boss || !WALK_RE.test(name || '') || name === 'run' || fst(e).fly) return null;   // a run's feet leave the floor together: its stride is not read off its soles
-  const S = strideOf(e.atlas, an); if (!S) return null;
-  const L = animLen(an);
+  const own = !e.boss && e.byWay && an.loop && an.speed;   // a kind whose painter says how far a tick of its walk carries it (`speed`; e.byWay, src/foes/redo/_own.js): the same, and its run too
+  if ((!e.boss && !own) || !WALK_RE.test(name || '') || (name === 'run' && !own) || fst(e).fly) return null;   // a run's feet leave the floor together: its stride is not read off its soles
+  const L = animLen(an), S = own ? an.speed * L : strideOf(e.atlas, an); if (!S) return null;
   if (e.wkN !== name || e.wkT === undefined) { e.wkN = name; e.wkX = e.x; e.wkT = e.at % L; }
   const d = e.x - e.wkX; e.wkX = e.x; if (Math.abs(d) < 48) e.wkT = (((e.wkT + d * (e.face || 1) * L / S) % L) + L) % L;
   return Math.floor(e.wkT);
