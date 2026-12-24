@@ -50,17 +50,20 @@ for(const id of ['woods_2','woods_5','woods_9']){
 }
 function tick() { G.tick++; G.player.inv=50; updateFoes(); }
 for (const [kind,x] of [['grindylow',456],['nix',656],['weirwarden',984]]) {
-  enter('woods_5',x-64,304);
+  enter('woods_5',x-(kind==='grindylow'?64:112),304);   // (nearer than that the Warden thrusts and does not throw, and the Nix stays up)
   const e=makeFoe(kind,x,384,1), seen=new Set(), shots=new Set();
   for(let i=0;i<400;i++){
     tick(); seen.add(e.state);
     for(const s of G.foeShots) if(s.dmg>0)shots.add(s);
     if (seen.size>1 && e.state==='under') break;
   }
-  assert.ok(seen.has(kind==='grindylow'?'air':'attack'),kind+' attack');
+  assert.ok((kind==='grindylow'?['air']:['attack','wave','lantern']).some(s=>seen.has(s)),kind+' attack');
   if(kind==='grindylow') assert.equal(shots.size,0,kind); else assert.ok(shots.size>=1 && shots.size<=3,kind+' throws '+shots.size);   // (two or three now: a high slow one, a flat quick one)
   assert.ok(e.state==='under' && e.untargetable && e.x===e.pool && Math.abs(e.x-x)<=112,kind+' return');
 }
+{ enter('woods_5',592,304); const e=makeFoe('nix',656,384,1), shots=new Set(); let up=0, sank=0;   // with him at arm's length she does not hide for being out of breath: only from his blade, and he has none drawn
+  for(let i=0;i<700;i++){ tick(); for(const s of G.foeShots) if(s.dmg>0)shots.add(s); if(e.state==='idle')up=1; if(up&&/^(sink|under)$/.test(e.state))sank++; }
+  assert.ok(up&&!sank&&shots.size>3,'nix stays up beside him: '+sank+' '+shots.size); }
 enter('woods_6',234,288);
 const pup=makeFoe('lycanwhelp',216,208,1,null,{perch:{range:40}});
 tick(); assert.equal(pup.state,'watch');
