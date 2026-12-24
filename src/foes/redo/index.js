@@ -113,6 +113,7 @@ import mantis from './mantis.js';
 import marionette from './marionette.js';
 import merrow from './merrow.js';
 import mirror from './mirror.js';
+import moonhowler from './moonhowler.js';
 import moth from './moth.js';
 import necromancer from './necromancer.js';
 import pillory from './pillory.js';
@@ -191,8 +192,8 @@ export const REDONE = [
   grub, haemomancer, hangman, harpy, headsman, hedgeknife, herald, hexer, hound, icewraith, illusionist, imp,
   inkblot, inkshade, inquisitor, ironwidow, jackbox, jester, kilnbadger, kiterider, knifeman, knitbones, lamprey,
   lanternghost, lashtoad, lectern, lichpriest, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow,
-  mirror, moth, necromancer, pillory, pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat, redbow,
-  redhalberd, redshield, redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller,
+  mirror, moonhowler, moth, necromancer, pillory, pitchlobber, plaguedead, poacher, puppethand, quicksilver, rat,
+  redbow, redhalberd, redshield, redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller,
   rollingbust, roofrunner, sablepike, salamander, scorpion, screecher, scribe, seamstress, sergeant, shade,
   shardling, shroom, shroud, slagmane, sleetsprite, slime, snatcher, spider, sporepod, stagreeve, starveling,
   starwisp, stormcaller, stormeel, stormharpy, stormmagus, thistle, thornling, thornreeve, thurifer, tick,
