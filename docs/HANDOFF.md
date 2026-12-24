@@ -14,6 +14,8 @@ the last time they looked; what they asked was then done but for the list below,
 - From the world critic: aqueduct_3c has no machine; casks could roll off undercroft_10's west step; the gatehouses approach_4, approach_6, dukesrow_1,
   dukesrow_4, aqueduct_2w and ossuary_a5 are plain walks (approach_8 was mended); ramparts_82 and ramparts_8g have no machine; ramparts_89 got its wind and
   brood, but no hole in its road (a trap and a weapon rack are in the way).
+- From the encounter critic: undercroft_10, the last room before its lord, is still too light (every foe added there stood too near a way in and was taken out again).
+- **Next, agreed with the owner**: mend the rooms in these two lists, then let the critics look once more, at what changed only.
 - Small things: painted buckets hang behind the live ones (undercroft_w, ossuary_3q, keep_98); some far prizes can be had by dropping through a deck
   (mirrors_61, clock_6t, observatory_7c, observatory_7e, ramparts_87); `gibbetkey` can stand idle; a slime cannot pass a one-way floor.
 - Foes' fights: the kinds the bots still flag, and why, are in `docs/research/foe_worklist.md`. Judged by bots, traces and one critic, not by a hand on a pad.
