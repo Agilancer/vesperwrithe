@@ -9,12 +9,12 @@ picking the project up, human or Claude.
 The owner's order: far more fun, truly challenging, platforming a bigger part of it, never a cluster of foes at a way in, no big room empty, every
 fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; how each part is built is in
 CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the gins). Merged in parts while it is made. Still owed:
-- Critics' round 1 was REVISE for the woods, the first seven city districts and the Cloister; its list is being worked through. The second half of the
-  game has not been before the critics yet, and nobody has judged the fights.
-- Foes' fights: `docs/research/foe_worklist.md` says kind by kind what is done and what is flagged. Bots only so far.
-- New scenario kinds are in and checked, not each played through.
-- Not run since the rooms changed: `check_rooms` whole, `bake_ringviews`, `mem_walk`. A room whose picture was not baked again after its last change of
-  floor shows its old picture (`bake_rooms <room>`): `boneyards_9` and `ramparts_8f` were waiting for it at the first merge.
+- Part two (24 December) brought every area through the designers' hands. The critics' second round, over the second half of the game, said REVISE with
+  "nothing is broken": their lists (the last fight before a lord is too often the lightest; clock_77, ramparts_89, spire_a2, observatory_7d, foundry_6n,
+  clock_6u too flat; a few areas repeat one foe) are being worked through.
+- Foes' fights: 415 of 439 kinds clean by the bots; the 24 others and why are in `docs/research/foe_worklist.md`. No one has judged them by hand.
+- The scenarios: all twenty-two kinds played to a win and a loss by a bot that cannot climb.
+- Not measured on a real Xbox or iPhone. The memory walk levels off (434 MB at most in a browser that keeps everything).
 
 ### The title screen, and Velscour's new V · 23 December 2026
 The owner's order: the title much cooler and the game as it is now; a new V for Velscour after the one in the `bm` repository, on the
