@@ -31,8 +31,11 @@ const SFX = {
   cast: () => { tone('sine', 520, 1040, 0.16, 0.16); tone('triangle', 780, 390, 0.22, 0.1, { at: 0.04 }); }, shot: () => { noise(0.12, 0.34, 300, 5000, 1, 'bandpass', 0); tone('square', 110, 50, 0.1, 0.2); },
   get: () => { [392, 494, 587, 784, 988].forEach((f, i) => tone('triangle', f, 0, 0.28, 0.2, { at: i * 0.075 })); }, level: () => { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => { tone('square', f, 0, 0.3, 0.1, { at: i * 0.07 }); tone('triangle', f / 2, 0, 0.4, 0.16, { at: i * 0.07 }); }); },
   rise: () => { noise(0.5, 0.3, 120, 500, 1.5, 'lowpass'); tone('sawtooth', 70, 110, 0.5, 0.1); }, groan: () => { const f = 90 + Math.random() * 40; tone('sawtooth', f, f * 0.7, 0.5, 0.09); tone('sawtooth', f * 1.5, f, 0.5, 0.05); },
-  tick: () => tone('square', 880, 0, 0.03, 0.08), glint: () => { tone('triangle', 2350, 2100, 0.07, 0.05); tone('sine', 3520, 3300, 0.05, 0.025, { at: 0.02 }); },
-  tell: () => { tone('sine', 82, 74, 0.5, 0.32); tone('triangle', 164, 148, 0.4, 0.09); noise(0.18, 0.12, 260, 90, 1, 'lowpass'); }, ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),
+  rattle: () => { for (let i = 0; i < 5; i++) { const f = 1500 + Math.random() * 1700; tone('triangle', f, f * 0.92, 0.05, 0.05, { at: i * 0.028 + Math.random() * 0.012 }); } noise(0.14, 0.07, 3200, 1900, 2, 'bandpass'); },   // a few links of chain
+  stagger: () => { tone('sine', 120, 38, 0.3, 0.34); noise(0.12, 0.3, 1800, 240, 1.2, 'bandpass'); tone('triangle', 1180, 420, 0.36, 0.13); tone('triangle', 1760, 610, 0.3, 0.07, { at: 0.03 }); },   // armour gives: a foe reels
+  slip: () => { noise(0.2, 0.2, 2400, 320, 0.8); tone('sine', 1568, 1560, 0.26, 0.1, { at: 0.02 }); tone('sine', 2349, 2340, 0.34, 0.05, { at: 0.05 }); },   // a blow slipped at the last moment
+  tick: () => tone('square', 880, 0, 0.03, 0.08), glint: () => { tone('triangle', 2350, 2100, 0.09, 0.11); tone('sine', 3520, 3300, 0.07, 0.05, { at: 0.02 }); },
+  tell: () => { tone('sine', 82, 74, 0.5, 0.34); tone('triangle', 164, 148, 0.4, 0.12); tone('triangle', 392, 370, 0.3, 0.13); tone('square', 784, 740, 0.1, 0.035); tone('triangle', 1568, 1480, 0.14, 0.05, { at: 0.03 }); noise(0.18, 0.12, 260, 90, 1, 'lowpass'); }, ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),
   door: () => { noise(0.5, 0.3, 200, 80, 1, 'lowpass'); tone('sine', 60, 40, 0.5, 0.3); },
   // a Wayring (src/wayring.js): stone lifts off stone and it begins to hum; the storm winds up and shuts; and the same backwards
   wayWake: () => { noise(0.45, 0.2, 90, 190, 1, 'lowpass'); tone('sine', 98, 147, 0.7, 0.14, { a: 0.12 }); [587, 880, 1319].forEach((f, i) => tone('triangle', f, f * 1.01, 0.5, 0.035, { a: 0.05, at: 0.1 + i * 0.09 })); },
@@ -212,7 +215,7 @@ export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') retu
 const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
 const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last one or two are kept)
 const pinned = new Set();                        // decoded tracks held ready whatever else is played (the victory cue in a boss's room)
-const FILES = 6, LOOSE = LEAN ? 1 : 2;           // files kept as fetched (3 MB each: the browser's own cache has the rest), and tracks kept decoded (30 to 70 MB each)
+const FILES = LEAN ? 3 : 6, LOOSE = LEAN ? 1 : 2;   // files kept as fetched (3 MB each: the browser's own cache has the rest), and tracks kept decoded (30 to 70 MB each)
 let cur = null, req = 0, ended = false;          // cur: { name, src, g, t0, dur } playing now
 function fetchBytes(name) {
   if (bytes.has(name)) return bytes.get(name);
@@ -231,6 +234,18 @@ async function load(name) {
   const loose = [...decoded.keys()].filter((k) => !pinned.has(k)); while (loose.length > LOOSE) decoded.delete(loose.shift());   // the pinned are never let go
   return ab;
 }
+// A console's looping tracks are never unpacked whole (30 to 70 MB each, and twice over while it is done): a deck, an <audio> that plays into the
+// same gains, unpacks the file a moment at a time. Every track that loops ends in silence, so its join is not heard; a cue that does not
+// loop (the victory, the death) is short, must start on the instant, and is unpacked as anywhere. Two or three decks do for the whole sitting.
+const decks = []; let STREAM = LEAN && typeof Audio === 'function';
+function rest(d) { d.name = null; d.el.onerror = null; d.el.pause(); try { d.node.disconnect(); } catch { } d.el.removeAttribute('src'); d.el.load(); URL.revokeObjectURL(d.url); d.url = null; }
+async function stream(name) {
+  const [ext, buf] = await fetchBytes(name); let d = decks.find((q) => !q.name);
+  if (!d) { const el = new Audio(); el.loop = true; d = { el, node: ac.createMediaElementSource(el), name: null, url: null }; decks.push(d); }
+  d.name = name; d.url = d.el.src = URL.createObjectURL(new Blob([buf], { type: ext === '.ogg' ? 'audio/ogg' : 'audio/mpeg' }));
+  try { await d.el.play(); } catch (e) { rest(d); throw e; }
+  return d;
+}
 function fadeOut(c, t) { if (!c) return; const now = ac.currentTime; c.g.gain.cancelScheduledValues(now); c.g.gain.setValueAtTime(Math.max(0.0001, c.g.gain.value), now); c.g.gain.exponentialRampToValueAtTime(0.0001, now + t); try { c.src.stop(now + t + 0.05); } catch { } }
 function stopSynth() { if (timer) { clearInterval(timer); timer = null; } }
 // o.xfade (s): a crossfade, the old track fading out as the new one comes up over the same time (linear, so the two
@@ -240,14 +255,22 @@ function start(name, o = {}) {
   fadeOut(cur, xf || (T && T[2] < 0.5 ? T[2] : 1.6)); cur = null; ended = false;
   if (!T) { stopSynth(); if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } return; }
   stopSynth();
-  load(name).then((buf) => {
+  const up = (node, src, dur) => {   // it sounds: brought up as its track asks
+    const g = ac.createGain(), now = ac.currentTime; g.gain.setValueAtTime(0.0001, now); if (xf) g.gain.linearRampToValueAtTime(T[1] * 2, now + xf); else g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]);
+    node.connect(g); g.connect(musicGain); return (cur = { name, src, g, t0: now, dur });
+  };
+  const synth = () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } };   // offline: the synth, or quiet
+  const whole = () => load(name).then((buf) => {
     if (id !== req || !ac) return;
-    const src = ac.createBufferSource(), g = ac.createGain(), now = ac.currentTime; src.buffer = buf; src.loop = T[3] !== false;
-    g.gain.setValueAtTime(0.0001, now); if (xf) g.gain.linearRampToValueAtTime(T[1] * 2, now + xf); else g.gain.exponentialRampToValueAtTime(T[1] * 2, now + T[2]);
-    src.connect(g); g.connect(musicGain);
-    const c = { name, src, g, t0: now, dur: buf.duration }; src.onended = () => { if (cur === c) { cur = null; ended = true; } };
-    src.start(now); cur = c;
-  }, () => { if (id !== req || !ac) return; if (SONGS[name]) { nextT = ac.currentTime + 0.3; timer = setInterval(schedule, 60); } });   // offline: the synth, or quiet
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = T[3] !== false;
+    const c = up(src, src, buf.duration); src.onended = () => { if (cur === c) { cur = null; ended = true; } }; src.start(c.t0);
+  }, synth);
+  if (!STREAM || T[3] === false) { whole(); return; }
+  stream(name).then((d) => {
+    if (id !== req || !ac) { rest(d); return; }
+    const c = up(d.node, { loop: true, el: d.el, stop: (at) => setTimeout(() => { rest(d); c.g.disconnect(); }, Math.max(0, at - ac.currentTime) * 1000) }, d.el.duration);
+    d.el.onerror = () => { if (cur === c) { STREAM = false; start(name); } };   // (what cannot be played so is unpacked whole, as anywhere)
+  }, (e) => { if (e && e.name === 'NotSupportedError') STREAM = false; if (id === req && ac) whole(); });   // (not this browser's; or no button pressed yet, or the file did not come: this once)
 }
 export function music(name, o) { if (!name || song === name) return; song = name; step = 0; if (ac) start(name, o); }
 export const musicPrefetch = (name) => { if (TRACKS[name]) fetchBytes(name); };
@@ -263,4 +286,4 @@ export const musicResume = () => {
   if (TRACKS[song]) { if (!cur && !ended) { const s = song; song = null; music(s); } return; }
   if (!timer) { nextT = ac.currentTime + 0.1; timer = setInterval(schedule, 60); } else nextT = Math.max(nextT, ac.currentTime + 0.1);
 };
-document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (!ac) return; const el = cur && cur.src.el; if (document.hidden) { ac.suspend(); if (el) el.pause(); } else { ac.resume(); if (el) el.play().catch(() => {}); } });

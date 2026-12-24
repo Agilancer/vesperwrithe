@@ -31,14 +31,15 @@ await page.addInitScript(() => {
   const C = [], I = [], A = [], mk = document.createElement.bind(document), Im = window.Image;
   document.createElement = (t, o) => { const e = mk(t, o); if (/^canvas$/i.test(t)) C.push(new WeakRef(e)); return e; };
   window.Image = function (w, h) { const e = new Im(w, h); I.push(new WeakRef(e)); return e; };
+  const cb = window.createImageBitmap; window.createImageBitmap = (q, ...a) => cb.call(window, q, ...a).then((e) => { e.src = q.src || ''; I.push(new WeakRef(e)); return e; });   // (Chromium's pictures are bitmaps: askPic)
   const D = BaseAudioContext.prototype.decodeAudioData;
   BaseAudioContext.prototype.decodeAudioData = function (buf, ok, no) { return D.call(this, buf, (a) => { A.push(new WeakRef(a)); ok && ok(a); }, no); };
   const sum = (L, f) => { let n = 0; for (const r of L) { const e = r.deref(); if (e) n += f(e); } return Math.round(n / 1e5) / 10; };
-  window.__what = () => { const o = {}; for (const r of I) { const e = r.deref(); if (e) { const k = 'pic ' + e.src.split('/assets/')[1]?.split('/').slice(0, 2).join('/').replace(/_?\d+\.png$/, ''); o[k] = (o[k] || 0) + e.naturalWidth * e.naturalHeight * 4e-6; } }
+  window.__what = () => { const o = {}; for (const r of I) { const e = r.deref(); if (e) { const k = 'pic ' + e.src.split('/assets/')[1]?.split('/').slice(0, 2).join('/').replace(/_?\d+\.png$/, ''); o[k] = (o[k] || 0) + (e.naturalWidth ?? e.width) * (e.naturalHeight ?? e.height) * 4e-6; } }
     for (const r of C) { const e = r.deref(); if (e) { const k = 'canvas ' + (e.width * e.height > 40000 ? e.width + 'x' + e.height : 'small'); o[k] = (o[k] || 0) + e.width * e.height * 4e-6; } }
     return Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 24).map(([k, v]) => v.toFixed(1).padStart(7) + ' MB  ' + k).join('\n'); };
   window.__mem = async () => { for (let i = 0; i < 3; i++) { gc(); await new Promise((r) => setTimeout(r, 15)); }
-    return { canvas: sum(C, (c) => c.width * c.height * 4), image: sum(I, (c) => (c.naturalWidth || 0) * (c.naturalHeight || 0) * 4), sound: sum(A, (a) => a.length * a.numberOfChannels * 4) }; };
+    return { canvas: sum(C, (c) => c.width * c.height * 4), image: sum(I, (c) => (c.naturalWidth ?? c.width) * (c.naturalHeight ?? c.height) * 4), sound: sum(A, (a) => a.length * a.numberOfChannels * 4) }; };
 });
 await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?play=new&abil=all${process.env.QUERY ? '&' + process.env.QUERY : ''}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 60000 });
 await page.evaluate(() => window.__game.stop()); await page.mouse.click(5, 5); armed = true;

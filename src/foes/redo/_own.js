@@ -28,7 +28,7 @@ export function hover(e, F, dx, up, a = 0.05, m = 1.2, face = true) { const p = 
 export const puff = (e, F, frames, x, y, o = {}) => F.shoot(e, { x, y, r: -99, dmg: 0, ghost: true, pierce: true, frames, dur: 4, life: frames.length * (o.dur || 4) - 1, ...o });
 function run(e, F, B) {
   const an = F.an(e); if (!an) return; const i = F.frame(e), n = an.frames.length;
-  if (i !== e.fi) { let j = e.fi;
+  if (i !== e.fi) { let j = e.byWay && FREE[e.state] && (i + 1) % n === e.fi ? (i - 1 + n) % n : e.fi;   // (backing off, its walk runs backwards: a key at a time, not once round)
     for (let k = 0; k < n && j !== i; k++) { if (++j >= n) { if (!an.loop) break; j = 0; }
       const t = an.tell; if (t && t[0] === j && !e.dying) F.telegraph(e, t[1], t[2], { hold: false, tip: t[3], socket: true });
       const s = an.sfx && an.sfx[j]; if (s && F.seen(e, 20)) F.sfx(s);
@@ -44,7 +44,7 @@ function boxes(e, F, B) {
 }
 export const own = (kind, B, stats = {}, more = {}) => ({
   kind, stats: { drill: 1, ...stats }, ...more,
-  init(e, F) { boxes(e, F, B); e.cd = F.irnd(30, 80); e.ncd = F.irnd(180, 380); e.gcd = F.irnd(40, 120); e.kb = 0; rest(e, F); if (B.init) B.init(e, F); },
+  init(e, F) { e.byWay = true; boxes(e, F, B); e.cd = F.irnd(30, 80); e.ncd = F.irnd(180, 380); e.gcd = F.irnd(40, 120); e.kb = 0; rest(e, F); if (B.init) B.init(e, F); },
   think(e, F) {
     if (!F.an(e)) return; const air = F.st(e).fly; e.tm = (e.tm || 0) + 1; e.hs = 0;
     for (const c of ['ncd', 'gcd', 'cornered']) if (e[c] > 0) e[c]--;

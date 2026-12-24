@@ -27,7 +27,7 @@
 // and on the jamb the plates its hinges turn on. In every picture u = 0 is the hinge; one for the other end of a room is
 // turned about, except what bears Velscour's V, which is baked twice (<key>~) so that his V never is.
 import { G } from './state.js';
-import { ART, tinted } from './assets.js';
+import { ART, tinted, swept } from './assets.js';
 import { sfx } from './audio.js';
 import { held } from './input.js';
 import { spawnFx } from './fx.js';
@@ -41,7 +41,8 @@ const CLEAR = 14;                                   // px past the hinge before 
 const AWAY = 48;                                    // px he must walk back from a door he opened before it swings shut again
 const LEAVE = 24;                                   // ticks off its level (a jump, a fall) before a door he opened gives him up
 let THREE = null, failed = false, loading = null, gl = null, scene = null, cam = null, size = [0, 0];
-const mats = [], pics = new Map(), tex = new Map(), { max, min } = Math;
+const mats = [], { max, min } = Math, pics = new Map(), tex = new Map(), MOST = 40;   // (a room's doors want a dozen pictures; past MOST they are let go at the next room's door, and made again as they are drawn: docs/MEMORY.md)
+swept(() => { if (pics.size <= MOST) return; for (const t of tex.values()) t.dispose(); tex.clear(); pics.clear(); });
 
 // Fetch three.js. The game runs without it: until it arrives (or if WebGL is missing) a door snaps from shut to open.
 export function loadDoors() {
@@ -77,7 +78,6 @@ function texture(key) {
 // ---- the doors of the room
 export function spawnDoors() {
   if (G.leaves) for (const l of G.leaves) if (l.pivot) { scene.remove(l.pivot); l.mesh.geometry.dispose(); }
-  for (const t of tex.values()) t.dispose(); tex.clear(); pics.clear();   // what is held is one room's doors, never a journey's
   G.leaves = []; const A = ART.atlases.door; if (!A) return;
   for (const d of G.room.doors) { const m = leafOf(G.room, d); if (!m) continue; const key = leafKey(m);
     if (!A.frames[key + '_face_2'] || !A.frames[key + '_pins'] || !A.models || !A.models[key]) { console.warn('no door baked for', key, '(run node tools/bake_doors.mjs)'); continue; }

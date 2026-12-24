@@ -742,7 +742,7 @@ function skyScan(im, done) {
 }
 function skyOf(im) {
   const S = SKY.get(im); if (S !== undefined) return S;
-  if (!im.complete || !im.naturalWidth) return null;
+  if (!im.width) return null;   // (what askPic hands over is ready, and may be a bitmap: it has no `complete`)
   SKY.set(im, null); later(skyScan(im, (S) => SKY.set(im, S)));
   return null;
 }

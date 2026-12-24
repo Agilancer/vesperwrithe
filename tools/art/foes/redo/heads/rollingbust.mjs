@@ -9,7 +9,8 @@ const foot = join(0.5, box([0, 16.7, 0], [6.6, 1.3, 6.6], 0.3), box([0, 14.6, 0]
 // a chest cut off as a sculptor cuts it: broad at the shoulders, drawn in to the turned foot
 const cutoff = (x, y, z) => Math.max(y - 11.4, (y * 0.7 + Math.abs(z) * 0.72 - 9.2));
 const chest = both(0.7, join(1.6, egg([-0.4, 4, 0], [5.8, 8.4, 8.4]), pair(ball([-0.6, 1.4, 8.4], 3.3)), pair(egg([2.6, 3.8, 3.3], [2.7, 2.9, 3.4]))), cutoff);
-const pleat = (x, y, z) => 0.85 * S((y * 0.85 + z * 0.62) * 1.25) * clamp((y + 3) / 4);
+const foldAt = (y, z) => { const q = y * 0.8 + z * 0.66 + 4; return q < 2 ? 0 : q < 5.2 ? 1 : q < 7 ? 2 : q < 11.4 ? 3 : 4; };   // (broad, narrow, broad)
+const pleat = (x, y, z) => { const q = y * 0.8 + z * 0.66 + 4; return -1 * Math.max(0, 1 - Math.abs(q - 2) / 1.1, 1 - Math.abs(q - 7) / 1.1, 1 - Math.abs(q - 11.4) / 1.1) * clamp((y + 3) / 4); };
 const cloak = bump(both(0.6, join(1.6, egg([-0.6, 4.4, 0], [7.6, 8.8, 9.6]), pair(ball([-0.8, 1.2, 8.8], 4))), (x, y, z) => Math.max(cutoff(x, y - 0.6, z), -(y * 0.62 - 1.6 - z * 0.8) * 0.72)), pleat);
 const neck = join(1, bar([-0.6, -9, 0], [-0.8, 1, 0], 3.7, 4.4));
 const HK = 1.16, HO = 4.6;                                                      // the head's size, and how far it stands up off the chest
@@ -30,22 +31,28 @@ const BAND = LEAF.slice(1).map(([u], i) => bar(LEAF[i][0], u, 0.75));
 const laurel0 = pair(join(0.15, ...BAND, ...LEAF.map(([u, v]) => bar(u, v, 1.25, 0.3))));
 const leafy = ({ x, y, z }) => { const X = x / HK, Y = (y + HO) / HK, Z = Math.abs(z / HK); let a = 99, b = 99, k = 0; LEAF.forEach(([u, v], i) => { const d = bar(u, v, 0.1)(X, Y, Z); if (d < a) { b = a; a = d; k = i; } else if (d < b) b = d; }); const v = LEAF[k][1]; return b - a < 0.34 ? -2 : Math.hypot(X - v[0], Y - v[1], Z - v[2]) < 1.5 ? 1 : k & 1 ? -2 : -1; };
 const beard = HD(beard0), face = HD(face0), hair = HD(join(0.3, hair0, ear0)), laurel = HD(laurel0), eyeAt = ({ x, y, z }) => { const k = HK; return Math.hypot((x / k - 5.4) / 1.3, ((y + HO) / k + 9.2) / 1, (Math.abs(z / k) - 1.95) / 1.25); };
+// the face as a sculptor would cut it for a dark hall, three planes: brow and nose lit, the cheek between, the socket and under the beard black.
+// Columns run from the ear to the tip of the nose (o), rows from the brow down; E the eye
+const FACE = ['....67777', '.55311277', '.553EE167', '556653577', '4566654677', '.455431136', '..334677..', '...31111..'], NOSE = [8, 4];
+const faceAt = (e, lying) => FACE.flatMap((r, j) => [...r].flatMap((ch, i) => { if (ch === '.') return []; const u = i - NOSE[0], v = j - NOSE[1], q = ch === 'E' ? (e ? EYE[e > 1 ? 4 : 3] : i === 4 ? MB[7] : MB[5]) : MB[+ch]; return [lying ? [-v, u, q] : [u, v, q]]; }));
 // p: [x, y] its middle from the feet; roll: degrees it has rolled (+ forward); yaw; hy, hn: the head's own turn and nod; eye: lit
 export function paint(st, f, p) {
   const c = clay(st), yw = p.yaw ?? 34, T = [yw, p.roll || 0, p.lean ?? 5], TC = [yw + (p.cw ?? 30), T[1], T[2]], at = [p.x || 0, -(p.y ?? C0), 0], e = p.eye || 0;
+  // off: the head broken from its neck, [where its middle lies, how it has rolled]
+  const off = p.off, hr = off ? off[2] : p.roll || 0, HT = off ? [yw, hr, 5] : T, ha = off ? [off[0] - S((hr * Math.PI) / 180) * 16, off[1] + Math.cos((hr * Math.PI) / 180) * 16, 0] : at;
   const vein = ({ x, y, z }) => (Math.abs(x * 0.8 + y * 0.5 + S(y * 0.9 + z) * 1.3 - 2.2) < 0.26 && z > 0 ? -1 : 0);
-  c.body({ f: foot, at, turn: TC, mid: [0, 13, 0], r: 11, R: MB, d: -1, th: STUFF.stone, id: 1 });
-  c.body({ f: join(1.2, chest, neck), at, turn: TC, mid: [0, 1, 0], r: 14, R: MB, th: STUFF.stone, tone: vein, id: 2 });
-  c.body({ f: cloak, at, turn: TC, mid: [0, 4, 0], r: 14.6, R: MB, d: 1, th: STUFF.stone, id: 3 });
-  const b = c.body({ f: face, at, turn: T, mid: [1, -14.5, 0], r: 13, R: MB, th: STUFF.bone, id: 4, tone: (q) => (eyeAt(q) < 1.12 ? (e ? { c: EYE[e > 1 ? 4 : 3] } : -3) : 0), ramps: [EYE] });
-  if (!p.back) for (const z of [-1.3, 0, 1.3]) c.dot(b, [6.4, -4.9 * HK - HO, z], MB[2], 1.4);
-  if (!p.back && !e) c.dot(b, [6.6, -9.1 * HK - HO, 2 * HK], [[-1, 0, MB[0]], [0, 0, MB[0]], [-1, 1, MB[0]], [0, 1, MB[1]]], 2.4);
-  c.body({ f: hair, at, turn: T, mid: [-1.6, -16, 0], r: 12.5, R: MB, d: 0, th: STUFF.stone, id: 5, tone: curly(CURL) });
-  c.body({ f: beard, at, turn: T, mid: [2.6, -6, 0], r: 8, R: MB, d: -1, th: STUFF.stone, id: 5, tone: (q) => { const X = q.x / HK, Y = (q.y + HO) / HK, Z = q.z / HK; return TASH(X, Y, Z) < 0.35 ? 1 : POINT(X, Y, Z) < 0.3 ? 0 : curly(BC)(q); } });
-  c.body({ f: laurel, at, turn: T, mid: [-1.4, -17, 0], r: 13.5, R: GD, th: STUFF.metal, id: 6, tone: leafy });
+  // the turned foot; once it is broken off (sock: [x, up, roll] of its own middle) it lies apart, dark where it snapped
+  { const k = p.sock, Q = k ? [yw + 10, k[2], 0] : TC, g = k ? (k[2] * Math.PI) / 180 : 0; c.body({ f: k ? cut(0, foot, box([0, 6, 0], [9, 3.6, 9], 0)) : foot, at: k ? [k[0] + S(g) * 13, -k[1] - Math.cos(g) * 13, 0] : at, turn: Q, mid: [0, 13, 0], r: 11, R: MB, d: -1, th: STUFF.stone, id: 1, tone: k ? (q) => (q.y < 10.4 ? { c: MB[2] } : 0) : undefined }); }
+  c.body({ f: join(1.2, chest, neck), at, turn: TC, mid: [0, 1, 0], r: 14, R: MB, th: STUFF.stone, tone: off ? (q) => (q.y < -7 ? { c: MB[2] } : vein(q)) : vein, id: 2 });
+  c.body({ f: cloak, at, turn: TC, mid: [0, 4, 0], r: 14.6, R: MB, d: 0, lo: 2, th: STUFF.stone, id: 3, tone: ({ y, z, ny }) => { const q = y * 0.8 + z * 0.66 + 4; return Math.min(Math.abs(q - 2), Math.abs(q - 7), Math.abs(q - 11.4)) < 0.55 ? { c: MB[2] } : foldAt(y, z) === 2 ? -1 : ny < -0.5 ? 1 : 0; } });
+  const b = c.body({ f: face, at: ha, turn: HT, mid: [1, -14.5, 0], r: 13, R: MB, th: STUFF.bone, id: 4, tone: (q) => (eyeAt(q) < 1.12 ? (e ? { c: EYE[e > 1 ? 4 : 3] } : -3) : 0), ramps: [EYE] });
+  c.body({ f: hair, at: ha, turn: HT, mid: [-1.6, -16, 0], r: 12.5, R: MB, d: 0, th: STUFF.stone, id: 5, tone: curly(CURL) });
+  c.body({ f: beard, at: ha, turn: HT, mid: [2.6, -6, 0], r: 8, R: MB, d: -1, th: STUFF.stone, id: 5, tone: (q) => { const X = q.x / HK, Y = (q.y + HO) / HK, Z = q.z / HK; return TASH(X, Y, Z) < 0.35 ? 1 : POINT(X, Y, Z) < 0.3 ? 0 : curly(BC)(q); } });
+  c.body({ f: laurel, at: ha, turn: HT, mid: [-1.4, -17, 0], r: 13.5, R: GD, th: STUFF.metal, id: 6, tone: leafy });
   c.body({ f: egg([2, 0.6, 9.8], [2.8, 2.8, 1.8]), at, turn: TC, mid: [2, 0.6, 9.8], r: 3.2, R: GD, th: STUFF.metal, id: 7, tone: ({ x, y }) => (Math.hypot(x - 2.2, y - 0.8) < 1.25 ? { c: EYE[3] } : 0), ramps: [EYE] });
-  const { box } = c.bake({ gap: 3 });
-  return { body: box, keep: (q) => EYE.includes(q) && q !== EYE[0] };
+  { const r = hr, flat = r > 70 && r < 110; if (!p.back && yw >= 20 && yw <= 60 && (Math.abs(r) < 26 || flat)) c.dot(b, [8.2 * HK, -7.2 * HK - HO, 0], faceAt(e, flat), 9, [4, 5]); }
+  const { box: q } = c.bake({ gap: 3 });
+  return { body: q, keep: (q) => EYE.includes(q) && q !== EYE[0] };
 }
 // rocked on the edge of its foot: a, degrees (+ forward), and it stands where that edge stands
 const rock = (a, o = {}) => { const r = (a * Math.PI) / 180, w = 6 * Math.sign(a || 1), h = C0; return { roll: a, x: w - (w * Math.cos(r) - h * S(r)), y: h * Math.cos(r) + Math.abs(w * S(r)), ...o }; };
@@ -64,7 +71,7 @@ const TABLE = {
   hurt: { keys: [[3, rock(-13, { eye: 2 })], [5, rock(-7, { eye: 1 })], [4, rock(3)]] },
   jump: { keys: [[4, rock(-4)], [6, { roll: -7, y: C0 + 1 }], [6, { roll: 5, y: C0 + 1 }]] },
   land: { keys: [[4, {}], [6, rock(3)]] },
-  death: { sfx: { 5: 'thud' }, keys: [[4, rock(-14, { eye: 2 })], [5, rock(-22, { eye: 1 })], [4, rock(12, { eye: 1 })], [4, rock(40, { eye: 0 })], [4, { roll: 74, x: 16, y: 13 }], [5, { roll: 97, x: 17, y: 11.4, dead: 1 }], [4, { roll: 91, x: 17, y: 12, dead: 1 }], [40, { roll: 94, x: 17, y: 11.6, dead: 1 }]] },
+  death: { sfx: { 5: 'thud' }, keys: [[4, rock(-14, { eye: 2 })], [5, rock(-22, { eye: 1 })], [4, rock(12, { eye: 1 })], [4, rock(40, { eye: 0 })], [4, { roll: 74, x: 13, y: 13 }], [5, { roll: 97, x: 11, y: 11.4, off: [27, -14, 24], sock: [-9, 7, 60], dead: 1 }], [4, { roll: 91, x: 10, y: 12, off: [31, -9.6, 2], sock: [-12, 7, 84], dead: 1 }], [40, { roll: 94, x: 10, y: 11.6, off: [32, -9.2, -14], sock: [-13, 7, 78], dead: 1 }]] },
 };
 // chips thrown up off the floor: a low run of stone splinters over a line of dust, leaning the way it goes
 const wave = (i) => { const st = stage({ w: 8, h: 8, n: 7 }, { name: 's', j: i }), [x, y] = st.P([0, -60]), L = st.frame.img, H = [7, 9, 8, 6]; for (let k = 0; k < 4; k++) { const h = H[(k + i) % 4], a = -8 + k * 4.6; L.poly([[x + a, y + 5], [x + a + 4.4, y + 5], [x + a + 5.2, y + 5 - h]], MB[5]); L.poly([[x + a + 2.6, y + 5], [x + a + 4.4, y + 5], [x + a + 5.2, y + 5 - h]], MB[7]); } L.rect(x - 9, y + 4, 19, 1, MB[3]); L.outline(INK); L.rect(x - 14, y + 5, 28, 6, 0); return { img: L, ox: x, oy: y }; };

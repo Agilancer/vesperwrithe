@@ -54,6 +54,6 @@ const TABLE = {
   jump: { keys: [[4, { path: flat(1.6, 0, 16), ph: 0 }], [6, { path: (s) => [20 - s * 0.96, 12 - s * 0.16, 0], ph: 1, jw: 0.4 }], [6, { path: (s) => [20 - s * 0.96, 5 + s * 0.12, 0], ph: 2 }]] },
   land: { keys: [[4, { path: flat(2, 1, 22), ph: 0 }], [5, { path: flat(0.8, 2), ph: 1 }]] },
   // it throws itself up, comes down on its back, and curls there with every leg in the air
-  death: { sfx: { 2: 'thud' }, keys: [[4, { path: over(8, 28, 29), hd: -40, jw: 1, fl: 3, ph: 0, st: 1.6 }], [6, { path: over(0, 27, 32), hd: -20, jw: 1, fl: 2, ph: 1.4, st: 1.6 }], [5, { lies: 1, path: (s) => [20 - s, 4 + S(s * 0.24) * 1.6, 0], roll: 180, dead: 1, jw: 0.8 }], [40, { lies: 1, path: line([18, 4], [8, 3.6], [-4, 4], [-14, 4.4], [-22, 7], [-24, 13], [-18, 16], [-12, 14]), roll: 180, dead: 1, jw: 0.5 }]] },
+  death: { sfx: { 3: 'thud' }, keys: [[4, { path: over(8, 28, 29), hd: -40, jw: 1, fl: 3, ph: 0, st: 1.6 }], [6, { path: over(0, 27, 32), hd: -20, jw: 1, fl: 2, ph: 1.4, st: 1.6 }], [4, { path: over(-2, 16, 30), hd: 24, jw: 0.8, fl: 0, ph: 2.6, st: 1.3, roll: 70, dead: 1 }], [5, { lies: 1, path: (s) => [20 - s, 4 + S(s * 0.24) * 1.6, 0], roll: 180, dead: 1, jw: 0.8 }], [40, { lies: 1, path: line([18, 4], [8, 3.6], [-4, 4], [-14, 4.4], [-22, 7], [-24, 13], [-18, 16], [-12, 14]), roll: 180, dead: 1, jw: 0.5 }]] },
 };
 export const bakeKind = (only) => ({ ...bakeTable(K, paint, TABLE, only), shots: {} });

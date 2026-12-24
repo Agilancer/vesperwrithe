@@ -35,6 +35,7 @@ function cocoon(st, c, p) {
 }
 // ways it holds itself: an inching arch, a rear, a hoop
 const inch = (t) => { const a = (S(t * TAU) + 1) / 2, L = lerp(24, 15.5, a), h = a * 7.4, x0 = -12.6 + (t < 0.5 ? 0 : 0) + (24 - L) * 0.5; return R0.map((r, i) => { const u = i / (N - 1); return [x0 + u * L, r * 0.86 + 0.2 + S(u * Math.PI) * h + (i === N - 1 ? 0.4 : 0)]; }); };
+const loop9 = (t) => { const u = ((t % 1) + 1) % 1, A = (1 - Math.cos(u * TAU)) / 2, L = lerp(24.4, 15.4, A), x = u < 0.5 ? 12.4 - 9 * u - L : -2.5 - 4.5 - 0.5 - 9 * (u - 0.5); return R0.map((r, i) => { const q = i / (N - 1); return [x + q * L, r * 0.86 + 0.2 + S(q * Math.PI) * A * 7.4 + (i === N - 1 ? 0.4 : 0)]; }); };
 const rear = (k, o = 0) => R0.map((r, i) => { const u = i / (N - 1), v = clamp((u - 0.34) / 0.66), a = v * k * 1.35; return [-11 + Math.min(u, 0.34) * 23 + (v > 0 ? S(a + 0.001) / (k * 1.35 + 0.001) * 15.4 : 0) - o * v * v * 4, r * 0.86 + 0.2 + (v > 0 ? ((1 - Math.cos(a)) / (k * 1.35 + 0.001)) * 15.4 : 0)]; });
 const hoop = (turn, R = 6.4, cy = 10.6) => R0.map((r, i) => { const a = (turn + 200 - i * 43) / 57.3; return [Math.cos(a) * R, cy - S(a) * R]; });
 // shut up like a loaf: the rolls run together, flat underneath, nothing of it left out
@@ -42,7 +43,7 @@ const LOAF = (k) => [1.5, 1.45, 1.42, 1.38, 1.38, 1.42, 1.45, 1.5][k], loaf = (b
 const lie = (k) => R0.map((r, i) => { const u = i / (N - 1); return [-11 + u * 20 - k * S(u * Math.PI) * 1, r * 0.8 + 0.2 + k * Math.pow(Math.abs(u - 0.5) * 2, 2) * 5]; });
 const TABLE = {
   idle: { loop: true, keys: [[12, { pts: inch(0.9), hd: 14 }], [8, { pts: inch(0.02), hd: -10 }], [10, { pts: inch(0.06), hd: -24, jaw: 0.6 }], [8, { pts: inch(0.98), hd: 4 }]] },
-  walk: { loop: true, speed: 0.3, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, { pts: inch(i / 6 + 0.75), hd: i === 2 || i === 3 ? 26 : 8 }]) },
+  walk: { loop: true, speed: 0.3, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, { pts: loop9(i / 6), hd: i === 2 || i === 3 ? 26 : 8 }]) },
   // it rears, a lump goes up the length of it, and it spits
   attack: { tell: [0, 'glint', 14, [8, -24, 8, 8]], ev: { 3: 'spit' }, pt: { 3: [12, -17] }, sfx: { 0: 'squelch', 3: 'shot' }, keys: [[6, { pts: rear(0.5), hd: -10, fat: (i) => (i === 3 ? 1.2 : 1) }], [6, { pts: rear(0.95, 1), hd: -34, jaw: 0.8, fat: (i) => (i === 5 ? 1.26 : 1) }], [4, { pts: rear(1.02, 1.4), hd: -30, jaw: 1.7, gob: 1.9, fat: (i) => (i === 7 ? 1.15 : 1) }], [4, { pts: rear(0.6, -0.6), hd: 4, jaw: 1.6 }], [8, { pts: rear(0.24), hd: 16, jaw: 0.4 }]] },
   // tail to jaw, a hoop; it rocks back, and rolls

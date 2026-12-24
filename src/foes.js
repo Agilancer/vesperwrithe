@@ -57,10 +57,11 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, depthOf, toughness, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
+import { reeling, shakeBlow, shakeSlip, staggerTick, reelBite, drawStagger } from './stagger.js';   // what does not flinch, broken
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
-import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
+import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood, scatter, dismember, prepareDeath } from './fx.js';
 import { fluidOf } from './blood.js';
 import { alternate } from './bosses/selection.js';
@@ -120,7 +121,7 @@ export const F = {
     const track=clips[pose.name];
     return {track,i:animAt(track,pose.tick)[0],tick:pose.tick}
   },
-  frame: (e) => { const an = F.an(e); return an ? animAt(an, e.at)[0] : 0; },
+  frame: (e) => { const an = F.an(e); return an ? animAt(an, (e.byWay && walkT(e, an, e.anim)) ?? e.at)[0] : 0; },
   done: (e) => { const an = F.an(e); return !an || e.at >= animLen(an); },
   len: (e, name) => { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; return an ? animLen(an) : 30; },
   // ground: walk a step if the way is clear (no wall, and ground ahead unless it may drop); true if it moved
@@ -140,8 +141,8 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
-  hurt: (dmg, fromX) => { if (!activeFoe || !early(activeFoe)) hurtPlayer(dmg, fromX); },   // (from a kind's own think it is a blow like any other, and no sooner)
+  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); slipFrom(e); return !(G.tick - G.player.slipAt < 24); } if (slipped([x, e.y + b[1], b[2], b[3]])) slipFrom(e); return false; },
+  hurt: (dmg, fromX) => { if (!activeFoe || !early(activeFoe)) { hurtPlayer(dmg, fromX); slipFrom(activeFoe); } },   // (from a kind's own think it is a blow like any other, and no sooner)
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
@@ -327,8 +328,8 @@ function flashOf(e) {
   if(e.boss&&!e.liveCycle&&e.area!=='barbican')return e.flash===6?'hit1':null;
   return e.flash>3?'hit1':e.flash&&!e.softHit?'hit2':null;   // (a soft hit, a tick or an echo is two ticks of white and no more: a flurry never keeps it a paper cut-out)
 }
-// the heavy tell's pulse: on for 3 ticks of every 6 while it lasts
-export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && e.tg.t % 6 < 3);
+// the heavy tell's pulse: on for its first 7 ticks, then for 3 of every 6 while it lasts
+export const tellOn = (e) => !!(e.tg && e.tg.k === 'heavy' && (e.tg.t < 7 || e.tg.t % 6 < 3));
 
 // ---------------------------------------------------------------- the choreography layer's own workings
 const AGILE = { rogues: 1, cutpurses: 1, lycans: 1, beasts: 1, ghouls: 1, heads: 1, gaol: 1, demons: 1, merfolk: 1, insects: 1 };
@@ -346,11 +347,13 @@ const liberty = (e) => !e.mv && LIBERTY.test(e.state || 'idle');
 const LANDS = {}, SPRINGS = {};
 // the rest it owes him: a blow over, it stands free a while (e.freeT, counted from the end of its last blow) before the core begins another for it: with that one's windup he has his 30 ticks and more
 const OWED = 10, owes = (e) => !!e.did && (e.freeT ?? OWED) < OWED;
+// which tell a blow gets: the crimson one for what is in armour, heavy by its make, or a heavy blow by its name
+const tellOf = (e) => (fst(e).armour || F.style(e) === 'heavy' || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim) ? 'heavy' : 'glint');
 function early(e) {
   if (activeFoe !== e || e.boss || !e.fam || e.mv || !(e.wu > 0) || liberty(e)) return false; const an = F.an(e); if (!an) return false;
   if (e.ground === false && !fst(e).fly) { if (e.wu < FLOOR && e.leapA && e.leapAt >= 0) SPRINGS[e.kind + ':' + e.leapA] = { at: e.leapAt, n: FLOOR - e.wu }; return false; }
   const k = e.kind + ':' + e.anim; if (!firstHit(an) && LANDS[k] === undefined) LANDS[k] = e.at; if (e.wu >= FLOOR) return false;
-  e.soonT = G.tick; if (!e.tg) F.telegraph(e, 'glint', FLOOR - e.wu, { hold: true }); else { e.tg.hold = true; e.tg.n = Math.max(e.tg.n, e.tg.t + FLOOR - e.wu); } return true;
+  e.soonT = G.tick; if (!e.tg) F.telegraph(e, tellOf(e), FLOOR - e.wu, { hold: true }); else { e.tg.hold = true; e.tg.n = Math.max(e.tg.n, e.tg.t + FLOOR - e.wu); } return true;
 }
 // he runs at it: where he will be by the time its blow is out, so that it begins in time
 function leadOf(e) {
@@ -415,9 +418,9 @@ function frameOf(e) {
 // is not a lord: measured with tools/foot_slip.mjs, their walks gained nothing by it; a lord's walk that carries its
 // own way, adv, is planted already).
 function walkT(e, an, name) {
-  if (!e.boss || !WALK_RE.test(name || '') || name === 'run' || fst(e).fly) return null;   // a run's feet leave the floor together: its stride is not read off its soles
-  const S = strideOf(e.atlas, an); if (!S) return null;
-  const L = animLen(an);
+  const own = !e.boss && e.byWay && an.loop && an.speed;   // a kind whose painter says how far a tick of its walk carries it (`speed`; e.byWay, src/foes/redo/_own.js): the same, and its run too
+  if ((!e.boss && !own) || !WALK_RE.test(name || '') || (name === 'run' && !own) || fst(e).fly) return null;   // a run's feet leave the floor together: its stride is not read off its soles
+  const L = animLen(an), S = own ? an.speed * L : strideOf(e.atlas, an); if (!S) return null;
   if (e.wkN !== name || e.wkT === undefined) { e.wkN = name; e.wkX = e.x; e.wkT = e.at % L; }
   const d = e.x - e.wkX; e.wkX = e.x; if (Math.abs(d) < 48) e.wkT = (((e.wkT + d * (e.face || 1) * L / S) % L) + L) % L;
   return Math.floor(e.wkT);
@@ -692,13 +695,12 @@ function streak(e, a, dmg) {
 function autoTell(e, st) {
   if (e.boss || e.mv) return; const an = F.an(e); if (!an) return;
   if (e.anim !== e.tgA || e.at < (e.tgAt ?? 0)) { e.tgA = e.anim; e.tgDone = false; } e.tgAt = e.at;
-  const sp = SPRINGS[e.kind + ':' + e.anim]; if (sp && e.ground && e.wu > 0 && e.at === Math.max(1, sp.at - 1) && e.wu < sp.at - 1 + sp.n) { F.telegraph(e, 'glint', sp.at - 1 + sp.n - e.wu, { hold: true }); return; }
+  const sp = SPRINGS[e.kind + ':' + e.anim]; if (sp && e.ground && e.wu > 0 && e.at === Math.max(1, sp.at - 1) && e.wu < sp.at - 1 + sp.n) { F.telegraph(e, tellOf(e), sp.at - 1 + sp.n - e.wu, { hold: true }); return; }
   const f = firstHit(an), a0 = f ? startOf(an, f[0]) : LANDS[e.kind + ':' + e.anim]; if (!(a0 > 0)) return;
-  if (e.wu > 0 && e.wu < FLOOR && e.at === a0 - 1 && !e.reel && (e.ground !== false || st.fly)) { if (e.tg) { e.tg.n = Math.max(e.tg.n, e.tg.t + FLOOR - e.wu); e.tg.hold = true; } else F.telegraph(e, 'glint', FLOOR - e.wu, { tip: f && f[1] }); return; }   // never sooner than this, whatever its clip says
+  if (e.wu > 0 && e.wu < FLOOR && e.at === a0 - 1 && !e.reel && (e.ground !== false || st.fly)) { if (e.tg) { e.tg.n = Math.max(e.tg.n, e.tg.t + FLOOR - e.wu); e.tg.hold = true; } else F.telegraph(e, tellOf(e), FLOOR - e.wu, { tip: f && f[1] }); return; }   // never sooner than this, whatever its clip says
   if (e.tgDone || e.tg || !f || f[0] < 1) return;
   if (animAt(an, e.at)[0] !== f[0] - 1) return; e.tgDone = true;
-  const heavy = st.armour || F.style(e) === 'heavy' || HEAVYF[e.kind] || /cleave|chop|slam|smash|pound|lash|toll|bash|overhead|crush/.test(e.anim);
-  F.telegraph(e, heavy ? 'heavy' : 'glint', heavy ? 20 : 10, { tip: f[1] });
+  const k = tellOf(e); F.telegraph(e, k, k === 'heavy' ? 20 : 10, { tip: f[1] });
 }
 // fliers ease apart in the air (28 px), the higher one rising: so a moth never sits on a bat
 function airSpace(e, st) {
@@ -754,6 +756,7 @@ export function drawGhosts(ctx, cx, cy) {
 }
 function tints(atlas) { twoTone(atlas, 'ghost', '#4c3a6a', '#2c2142', 60); twoTone(atlas, 'ghostR', '#5e0818', '#2a0410', 60); twoTone(atlas, 'ghostG', '#6e4312', '#3b2010', 60); twoTone(atlas, 'tell', '#ffd84a', '#ff7a6a', 60); twoTone(atlas, 'tellO', '#ff7a6a', '#ff7a6a', 60); }
 const px = (ctx, x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+const DIAG = [[-2, -2], [2, -2], [-2, 2], [2, 2]];
 function star(ctx, x, y, n, core = '#fff7d6', arm = '#ffd84a') { px(ctx, x - n, y, n * 2 + 1, 1, arm); px(ctx, x, y - n, 1, n * 2 + 1, arm); px(ctx, x, y, 1, 1, core); }
 export function drawTells(ctx, cx, cy) {
   for (const e of G.enemies) {
@@ -761,12 +764,13 @@ export function drawTells(ctx, cx, cy) {
     const socket = tg.socket && b;   // a tip baked on the posed weapon may be overhead or behind the body
     const reachX = b ? Math.min(b[0] + b[2] * 0.5, st.w + 14) : st.w + 6, tx = e.x + e.face * (socket ? b[0] + b[2] / 2 : Math.max(st.w - 2, reachX)) - cx;   // on the steel, at the hand's end of the blow
     const ty = (socket ? e.y + b[1] + b[3] / 2 : st.h < 34 ? e.y - st.h - 8 : clamp(b ? e.y + b[1] + b[3] / 2 : e.y - st.h * 0.6, e.y - st.h + 4, e.y - 10)) - cy;   // over a low body, where it is not lost on the floor
-    const n = [1, 2, 3, 3, 2, 1][Math.min(5, Math.floor((tg.t / Math.max(1, tg.n)) * 6))];
-    if (tg.k === 'glint') star(ctx, tx, ty, n);
+    const n = [2, 4, 4, 3, 2, 1][Math.min(5, Math.floor((tg.t / Math.max(1, tg.n)) * 6))];
+    if (tg.k === 'glint') { star(ctx, tx, ty, n); if (n > 3) for (const [i, j] of DIAG) px(ctx, tx + i, ty + j, 1, 1, '#ffd84a'); }
     else {
-      star(ctx, tx, ty, n + 1, '#fff7d6', (tg.t >> 2) & 1 ? '#ff7a6a' : '#ffd84a');
+      star(ctx, tx, ty, n + 2, '#fff7d6', (tg.t >> 2) & 1 ? '#ff7a6a' : '#ffd84a'); px(ctx, tx - 1, ty - 1, 3, 3, '#fff7d6');
+      if (tg.t < 14) { const q = 20 - tg.t; for (const [i, j] of DIAG) for (let m = 0; m < 3; m++) px(ctx, tx + (i / 2) * (q - m), ty + (j / 2) * (q - m), 1, 1, m ? '#ffd84a' : '#fff7d6'); }   // four sparks drawn in to the steel
       const r = Math.min(st.w + 22, 8 + tg.t * 1.4), ry = Math.max(2, r * 0.22), gx = e.x - cx, gy = e.y - cy;
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; px(ctx, gx + Math.cos(a) * r, gy + Math.sin(a) * ry - 1, 2, 1, i & 1 ? '#ff7a6a' : '#ffd84a'); }
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; px(ctx, gx + Math.cos(a) * r - 1, gy + Math.sin(a) * ry - 1, 4, 1, i & 1 ? '#ff7a6a' : '#ffd84a'); }
     }
   }
   const R = G.runes; if (!R || !R.length) return;
@@ -836,25 +840,25 @@ export function hitFoe(e, a, p, onDown) {
 function land(e, a, p, onDown) {
   if (e.dead || e.dying || e.untargetable) return;
   const fluid = F.fluid(e);
-  const st = fst(e), fam = famOf(e), crit = !a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
+  const st = fst(e), fam = famOf(e), down = reeling(e), crit = sureBlow(a) || (!a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit')), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
-  const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
+  const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) || down ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
   const raw = a.echo ? Math.max(1, a.dmg) : raw0 && !a.quiet ? raw0 + struck(e, raw0, a) : raw0;   // an echo is a set number (its blow's crit, weakness, curse and armour are in it already) and never shatters   // a blow on a foe frozen solid shatters it
-  const dmg = e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
+  const dmg = down && !a.quiet ? reelBite(e, raw) : e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   // A blow that is TURNED (a guard, a shell, a parry, a ward) must never read as one that landed: the foe is not flashed red
   // and does not bleed; steel rings off it, pale, for three ticks. (A lord's guards are his own module's.)
   const f0 = e.flash, s0 = e.softHit, turned = () => { if (a.quiet) return; if (!e.boss) { e.flash = f0; e.softHit = s0; e.turnT = 3; if (e.goal) e.calm = G.tick + 200; } impact(e.x - dir * (e.rings || 2), hy, 'stab', dir, false, e.boss && !e.rings ? fluid : 'silver'); sfx('deny'); };   // (e.rings: how far before him a lord's guard of steel stands)
   if (a.hits) a.hits.add(e); if (a.soft || a.echo || a.quiet) { if (!(e.flash > 0 && !e.softHit)) { e.flash = 5; e.softHit = true; } } else { e.flash = 6; e.softHit = false; }
   if (e.warded) { if (!a.quiet) { turned(); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
-  const m0 = e.boss || a.quiet ? null : e.mv, set = !e.boss && steady(e, a, m);   // set: in the windup of its first blow, and a light one does not break it
+  const m0 = e.boss || a.quiet ? null : e.mv, set = !e.boss && !down && steady(e, a, m);   // set: in the windup of its first blow, and a light one does not break it
   if (m0) {
-    if (m0.k === 'guard' && a.cls !== 'heavy' && !a.soft && (p.x - e.x) * e.face > 0) { m0.turned = true; turned(); return; }
+    if (m0.k === 'guard' && a.cls !== 'heavy' && !a.soft && (p.x - e.x) * e.face > 0) { m0.turned = true; turned(); shakeBlow(e, st, a, 0); return; }
     if (m0.k === 'pace' || m0.k === 'show' || m0.k === 'guard' || (m0.k === 'act' && !set && (m0.ph === 0 || m0.ph >= 4) && !st.armour && !(e.hyper > 0))) { F.releaseToken(e); e.tg = null; const c = e.cd; if (m0.boxed) e.box = null; endMove(e); e.cd = m0.k === 'act' ? Math.max(c || 0, 20) : c; }
   }
   const start = !e.boss && !a.quiet && !a.soft && !a.echo && !set && !e.did && !e.roused && !e.mv && a.cls !== 'heavy' && e.fam && (e.ground || st.fly) && !e.hang && !st.rooted && !e.anchored && !e.placedStill && !e.untargetable && !e.asleep && !limp(e) && dmg < e.hp && e.hpMax > dmg * 2;
   const was = (set || start) && { ...e };
-  if ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false) { turned(); return; }   // a guard, a shell, a parry
+  if (!(down && dmg < e.hp && !a.quiet) && ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false)) { turned(); if (!e.boss) shakeBlow(e, st, a, 0); return; }   // a guard, a shell, a parry
   if (was && set && (!e.mv || e.mv === m0) && dmg < e.hp && limp(e) && !LIMP.test(was.state || '')) { for (const k in was) if (!KEEPS[k]) e[k] = was[k]; F.claimToken(e, 1, 120); }
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   if (a.quiet) { number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
@@ -872,6 +876,8 @@ function land(e, a, p, onDown) {
     return;
   }
   if (!st.armour && !e.boss && !(e.hyper > 0) && !e.mv && !set) { e.reel = st.reel ?? 10; e.vx = dir * (a.cls === 'heavy' ? 2.6 : 1.4); }
+  if (down) return;
+  shakeBlow(e, st, a, dmg, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, !e.boss || dmg >= raw * 0.6);
   if (!a.soft && !a.echo && !a.combo && !set) streak(e, a, dmg);   // (echoes, a familiar's stabs and an art's cuts never count toward the hit-streak escape: the last of them must not whiff)
 }
 // Some deaths trigger more blood on later animation frames. Bind the colour
@@ -1005,6 +1011,11 @@ function keen(e, st, p) {
   if (!e.did && adx < 150 && e.cd > 0 && ((p.vx || 0) * -Math.sign(dx) > 0.8 || (p.atk && adx < 90))) { e.cd = 0; if (e.wait > 0) e.wait = 0; }
   else if (e.cd > 6 && adx < 170 && (G.sip || (p.face === Math.sign(dx) && adx > 24 && !p.atk))) e.cd--;
 }
+// how far over its feet a body stands, as it is painted at rest (a crest, a hood; a pole held up is let go by)
+const headOf = (e) => { const st = fst(e), an = animOf(e, 'idle') || animOf(e, e.anim), f = an && ART.atlases[e.atlas].frames[an.frames[0]]; return clamp(f ? f.oy : st.h, st.h - 6, st.h + 24); };
+const REELS = { fam: famOf, head: headOf, has: (e, n) => !!animOf(e, n), box: (e) => box(e), blocked: (e, st) => wallAt(e.x + e.vx, e.y, st.w, Math.min(30, st.h)) };
+// a blow of its own that he has just slipped at the last moment (src/player.js): it goes on its bar, once a step
+function slipFrom(e) { const p = G.player; if (!e || p.slipAt !== G.tick || p.slipPaid === G.tick) return; p.slipPaid = G.tick; shakeSlip(e, fst(e)); }
 export function updateFoes(onDown) {
   const p = G.player, ab = attackBox(p), pb = hbox(p);
   for (const e of G.enemies) {
@@ -1029,6 +1040,7 @@ export function updateFoes(onDown) {
     if (!e.boss && !e.scen && G.tick < (G.graceT || 0)) { e.at--; e.t--; continue; }   // the first moment in a room (src/world.js enterRoom): none moves or touches him yet, though he may strike
     if (afflictTick(e) || e.dead || e.dying) { if (e.boss && !e.dead && !e.dying) e.at--; continue; }   // burning, poisoned, frozen solid or stone (src/afflict.js)
     if (e.stun > 0) { e.stun--; if (e.boss) e.at--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) { if (e.boss) e.at--; continue; }   // a lord wades a fifth slower, a foe half (a lord's picture waits with him: his moves count from it, and a tick skipped was a blow that never landed)
+    if (staggerTick(e, st, F, REELS)) { if (!e.boss && !st.fly && !e.hang) fall(e, st); continue; }   // broken: it stands reeling (src/stagger.js)
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
     const hpBefore = G.save.hp;
@@ -1053,7 +1065,7 @@ export function updateFoes(onDown) {
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
     if (!e.boss && (limp(e) || e.landed)) { e.landed = false; e.softT = G.tick + 12; }   // reeling, landing, turning, falling, and a moment after: nothing of it hurts to touch
-    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && !(e.softT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
+    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && !(e.softT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss, touch: true }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
     // Contact bites and custom family collision paths can bypass F.strike.
     if (G.save.hp < hpBefore && e.inkHits?.at(-1)?.start !== e.t)
@@ -1092,7 +1104,8 @@ function updateShots(p, ab, pb) {
       else if (s.stick) { s.stuck = s.stick; s.x -= s.vx; s.y -= s.vy; } else s.dead = true;
     }
     if (!s.dead && !s.stuck && !s.ghost && slabCatch(s.x, s.y, s.r)) { s.dead = true; impact(s.x, s.y, 'stab', -Math.sign(s.vx) || 1, false); }
-    if (!s.dead && !s.stuck && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
+    if (!s.dead && !s.stuck && slipped([s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.wide = true; slipFrom(s.from); }   // it goes through the place he stood, and on
+    if (!s.dead && !s.stuck && !s.wide && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
     if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; p.atk.parried = true; impact(s.x, s.y, 'stab', p.face, false); sfx('hit'); }
     if (s.t > s.life || s.x < -60 || s.x > G.rw + 60 || s.y > G.rh + 60 || s.y < -200) s.dead = true;
     if (s.dead && s.onEnd) s.onEnd(s, F);
@@ -1151,7 +1164,7 @@ export function drawFoes(ctx, cx, cy) {
     if (e.counterArt) drawResponse(ctx,e,cx,cy);
   }
   drawFlames(ctx, cx, cy);   // the fire off the burning kinds, under every tell
-  drawTells(ctx, cx, cy);
+  drawTells(ctx, cx, cy); drawStagger(ctx, cx, cy, headOf);
 }
 // what of a lord stands before the hero: a warning that would be lost behind his legs (a lord's module gives it as `front`)
 export function drawFoesFront(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.front) fam.front(ctx, e, e.x - cx, e.y - cy, F); } }

@@ -3,7 +3,7 @@
 import { stage, clay, egg, ball, bar, rope, slab, join, cut, ring, STUFF, PAL, INK, bakeTable, S, TAU, lerp, turn3, go, mul } from '../small/_small.mjs';
 import { dog, hair, trot, rnd } from '../small/_dog.mjs';
 const { FOES_BEASTS: BE, ENV: E } = PAL, HO = BE.hound, IR = E.iron, PT = BE.petal, TK = BE.tusk, EM = BE.ember, K0 = INK;
-export const K = { w: 14, h: 28, back: -90 };
+export const K = { w: 14, h: 28, back: -90, fore: 35 };
 const COAT = [0.1, 0.27, 0.47, 0.68, 0.9], X0 = [13, -15], HK = 1.18;
 const D = {
   R: HO, th: COAT, h: 23.6, cx: 8, back: 9.6, hk: HK, neck: 8, jaw: [1.6, 2.2, 0], tl: [-34, 5, 0.6], hz: 4.4, fz: 3.6, sw: 3.8, paw: 1.75, meta: 7.4, past: 3.4,
@@ -64,7 +64,7 @@ const dash = (i) => stand({ h: 12, nod: 1, hb: [6, -8, 4][i], ar: [1, -1, 0.4][i
 const bristle = (i, o = {}) => stand({ h: 20.4, nod: 13, ar: 3.4, hb: 16, nk: [0, -34, -3], hd: [0, 40, 0], jw: 0.2, er: 1, tl: [-62, -4, 0.4], hk: 1, f: feet(13, -11), ch: 1, ...(i ? { h: 20 } : {}), ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [[7, 7, 7, 7, 12, 8][i], stand([{}, { h: 23.2 }, { h: 22.9, ch: 1 }, { h: 23.2 }, { h: 23.2, nk: [0, 30, 0], hd: [0, 4, 0], jw: 0, er: -0.1, tl: [-20, 4, 0.6] }, { h: 23.4, nk: [0, 24, 0], hd: [0, 8, 0], jw: 0.2 }][i])]) },
-  walk: { loop: true, speed: 0.8, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, stand({ h: 23.4 - (i % 4 === 0 ? 0.7 : i % 4 === 2 ? -0.4 : 0), nk: [0, 12 + S((i / 4) * TAU) * 2, 0], hd: [0, 12, 0], f: trot(i / 8, 7.4, 4.4, [13, -15]), tl: [-28 + S((i / 8) * TAU) * 5, 4, 0.8], ch: S((i / 4) * TAU) * 2 })]) },
+  walk: { loop: true, speed: 0.8, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, stand({ h: 23.4 - (i % 4 === 0 ? 0.7 : i % 4 === 2 ? -0.4 : 0), nk: [0, 12 + S((i / 4) * TAU) * 2, 0], hd: [0, 12, 0], f: trot(i / 8, 8.3, 4.6, [13, -15]), tl: [-28 + S((i / 8) * TAU) * 5, 4, 0.8], ch: S((i / 4) * TAU) * 2 })]) },
   run: { loop: true, speed: 2.667, keys: RUN.map((k) => [3, stand(k)]) },
   jump: { keys: [[6, crouch({ jw: 0.2, hk: 0 })], [6, stand({ ...RUN[1], nod: -20, h: 25, f: (i, s) => (i ? [-24 + s * 2, -3, 96] : [17 + s * 3, -16, 10]) })], [6, stand({ ...RUN[4], nod: 14, h: 26, f: (i, s) => (i ? [-28 + s * 2, -16, 110] : [20 + s * 3, -5, 60]) })]] },
   land: { sfx: { 0: 'land' }, keys: [[4, stand({ h: 16, nod: 12, hb: -10, ar: 1, nk: [0, 10, 0], er: 0.6, tl: [14, -3, 1] })], [8, stand({ h: 20.4, nod: 5, tl: [-10, 2, 1] })]] },

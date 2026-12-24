@@ -22,7 +22,7 @@ import { chimneys, smokes } from './townair.js';
 const WHO = 'folk_town', F = 23 * TILE, GATE = 'bellmourn_gate_dawn', MARKET = 'bellmourn_market_dawn';
 // ---------------------------------------------------------------- the rooms, for as long as they are wanted
 const OF = { [GATE]: ['bellmourn_gate', 'gate'], [MARKET]: ['bellmourn_market', 'market'] };
-function lay() { for (const [id, [of, sky]] of Object.entries(OF)) { const r = Object.assign(Object.create(Object.getPrototypeOf(ROOMS[of])), ROOMS[of]); r.id = id; r.passing = true; r.ents = []; r.doors = []; r.links = []; r.wsky = DAWN_SKY[sky]; r.name = 'Bellmourn'; ROOMS[id] = r; prefetchRoom(id); } }
+function lay() { for (const [id, [of, sky]] of Object.entries(OF)) { const r = Object.assign(Object.create(Object.getPrototypeOf(ROOMS[of])), ROOMS[of]); r.id = id; r.passing = true; r.ents = []; r.spawns = []; r.doors = []; r.links = []; r.wsky = DAWN_SKY[sky]; r.name = 'Bellmourn'; ROOMS[id] = r; prefetchRoom(id); } }
 const clear = () => { for (const id of Object.keys(OF)) delete ROOMS[id]; };
 
 // ---------------------------------------------------------------- the folk: who stands where, which way, and what they are doing
