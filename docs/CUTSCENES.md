@@ -34,7 +34,7 @@ The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and 
 
 | 5. Eleven more with Velscour and Gribb | **done**: `v_chess`, `v_vases`, `v_sleep`, `v_goose` in the castle; `v_crowd`, `v_wanted`, `v_cold`, `v_boots`, `v_duke`, `v_grave`, `v_titles` in Phobos |
 | 6. Sixteen more with others | **done**: eight lords who talk before they fight (`l_*`, Caldris first), four of the dead with something to say (`f_word`, `f_toll`, `f_play`, `f_post`), four with the wanderers (`w_verse`, `w_hunters`, `w_supper`, `r_robbed`) |
-| 7. The people looked at again | **done**: all ten repainted (dress, tools, hands), Corin Lark made again as a bard with a lute that is a lute; the critics' notes put right |
+| 7. The people looked at again | **done**: all ten repainted (dress, tools, hands), Corin Lark made again as a bard with a lute that is a lute; every face built again on Straker's own skull; the critics' notes put right |
 
 That is seventy-seven scenes, one or more in every area of the castle and in nine of the city's. The table is under "The castle's scenes" below.
 
@@ -203,7 +203,7 @@ the letter Pomfret cannot find the moment for; nobody went ahead of him, at the 
 | `w_sing` | aqueduct | **Ondine**, who does not sing |
 | `w_verse` | ossuary | **Corin**, who has been playing since supper, because they stand still while he plays |
 | `w_hunters` | menagerie, behind the Chimera | **Nell and Harke** find it dead already (it lies there: the boss's own painter, `SLAIN` in `packs/castlefolk.mjs`). Straker says that it was somebody with an axe |
-| `w_supper` | the Stacks, by the fire | **Tallis, Pip and Ondine** at table, and a fourth bowl. It heals him (`give`) |
+| `w_supper` | the Keep, by the fire in the lord's own solar | **Tallis, Pip and Ondine** at table, and a fourth bowl. It heals him (`give`) |
 
 Most of them are still there afterwards and have a word for him as he goes by (`stay`), until something in the tale moves them on (`until`).
 
@@ -282,6 +282,16 @@ side of the speaker. Nobody stands in anybody, alive or dead; a machine stands c
 - **The art**: the castle's people are `tools/art/castle_people.mjs` on the hero's skeleton, their faces `tools/art/folk/heads_castle.mjs`; packs
   `folk_rival`, `folk_wander`, `folk_house` and `sceneprops`, all by `node tools/bake_packs.mjs castlefolk`. Look first, with no bake:
   `node tools/art/packs/castlefolk.mjs <out.png>` or `node tools/art/castle_people.mjs <out.png> [who ...] [clip=all]`.
+- **Their faces are built on Straker's skull** (the owner's order, 23 December 2026: "make sure their faces are built like Straker's face"). Ten columns by eleven
+  rows, column for column his: the ear at 8-9, a solid brow over the eye (12-14, row 4), the eye under it (white, then the dark, then a lit px), the nose a px
+  proud at 15 on row 6, the mouth at 12-13 on row 8 with skin in front of it, a jaw with a corner to it, a neck as thick as his. What makes each one somebody is
+  what is ON the skull (hat, hood, hair, beard, spectacles) and the jaw's length, never the features' places; a boy has the same eye and a row less of jaw.
+  An entry may have `down` (a nod drawn by hand, where a hat or a whisker tears), `fold` (the row at which the crown parts from the face in a nod), `jaw` (only what
+  is in front of this column drops when the mouth is wide), `plumb` (a beard hangs straight) and `faces` (a look laid over the level face: a smile with teeth in it,
+  Ormolu's `sad`, `fond`, `laugh`). Put any new head beside his before it is baked.
+- **When the rooms change under them**: a scene stands on a tile of a room, so a room laid out afresh, or given a scenario, can put it out. `check_scenes` and
+  `check_scen` say so; move the scene, not the room (`node tools/scene_spots.mjs [area]` lists the free floors), and look at it from both sides. The room's machines
+  (`src/gins.js`) stand still in a film, and what comes and goes (a jet, stakes in the floor) is put away until it is over; set nobody over a floor's stakes all the same.
 - **Try one**: `?play=new&scene=<id>` (`&from=-1`: he comes from the east; `&seen=r_death,...`: as if he had been through those already) sets him down before it. With `scene=` only that one is played; a plain
   `?play=new` has none, so that shots and bots are not stopped.
 - **See one whole**: `node tools/film_sheets.mjs <out.png> "scene=<id>"`.
