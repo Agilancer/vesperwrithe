@@ -3,9 +3,13 @@
 import { LEAN } from './assets.js';
 let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
 export const opts = { music: 0.5, sfx: 0.8 };
+// A browser that knows the page well (one often played in, or come back to from the game itself) lets it sound before anything has been
+// pressed: ask it once, and if it says yes begin; if not, what was asked for is there for the first press to wake.
+let early = null;
+export function wake() { const AC = window.AudioContext || window.webkitAudioContext; if (ac || early || !AC) return; try { early = new AC(); } catch (e) { return; } const go = () => { if (early && early.state === 'running') unlock(); }; early.onstatechange = go; go(); }
 export function unlock() {
-  if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = new AC();
+  if (ac) { if (ac.state !== 'running') ac.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = early || new AC(); early = null; ac.onstatechange = null; if (ac.state !== 'running') ac.resume();
   master = ac.createGain(); master.gain.value = 0.9; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
   musicGain = ac.createGain(); musicGain.gain.value = opts.music * 0.5; musicGain.connect(master); sfxGain = ac.createGain(); sfxGain.gain.value = opts.sfx; sfxGain.connect(master);
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

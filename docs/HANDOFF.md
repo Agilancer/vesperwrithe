@@ -34,9 +34,12 @@ alive, Velscour's eyes must blink; and last, he must look forward, then to one s
   held bare for a moment, and the journeys come up under him with him looking over the panel. Choosing one lets the
   morning's gold into the ring, and his face goes dark. The old rule stands: no castle behind the name.
 - **He looks about him and mutters** (`src/glower.js`): straight out for three to five seconds, a second or two to one side, the same to the other, and
-  back. The first mutter comes some five seconds into the title (two on a journey's own page, where nobody stays), then every fifteen to twenty-five: he turns to what he is talking about, his
-  mouth goes with the letters, his voice is the scenes' own. The lines go by the page and by the journey under the cursor (`LINES`), none twice till
-  all are said, the scarf always first): *Army of Darkness*, the owner's word, so a great boast that trips over something petty. A button hushes him. With less motion asked for he keeps still and the line is there whole; the phone's name page has no room for one.
+  back. The first mutter comes two and a half to six and a half seconds into the title (sooner on a journey's own page, where nobody stays), then every seven to twenty-one, by chance: he turns to what he is talking about, his
+  mouth goes with the letters, his voice is the scenes' own, as loud as there, with the music drawn down under it. The lines go by the page and by the journey under the cursor (`LINES`), dealt from a
+  shuffled pack the browser keeps, so none comes twice till all are said, on this visit or the next. *Army of Darkness*, the owner's word: swagger first, then the laugh, and (24 December
+  2026, the owner's second order) cooler, and plain to somebody who has never played: the sun, the fire, the bell, the button, the man with the sword, and nobody who is not on the screen.
+  The slip hangs to the right of him, between his jaw and his banner, never under his chin. A browser lets no page sound before something is pressed on it unless it knows the page
+  well: `wake` (`src/audio.js`) asks once the title is ready, and any key, touch or controller button wakes it otherwise; until then he moves his mouth in silence. A button hushes him. With less motion asked for he keeps still and the line is there whole; the phone's name page has no room for one.
 - **Where**: `src/titlescene.js` (the picture), `src/blaze.js` (live fire, smoke, sparks: read off the clock, no store of particles,
   still when the system asks for less motion), `src/title.js` (name, bell, pages); painters `tools/art/title/lord.mjs` (Velscour, on the
   forge of the prologue's face), `scene.mjs` (sky, ring, city, crags, banner), `straker.mjs`. Bake: `node tools/art/title.mjs assets/title`.
