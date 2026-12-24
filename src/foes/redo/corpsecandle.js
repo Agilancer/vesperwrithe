@@ -29,7 +29,7 @@ export default own('corpsecandle', {
   free(e, F) {
     const p = F.p; F.fly(e, p.x + Math.sin(e.t * 0.05) * 50, p.y - 40 + Math.cos(e.t * 0.07) * 20, 0.06, 1.3); if (e.anim !== 'walk') F.anim(e, 'walk'); F.face(e);
     if (e.cd > 0 || F.dist(e) > 100) return;
-    if (e.ncd <= 0 && p.onGround && begin(e, F, 'walk', 'melee', 320, F.irnd(460, 680))) { e.state = 'stoop'; return; }
+    if (e.ncd <= 0 && p.onGround && begin(e, F, 'walk', 'melee', 320, F.irnd(460, 680))) { e.state = 'stoop'; e.vy = Math.max(0, e.vy); return; }
     e.back = 0; begin(e, F, 'flare');
   },
 });
