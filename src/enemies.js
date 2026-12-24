@@ -159,7 +159,7 @@ dropWith(drop);
 function chestDrop(e) {
   const lv = roomLv(G.room);
   let item = e.item;
-  if (item === 'arms') { const t = tierAt(lv); item = pickTiered(t - 1, t + 2) || 'gold'; }   // arms and harness of about this depth (src/magic.js tierAt)
+  if (item === 'arms' || (item !== 'gold' && owns(item))) { const t = tierAt(lv); item = pickTiered(t - 1, t + 2) || 'gold'; }   // arms and harness of about this depth (src/magic.js tierAt)
   if (item === 'gold') { for (let i = 0; i < 6 + Math.min(14, lv); i++) drop('coin', e.x, e.y - 16, { v: irnd(3, 8) + lv * 2 }); return; }
   drop('weapon', e.x, e.y - 16, { item, vx: 0, vy: -3.4 });
 }

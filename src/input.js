@@ -1,19 +1,21 @@
 // Keyboard, gamepad and touch, folded into one set of actions.
-export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'attack2', 'dash', 'menu', 'spell', 'potion'];
+export const ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'attack2', 'dash', 'menu', 'spell', 'potion', 'pageL', 'pageR'];
 const KEYS = { KeyQ: 'potion', KeyR: 'potion', KeyH: 'potion', KeyI: 'spell', KeyV: 'spell', KeyF: 'spell',  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', Space: 'jump', KeyK: 'jump', KeyZ: 'jump', KeyJ: 'attack', KeyX: 'attack', KeyU: 'attack2', ShiftLeft: 'dash', ShiftRight: 'dash', KeyL: 'dash', KeyC: 'dash', Enter: 'menu', Tab: 'menu', Escape: 'menu', KeyE: 'up' };
+// while the book or a trader's desk is open two keys turn its pages: Q and E (which drink, and look up, only out of it)
+const BOOK = { KeyQ: 'pageL', KeyE: 'pageR', PageUp: 'pageL', PageDown: 'pageR' }; export const book = { on: false };
 const src = { key: {}, pad: {}, touch: {} };
 export const held = {}, pressed = {}; let prev = {};
 export let lastDevice = 'key';
 
-addEventListener('keydown', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = true; lastDevice = 'key'; document.body.classList.remove('pad'); e.preventDefault(); } });
-addEventListener('keyup', (e) => { const a = KEYS[e.code]; if (a) { src.key[a] = false; e.preventDefault(); } });
+addEventListener('keydown', (e) => { const a = (book.on && BOOK[e.code]) || KEYS[e.code]; if (a) { src.key[a] = true; lastDevice = 'key'; document.body.classList.remove('pad'); e.preventDefault(); } });
+addEventListener('keyup', (e) => { const a = KEYS[e.code], b = BOOK[e.code]; if (b) src.key[b] = false; if (a) src.key[a] = false; if (a || (b && book.on)) e.preventDefault(); });
 export const clearInput = () => { src.key = {}; src.touch = {}; fingers.clear(); steer(); };
 addEventListener('blur', () => clearInput());
 
 // ---- gamepads: Xbox, PlayStation, Switch Pro, 8BitDo (Micro included, in its Switch or D-input Bluetooth mode) and
 // MFi pads, on desktop and phone browsers alike. Standard layout: face 0-3 (0 bottom, 1 right, 2 left, 3 top). Left and top strike with weapons 1 and 2,
 // bumpers 4/5, triggers 6/7, Select 8, Start 9, d-pad 12-15, left stick on axes 0/1. The left bumper (L1 / LB / L)
-// drinks a draught, the right bumper or trigger casts, the left trigger dodges with the right face button. Pads that do not report the
+// drinks a draught, the right bumper or trigger casts, the left trigger dodges with the right face button; in the book the two bumpers turn its pages. Pads that do not report the
 // standard mapping get a best guess: a d-pad on a hat-switch axis, or on two axes that rest at zero.
 const known = new Map();
 const family = (id) => { const s = (id || '').toLowerCase(); return /dualsense|dualshock|playstation|sony|054c/.test(s) ? 'ps' : /pro controller|joy-con|nintendo|057e/.test(s) ? 'switch' : /xbox|xinput|microsoft|045e/.test(s) ? 'xbox' : /8bitdo|2dc8/.test(s) ? '8bitdo' : 'generic'; };
@@ -46,7 +48,7 @@ function pollPad() {
     if (p.mapping === 'standard' || k.hat < 0) { d.up ||= btn(12); d.down ||= btn(13); d.left ||= btn(14); d.right ||= btn(15); }
     if (p.axes.length >= 8 && Math.abs(k.rest[6] || 0) < 0.1 && Math.abs(k.rest[7] || 0) < 0.1) { d.left ||= p.axes[6] < -0.5; d.right ||= p.axes[6] > 0.5; d.up ||= p.axes[7] < -0.5; d.down ||= p.axes[7] > 0.5; }
     if (padDebug) padDebug.textContent = `${p.id} | map:'${p.mapping}' | btn:[${p.buttons.map((b, i) => (b.pressed || b.value > 0.5 ? i : -1)).filter((i) => i >= 0)}] | axes:[${Array.from(p.axes).map((a) => a.toFixed(2))}] | hat:${k.hat}`;
-    const ps = { left: d.left || st.left, right: d.right || st.right, up: d.up || st.up, down: d.down || st.down, jump: btn(0), attack: btn(2), attack2: btn(3), spell: btn(5) || btn(7), potion: btn(4), dash: btn(1) || btn(6), menu: btn(9) || btn(8) };
+    const ps = { left: d.left || st.left, right: d.right || st.right, up: d.up || st.up, down: d.down || st.down, jump: btn(0), attack: btn(2), attack2: btn(3), spell: btn(5) || btn(7), potion: btn(4), pageL: btn(4), pageR: btn(5), dash: btn(1) || btn(6), menu: btn(9) || btn(8) };
     for (const a of ACTIONS) if (ps[a]) { s[a] = true; any = true; padFamily = k.family; }
   }
   known.forEach((v, i) => { if (!seen.has(i)) known.delete(i); });
@@ -63,8 +65,8 @@ export function poll() {
   prev = { ...held };
 }
 // button names for prompts on whatever is in the player's hands (8BitDo pads carry Nintendo's lettering)
-const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', attack2: 'TRIANGLE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS', spell: 'R1', potion: 'L1' }, switch: { jump: 'B', attack: 'Y', attack2: 'X', dash: 'A', up: 'UP', menu: '+', spell: 'R', potion: 'L' }, '8bitdo': { jump: 'B', attack: 'Y', attack2: 'X', dash: 'A', up: 'UP', menu: 'START', spell: 'R', potion: 'L' } };
-export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', attack2: 'Y', dash: 'B', up: 'UP', menu: 'START', spell: 'RB', potion: 'LB' })[a] : lastDevice === 'touch' ? TOUCH_NAMES[a] : { jump: 'SPACE', attack: 'J', attack2: 'U', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I', potion: 'Q' }[a]);
+const PAD_NAMES = { ps: { jump: 'CROSS', attack: 'SQUARE', attack2: 'TRIANGLE', dash: 'CIRCLE', up: 'UP', menu: 'OPTIONS', spell: 'R1', potion: 'L1', pageL: 'L1', pageR: 'R1' }, switch: { jump: 'B', attack: 'Y', attack2: 'X', dash: 'A', up: 'UP', menu: '+', spell: 'R', potion: 'L', pageL: 'L', pageR: 'R' }, '8bitdo': { jump: 'B', attack: 'Y', attack2: 'X', dash: 'A', up: 'UP', menu: 'START', spell: 'R', potion: 'L', pageL: 'L', pageR: 'R' } };
+export const label = (a) => (lastDevice === 'pad' ? (PAD_NAMES[padFamily] || { jump: 'A', attack: 'X', attack2: 'Y', dash: 'B', up: 'UP', menu: 'START', spell: 'RB', potion: 'LB', pageL: 'LB', pageR: 'RB' })[a] : lastDevice === 'touch' ? TOUCH_NAMES[a] : { jump: 'SPACE', attack: 'J', attack2: 'U', dash: 'SHIFT', up: 'UP', menu: 'ENTER', spell: 'I', potion: 'Q', pageL: 'Q', pageR: 'E' }[a]);
 
 
 // ---- touch: a D-pad that stays where it is put (left), small round keys (A1 A2 J D S, the flask with the draughts

@@ -42,6 +42,15 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
 ## Scenarios
 - The old ten kinds told better, new kinds added (their list is the header of `src/scenario.js` and section 7 of the bible).
 
+## The six after it (24 December, from the owner's list)
+- **His other hand and his first spell are found at once.** A throwing knife past the log on the first road (`woods_0`), the Spark on the bank of the Elder Oaks (`woods_1`): in plain
+  sight, each just before something to try it on. The first weapon he finds goes into the empty hand by itself, and a slip says once a journey which button uses it (`teach` in
+  `src/magic.js`). A chest that holds a thing he already owns gives another of its depth.
+- **The book's pages turn on two keys** from anywhere in it: Q and E, or the two bumpers (`pageL`, `pageR` in `src/input.js`; they drink, look up and cast only while no book or desk
+  is open: `book.on`). At a trader's desk they go between BUY and SELL. The order of a list is on the second weapon's button (keyboard I still does it).
+- **Every piece says what it would change** against what he wears there, a set's bonus counted (`change` in `src/magic.js`): a green ▲ or a red ▼ beside each gift, in the book, at a
+  trader's desk (where it also names what it would stand in place of) and on the tab of a thing just found.
+
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room
 as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`.
