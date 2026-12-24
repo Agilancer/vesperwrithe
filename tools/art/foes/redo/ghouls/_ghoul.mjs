@@ -23,7 +23,7 @@ export function ghoul(B) {
     // a foot is flat on the ground, or up on its toes, or in the air: the ankle is over its heel
     const leg = (f, s) => { const top = pel.at(0, -1, D.hs * s), z = D.hs * s * cy + (f[0] - p.b[0]) * sy * 0.35, sl = f[2] || 0, an = [f[0], -D.ah - f[1] - Math.max(0, Math.sin(sl * rad)) * D.fl * 0.8, z], k = ik3(top, an, B.leg[0], B.leg[1], [1, 0.1, sy * 0.6 + s * (p.kn ?? 0.2)]); return { top, knee: k.mid, ank: k.end, sl, toe: f[3] ?? 0, s }; };
     const arm = (a, h, s, g) => { const top = che.at(D.sa[0], D.sa[1] - (s < 0 ? p.sh || 0 : 0), D.sw * s), w = g ? [g[0], -B.hand * 3.2 - g[1], top[2] * 0.6 + 3 * s + (g[2] || 0)] : V.add(top, [a[0], -a[1], a[2] || 0]), k = ik3(top, w, B.arm[0], B.arm[1], a && a[3] !== undefined ? [a[3], a[4], a[5] ?? 0.3 * s] : [-0.8, 0.5, 0.4 * s]); return { top, elb: k.mid, wri: k.end, h, s }; };
-    S.fN = leg(p.fN, 1); S.fF = leg(p.fF, -1); S.aN = arm(p.aN, p.hN, 1, p.gN); S.aF = arm(p.aF, p.hF, -1, p.gF); return S;
+    S.fN = leg(p.fN, 1); S.fF = leg(p.fF, -1); S.aN = arm(p.aN, p.hN, 1, p.gN); S.aF = arm(p.aF, p.hF, -1, p.gF); if (B.hold) B.hold(S, (w, h, hint) => { const t = S.aF.top; S.aF = arm([w[0] - t[0], t[1] - w[1], w[2] - t[2], ...(hint || [])], h, -1); }); return S;
   }
   function legs(l, S, far) {
     const [a, b, c, d] = B.legR, d1 = V.unit(V.sub(l.knee, l.top)), d2 = V.unit(V.sub(l.ank, l.knee)), bk = V.mul(S.pel.F, -1), O = [], C2 = (p, q, r, s, kk, sg) => O.push(cone(p, q, r, s, kk, { sg }));
@@ -44,15 +44,17 @@ export function ghoul(B) {
   }
   // the hand: a broad back, four long fingers of two joints and a thumb, a nail like a chisel on each
   function hand(a, S, far) {
-    const [sl, sp, cu] = a.h, z = B.hand, f = frameOf(a.wri, S.p.yaw * 0.7 + (a.h[4] || 0), sl, [0, 0, 0], a.h[3] || 0), O = [], N = [], L = B.finger || 1, tk = B.knuckle || 1;
+    const [sl, sp, cu] = a.h, z = B.hand, f = frameOf(a.wri, S.p.yaw * 0.7 + (a.h[4] || 0), sl, [0, 0, 0], a.h[3] || 0), O = [], N = [], down = [], L = B.finger || 1, tk = B.knuckle || 1;
     O.push(cone(a.wri, f.at(2.4 * z, 0, 0), B.armR[3] * 1.04, 2.5 * z, 0)); O.push(ell(f.at(4 * z, 0, 0), [3.9 * z, 2.4 * z, 4.5 * z], f, 1.4));
     for (const [r, l, u, el] of [[-3.6, 0.9, 0.3, 13], [-1.25, 1.1, 0.45, 3], [1.25, 1.12, 0.3, -7], [3.6, 0.94, 0, -18]]) {
       const y = r * 8 * sp, c1 = cu * 34 + el * sp * -0.8, c2 = cu * 80 + el * sp * -0.8, Dr = (ang) => { const c = Math.cos(ang * rad), s = Math.sin(ang * rad), q = Math.sin(y * rad); return V.unit(f.dirOf(c, -s, q)); };
-      const k0 = f.at(5.8 * z, u * z, r * z), k1 = V.add(k0, Dr(c1 - 10), 3.9 * l * z * L), k2 = V.add(k1, Dr(c2), 3 * l * z * L), k3 = V.add(k2, Dr(c2 + 8), 2.3 * z * (B.claw || 1)), k4 = V.add(k3, Dr(c2 + 30), 2.5 * z * (B.claw || 1)); if (a.wri[1] < 0.5 && k2[1] < 1.2) { const fl = -1.3 - ((3.6 - r) / 2.4) * (B.lay || 0); for (const [q, x, m] of [[k3, k2, 2.2], [k4, k3, 2]]) if (q[1] > fl) { q[1] = fl; if (Math.abs(q[0] - x[0]) < m * z) q[0] = x[0] + m * z * (B.claw || 1) * 0.8; } }   // on the ground they lie along it (a hand that is under the ground is under it)
+      const k0 = f.at(5.8 * z, u * z, r * z), k1 = V.add(k0, Dr(c1 - 10), 3.9 * l * z * L), k2 = V.add(k1, Dr(c2), 3 * l * z * L), k3 = V.add(k2, Dr(c2 + 8), 2.3 * z * (B.claw || 1)), k4 = V.add(k3, Dr(c2 + 30), 2.5 * z * (B.claw || 1)); if (a.wri[1] < 0.5 && k2[1] < 1.2) { const fl = -1.3 - ((3.6 - r) / 2.4) * (B.lay || 0); if (B.flat && k2[1] > -5.4 && k4[1] > -3) down.push(N.length); for (const [q, x, m] of [[k3, k2, 2.2], [k4, k3, 2]]) if (q[1] > fl) { q[1] = fl; if (Math.abs(q[0] - x[0]) < m * z) q[0] = x[0] + m * z * (B.claw || 1) * 0.8; } }   // on the ground they lie along it (a hand that is under the ground is under it)
       O.push(cone(k0, k1, 1.62 * z * tk, 1.36 * z * tk, 0.5)); O.push(cone(k1, k2, 1.4 * z * tk, 1.1 * z * tk, 0.3)); if (!S.p.ball) N.push([k2, k3, k4]);
     }
+    // B.flat: a paw on the ground from the side, three claws one behind another along the front of it, each clear of the next; a far one shows none
+    const C = []; if (down.length > 1 && !S.p.ball) { const X = Math.max(...down.map((i) => N[i][0][0])) + 0.6, Z = Math.max(...down.map((i) => N[i][0][2])) + 1; down.forEach((i, j) => { const x = X - j * 3; C[i] = j > 2 || far ? null : [[x - 1, -3.4, Z], [x + 0.6, -2.2, Z], [x + 1.6, -0.9, Z]]; }); }
     { const k0 = f.at(1.6 * z, -1 * z, 2.7 * z * a.s), k1 = f.at(3.6 * z, -3.3 * z, 3.9 * z * a.s), k2 = f.at(5.6 * z, -4.8 * z, 4 * z * a.s); O.push(cone(k0, k1, 1.8 * z, 1.4 * z, 0.5)); N.push([k1, V.mix(k1, k2, 0.7), V.add(k2, f.U, -1)]); }
-    return { O, N, f };
+    return { O, N, C: N.map((q, i) => (C[i] === undefined ? q : C[i])), f };
   }
   function draw(p) {
     const S = solve(p), h = S.head, G = [], SK = B.skin, add = (name, solids, o = {}) => G.push({ name, solids, R: SK, cuts: B.cuts, ...o }), limb = (q) => axes([0, 0, 0], V.unit(V.cross([0, 0, 1], V.unit(q.t === 1 ? q.d : [0, 1, 0]))), V.mul(V.unit(q.t === 1 ? q.d : [0, 1, 0]), -1), [0, 0, 1]), fc = (P, q) => (q.t === 1 ? limb(q) : S.che), FAR = B.far ?? -0.22, T = B.tone || {};
@@ -67,12 +69,12 @@ export function ghoul(B) {
     if (B.wear) B.wear(K);
     for (const [l, far] of [[S.fF, 1], [S.fN, 0]]) for (const [a, b] of l.nail) Q.spike(L, [a, V.mix(a, b), b], B.toeW || 1.7, far ? B.clawF : B.clawN, { base: 2, up: 2, noLine: true });
     if (B.face) B.face(K);
-    for (const [a, far] of [[S.aF, 1], [S.aN, 0]]) for (const q of a.hand.N) Q.spike(L, q, B.clawW || 2.4, far ? B.clawF : B.clawN, { base: 2, up: 3 });
+    for (const [a, far] of [[S.aF, 1], [S.aN, 0]]) if (!B.fist || a.h[2] < 1.5) for (const q of a.hand.C) if (q && (!B.wet || !p.pool || a.wri[1] < -4 || q[0][1] < -5)) Q.spike(L, q, B.clawW || 2.4, far ? B.clawF : B.clawN, { base: 2, up: 3 });
     if (B.last) B.last(K);
     rim(L, B.rim, { floor: OY, max: B.rimMax ?? 200, keep }); for (let y = OY; y < H; y++) for (let x = 0; x < W; x++) L.d[y * W + x] = 0;
     settle(L, keep); ink(L); if (B.after) B.after(K); for (const m of p.smear || []) (m.n ? claws : arc)(L, Q, m, B); return { F: { img: L, ox: OX, oy: OY }, S, Q };
   }
-  const tips = (S, a) => { const h = hand(S[a], S, a === 'aF' ? 1 : 0).N; return V.mul([0, 1, 2, 3].reduce((u, i) => V.add(u, h[i][2]), [0, 0, 0]), 0.25); };
+  const tips = (S, a) => { if (B.tips) return B.tips(S, a); const h = hand(S[a], S, a === 'aF' ? 1 : 0).N; return V.mul([0, 1, 2, 3].reduce((u, i) => V.add(u, h[i][2]), [0, 0, 0]), 0.25); };
   // two poses mixed; a hand on the ground in only one of them goes there through the air
   const EL = [0, 0, 0, -0.8, 0.5, 0.4], loose = (p) => { if (!p.gN && !p.gF) return p; const S = solve(p), o = { ...p }; for (const [g, h] of [['gN', 'aN'], ['gF', 'aF']]) if (p[g]) { const d = V.sub(S[h].wri, S[h].top); o[h] = [d[0], -d[1], d[2], -0.8, 0.5]; delete o[g]; } return o; };
   function mix2(a, b, t) { if (t <= 0) return a; if (t >= 1) return b; if (!!a.gN !== !!b.gN || !!a.gF !== !!b.gF) { a = loose(a); b = loose(b); } const o = pose(a, b, t); for (const h of ['aN', 'aF']) if (o[h]) o[h] = (a[h].length >= b[h].length ? a[h] : b[h]).map((v, i) => mix(a[h][i] ?? EL[i], b[h][i] ?? EL[i], t)); return o; }

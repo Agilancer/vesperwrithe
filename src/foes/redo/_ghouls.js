@@ -16,7 +16,7 @@ export const busy = (e, F, lo, hi, sp) => { e.cd = Math.max(e.cd, F.irnd(12, 24)
  * leap), then(e, F) after it lands: true if it has gone into something; flinch(e, a, F): false = this blow does not put it off;
  * hit(e, dmg, a, F): false = the blow does nothing; dies(e, F, i): what it sounds like as it goes; draw
  */
-const OWN = /^(attack|air|land|heave|reach|roots|burst|hurt)$/;
+const OWN = /^(attack|air|land|heave|reach|roots|burst)$/;
 export function ghoul(kind, o) {
   const DO = {
     // coming up: nothing to strike and nothing that strikes till it is out to the waist
