@@ -33,7 +33,7 @@ function crawl(e,F){
     }
     F.releaseToken(e);
     play(e,F,'idle');
-    e.cd=F.irnd(116,150);
+    e.cd=F.irnd(175,210);
   }
   if(e.state==='bite'||e.state==='hurt'){
     if(e.hold>0&&e.at>=26){e.at=26;e.hold--;}
@@ -43,7 +43,7 @@ function crawl(e,F){
     F.releaseToken(e);
     const was=e.state;
     play(e,F,'idle');
-    e.cd=was==='bite'?F.irnd(112,142):Math.min(e.cd,12);
+    e.cd=was==='bite'?F.irnd(170,205):Math.min(e.cd,12);
   }
   if(p.dead||Math.abs(p.x-e.x)>380)return;
   if(e.hatch){

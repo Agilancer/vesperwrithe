@@ -108,6 +108,8 @@ function flourish(p) {
   if (beat >= 0 && beat < 120 && ['sword', 'rapier', 'sabre', 'katana'].includes(WEAPONS[G.save.equip]?.type)) return ['silverToss', beat];
   return null;
 }
+// put back at the lip of a pit he staggers a moment and cannot steer: a jump asked for in it waits till he can, or it would go straight up and drop him in again
+const footing = (p) => p.state === 'flinch' && G.tick - (p.setAt ?? -99) < 20;
 const performing = (p) => p.performance && !p.atk && !p.over && !p.pose && !p.dead && p.state !== 'hurt' && p.state !== 'flinch';
 const linked = (p) => p.atk && p.atk.link && animAt(ART.atlases.hero.anims[p.atk.name], p.atk.t)[0] === 0;   // on the first key of a chained blow
 export const shownName = (p) => (p.pose ? p.pose.anim : performing(p) ? p.performance[0] : p.over || (linked(p) ? p.atk.link : p.anim));
@@ -129,7 +131,7 @@ export function hurtPlayer(dmg, fromX, o = {}) {
   // a colossal sword on the floor, before its blow: he is the anvil. The hurt goes in, the swing goes on (a lord's blow and a heavy throw still break it)
   if (s.hp > 0 && p.atk && p.onGround && !p.atk.swung && !o.heavy && !o.boss && !o.plant && WEAPONS[p.atk.id] && WEAPONS[p.atk.id].type === 'colossal') { p.flash = 6; p.inv = 40; thorns(fromX); spawnFx('spark', p.x, p.y - 34); return; }
   p.atk = null; p.flash = 6; p.turnT = 0; p.skidT = 0; p.landT = 0; p.atkBuf = p.dashBuf = p.spellBuf = 0; p.over = null; thorns(fromX);
-  if (s.hp > 0 && o.plant) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = p.vy = 0; p.onGround = true; p.inv = 90; p.hurtT = 14; kick(p, -away, -1); }   // put back on his feet: a stagger and a long moment no one can touch him
+  if (s.hp > 0 && o.plant) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = p.vy = 0; p.onGround = true; p.inv = 90; p.hurtT = 14; p.setAt = G.tick; p.jumpBuf = 0; kick(p, -away, -1); }   // put back on his feet: a stagger and a long moment no one can touch him
   else if (s.hp > 0 && p.onGround && !o.heavy && d < s.hpMax * LAUNCH) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
   else { p.state = 'hurt'; setAnim(p, 'hurt'); p.at = 0; p.vx = away * 2.3; p.vy = -3.1; p.onGround = false; p.inv = 80; p.hurtT = 26; kick(p, -away * 2, -2); }
   if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; s.deaths = (s.deaths || 0) + 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
@@ -226,7 +228,7 @@ export function updatePlayer() {
     a.t += a.sp;
     if (a.t >= animLen(A[a.name])) p.attackClock = null;
   }
-  if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0) p.jumpBuf--;
+  if (pressed.jump) p.jumpBuf = 7; else if (p.jumpBuf > 0 && !footing(p)) p.jumpBuf--;
   if (pressed.attack || (pressed.attack2 && s.equip2)) {
     p.atkBuf = BUF;
     p.atkSlot = pressed.attack ? 'weapon' : 'weapon2';
@@ -307,7 +309,7 @@ export function updatePlayer() {
     else if (p.flingT > 0 && mv && mv !== Math.sign(p.vx)) p.flingT = 0;     // steer out of a fling
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
     if (p.onGround) { p.coyote = 6; p.airJumps = 0; p.airT0 = G.tick; } else if (p.coyote > 0) p.coyote--;
-    if (p.jumpBuf > 0 && p.coyote > 0 && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && (p.state !== 'slide' || !lowCeiling(p)) && !(p.atk && p.atk.stance !== 'air')) {   // (out of a slide too, where he has room to stand)
+    if (p.jumpBuf > 0 && p.coyote > 0 && !footing(p) && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && (p.state !== 'slide' || !lowCeiling(p)) && !(p.atk && p.atk.stance !== 'air')) {   // (out of a slide too, where he has room to stand)
       if (held.down && (backAt(p) !== null || (p.gin && p.gin.g.k !== 'slab') || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge') || p.onDeck)) { if (p.onDeck) p.deckDrop = p.deckKey; p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
       else { if (p.state === 'slide') p.vx = p.face * Math.min(Math.abs(p.vx), RUN);   // out of a slide at no more than his run: no gap is cleared that a run could not clear
         const leap = held.up && !held.down && p.leapT > 0 && s.abil.leap && p.state !== 'slide'; p.leapT = 0; p.vy = -JUMP * (leap ? 2 : 1); p.leapUp = leap; if (leap) { p.flightMove = 'gallowsHeel'; p.flightStart = G.tick; spawnFx('plumes', p.x, p.y, { front: false }); G.shake = Math.max(G.shake, 2); } p.onGround = false; p.coyote = 0; sfx('jump'); p.state = 'jump'; p.skidT = 0; p.turnT = 0; setAnim(p, 'jump'); p.at = 0; kick(p, 0, 1.6); }

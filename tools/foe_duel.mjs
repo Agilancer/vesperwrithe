@@ -198,7 +198,7 @@ async function bench() {
     const D = L.span || (L.span = { t: N, names: [], live: 0, last: 0 }), name = (doing(e) || (e.anim || e.state || '?')) + (how === 'shot' && L.rune === N ? '*' : ''), fresh = !D.last || N - D.last > 6 || D.name !== name; D.name = name; if (!L.act) L.act = N;
     if (fresh) {
       const t1 = D.last && N - D.last <= 90 ? D.last : L.rune && N - L.rune < 90 && N - L.rune > N - D.t ? L.rune : D.t;
-      const v = { name, how, t: N, wind: D.last ? null : N - t1, beat: D.last ? N - D.last : null, live: 1, rest: null, box: bx && bx.slice(), dist: Math.abs(G.player.x - e.x), n: 0 }; if (D.first && D.first.name !== name && !D.last) v.wind = N - D.t;
+      const v = { name, st: e.mv || e.tech ? '' : base(e.state), how, t: N, wind: D.last ? null : N - t1, beat: D.last ? N - D.last : null, live: 1, rest: null, box: bx && bx.slice(), dist: Math.abs(G.player.x - e.x), n: 0 }; if (D.first && D.first.name !== name && !D.last) v.wind = N - D.t;
       if (v.wind !== null && v.wind < 18 && e.wu > v.wind) v.wind = Math.min(e.wu, 60);   // the core's own count from the moment it left its liberty (a windup played in a state this tool takes for idling)
       v.see = L.seenT ? N - L.seenT : 999; if (s) v.sp = Math.hypot(s.vx || 0, s.vy || 0); L.ev.push(v); L.cur = v; D.cur = v; D.first = D.first || v; if (L.say) L.say(`${name} is live (${how}${s ? ' ' + (v.sp || 0).toFixed(1) + ' px a tick' : bx ? ' box ' + bx.map(Math.round) : ''}) after ${v.wind ?? '+' + v.beat}, ${Math.round(v.dist)} px off`); }
     else D.cur.live = N - D.cur.t + 1; D.last = N;
@@ -330,10 +330,12 @@ async function bench() {
     { seed(j.kind + ':l'); let e = set(j, 170, 1); log(e); let bot = reader(book, winds, reach, rk), k = 0; for (let t = 0; t < 9000; t++) { hands(bot()); tick(); if (e.hp < e.hpMax * 0.35 && !gone(e)) e.hp = e.hpMax; if (gone(e)) { hands({}); if (rf === null && L.act) rf = L.act - 1000; take(); e = set(j, 170, ++k & 1 ? -1 : 1); log(e); bot = reader(book, winds, reach, rk); } } hands({}); if (rf === null && L.act) rf = L.act - 1000; take(); first.push(rf); }
     // then he fights for its life
     let won = 0, unhurt = 0, hits = 0; for (let i = 0; i < 4; i++) { seed(j.kind + ':r' + i); const e = set(j, 170, i & 1 ? -1 : 1); log(e); const bot = reader(book, winds, reach, rk, false); for (let t = 0; t < 3600 && !gone(e); t++) { hands(bot()); tick(); } hands({}); if (gone(e)) { won++; if (!L.hits) unhurt++; } hits += L.hits; take(); }
-    // what was seen
+    // what was seen (moves that share a clip go by what the foe calls them: attack:toss, attack:charge)
+    const calls = {}; for (const v of ev) if (v.st && !FREE.test(v.st)) (calls[v.name] || (calls[v.name] = new Set())).add(v.st); for (const v of ev) { v.key = v.name; if (calls[v.name] && calls[v.name].size > 1 && v.st && v.st !== v.name && !FREE.test(v.st)) v.name += ':' + v.st; }
+    const keyOf = {}; for (const v of ev) keyOf[v.name] = v.key;
     const by = {}; for (const v of ev) (by[v.name] || (by[v.name] = [])).push(v);
     out.attacks = Object.entries(by).filter(([, V]) => V.length > 1 || ev.length < 6).map(([name, V]) => {
-      const w = V.filter((v) => v.wind !== null).map((v) => v.wind), fly = V[0].how === 'shot', q = book[name], a = { name: (fly ? '~' : '') + name, n: V.length, wind: w.length ? mid(w, 0.25) : mid(V.map((v) => v.beat)), live: mid(V.map((v) => v.live), 0.85), rest: mid(V.map((v) => v.rest)) ?? '-', share: mean(V.filter((v) => v.nh).map((v) => v.share / v.nh)), chain: !w.length };
+      const w = V.filter((v) => v.wind !== null).map((v) => v.wind), fly = V[0].how === 'shot', q = book[keyOf[name]], a = { name: (fly ? '~' : '') + name, n: V.length, wind: w.length ? mid(w, 0.25) : mid(V.map((v) => v.beat)), live: mid(V.map((v) => v.live), 0.85), rest: mid(V.map((v) => v.rest)) ?? '-', share: mean(V.filter((v) => v.nh).map((v) => v.share / v.nh)), chain: !w.length };
       if (fly && w.length) { const far = mid(V.map((v) => v.wind === null ? null : v.wind + (v.sp > 0.3 ? Math.max(0, v.dist - 10) / v.sp : 20)), 0.25); a.far = far >= 18; } if (a.chain) a.far = true;
       if (q) { let bn = null, br = -1, n = 0; for (const [k, r] of Object.entries(q.r)) { n += r.n; const v = (r.ok + 0.5) / (r.n + 1); if (v > br) { br = v; bn = k; a.best = r.ok / r.n; } } a.tried = n; if (bn) { const good = Object.entries(q.r).filter(([, r]) => r.ok / r.n >= 0.75).map(([k]) => k); a.good = good; a.ans = good.length > 5 ? 'anything' : good.length ? good.join('/') : `${bn} ${Math.round(a.best * 100)}%`; } }
       return a; }).sort((x, y) => y.n - x.n);
