@@ -60,7 +60,7 @@ import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
-import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
+import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from './player.js';
 import { spawnFx, number, impact, debris, blood, scatter, dismember, prepareDeath } from './fx.js';
 import { fluidOf } from './blood.js';
 import { alternate } from './bosses/selection.js';
@@ -140,7 +140,7 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
+  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return !(G.tick - G.player.slipAt < 24); } slipped([x, e.y + b[1], b[2], b[3]]); return false; },
   hurt: (dmg, fromX) => { if (!activeFoe || !early(activeFoe)) hurtPlayer(dmg, fromX); },   // (from a kind's own think it is a blow like any other, and no sooner)
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
@@ -836,7 +836,7 @@ export function hitFoe(e, a, p, onDown) {
 function land(e, a, p, onDown) {
   if (e.dead || e.dying || e.untargetable) return;
   const fluid = F.fluid(e);
-  const st = fst(e), fam = famOf(e), crit = !a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit'), m =   // core: + gift('crit') (arms and harness)
+  const st = fst(e), fam = famOf(e), crit = sureBlow(a) || (!a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit')), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
   const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
   const raw = a.echo ? Math.max(1, a.dmg) : raw0 && !a.quiet ? raw0 + struck(e, raw0, a) : raw0;   // an echo is a set number (its blow's crit, weakness, curse and armour are in it already) and never shatters   // a blow on a foe frozen solid shatters it
@@ -1053,7 +1053,7 @@ export function updateFoes(onDown) {
     if (!e.dead && !e.dying && !e.tech) choreo(e, st);
     if (!st.fly && !e.hang) fall(e, st);
     if (!e.boss && (limp(e) || e.landed)) { e.landed = false; e.softT = G.tick + 12; }   // reeling, landing, turning, falling, and a moment after: nothing of it hurts to touch
-    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && !(e.softT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
+    if ((st.touch ?? 0.6) > 0 && !e.harmless && !p.dead && !e.mv && !(e.touchT > G.tick) && !(e.softT > G.tick) && overlap(pb, e.tbox || box(e))) { hurtPlayer(Math.ceil(st.atk * (st.touch ?? 0.6)), e.x, { boss: e.boss, touch: true }); e.touchT = G.tick + 30; }   // a vault over him is a read, not a hit
     if (!e.boss && !e.placed && !e.slot && !e.scen && Math.abs(p.x - e.x) > 520) { e.dead = true; if (e.zone) e.zone.alive--; }
     // Contact bites and custom family collision paths can bypass F.strike.
     if (G.save.hp < hpBefore && e.inkHits?.at(-1)?.start !== e.t)
@@ -1092,7 +1092,8 @@ function updateShots(p, ab, pb) {
       else if (s.stick) { s.stuck = s.stick; s.x -= s.vx; s.y -= s.vy; } else s.dead = true;
     }
     if (!s.dead && !s.stuck && !s.ghost && slabCatch(s.x, s.y, s.r)) { s.dead = true; impact(s.x, s.y, 'stab', -Math.sign(s.vx) || 1, false); }
-    if (!s.dead && !s.stuck && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
+    if (!s.dead && !s.stuck && slipped([s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) s.wide = true;   // it goes through the place he stood, and on
+    if (!s.dead && !s.stuck && !s.wide && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
     if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; p.atk.parried = true; impact(s.x, s.y, 'stab', p.face, false); sfx('hit'); }
     if (s.t > s.life || s.x < -60 || s.x > G.rw + 60 || s.y > G.rh + 60 || s.y < -200) s.dead = true;
     if (s.dead && s.onEnd) s.onEnd(s, F);

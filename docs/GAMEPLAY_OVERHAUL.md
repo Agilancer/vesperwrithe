@@ -54,6 +54,10 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   for (a relic's gate, a gatehouse of Phobos, a cracked floor, a prize too high to reach). It springs open, in gold, the moment he has what it wants, and a slip tells him how many
   marked ways will open to him now; the Wayrings' map shows the gold ones. It is gone once he has been through, or has taken what lay behind. Everything is read from the rooms, nothing
   is placed by hand. A false wall is left unsaid until he has the Reading Glass. An older journey has its locks filled in from what he has walked.
+- **A well-timed step back pays** (`BRINK`, `slip`, `slipped`, `sureBlow` in `src/player.js`): a blow or a missile that falls within a fifth of a second of his starting back, on him or on the
+  place he has just left, misses whole. The foes go at half their pace for a little over half a second, an eighth of his mana comes back, and his next blow within two seconds is a critical one. Being
+  touched, a fall or a gin pays nothing. No parry (the owner's word). With Shade Step the whole step is safe, and still only the well-timed part of it pays. A slip tells him of it the
+  second time he is struck. A foe's own reach asks `slipped(box)`: `F.strike` and the missiles do it by themselves.
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room

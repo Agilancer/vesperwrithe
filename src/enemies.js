@@ -8,7 +8,7 @@ import { G, ZOMBIES, WEAPONS, HARD, rnd, irnd, pickOf, overlap, clamp, storeSave
 import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
-import { hbox, attackBox, atkPower, hurtPlayer, gainXp } from './player.js';
+import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from './player.js';
 import { deepBack, deepFace } from './deepwater.js';
 import { meltBack, meltFace } from './foundryair.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
@@ -476,7 +476,7 @@ export function smite(z, dmg, fromX, y, o = {}) {
   return true;
 }
 function hitZombie(z, a, p) {
-  let dmg; const st = zst(z), heavy = a.cls === 'heavy', crit = !a.quiet && !a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit'); dmg =   // core: + gift('crit')
+  let dmg; const st = zst(z), heavy = a.cls === 'heavy', crit = sureBlow(a) || (!a.quiet && !a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit')); dmg =   // core: + gift('crit')
     a.echo ? Math.max(1, a.dmg) : Math.max(1, Math.round(((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit ? 2 : 1) * afflictMult(z)));   // (an echo is a set number: its blow's crit, weakness and curse are in it already)
   if (!a.quiet) dmg += struck(z, dmg, a);   // a blow on one frozen solid shatters it
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10), lost = !heavy && shrouded(z, dir);
@@ -575,7 +575,7 @@ function updateZombies() {
       if (z.lunge && i >= an.active[0] && i <= an.active[1] && Math.abs(dx) > st.hw + 6) {   // the lunge: a burst along the floor, its afterimages behind it
         if (canStep(z, st, z.lsp)) moveZ(z, z.lsp); z.lsp *= 0.86; if (!z.trail) F.trail(z, 10);
       }
-      if (i >= an.active[0] && i <= an.active[1] && !z.hd) { const b = an.box; traceStrike(z,z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2],z.y+b[1],b[2],b[3]); if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } }
+      if (i >= an.active[0] && i <= an.active[1] && !z.hd) { const b = an.box; traceStrike(z,z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2],z.y+b[1],b[2],b[3]); if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } else if (slipped([z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) z.hd = true; }
       if (an.slam !== undefined && i === an.slam && animAt(an, z.at - 1)[0] !== i) { G.shake = Math.max(G.shake, 5); sfx('thud'); spawnFx('dust', z.x + z.face * 44, z.y, { front: false }); }
       z.at += z.rate || 1;
       if (z.combo === 2 && i > an.active[1]) { strikeZ(z, 'slam'); z.hd = false; continue; }   // the cleave turns straight into the overhead
@@ -622,7 +622,7 @@ function updateZombies() {
     }
     if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   if (!/^(rise|attack|climb|fall|brace)$/.test(z.state) && Math.abs(p.y - z.y) < 30 && Math.abs(z.x - p.x) < st.hw + 8) F.nudge(z, (Math.sign(z.x - p.x) || -z.face) * 1.2);   // never stands inside him   // a horde fans out rather than stacking on one pixel
     // touching the dead hurts, but less than being struck; not while one turns, reels or gets its arms back under it after a blow (his opening)
-    if (!/^(rise|hurt|climb|fall|turn)$/.test(z.state) && !(z.recover > 0) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x);
+    if (!/^(rise|hurt|climb|fall|turn)$/.test(z.state) && !(z.recover > 0) && overlap(pb, [z.x - st.hw + 2, z.y - st.h + 4, st.hw * 2 - 4, st.h - 4])) hurtPlayer(Math.ceil(st.atk * 0.6), z.x, { touch: true });
   }
   G.enemies = G.enemies.filter((z) => !z.dead);
 }
@@ -637,7 +637,8 @@ export function updateEnemies() {
       G.enemies.push(...b.reserve);b.reserve=null
     }
   }
-  updateProps();townTick();updateZombies();updateFoes(bossDown);
+  updateProps();townTick();if(G.slowT>0)G.slowT--;
+  if(!(G.slowT&1)){updateZombies();updateFoes(bossDown)}   // half their pace, after a blow slipped at the last moment (src/player.js)
 }
 
 export function drawProps(ctx, cx, cy) {
