@@ -61,6 +61,14 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
 - **The first swing comes sooner.** Outside Bellmourn's gate (`src/encounters/town.js`) a dead man claws up by the old headstone as he steps off the bridge, alone, and another under the
   old tree once he is past the shrine (`near` in a book's line: how close he comes before one under the earth wakes). A slip names the two buttons as the first one rises. No sprint and no
   signpost (the owner's word), and nothing hostile inside the walls.
+- **What does not flinch can be broken** (`src/stagger.js`). A foe in armour (123 kinds) or a lord (24 of them) has a small gold bar: over a foe's head once it has begun to fill, under a lord's life at the
+  head of the screen. His own blows fill it by the share of its life they take (a heavy blow or a hammer more, a missile less, a blow turned on its guard a little), and a blow he slips at the last moment fills a
+  third of it at a stroke. Full, it staggers: a foe drops what it was at and reels for a second with its armour good for nothing. Each time the bar is longer. Plain mashing seldom breaks a foe before it falls
+  anyway: the bar pays for dodging and for heavy blows, and a foe that has not struck yet is not broken by light blows alone. A lord is never cut off in a blow: his full bar flashes till he is back at rest, he
+  then stands open for a little over a second or till that has cost him 8% of his life, and it happens twice a fight at most. The lords whose own fight already breaks them have no bar (`OWN`).
+  Measured with the bot that mashes and cannot die: the Barracks' lord 62 to 65 seconds before, 50 to 56 now; most others within a tenth of what they were.
+- **Louder warnings.** The heavy tell's low note could not be heard on a phone's speaker: it has a horn over it now; its crimson rim stands for its first seven ticks before it pulses, four sparks draw in to the
+  steel, and the light glint is brighter and twice as loud. A heavy blow held back for fairness's sake gets the crimson tell too (the Great Knight's cleave had only the glint).
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room

@@ -129,6 +129,7 @@ B.brassgolem = { poise: 0.35, firm: true, heavy: true,
 };
 B.irongolem = { poise: 0.4, firm: true, heavy: true,
   free(e, F) { if (!aware(e, F)) return; const adx = Math.abs(F.dx(e));
+    if (e.fist && e.fist.dead) e.fist = null;   // (staggered with it away: he does not wait for it for ever)
     if (e.turn >= 3 && !e.fist) { if (begin(e, F, WOUND)) e.turn = 0; return; }   // three, and its spring is down
     if (adx > 180) { close(e, F, 150); return; } if (e.cd > 12 && !e.fist && adx > 84) { close(e, F, 80); return; } if (e.state === 'walk') play(e, F, 'idle'); F.face(e); if (e.cd > 0 || e.fist) return;
     if (adx < 66 && level(e, F, 50, 30)) { if (begin(e, F, CRUSH)) { e.turn = (e.turn || 0) + 1; e.cd = F.irnd(40, 60); } return; }

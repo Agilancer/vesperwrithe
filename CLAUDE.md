@@ -287,6 +287,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
   each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
   rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
+- **Staggering** (`src/stagger.js`, its header has the rules and numbers): every kind with `armour: true` and most lords have a gold bar that his blows, heavy ones and last-moment dodges fill; full, they reel (`e.shk`). A lord with a
+  break of his own goes in `OWN`; a family with a state machine of its own gives a `staggered(e, F, on)`. `node tools/foe_duel.mjs all --stagger --dry` must report 0 faults.
 - **Barred ways** (`src/barred.js`): a lock on every map where he has met a gate he cannot pass, gold once he has what it wants, gone once he is through (`save.barred`). What bars a room is read from
   the room (`r.gate`, `r.ph`, `r.bars`, a `seal`, `r.crack`, `WOODS_SECRETS`): a new kind of gate needs its line in `NEEDS` (`src/castle.js`), nothing else.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
