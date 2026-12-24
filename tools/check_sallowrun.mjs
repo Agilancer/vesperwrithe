@@ -18,7 +18,7 @@ const { makeFoe, updateFoes, F } = await import('../src/foes.js');
 await import('../src/enemies.js');
 const root = new URL('../assets/',import.meta.url);
 const {atlases} = JSON.parse(fs.readFileSync(new URL('art.json',root)));
-for (const a of ['hero','props','gear','arms_sword1','foe_lycans','foe_rd_lycan','foe_rd_lycanwhelp','foe_merfolk','arts_foe_merfolk']) ART.atlases[a]=atlases[a];
+for (const a of ['hero','props','gear','arms_sword1','foe_lycans','foe_rd_lycan','foe_rd_lycanwhelp','foe_merfolk','arts_foe_merfolk','foe_rd_grindylow','foe_rd_nix','foe_rd_weirwarden']) if(atlases[a]) ART.atlases[a]=atlases[a];
 const tiles=atlases.tiles_woods, img=readPng(new URL(tiles.src,root));
 Math.random=rng(97);
 function enter(id,x,y) {
@@ -42,7 +42,7 @@ for (const stone of stones) {
 }
 for(const id of ['woods_2','woods_5','woods_9']){
   const r=enter(id,440,304);
-  for(const ent of r.ents.filter(o=>o.type==='foe' && atlases.foe_merfolk.kinds[o.kind])){
+  for(const ent of r.ents.filter(o=>o.type==='foe' && ['grindylow','nix','weirwarden'].includes(o.kind))){
     const e=makeFoe(ent.kind,ent.x,ent.y,1);
     for(const dx of [-10,0,10]) for(let h=1;h<=32;h+=8)
       assert.equal(r.at(Math.floor((e.x+dx)/TILE),Math.floor((e.sy-h)/TILE)),T.AIR,id+' '+e.kind);

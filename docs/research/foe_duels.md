@@ -29,7 +29,7 @@ Kept by `node tools/foe_duel.mjs <kind,...|area:<id>|family:<name>|home:<area,..
 | lycan | woods | 1 | lycans | 100 | ok | air 34/16/2 8% back, slam 38/7/61 19% back | 81 / 38 / 38 | 100% | 3 | 1.3 | 193% | 5% | 2% | 0% | 0.43 | 4 (4) 0 |  |
 | lycanwhelp | woods | 1 | lycans | 100 | ok | ^lunge 31/26/17 6% anything, attack 21/1/16 6% back/off/over | 109 / 41 / 41 | 100% | 2 | 1.2 | 197% | 32% | 0% | 0% | 0.62 | 4 (4) 0 |  |
 | moonhowler | woods | 2 | lycans | 100 | ok | attack 42/11/19 15% off/duck/lateback/latejump, air 37/39/1 17% off, ^sweep 31/1/24 9% jump/latejump/lateover, pland 0/1/40 5% over/duck/lateback, howl 47/1/37 4% back/off/over/lateback/latejump, crouch 30/1/10 9% off/jump/over/lateback/lateover | 223 / 52 / 185 | 100% | 7 | 3.5 | 355% | 1% | 2% | 0% | 0.66 | 4 (2) 1.5 |  |
-| grindylow | woods | 1 | merfolk | 88 | ok | air 66/20/1 7% back 0%, attack 27/9/17 8%, +fang 24/1/60 7% | 100 / - / - | 0% | 2 | 1.1 | 151% | 39% | 0% | 93% | 0.99 | 2 (0) 0.5 |  |
+| grindylow | woods | 1 | merfolk | 94 | ok | air 156/4/17 7%, slide 24/8/42 7%, attack 18/1/26 6% | 119 / - / - | 0% | 2 | 2.4 | 160% | 3% | 0% | 93% | 0.57 | 0 (0) 0 |  |
 | nix | woods | 1 | merfolk | 81 | ok | ~attack 31/1/22 7% back/off | 120 / 110 / 86 | 50% | 2 | 1.3 | 191% | 38% | 0% | 68% | 1.08 | 2 (0) 1.5 |  |
 | weirwarden | woods | 1 | merfolk | 82 | ok | ~attack 33/1/38 12% back 74%, ~attack* 33/1/38 12% | 111 / 109 / - | 88% | 3 | 2.5 | 272% | 36% | 0% | 64% | 1.13 | 2 (0) 3 |  |
 | bramble | woods | 0 | plants | 100 | ok | dash 34/31/114 3% over/lateback/latejump/lateover, roll 24/1/13 3% anything, spring 43/1/9 3% back/off | 128 / - / 203 | 0% | 1 | 0.7 | 64% | 0% | 0% | 0% | 0.59 | 0 (0) 1 |  |
