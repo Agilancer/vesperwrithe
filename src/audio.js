@@ -75,7 +75,14 @@ const SFX = {
   // a wheel turned against the weight of the water: wood creaks on its axle, the water lets go below
   wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
   drain: () => { noise(2.2, 0.26, 600, 140, 0.8, 'lowpass'); noise(1.6, 0.08, 2400, 900, 2, 'bandpass', 0.2); tone('sine', 55, 42, 1.6, 0.24); },
+  // the Homunculus Choir (src/bosses/lab.js): one note sung by each of the three (the bass, the tenor, the soprano), the soprano's that is too high, all of them at
+  // once; a glass struck, a glass broken; the breath going in; and what a bellows says when it bursts
+  sing0: () => sung(110, 0.42), sing1: () => sung(165, 0.4), sing2: () => sung(262, 0.38), sing3: () => sung(330, 0.42), sing4: () => { sung(988, 0.7, 0.7); tone('sine', 1976, 2350, 0.6, 0.03, { a: 0.1 }); }, choir: () => { for (const f of [110, 165, 262, 330]) sung(f, 0.8, 0.7); },
+  ting: () => { tone('sine', 1568, 1560, 0.5, 0.07); tone('sine', 4200, 4180, 0.25, 0.025); }, smash: () => { noise(0.35, 0.4, 5200, 2200, 1.4); for (let i = 0; i < 6; i++) tone('sine', 1900 + Math.random() * 2600, 0, 0.16, 0.045, { at: 0.03 + i * 0.05 }); noise(0.12, 0.3, 700, 160, 0.8, 'lowpass'); },
+  gasp: () => noise(0.6, 0.16, 500, 2600, 1.6), raspberry: () => { for (let i = 0; i < 9; i++) tone('sawtooth', 128 - i * 7, 96 - i * 6, 0.05, 0.16 - i * 0.012, { at: i * 0.062 }); noise(0.6, 0.12, 420, 160, 1.4, 'lowpass'); },
 };
+// a sung vowel: a reed with two formants over it, a little unsteady
+function sung(f, dur, k = 1) { tone('triangle', f, f * 1.004, dur, 0.17 * k, { a: 0.04 }); tone('sawtooth', f * 1.006, f, dur, 0.035 * k, { a: 0.05 }); tone('sine', f * 3, f * 3.02, dur * 0.8, 0.035 * k, { a: 0.06 }); }
 export const sfx = (name) => { if (ac && !MUM && SFX[name]) SFX[name](); };
 // The music drawn down under a scene and let back up (src/gatescene.js): k of its level, over about t seconds.
 export function duck(k = 1, t = 0.6) { if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
