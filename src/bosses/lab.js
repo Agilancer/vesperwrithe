@@ -49,9 +49,9 @@ const QUIET = { shriek: 1, discord: 1, rouse: 1, death: 1, tune: 1, curtain: 1 }
 // its blows, as shares of its attack; and what reaches the glass of a blade's blow (singing; braced on a set paw; in the discord)
 const DMG = { stamp: 1.0, shock: 0.8, note: 0.95, blast: 0.95, glob: 0.85, puddle: 0.55, flare: 1.05, pillar: 1.07 };
 const SKATE = 0.2, SQUARE = 0.5, AIR = 90, AFTER = 90, SPUR = 40;   // SPUR: his blade skating on the glass brings its next stamp this much sooner
-// the score: ticks between the notes as they reach him (whole, cracked), and how much more where a jump must land before he ducks; how fast they come; how long they
+// the score: ticks between the notes as they reach him (whole, cracked), how much more where a jump must land before he ducks, and the whole of it where it must land and he jump AGAIN (he is 51 in the air); how fast they come; how long they
 // hang there first; it sings at no man nearer than SONG. The page as tools/art/bosses/_choir_kit.mjs draws it: where the hindmost note hangs, how far apart, how high
-const BEAT = [42, 36], LAND = 6, FAST = [3, 3.6], READ = [44, 34], SONG = 165, PAGE = { x: 86, y: 157, at: 40, dx: 28, low: 16, high: 50 };
+const BEAT = [42, 36], LAND = 6, AGAIN = 58, FAST = [3, 3.6], READ = [44, 34], SONG = 165, PAGE = { x: 86, y: 157, at: 40, dx: 28, low: 16, high: 50 };
 const PLANS = [[['lo', 'hi'], ['hi', 'lo'], ['lo', 'lo'], ['hi', 'hi']], [['lo', 'hi', 'lo'], ['hi', 'lo', 'hi'], ['lo', 'lo', 'hi'], ['hi', 'hi', 'lo']], [['lo', 'hi', 'lo', 'hi'], ['hi', 'lo', 'lo', 'hi'], ['lo', 'hi', 'hi', 'lo'], ['hi', 'lo', 'hi', 'lo']]];
 // the great breath: from where to where along the boards it reaches, how high, how long it is held, how hard it draws him
 const REACH = [138, 262, 104], HOLD = [24, 18], DRAW = 1.15;
@@ -317,7 +317,7 @@ function sung(e, F, floor) {
   if (S.t < S.by || !S.next.on) return;
   const q = S.next, up = S.notes.find((o) => o.on && o !== q); q.on = false; note(e, F, q.x, q.y, S.d, q.hi, e.song); e.fx.push({ k: 'puff', x: q.x, y: q.y, t: 0, d: S.d });
   show(e, F, q.hi ? 'pipHi' : 'pipLo'); e.lf = -1; F.sfx('sing' + (q.hi ? 2 + (q.j & 1) : q.j & 1)); F.shake(2);
-  if (up) S.by = S.t + BEAT[P2] + (!q.hi && up.hi ? LAND : 0) - Math.round((Math.abs(q.x - up.x)) / v);
+  if (up) S.by = S.t + (!q.hi && !up.hi ? AGAIN : BEAT[P2] + (!q.hi ? LAND : 0)) - Math.round((Math.abs(q.x - up.x)) / v);
 }
 // the page rolled up again; whatever still hangs on it drops off
 function shut(e) { const S = e.score; for (const q of S.notes) if (q.on) { q.on = false; e.fx.push({ k: 'drop', hi: q.hi, x: q.x, y: q.y, vx: S.d * 0.5, vy: -1.4, t: 0, d: S.d }); } S.end = 1; }

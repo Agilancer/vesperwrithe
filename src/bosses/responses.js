@@ -486,7 +486,7 @@ function token(ctx,b,x,y){
 export function drawResponse(ctx,e,cx,cy){
  const q=e.counterArt;if(!q||e.dead||e.dying)return;
  const C=responses[e.area].colours,age=q.age,X=(q.guardX??q.x)-cx,Y=(q.guardY??q.y)-cy;
- if(!q.cancelled&&age<q.lead){
+ if(!q.cancelled&&age<q.lead&&e.area!=='lab'){   // (the Choir's guard is the curtain itself)
   const r=Math.min(1,age/12),guard=q.blocked?Math.max(0,1-(age-q.blocked)/8):r;
   const radius=18+4*sin(age*.13);
   // Separated plates shut around the vulnerable side.
@@ -506,10 +506,11 @@ export function drawResponse(ctx,e,cx,cy){
   }
   return
  }
+ const marked=e.area!=='lab';   // (nor is the mark of the house drawn on the glass over the three of them)
  for(const s of q.shots){
   const wait=q.lead+s.delay-age;
   if(wait<1){
-   if(wait>=-7)sigil(ctx,e.area,C[wait<-3?1:2],s.x-cx,s.y-cy,1-wait*.09);
+   if(wait>=-7&&marked)sigil(ctx,e.area,C[wait<-3?1:2],s.x-cx,s.y-cy,1-wait*.09);
    continue
   }
   const x=s.x-cx,y=s.y-cy,r=6+Math.min(wait,22)*.36;
@@ -523,6 +524,6 @@ export function drawResponse(ctx,e,cx,cy){
    line(ctx,C[2],x+dir*r,y-4,x+dir*(r-3),y);
    line(ctx,C[3],x+dir*(r-3),y,x+dir*r,y+4)
   }
-  if(wait<=16)sigil(ctx,e.area,C[3],x,y,1)
+  if(wait<=16&&marked)sigil(ctx,e.area,C[3],x,y,1)
  }
 }
