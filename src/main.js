@@ -28,8 +28,9 @@ import { drawArms } from './armsair.js';
 import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
-import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox } from './player.js';
+import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox, attackBox } from './player.js';
 import { drawFoesFront } from './foes.js';
+import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
@@ -255,13 +256,13 @@ function update() {
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
-  updatePlayer();
+  stepGins(); updatePlayer();   // (what he stands on moves first, and takes him with it)
   if(G.boss?.bounds&&fighting()){
     const [left,right]=G.boss.bounds,p=G.player;
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -380,6 +381,7 @@ function paint(bare) {
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
+  drawGins(w, cx, cy);             // what moves in the room by itself, and carries him (src/gins.js)
   drawProps(w, cx, cy);
   drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)
   drawCastle(w, cx, cy);           // whoever stands in this room to be met, and what the projector shows (src/castlescenes.js)
@@ -393,6 +395,7 @@ function paint(bare) {
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
   if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  drawGinsFront(w, cx, cy);        // and what of it can hurt him, never hidden behind him
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him

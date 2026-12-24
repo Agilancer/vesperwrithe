@@ -30,8 +30,9 @@ export default {
       if (e.cd <= 0 && level && adx < 34) { if (F.engage(e, 'serve')) { go(e, F, 'serve'); e.cd = F.irnd(60, 90); } return; }
       if (e.cd <= 0 && !e.lCd && level && adx >= 40 && adx < 78) { if (F.engage(e, 'lash')) { go(e, F, 'lash'); e.cd = F.irnd(70, 100); e.lCd = 200; F.sfx('swing'); } return; }
       if (adx < 70 && e.cd2 <= 0 && e.cd > 20) { e.fleeT = 30; e.cd2 = 140; return; }
-      if (e.cd <= 0 && Math.abs(dy) < 70 && adx > 40) { if (F.engage(e, 'throw')) { go(e, F, 'throw'); e.cd = F.irnd(60, 90); } return; }
-      if (adx > 220) { if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, 0.32)) rest(e, F); } else if (s !== 'idle') go(e, F, 'idle');
+      if (e.cd <= 0 && Math.abs(dy) < 70 && adx > 40 && adx < 172 && F.seen(e, -16)) { if (F.engage(e, 'throw')) { go(e, F, 'throw'); e.sent = ((e.sent || 0) + 1) % 2; e.cd = e.sent ? F.irnd(26, 40) : F.irnd(96, 120); if (!e.sent) e.lCd = Math.min(e.lCd, 50); } return; }   // two plates, never three: then he sees to his tower, and that is the time to go in
+      const far = e.sent || e.cd < 30 ? 160 : 74;   // (his two plates gone, he comes at him with the cloth over his arm)
+      if (adx > far) { if (s !== 'walk') go(e, F, 'walk'); if (!F.walk(e, far < 100 ? 0.55 : 0.32)) rest(e, F); } else { if (s !== 'idle') go(e, F, 'idle'); if (e.cd > 14) F.weave(e, 110, 170); }
     } else if (s === 'throw') {
       if (key && i === 2) F.telegraph(e, 'glint', 20, { hold: false, tip: [-31, -65, 0, 0], socket: true });   // on the plate
       if (key && i === 6) {
@@ -59,7 +60,8 @@ export default {
   },
   hit(e, dmg, a, F) {
     const p = F.p;
-    if (e.state === 'salver' && !(a && (a.quiet || a.pierce)) && F.frame(e) <= 4 && (p.x - e.x) * e.face > 0) { F.sfx('clang'); F.shake(2); e.ringT = 9; F.debris(e.x + e.face * 24, e.y - 46, 5, SILVER); return false; }   // rung off the silver
+    if (e.state === 'salver' && !(a && (a.quiet || a.pierce || a.cls === 'heavy')) && F.frame(e) <= 4 && (p.x - e.x) * e.face > 0) { F.sfx('clang'); F.shake(2); e.ringT = 9; F.debris(e.x + e.face * 24, e.y - 46, 5, SILVER); return false; }   // rung off the silver
+    if (e.state === 'salver' && a && a.cls === 'heavy' && F.frame(e) <= 4 && e.hp - dmg > 0) { F.sfx('clang'); F.debris(e.x + e.face * 20, e.y - 50, 8, SHARDS); e.pz = 0; go(e, F, 'hurt'); e.kb = Math.sign(e.x - p.x || 1) * 2.4; e.cd = 70; return true; }   // a heavy one goes through the silver and the tower with it
     if (e.hp - dmg <= 0) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
     if (e.pz >= e.hpMax * 0.2 * (busy ? 2 : 1)) { e.pz = 0; F.releaseToken(e); e.tg = null; e.fleeT = 0; go(e, F, 'hurt'); e.kb = Math.sign(e.x - p.x || 1) * 1.6; e.cd = Math.max(e.cd, 14); F.sfx('clank'); }

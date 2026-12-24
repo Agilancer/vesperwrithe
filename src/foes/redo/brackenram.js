@@ -3,6 +3,7 @@
 //   stamp  he tears at the ground three times and comes down on it with both feet, and the bracken's roots come up out of
 //          it in a row before him, one after another, a short way. They are low: jump them. None comes up in a wall, over
 //          water, past an edge, or under a man who is already in the air
+//   charge from a way off, every other time: head down and straight on. He does not turn, and a wall stops him dead
 //   guard  he turns the horn to you, and light blows from in front ring off it. A heavy blow, fire, or a blow from behind
 //          goes through, and it ends when it ends, however you beat on it
 import { fresh, through, hears, boxes } from './_lycans.js';
@@ -54,7 +55,7 @@ const STILL = 45, FRET = 38;   // but he never stands like a post: when he has s
 
 export default {
   kind: 'brackenram', stats: { bits: BITS },
-  init(e, F) { e.home = e.x; e.esc = Infinity; e.cd = 24; e.evade = 65; e.turn = 0; e.still = 0; e.anchored = true; boxes(e, F); play(e, F, 'idle'); },
+  init(e, F) { e.home = e.x; e.esc = Infinity; e.cd = 24; e.evade = 65; e.turn = 0; e.still = 0; e.runAt = 0; e.anchored = true; boxes(e, F); play(e, F, 'idle'); },
   think(e, F) {
     if (!F.an(e)) return; const k = F.st(e), d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)), a = e.anim;
     if (e.evade > 0) e.evade--; if (e.guardCd > 0) e.guardCd--; if (e.stampCd > 0) e.stampCd--;
@@ -70,8 +71,9 @@ export default {
     if (F.p.dead || dy > 112 || !F.seen(e, 38)) { if (e.anim !== 'idle') play(e, F, 'idle'); return; }
     const f0 = e.face; F.face(e); if (f0 !== e.face) { e.tn = F.G.tick; if (a === 'fret') play(e, F, 'idle'); }
     if (e.evade <= 0 && d < 72 && (F.p.atk || d < k.w + 17) && room(e, F, k)) { e.heard = F.p.atk; e.evade = 145; play(e, F, 'dodge'); F.spawnFx('dust', e.x, e.y); F.sfx('swing'); return; }
-    if (hears(e, F, 92, 0.5)) return guard(e, F);
-    if (!e.cd && F.seen(e) && F.p.onGround && dy < 14 && d > 45 && d < 136 && !(e.stampCd > 0) && F.claimToken(e, 1, 148, 'melee')) { e.stampCd = F.irnd(300, 420); play(e, F, 'stamp'); return cast(e, F); }
+    if (e.did && hears(e, F, 92, 0.5)) return guard(e, F);
+    if (!e.cd && F.seen(e) && dy < 14 && d > 76 && d < 190 && e.t >= e.runAt && F.act(e, 'charge', { anim: 'butt', dash: 3.6, charge: 44, wind: 30, tell: 'heavy', stick: 20, wall: 66, cd: k.cool, after: (q) => play(q, F, 'idle') })) { e.runAt = e.t + F.irnd(240, 330); return; }
+    if (!e.cd && F.seen(e) && e.did && F.p.onGround && dy < 14 && d > 45 && d < 136 && !(e.stampCd > 0) && F.claimToken(e, 1, 148, 'melee')) { e.stampCd = F.irnd(300, 420); play(e, F, 'stamp'); return cast(e, F); }
     if (!e.cd && dy < 58 && d <= k.reach && F.seen(e) && F.claimToken(e, 1, 148, 'melee')) { play(e, F, k.drill[e.turn++ % k.drill.length]); return cast(e, F); }
     if (d > 60 && !(e.stuck > e.t) && dy < 66 && d < 295 && (e.x - e.home) * e.face < 122) { if (e.anim !== 'march' || e.heading !== e.face) { e.heading = e.face; play(e, F, 'march'); } return cast(e, F); }
     if (e.anim === 'fret') { if (F.done(e)) { e.still = 0; play(e, F, 'idle'); } return cast(e, F); }

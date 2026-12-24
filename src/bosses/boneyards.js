@@ -33,7 +33,7 @@ const STEP = 10.5, SPOT = 132, HALF = 48, APART = 100, MOST = 3, LIGHT = 7, DUG 
 
 export default lean({
   area: 'boneyards', id: 'boneyards', name: 'The Row Warden', remains: true,
-  hp: 600, atk: 8, def: 1, xp: 420, gold: [60, 110], w: 30, h: 214, touch: 0,
+  hp: 660, atk: 10, def: 1, xp: 420, gold: [60, 110], w: 30, h: 214, touch: 0,
   weak: ['holy'], resist: ['dark'], immune: [],
 
   arena(r, A) {

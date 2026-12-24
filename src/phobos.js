@@ -15,6 +15,7 @@
 import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
+import { bookRoom } from './encounters/index.js';
 import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
 import { NIGHT, sky, smokes, vesperSky } from './nightsky.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
@@ -234,7 +235,7 @@ function phobosGate() {
   r.zone(94, 108, F, { kinds: ['watchman'], max: 1, every: 200, lv: r.lv });   // the Lantern Watch keeps the passage
   r.door(0, F - 4, 1, 4, 'woods_end', 0, 0);    // back into the woods (src/woods.js: the end of the forest trek)
   for (const [x, y] of cellsOf({ mapX: -36, mapY: 1, cw: 3, ch: 1 })) occ.set(K(x, y), r.id);
-  ROOMS[r.id] = r; return r;
+  ROOMS[r.id] = bookRoom(r); return r;
 }
 
 // ---------------------------------------------------------------- the whole city

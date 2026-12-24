@@ -137,6 +137,13 @@ export function buildAnims() {
     { d: 3, air: true, hip: [0, ST + 1.6], lean: 22, yaw: 30, hd: 4, fn: [0, 15, 70], ff: [7, 18, 40], an: [-40, 96], af: [30, 100], handN: 'fist', handF: 'fist', face: 'atk', cw: 90, fl: 8 },
     { d: 3, ...DV(0, 156) }, { d: 3, ...DV(1, 154) }, { d: 3, ...DV(-1, 157) }, { d: 3, ...DV(1, 153) }, { d: 99, ...DV(0, 155) },
   ], { coat: { k: 1, pre: 70, rip: 6, freq: 2, pull: 1.3, sew: 4 } });
+  // heel: the diving kick. The knee is drawn up to the chest for a moment, then the lead leg goes out straight and down ahead of
+  // him, heel first, the other folded under, the trunk laid back along the same line and the coat streaming up behind it.
+  const HL = (b, cw) => ({ air: true, hip: [-5, ST - 2], lean: -31 + b, yaw: 44, hd: 6, fn: [4.5, 16.6, 92], ff: [19.6, 4.2 + b * 0.2, -36], an: [-92 + b * 4, 26], af: [44 - b * 3, 40], handN: 'splay', handF: 'fist', face: 'atk', cw, fl: 1.5 });
+  def('heel', [
+    { d: 3, air: true, hip: [-1, ST + 1], lean: 10, yaw: 36, hd: 4, fn: [-2, 11, 72], ff: [8, 19, 20], an: [-52, 84], af: [34, 92], handN: 'fist', handF: 'fist', face: 'atk', cw: 70, fl: 6 },
+    { d: 3, ...HL(0, 128) }, { d: 3, ...HL(2, 132) }, { d: 3, ...HL(-1, 126) }, { d: 99, ...HL(1, 130) },
+  ], { coat: { k: 1, pre: 60, rip: 6, freq: 2, pull: 1.3, sew: 4 } });
   // grapple: hauled to the briar by the far hand, the body hung long under it and swinging through, the near arm trailing
   def('grapple', [
     { d: 3, air: true, hip: [0, ST], lean: 10, yaw: 30, hd: -16, fn: [-6, 5, 60], ff: [6, 10, 26], an: [-20, 40], hf: [9.5, -14.5], handN: 'open', handF: 'fist', cw: 30, hfOut: 1 },

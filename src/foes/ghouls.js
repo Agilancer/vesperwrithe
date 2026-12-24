@@ -13,9 +13,11 @@ function rising(e, F) {
   if (F.done(e)) { e.box = null; e.harmless = false; go(e, F, 'idle'); e.cd = 30; } return true;
 }
 function rake(e, F) { if (e.state !== 'attack') return false; blow(e, F); if (once(e, F) === 0) F.sfx('swing'); done(e, F, 45); return true; }
+// where the leap comes down is marked while it is up: the claws are out on the way down, not on the way up. Run in under it, or be off the place
+const marked = (e, F) => { const T = Math.max(20, Math.round(-2 * e.vy / 0.25)), tx = e.x + e.vx * T, f = F.floorAt(tx, e.y - 60, e.y + 90); if (f !== null) F.rune(tx, f, T, { w: 30 }); };
 function spring(e, F, vy, vmax) {
-  if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, vy, e.face * Math.min(vmax, Math.abs(F.dx(e)) / 30 + 0.8)); go(e, F, 'air'); F.sfx('jump'); } return true; }
-  if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); } return true; }
+  if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, vy, e.face * Math.min(vmax, Math.max(0.8, (Math.abs(F.dx(e)) - 8) / (vy * 8)))); go(e, F, 'air'); F.sfx('jump'); marked(e, F); } return true; }
+  if (e.state === 'air') { if (e.vy > 1) blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); } return true; }
   if (e.state === 'land') { done(e, F, 40); return true; }
   return false;
 }

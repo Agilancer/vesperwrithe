@@ -8,9 +8,11 @@
 //           from the front go to ground through the striker (he is shocked, the blow is lost). From behind he is
 //           open, and when the ring is out he is slow to cast
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
+import { begin, playing, open as spent, pays } from '../_beats.js';
 const GREY = ['#222446', '#383c66', '#58608c', '#8890b4', '#c2cada'], HAIR = ['#383c66', '#58608c', '#8890b4', '#c2cada', '#c2cada'];
 const SPARKS = ['#3e2c96', '#7c80ea', '#c0daff', '#ffffff'];
 const names = (s, n) => Array.from({ length: n }, (_, i) => `rd_stormcaller_s_${s}_${i}`), MARK = names('mark', 3), BOLT = names('bolt', 3), STAKE = names('stake', 2), ARC = names('arc', 2);
+const DONE = [['spent', 'idle', 58]];   // three spells said: it must get its breath, and that is the time to be at it
 const FREE = { idle: 1, walk: 1, back: 1 };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
@@ -39,8 +41,9 @@ export default {
     { at: 'hairA', w: [2, 2, 2, 1], seg: 3, ramp: HAIR, layer: 'back', g: 0.1, lift: 0.19, drag: 0.86, behind: 0, hold: 14 },
     { at: 'hairB', w: [2, 2, 2, 2, 1], seg: 3, ramp: HAIR, layer: 'back', g: 0.1, lift: 0.16, drag: 0.86, behind: -1, hold: 14 },
   ],
-  init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = Math.round(F.irnd(24, 96) * 0.75); e.turn = 0; e.pz = 0; e.kb = 0; e.gCd = 40; e.q = []; e.fi = -1; },
+  init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = Math.round(F.irnd(24, 96) * 0.75); e.turn = 0; e.pz = 0; e.kb = 0; e.gCd = 0; e.q = []; e.fi = -1; },
   think(e, F) {
+    if (playing(e, F)) { if (e.cd > 0) e.cd--; return; } if (e.state === 'idle' && e.anim !== 'idle') { F.anim(e, 'idle'); e.fi = -1; }
     const an = F.an(e); if (!an) return; const p = F.p, G = F.G, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i;
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.gCd > 0) e.gCd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
@@ -77,7 +80,7 @@ export default {
           F.shoot(e, { x, y, r: -999, ghost: true, life: 10, dmg: 0, pts: kinks(len, dx / len, dy2 / len), think(h) { if (h.t % 3 === 0) h.pts = kinks(len, dx / len, dy2 / len); }, draw: drawArc }); F.sfx('shot'); F.shake(3); F.debris(bx, by, 6, SPARKS); st.dead = true;
         }
       }
-      if (F.done(e)) rest(e, F);
+      if (F.done(e)) { rest(e, F); begin(e, F, DONE); }
     } else if (s === 'ground') {
       if (key && i === 1) { F.sfx('knock'); F.shake(1); F.spawnFx('dust', e.x + e.face * 16, e.y); }
       if (key && i === 2) F.sfx('tell'); if (key && i === 7) F.sfx('hiss');
@@ -85,7 +88,7 @@ export default {
     } else if (F.done(e)) rest(e, F, Math.max(e.cd, 14));   // struck
   },
   hit(e, dmg, a, F) {
-    const p = F.p;
+    const p = F.p; pays(e, F, dmg, a); if (spent(e)) return true;
     if (e.state === 'ground' && !(a && (a.quiet || a.pierce))) {
       const fr = F.frame(e);
       if (fr >= 2 && fr <= 6 && (p.x - e.x) * e.face > 0) { F.sfx('shot'); F.debris(e.x + e.face * 16, e.y - 30, 6, SPARKS); if (Math.abs(p.x - e.x) < 90) F.hurt(Math.max(1, Math.round(F.st(e).atk * 0.5)), e.x); return false; }   // to ground, through him

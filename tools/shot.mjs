@@ -16,7 +16,7 @@ const KEY = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'Arro
 const b = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--disable-background-networking', '--disable-sync', '--disable-component-update', '--no-first-run'] });
 const page = await b.newPage({ viewport: { width: +w, height: +h }, deviceScaleFactor: +process.env.DPR || 1, hasTouch: /touch=1/.test(query) }); const errs = [];
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); page.on('pageerror', (e) => errs.push(String(e))); page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errs.push(r.status() + ' ' + r.url()); });
-await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&${query}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 15000 }).catch(() => {});
+await page.goto(`http://127.0.0.1:${process.env.PORT || 8410}/index.html?play=new&${query}`); await page.waitForFunction(() => window.__game && window.__game.G.player, null, { timeout: 60000 }).catch(() => {});
 await page.evaluate(() => window.__game.stop()); let n = 0;
 // touch: every finger is a CDP touch point; each event carries all the fingers still on the glass
 const cdp = await page.context().newCDPSession(page), fingers = new Map(); let stick0 = null;

@@ -39,11 +39,11 @@ export default {
       if (s !== 'idle') go(e, F, 'idle'); F.face(e);
       if (e.cd > 0 || !level) return;
       const move = e.turn % 3 === 2 ? 'circle' : 'swing';
-      if (F.engage(e, move)) { go(e, F, move); e.turn++; e.cd = F.irnd(60, 90); }
-    } else if (s === 'swing' || s === 'circle') {
+      if (F.engage(e, move)) { go(e, F, move); if (move === 'circle') e.state = 'whirl'; e.turn++; e.cd = F.irnd(60, 90); }
+    } else if (s === 'swing' || s === 'whirl') {
       if (i < 3) F.face(e);
-      if (key && i === 3) F.telegraph(e, s === 'circle' ? 'heavy' : 'glint', s === 'circle' ? 20 : 10, { hold: false });
-      if (key && an.hit && an.hit[i]) { e.hd = false; F.sfx(s === 'circle' ? 'swingHeavy' : 'swing'); }
+      if (key && i === 3) F.telegraph(e, s === 'whirl' ? 'heavy' : 'glint', s === 'whirl' ? 20 : 10, { hold: false });
+      if (key && an.hit && an.hit[i]) { e.hd = false; F.sfx(s === 'whirl' ? 'swingHeavy' : 'swing'); }
       if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i])) e.hd = true;
       if (key && an.ev && an.ev[i] === 'smoke') leave(e, F, i);
       if (F.done(e)) rest(e, F);
@@ -58,7 +58,7 @@ export default {
       else { F.debris(e.x + Math.sign(F.p.x - e.x || 1) * 8, e.y - 30, 3, SMOKEBITS); return false; }   // lost in the incense
     }
     if (e.hp - dmg <= 0) return true;
-    e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt', dizzy = e.state === 'circle' && F.frame(e) >= 10;
+    e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt', dizzy = e.state === 'whirl' && F.frame(e) >= 10;
     if (dizzy || (a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.2 * (busy ? 2 : 1)) { e.pz = 0; F.releaseToken(e); e.tg = null; go(e, F, 'hurt'); e.kb = Math.sign(e.x - F.p.x || 1) * 2; e.cd = Math.max(e.cd, 14); }
     return true;
   },

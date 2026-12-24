@@ -3,14 +3,16 @@
 // packs, crawlers drag themselves out of the ossuary's earth, skull pillars spit fire and a wyrm of vertebrae swims
 // the air. A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bones.mjs -> foe_bones.
 // Bone breaks under a mace and burns in holy light; a point slips between the ribs. Nothing here bleeds.
-import { play, stride, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
+import { play, stride, backstep, blow, loosed, fr, lob, missile, near, ahead, pbox, keepAt, family, drawBlink, glow } from './_dead.js';
 import { pace, hasAnim } from './_dead.js';
+
+import { show, pays } from './_beats.js';
 
 const BONE = ['#584456', '#8f7c7c', '#c5b59a', '#ebe1c2'], OLD = ['#47292b', '#764f36', '#a5804c', '#cfb376'], ASH = ['#30304a', '#585c7c', '#8e94ac', '#c8cedb'];
 const DEAD = { bloodless: true, bits: BONE, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark'] };
 const K = {
   bonelobber: { name: 'Ossuary Pitcher', areas: ['cloister', 'chapel', 'ossuary', 'keep'], hp: 16, atk: 7, def: 0, xp: 7, gold: [1, 4], w: 7, h: 44, spawn: 'edge', ...DEAD },
-  knitbones: { name: 'Knitbones', areas: ['cloister', 'oubliette', 'spire', 'keep', 'ossuary'], hp: 14, atk: 8, def: 0, xp: 9, gold: [1, 5], w: 7, h: 46, spawn: 'edge', ...DEAD },
+  knitbones: { name: 'Knitbones', areas: ['cloister', 'oubliette', 'spire', 'keep', 'ossuary'], hp: 17, atk: 8, def: 0, xp: 9, gold: [1, 5], w: 7, h: 46, spawn: 'edge', ...DEAD },
   bonespear: { name: 'Pike Ossuant', areas: ['cloister', 'armoury', 'keep', 'chapel'], hp: 22, atk: 10, def: 1, xp: 10, gold: [2, 6], w: 7, h: 50, spawn: 'edge', ...DEAD },
   bonearcher: { name: 'Bone Bowman', areas: ['cloister', 'chapel', 'armoury', 'keep', 'spire'], hp: 14, atk: 8, def: 0, xp: 9, gold: [2, 5], w: 7, h: 48, spawn: 'edge', ...DEAD },
   boneshield: { name: 'Pavise Bones', areas: ['armoury', 'keep', 'ossuary', 'mirrors'], hp: 26, atk: 9, def: 2, xp: 12, gold: [2, 7], w: 8, h: 48, spawn: 'edge', ...DEAD },
@@ -20,7 +22,7 @@ const K = {
   bonesabre: { name: 'Duellist Bones', areas: ['mirrors', 'keep', 'armoury', 'stacks'], hp: 24, atk: 10, def: 1, xp: 14, gold: [4, 10], w: 7, h: 50, spawn: 'edge', ...DEAD },
   bonehound: { name: 'Ribcage Cur', areas: ['cloister', 'ossuary', 'oubliette'], hp: 12, atk: 8, def: 0, xp: 7, gold: [0, 3], w: 12, h: 26, spawn: 'edge', ...DEAD },
   bonepillar: { name: 'Skull Pillar', areas: ['ossuary', 'oubliette', 'spire', 'chapel', 'keep'], hp: 30, atk: 9, def: 1, xp: 15, gold: [3, 8], w: 9, h: 58, spawn: 'place', armour: true, touch: 0.4, ...DEAD, bits: ASH, weak: ['crush', 'holy'], resist: ['thrust', 'stab', 'dark', 'fire'] },
-  boneserpent: { name: 'Vertebral Wyrm', areas: ['ossuary', 'spire', 'chapel', 'oubliette'], hp: 24, atk: 9, def: 1, xp: 16, gold: [3, 8], w: 9, h: 16, spawn: 'air', fly: true, ...DEAD, bits: OLD },
+  boneserpent: { turns: false, name: 'Vertebral Wyrm', areas: ['ossuary', 'spire', 'chapel', 'oubliette'], hp: 24, atk: 9, def: 1, xp: 16, gold: [3, 8], w: 9, h: 16, spawn: 'air', fly: true, ...DEAD, bits: OLD },
 };
 
 // ---------------------------------------------------------------- the kinds' minds
@@ -183,8 +185,9 @@ AI.bonegiant = (e, F) => {
     blow(e, F); const a = F.an(e);
     if (a && a.slam === i && e.fi !== i) { e.fi = i; F.shake(6); F.sfx('thud'); F.spawnFx('dust', e.x + e.face * (e.state === 'smash' ? 56 : 26), e.y - 2); F.spawnFx('dust', e.x + e.face * (e.state === 'smash' ? 40 : 14), e.y - 2); }
     const q = loosed(e, F); if (q) quake(e, F, q[0], e.y);
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(50, 90); } return;
+    if (F.done(e)) { if (e.state === 'smash') { e.state = 'stuck'; e.lie = 44; play(e, F, 'smash'); show(e, F, 7); } else { e.state = 'idle'; e.cd = F.irnd(50, 90); } } return;
   }
+  if (e.state === 'stuck') { show(e, F, 7); if (--e.lie <= 0) { e.state = 'idle'; e.cd = F.irnd(40, 70); } return; }   // the club is in the floor, and he bent over it: up and at him
   F.face(e); e.cd--;
   if (e.cd <= 0 && near(e, F, 80, 70)) { e.state = 'smash'; play(e, F, 'smash'); F.sfx('groan'); return; }
   if (e.cd <= 0 && ad < 220 && Math.abs(F.dy(e)) < 40) { e.state = 'stamp'; play(e, F, 'stamp'); return; }
@@ -243,62 +246,86 @@ AI.bonesabre = {
 };
 function hop(e, F) { e.state = 'hop'; play(e, F, 'hop', true); F.jump(e, 2.6, -e.face * 1.8); }
 
-// runs at him low and fast; gathers, then leaps jaws first
+// runs at him low and fast; gathers, then leaps jaws first. It means to miss: it goes clean past, slides, comes round and
+// is up again at once, shorter and lower; only after that one does it stand and pant (the opening). Two of them never gather together
 AI.bonehound = (e, F) => {
   const ad = Math.abs(F.dx(e)), i = fr(e, F);
   if (e.state === 'leap') {
-    if (i === 2 && !e.leapt) { e.leapt = 1; F.jump(e, 3.4, e.face * 3.2); F.sfx('jump'); }
+    if (i < 2) { e.coil = (e.coil || 0) + 1; if (i === 1 && e.coil < (e.again ? 20 : 24)) { e.at = Math.min(e.at, 14); return; } }   // it hangs on its haunches: the tell
+    if (i === 2 && !e.leapt) { e.leapt = 1; e.coil = 0; const T = e.again ? 20 : 27; F.jump(e, e.again ? 2.5 : 3.4, e.face * F.clamp((ad + 26) / T, 2, 3.4)); F.sfx('jump'); }
     if (e.leapt && !e.ground && !e.struck && F.strike(e, BITE)) e.struck = true;
     if (e.leapt && e.ground && i < 4) { e.at = Math.max(e.at, 32); }   // landed: on to the landing frame
-    if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(40, 70); } return;
+    if (e.leapt && e.ground && e.at < 40 && F.step(e, e.face * 1.6) === 0 && (e.at & 3) === 0) F.spawnFx('dust', e.x - e.face * 8, e.y);
+    if (F.done(e)) {
+      e.leapt = 0; F.face(e);
+      if (!e.again && ad < 120 && Math.abs(F.dy(e)) < 40) { e.again = 1; play(e, F, 'leap', true); return; }
+      e.again = 0; e.state = 'pant'; e.rest = 34; play(e, F, 'idle');
+    } return;
   }
-  F.face(e); e.cd--;
-  if (e.cd <= 0 && ad > 40 && ad < 110 && Math.abs(F.dy(e)) < 40 && e.ground) { e.state = 'leap'; e.leapt = 0; play(e, F, 'leap'); F.sfx('groan'); return; }
-  play(e, F, 'walk'); if (ad > 18 && !stride(e, F)) play(e, F, 'idle');
+  if (e.state === 'pant') { if (--e.rest <= 0) { e.state = 'idle'; e.cd = F.irnd(24, 50); } return; }
+  F.face(e); e.cd--; e.again = 0; e.coil = 0;
+  if (e.cd <= 0 && ad > 30 && ad < 110 && Math.abs(F.dy(e)) < 40 && e.ground && F.engage(e, 'leap')) { e.state = 'leap'; e.leapt = 0; play(e, F, 'leap', true); F.sfx('groan'); return; }
+  play(e, F, 'walk'); if (ad > (e.cd > 10 ? 60 : 18)) { if (!stride(e, F)) play(e, F, 'idle'); } else if (ad < 44 && e.cd > 10) { if (!backstep(e, F)) play(e, F, 'idle'); } else play(e, F, 'idle');
 };
 const BITE = [2, -26, 24, 22];
 
-// set in place: turns its faces to follow him and spits fire along the floor from one mouth or the other: the high
-// one passes over a crouch, the low one must be jumped
+// set in place: turns its faces to follow him and spits fire along the floor from one mouth or another: the high one passes
+// over a crouch, the low one must be jumped. It keeps a count he can learn: high, low, and then both of them close together
+// (over the low one, and down again under nothing: the high one is the first of the two). Behind it he has the time it takes to turn.
+// He stands up against it: a short gout of fire, straight down its own foot; step back
+const COUNT = ['spitTop', 'spitMid', 'spitTop', 'spitMid'], GOUT = 34;
 AI.bonepillar = {
-  init(e, F) { e.cd = F.irnd(40, 90); e.alt = 0; },
+  init(e, F) { e.cd = F.irnd(40, 70); e.beat = 0; },
   think(e, F) {
-    const want = Math.sign(F.dx(e)) || e.face;
+    const want = Math.sign(F.dx(e)) || e.face, ad = Math.abs(F.dx(e));
     if (e.state === 'turn') { if (F.done(e)) { e.face = want; e.state = 'idle'; play(e, F, 'idle'); } return; }
     if (e.state === 'spit') {
       glow(e, F, e.x + e.face * 9, e.y + (e.anim === 'spitTop' ? -47 : -32), fr(e, F) >= 2 && fr(e, F) < 5);
       const q = loosed(e, F); if (q) { missile(e, F, 'spit', { x: q[0], y: q[1], vx: e.face * 2.6, r: 5, life: 180, parry: true }); F.sfx('cast'); }
-      if (F.done(e)) { e.state = 'idle'; e.cd = F.irnd(60, 110); } return;
+      if (F.done(e)) { if (e.beat === 3) { e.beat = 0; play(e, F, 'spitMid', true); e.at = 6; return; } e.beat = (e.beat + 1) % 4; e.state = 'idle'; e.cd = e.beat ? F.irnd(24, 36) : F.irnd(84, 104); } return;
+    }
+    if (e.state === 'gout') {   // the lowest mouth, straight down before it
+      if (e.at > 23 && e.gt < GOUT) e.at = 23; e.gt++; glow(e, F, e.x + e.face * 9, e.y - 32, true);
+      if (e.gt === GOUT) { F.sfx('cast'); F.shake(2); for (let k = 0; k < 4; k++) missile(e, F, 'spit', { x: e.x + e.face * 10, y: e.y - 30 + k * 2, vx: e.face * (0.8 + k * 0.5), vy: 1.1 + k * 0.1, r: 5, life: 24, parry: false }); }
+      if (e.gt > GOUT + 26) { e.state = 'idle'; e.cd = F.irnd(40, 60); play(e, F, 'idle'); } return;
     }
     if (e.glow) e.glowOn = false;
-    if (want !== e.face && Math.abs(F.dx(e)) > 8) { e.state = 'turn'; play(e, F, 'turn'); return; }
-    play(e, F, 'idle');
-    if (--e.cd <= 0 && Math.abs(F.dx(e)) < 260 && F.seen(e, 4)) { e.state = 'spit'; e.alt ^= 1; play(e, F, e.alt ? 'spitTop' : 'spitMid'); }
+    if (want !== e.face && ad > 8) { e.state = 'turn'; play(e, F, 'turn'); return; }
+    if (e.anim !== 'hurt' || F.done(e)) play(e, F, 'idle');
+    if (--e.cd > 0 || ad > 260 || !F.seen(e, 4)) return;
+    if (ad < 40 && Math.abs(F.dy(e)) < 40 && !(e.gouts > 1)) { e.gouts = (e.gouts || 0) + 1; e.state = 'gout'; e.gt = 0; play(e, F, 'spitMid', true); F.telegraph(e, 'heavy', GOUT, { hold: false, tip: [2, -36, 12, 12] }); return; }
+    e.gouts = 0; e.state = 'spit'; play(e, F, COUNT[e.beat], true);
   },
   hit(e, dmg, a, F) { if (e.hp - dmg > 0 && e.state === 'idle') play(e, F, 'hurt', true); },
 };
 
 // a spine swimming the air: it weaves toward him, its vertebrae following the head's path, bites in a darting rush;
-// every bone of it is hard to the touch but only the skull can be hurt
-const N = 9, GAP = 6, TRAIL = 64;
+// every bone of it is hard to the touch but only the skull can be hurt. Every other time it climbs instead, coils over his head
+// (the place marked) and comes straight down; it lies along the floor a while after, its skull in reach
+const N = 9, GAP = 6, TRAIL = 64, SKULL = [-9, -14, 18, 16];
 AI.boneserpent = {
   init(e, F) {
     e.tr = new Float32Array(TRAIL * 2); e.ti = 0; for (let i = 0; i < TRAIL; i++) { e.tr[i * 2] = e.x - e.face * i; e.tr[i * 2 + 1] = e.y; }
-    e.hd = e.face > 0 ? 0 : Math.PI; e.state = 'swim'; e.cd = F.irnd(80, 140); e.box = [0, 0, 0, 0];
+    e.hd = e.face > 0 ? 0 : Math.PI; e.state = 'swim'; e.anchored = true; e.cd = F.irnd(50, 90); e.box = [0, 0, 0, 0];   // (anchored: the core never flings it about; its bones follow its own path)
   },
   think(e, F) {
     const p = F.p, tx = p.x, ty = p.y - 30;
     let want = Math.atan2(ty - e.y, tx - e.x), sp = 1.25, turn = 0.035;
-    if (e.state === 'swim') { want += Math.sin(e.t * 0.06) * 0.9; if (--e.cd <= 0 && F.dist(e) < 120) { e.state = 'coil'; e.cd = 24; F.sfx('groan'); } }
-    else if (e.state === 'coil') { sp = 0.4; turn = 0.08; if (--e.cd <= 0) { e.state = 'rush'; e.cd = 26; e.struck = false; F.sfx('swing'); } }
-    else if (e.state === 'rush') { sp = 3.4; turn = 0.02; if (--e.cd <= 0) { e.state = 'swim'; e.cd = F.irnd(100, 160); } }
+    if (e.state === 'idle') e.state = 'swim';
+    if (e.state === 'swim') {
+      want += Math.sin(e.t * 0.06) * 0.9; if (--e.cd <= 0 && F.dist(e) < 150 && F.claimToken(e, 1, 200, 'melee')) { e.high = !e.high; if (e.high) { e.state = 'coil'; e.cd = 30; F.telegraph(e, 'glint', 28, { hold: false }); } else { e.state = 'climb'; e.cd = 70; } F.sfx('groan'); }
+    } else if (e.state === 'coil') { sp = 0.35; turn = 0.09; if (--e.cd <= 0) { e.state = 'rush'; e.cd = 34; e.struck = false; F.sfx('swing'); } }
+    else if (e.state === 'rush') { sp = 3.4; turn = 0.02; if (--e.cd <= 0) { e.state = 'swim'; e.cd = F.irnd(70, 120); F.releaseToken(e); } }
+    else if (e.state === 'climb') { sp = 2.4; turn = 0.13; want = Math.atan2(p.y - 124 - e.y, tx - e.x); if (--e.cd <= 0 || (Math.abs(tx - e.x) < 14 && e.y < p.y - 100)) { e.state = 'coil2'; e.cd = 34; e.tox = p.x + F.clamp((p.vx || 0) * 12, -26, 26); const f = F.floorAt(e.tox, p.y - 30, p.y + 60); e.toy = f ?? p.y; F.rune(e.tox, e.toy, 40, { w: 26 }); F.telegraph(e, 'heavy', 32, { hold: false }); } }
+    else if (e.state === 'coil2') { sp = 0.5; turn = 0.12; want = Math.atan2(e.toy - e.y, (e.tox - e.x) * 3); if (--e.cd <= 0) { e.state = 'plunge'; e.cd = 50; e.struck = false; e.hd = Math.atan2(e.toy - e.y, e.tox - e.x); F.sfx('swing'); } }
+    else if (e.state === 'plunge') { sp = 4.4; turn = 0; if (--e.cd <= 0 || e.y >= e.toy - 6 || F.solid(e.x + Math.cos(e.hd) * 8, e.y + 6)) { e.state = 'stuck'; e.cd = 52; e.hd = e.hd > Math.PI / 2 || e.hd < -Math.PI / 2 ? Math.PI : 0; F.shake(3); F.sfx('thud'); F.spawnFx('dust', e.x - 8, e.toy); F.spawnFx('dust', e.x + 8, e.toy); } }
+    else if (e.state === 'stuck') { sp = 0.12; turn = 0; if (--e.cd <= 0) { e.state = 'swim'; e.cd = F.irnd(70, 120); e.hd = -Math.PI / 2; F.releaseToken(e); } }
     let d = want - e.hd; d = Math.atan2(Math.sin(d), Math.cos(d)); e.hd += F.clamp(d, -turn, turn);
     e.vx = Math.cos(e.hd) * sp; e.vy = Math.sin(e.hd) * sp; F.move(e); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx);
     e.ti = (e.ti + 1) % TRAIL; e.tr[e.ti * 2] = e.x; e.tr[e.ti * 2 + 1] = e.y;
     const b = e.box; b[0] = e.x - 9; b[1] = e.y - 14; b[2] = 18; b[3] = 16;   // the skull: the only part a blow finds
-    if (e.state === 'rush' && !e.struck && F.overlap(pbox(F), b)) { e.struck = true; F.hurt(F.st(e).atk, e.x); }
-    const pb = pbox(F);
-    for (let k = 1; k <= N; k++) { const j = ((e.ti - k * GAP) % TRAIL + TRAIL) % TRAIL, x = e.tr[j * 2], y = e.tr[j * 2 + 1]; if (pb[0] < x + 5 && pb[0] + pb[2] > x - 5 && pb[1] < y - 1 && pb[1] + pb[3] > y - 11) { F.hurt(Math.ceil(F.st(e).atk * 0.5), x); break; } }
+    if ((e.state === 'rush' || e.state === 'plunge') && !e.struck && F.strike(e, SKULL)) e.struck = true;
+    const pb = pbox(F); if (e.state !== 'stuck' && e.state !== 'coil2') for (let k = 1; k <= N; k++) { const j = ((e.ti - k * GAP) % TRAIL + TRAIL) % TRAIL, x = e.tr[j * 2], y = e.tr[j * 2 + 1]; if (pb[0] < x + 5 && pb[0] + pb[2] > x - 5 && pb[1] < y - 1 && pb[1] + pb[3] > y - 11) { F.hurt(Math.ceil(F.st(e).atk * 0.5), x); break; } }
   },
   noReel: () => true,
   die(e, F) { play(e, F, 'death', true); F.sfx('thud'); for (let k = 1; k <= N; k++) { const j = ((e.ti - k * GAP) % TRAIL + TRAIL) % TRAIL; F.debris(e.tr[j * 2], e.tr[j * 2 + 1], 2, OLD); } e.vy = 0; e.landed2 = false; e.box = null; return true; },
@@ -309,7 +336,7 @@ AI.boneserpent = {
   },
   draw(ctx, e, sx, sy, F) {
     if (e.dying) { drawBlink(ctx, e, sx, sy, F); return; }
-    const A = (name) => F.an({ atlas: e.atlas, kind: 'boneserpent', anim: name }); const vert = A('vert'), tail = A('tail'), head = A(e.state === 'rush' || e.state === 'coil' ? 'bite' : 'head'); if (!vert || !head) return;
+    const A = (name) => F.an({ atlas: e.atlas, kind: 'boneserpent', anim: name }); const vert = A('vert'), tail = A('tail'), head = A(/^(rush|coil|coil2|plunge)$/.test(e.state) ? 'bite' : 'head'); if (!vert || !head) return;
     const ox = e.x - sx, oy = e.y - sy;
     for (let k = N; k >= 1; k--) {
       const j = ((e.ti - k * GAP) % TRAIL + TRAIL) % TRAIL, jn = ((j + 2) % TRAIL), x = e.tr[j * 2], y = e.tr[j * 2 + 1], a = Math.atan2(e.tr[jn * 2 + 1] - y, e.tr[jn * 2] - x);
@@ -319,4 +346,5 @@ AI.boneserpent = {
   },
 };
 
+AI.bonegiant = { think: AI.bonegiant, hit(e, dmg, a, F) { pays(e, F, dmg, a, 0.6); } };
 export default family('bones', 'The Bone Host', K, AI);

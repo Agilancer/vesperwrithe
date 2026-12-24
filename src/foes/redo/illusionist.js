@@ -35,8 +35,8 @@ function onKey(e, F, i) {
     else if (i === 6) { const a0 = Math.atan2(p.y - 30 - y, p.x - x); for (const d of [-0.3, 0, 0.3]) card(e, F, x, y, a0 + d, 3.3); if (F.seen(e, 40)) F.sfx('swingHeavy'); }
   } else if (e.state === 'split' && i === 5) {
     e.kids = others(e);
-    for (const d of [-50, 50]) {
-      if (e.kids.length >= 2) break;
+    for (const d of e.face > 0 ? [-60, 60] : [60, -60]) {
+      if (e.kids.length >= 1) break;   // two of him, not three: one glance tells them apart, if one looks for the shot that was cut out of the air
       const xx = e.x + d, f = F.floorAt(xx, e.y - 30, e.y + 30); if (f === null || F.wallAt(xx, f, 8, 40)) continue;
       const o = F.spawn('illusionist', xx, f, { lv: e.lv, decoy: true, harmless: true });
       if (o) { o.ground = true; o.decoy = true; o.harmless = true; o.cd = F.irnd(30, 70); o.cd2 = 9999; o.face = e.face; e.kids.push(o); F.spawnFx('burst', xx, f - 26); }
@@ -54,7 +54,7 @@ function free(e, F) {
     if (--e.drT <= 0 || !F.walk(e, SPEED)) { F.face(e); rest(e, F); e.drCd = F.irnd(16, 36); }
     return;
   }
-  if (!e.decoy && e.cd2 <= 0 && adx < 200 && others(e).length < 2) { F.face(e); if (play(e, F, 'split')) { e.cd2 = 460; return; } }
+  if (!e.decoy && e.cd2 <= 0 && adx < 200 && others(e).length < 1) { F.face(e); if (play(e, F, 'split')) { e.cd2 = 460; return; } }
   if (adx < NEAR && !(e.dg > 0)) {
     e.dg = 120;
     if (!e.decoy && F.disengage(e, true)) { if (e.mv && e.mv.k !== 'ward') e.mv.after = (q) => { F.face(q); q.cd = Math.min(q.cd, 8); }; return; }

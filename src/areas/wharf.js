@@ -103,7 +103,7 @@ const ROOM = {
   wharf_8(r, K) {
     over(r, { fx: 0.3, y: 92 }, { up: 60 }); K.air(1, 2, 38, 72); slab(K, 23); slab(K, 48); well(K, 23, 11, 17); well(K, 48, 11, 17);
     flight(K, 34, 72, 25, -1); flight(K, 34, 47, 25, -1);
-    K.candles(73, 7); K.candles(48, 6, 26); K.candles(23, 22, 34);
+    K.candles(73, 13); K.candles(48, 9, 26); K.candles(23, 22, 33);
     K.ent('chest', 5, 23, { item: 'gold', id: r.id });
     K.foe('sluiceguard', 20, 73).foe('rimemagus', 26, 23);
   },

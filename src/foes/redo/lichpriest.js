@@ -34,7 +34,8 @@ function drawChain(ctx, s, sx, sy, F) {
   for (let i = 1; i < n; i++) F.drawFrame(ctx, s, LINK, sx - s.dir * i * 6, sy + ((i + (s.t >> 2)) & 1), false, null);
   F.drawFrame(ctx, s, CHEAD, sx, sy, s.dir < 0, null);
 }
-export default {
+import { winded } from '../_beats.js';
+export default winded({
   kind: 'lichpriest',
   stats: { fluid: 'soul', bits: ['#7a1124', '#d9a633', '#cab19f', '#56c8ac'] },
   cloth: [
@@ -107,4 +108,4 @@ export default {
     F.drawAnim(ctx, e, sx, sy);
     if (e.phyl > 0 && !e.dying) F.drawFrame(ctx, e, RELIQ[e.phyl > 1 ? (e.t >> 3) & 1 : (e.t >> 1) & 1], sx + e.face * 15, sy - 44 + Math.round(Math.sin(e.t * 0.1) * 3), false, null);
   },
-};
+}, { chain: 1 });

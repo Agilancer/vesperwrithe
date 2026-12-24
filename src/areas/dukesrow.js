@@ -101,7 +101,7 @@ const ROOM = {
     K.ent('sign', 19, 23, { text: 'THE WEST HOUSE. ITS AREA STEPS GO DOWN TO THE SERVANTS\' STAIR.' }).ent('sign', 91, 23, { text: 'THE ORMOLU HOUSE. HIS GRACE\'S STAIR HALL IS BELOW.' }).ent('sign', 129, 23, { text: 'THE DUKES\' REDOUBT.' })
       .ent('chest', 61, 15, { item: 'gold', id: r.id });
     K.foe('watchman', 44, 23).foe('bravo', 61, 20).foe('watchman', 106, 23);
-    K.sentry('redshield', 134, 23).sentry('redshield', 137, 23).sentry('redshield', 146, 23);
+    K.sentry('redshield', 131, 23).sentry('redshield', 139, 23).sentry('redshield', 148, 23);
   },
   // The servants' stair: three storeys up the back of the west house, plain work behind the gilt. The terraces' door and
   // the font at its foot; a dog-leg to the kitchen's landing; one long flight to the family's floor, the ballroom west,

@@ -1,6 +1,7 @@
 // The Blood Tick, remade: painted by tools/art/foes/redo/insects/tick.mjs. It fights as it did (its numbers and its way over
 // kerbs and gaps are src/foes/insects.js's own): it creeps up, sits back with its nippers wide, hops onto him and holds on,
 // drinking and swelling, until it drops off, a fat red ball that wants only to be gone. New, and as small as it is:
+//   shake   while it holds on, he may shake it off: he turns about twice, and it is flung on its back
 //   nip     when he stands right over it and it is not ready to leap: flat to the floor with its nippers open for
 //           twenty-six ticks, then one short snap at his boots. Step back, or hop
 //   guard   seldom, at the sound of his swing: it draws everything in and is a clod of moss. A light blow only pushes it
@@ -33,13 +34,14 @@ export default {
         if (e.tm === 6) F.telegraph(e, 'glint', 16, { hold: false, tip: [12, -14] });
         if (F.done(e) && e.ground) { F.jump(e, 4, F.clamp(dx / 26, -3, 3)); go(e, 'hop', F, 'hop'); F.sfx('jump'); } else if (e.tm > 90) creep(e, F); return;
       case 'hop':
-        if (touches(p, e.x, e.y - 4, 4, 2)) { e.hang = true; e.harmless = true; e.vx = e.vy = 0; e.sw = 0; e.side = Math.sign(e.x - p.x) || 1; e.hurt = HOLD; go(e, 'latch', F, 'latch'); F.sfx('squelch'); return; }
+        if (touches(p, e.x, e.y - 4, 4, 2)) { e.hang = true; e.harmless = true; e.vx = e.vy = 0; e.sw = 0; e.side = Math.sign(e.x - p.x) || 1; e.pf = p.face; e.shook = 0; e.hurt = HOLD; go(e, 'latch', F, 'latch'); F.sfx('squelch'); return; }
         if ((e.ground && e.tm > 3) || e.tm > 120) { F.anim(e, 'land', true); e.state = 'down'; e.tm = 0; }
         return;
       case 'down': if (F.done(e)) creep(e, F, F.irnd(24, 54)); return;
       case 'latch':
         e.x = p.x + e.side * 12; e.y = p.y - 26; e.face = -e.side;
-        if (e.tm % 50 === 49) { F.hurt(2, e.x); e.sw++; F.anim(e, e.sw >= 2 ? 'latch3' : 'latch2'); F.blood(e.x, e.y - 4, 2, 0, 1); }
+        if (p.face !== e.pf) { e.pf = p.face; if (++e.shook >= 2) { F.releaseToken(e); e.hang = false; e.hurt = HURT; e.tch = TCH; F.jump(e, 2.6, -p.face * 1.8); F.sfx('squelch'); go(e, 'flip', F, 'flip'); return; } }   // shaken off
+        if (e.tm % 50 === 49) { F.hurt(Math.max(2, Math.ceil(F.st(e).atk * 0.8)), e.x); e.sw++; F.anim(e, e.sw >= 2 ? 'latch3' : 'latch2'); F.blood(e.x, e.y - 4, 2, 0, 1); }
         if (e.sw >= 3 || p.dead) { F.releaseToken(e); e.hang = false; e.harmless = false; e.hurt = FAT; e.tch = FTCH; F.jump(e, 2, e.side * 1.2); go(e, 'fat', F, 'fat'); }
         return;
       case 'fat': if (ad > 3) e.face = -Math.sign(dx); F.anim(e, 'fat'); if (e.ground) F.step(e, e.face * 0.3); if (e.tm > 600) { e.sw = 0; creep(e, F, 40); } return;   // it has had enough: it goes, and does not look back

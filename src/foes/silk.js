@@ -3,7 +3,7 @@
 const reach=80, broodSize=8;
 function play(e,F,state){
   e.state=state;
-  F.anim(e,state,true);
+  F.anim(e,state==='threads'?'ceiling':state,true);
 }
 function survey(e,F){
   const wall=e.x-reach;
@@ -49,12 +49,34 @@ function mother(e,F){
     case 'ceiling':{
       const target=F.clamp(Math.round(p.x),r.home+48,r.end);
       if(step(e,F,'x',target,1)&&!p.dead&&Math.abs(e.x-p.x)<88&&F.engage(e,'attack')){
-        play(e,F,'windup');
-        e.web=true;
+        // Three threads are let down, about him; she goes along to one of
+        // them, and that is the one she comes down. It is the one that shakes.
+        const c=F.clamp(Math.round(p.x),r.home+48,r.end),n=(e.pick=((e.pick??-1)+2)%3);
+        const lo=Math.max(c-68,r.home+48),hi=Math.min(c+68,r.end);
+        e.cords=[lo,Math.round((lo+hi)/2),hi];
+        e.goalX=e.cords[n];
+        F.telegraph(e,'glint',30,{hold:false});
+        F.sfx('tick');
+        play(e,F,'threads');
         e.connected=false;
       }
       return;
     }
+    case 'threads':
+      if(e.anim!=='ceiling')F.anim(e,'ceiling',true);
+      e.at=0;
+      if(++e.waited<26)return;
+      e.state='along';
+      return;
+    case 'along':
+      if(step(e,F,'x',e.goalX,1)){
+        e.waited=0;
+        e.cords=null;
+        e.web=true;
+        F.rune(e.x,r.floor,50,{w:64});
+        play(e,F,'windup');
+      }
+      return;
     case 'windup':
       if(F.done(e)){
         play(e,F,'attack');
@@ -145,6 +167,7 @@ export default {
       e.face=1;
       e.hang=true;
       e.broods=0;
+      e.waited=0;
       survey(e,F);
     }else e.delay??=0;
   },
@@ -157,6 +180,15 @@ export default {
   hit(e,dmg,a,F){
     if(e.route){
       if(e.state==='land'||e.state==='brood')e.recoil=9;
+      // Cut at on her wall, she lets go of it and comes down on him there.
+      else if((e.state==='wall'||e.state==='idle'||e.state==='down')&&Math.abs(F.dx(e))<76&&!(e.sprung>e.t)){
+        e.sprung=e.t+420;
+        e.web=true;
+        e.connected=false;
+        F.telegraph(e,'heavy',30,{hold:false});
+        F.rune(e.x,e.route.floor,42,{w:64});
+        play(e,F,'windup');
+      }
     }else{
       F.releaseToken(e);
       play(e,F,'hurt');
@@ -164,6 +196,7 @@ export default {
   },
   die(e,F){
     e.web=false;
+    e.cords=null;
     e.recoil=0;
     e.tg=null;
     F.releaseToken(e);
@@ -185,6 +218,10 @@ export default {
     }
   },
   draw(ctx,e,x,y,F){
+    if(e.cords)for(const cx of e.cords){
+      const shake=cx===e.goalX&&(e.t>>2)&1?1:0;
+      for(let yy=e.route.roof;yy<e.route.floor-40;yy+=12)F.drawFrame(ctx,e,'cord',x+cx-e.x+shake,y+yy-e.y,false,null);
+    }
     if(e.web){
       for(let i=e.route.roof-e.y;i< -52;i+=12)F.drawFrame(ctx,e,'cord',x,y+i,false,null);
       F.drawFrame(ctx,e,'knot',x,y+e.route.roof-e.y,false,null);

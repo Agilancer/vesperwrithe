@@ -5,6 +5,17 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The gameplay overhaul, in progress · 23 December 2026
+The owner's order: far more fun, truly challenging, platforming a bigger part of it, never a cluster of foes at a way in, no big room empty, every
+fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; how each part is built is in
+CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the gins). Merged in parts while it is made. Still owed:
+- Critics' round 1 was REVISE for the woods, the first seven city districts and the Cloister; its list is being worked through. The second half of the
+  game has not been before the critics yet, and nobody has judged the fights.
+- Foes' fights: `docs/research/foe_worklist.md` says kind by kind what is done and what is flagged. Bots only so far.
+- New scenario kinds are in and checked, not each played through.
+- Not run since the rooms changed: `check_rooms` whole, `bake_ringviews`, `mem_walk`. A room whose picture was not baked again after its last change of
+  floor shows its old picture (`bake_rooms <room>`): `boneyards_9` and `ramparts_8f` were waiting for it at the first merge.
+
 ### The title screen, and Velscour's new V · 23 December 2026
 The owner's order: the title much cooler and the game as it is now; a new V for Velscour after the one in the `bm` repository, on the
 title first; and a handoff for the rest of the V's. Then, as it went: Straker must not look bearded, the fire and smoke must be

@@ -84,7 +84,7 @@ const flying = (e, F) => (F.G.foeShots || []).some((s) => s.from === e && !s.dea
 
 export default {
   area: 'armoury', id: 'armoury', name: 'The Twin Castellans',
-  hp: 540, atk: 14, def: 3, xp: 640, gold: [100, 190], w: 22, h: 150, weak: WEAK, resist: RESIST, fly: true, armour: true, touch: 0, bloodless: true,
+  hp: 460, atk: 14, def: 3, xp: 640, gold: [100, 190], w: 22, h: 150, weak: WEAK, resist: RESIST, fly: true, armour: true, touch: 0, bloodless: true,
 
   // The long floor between the javelin racks, galleries stepping up both walls (a jump each), out of reach of a spear.
   arena(r, A) {

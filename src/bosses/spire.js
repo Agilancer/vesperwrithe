@@ -17,6 +17,7 @@
 // A man who has met a body of his before (this sitting) is shown its coming in half the time, and finds the ones he has already
 // beaten with half their life.
 import { A1, MAN, NIGHT, clip, brush, seq, screen, go, tickFx, drawFx, bats, night, tickNights, drawNights, tickGlass, drawGlass, crackGlass, chips, motes, dust, fx } from './velscour/kit.js';
+import { roadLevel } from '../state.js';
 import { lord } from './velscour/lord.js';
 import { beast } from './velscour/beast.js';
 import { mount } from './velscour/mount.js';
@@ -24,9 +25,9 @@ import { four } from './velscour/four.js';
 import { all, FACES, tops } from './velscour/all.js';
 const { abs, sign, max, min, round, floor } = Math;
 export const FORMS = [lord, beast, mount, four, all];
-// HE MEASURES HIMSELF AGAINST WHOEVER STANDS BEFORE HIM, through his own depth and nothing else: a hero who comes to him over LEAD
-// levels above his room raises his level with him, up to the level the whole road makes a hero (ROAD: `666`, src/secrets.js).
-const LEAD = 4, ROAD = 89, SEAT = 12;
+// HE MEASURES HIMSELF AGAINST WHOEVER STANDS BEFORE HIM, through his own depth and nothing else: a hero who comes to him over
+// the level the road makes one (src/state.js roadLevel) raises his with him, one for every STEP of them, up to MOST.
+const STEP = 5, MOST = 4, SEAT = 12;
 let SEEN = 0;                              // the furthest body a hero has been shown this sitting
 export const seen = () => SEEN;
 const WIDE = [40, 90, 190, 210, 150];      // how far out of the middle a man is moved while the next body comes up
@@ -76,7 +77,7 @@ export default {
     else if (e.begin) { e.begin = false; begin(e, F); }
     else if (e.want) { if (++e.wait > 12) { const w = e.want; e.want = null; e.wait = 0; if (w === 'end') collapse(e, F); else if (w === 'c5') begin(e, F); else go(e, 'change'); } }   // nobody to play the scene: on
     else switch (e.st) {
-      case 'throne': if (e.lv0 === undefined) { const lv = min(F.G.save.lvl, ROAD) - LEAD; e.lv0 = e.lv || 0; if (lv > e.lv0) e.lv = lv; } e.want = 'intro'; e.wait = 0; break;
+      case 'throne': if (e.lv0 === undefined) { e.lv0 = e.lv || 0; e.lv = e.lv0 + max(0, min(MOST, floor((F.G.save.lvl - roadLevel(e.lv0)) / STEP))); } e.want = 'intro'; e.wait = 0; break;
       case 'change': change(e, F, tm); break;
       case 'roar': roar(e, F, tm); break;
       case 'felled': felled(e, F, tm); break;

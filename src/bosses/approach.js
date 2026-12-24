@@ -44,7 +44,7 @@ function quake(e, F, x, dir, sp = 4.2) {
 import { lean } from './openings.js';
 export default lean({
   area: 'approach', id: 'approach', name: 'The Gate Captain',
-  hp: 260, atk: 7, def: 2, xp: 520, gold: [40, 80], w: 30, h: 196, armour: true, touch: 0,   // no harm in touching him: he can be passed between his feet and struck from behind
+  hp: 480, atk: 11, def: 2, xp: 520, gold: [40, 80], w: 30, h: 196, armour: true, touch: 0,   // no harm in touching him: he can be passed between his feet and struck from behind
 
   // The gate yard: the curtain wall behind with its wall walk and gallery slots, the gatehouse at the east end (its
   // passage is the east doorway: he goes out through the gate), the road's last bend coming in at the west; two

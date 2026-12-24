@@ -1,11 +1,11 @@
 // Hero-only update (both his sheets: hero and hero_moves, tools/art/hero.mjs writeHero). Weapon angles, trails and pack
-// names come from the unmodified weapons.
+// names come from the unmodified weapons. A clip re-keyed on purpose is named: REKEY=heel node tools/bake_stride.mjs
 import fs from 'node:fs';
 import {writeHero,MOVES} from './art/hero.mjs';
 import assert from 'node:assert/strict';
 const path='assets/art.json',art=JSON.parse(fs.readFileSync(path)),h=art.atlases.hero;
 const old=JSON.parse(JSON.stringify(h)),data=writeHero(art),b=data.built.hero;
-for (const [key,anim] of Object.entries(old.anims))if(!key.startsWith('run_')&&!MOVES.includes(key)){
+for (const [key,anim] of Object.entries(old.anims))if(!key.startsWith('run_')&&!MOVES.includes(key)&&!(process.env.REKEY||'').split(',').includes(key)){
  assert(JSON.stringify(data.anims[key])===JSON.stringify(anim),key+' metadata diverged from original');
 }
 assert(JSON.stringify(data.tsets)===JSON.stringify(old.tsets),'Existing weapon geometry differs. Rebuild the full project first.');

@@ -1,6 +1,6 @@
 // Everything he owns that is not a blade in his hand: what his gear gives him, the spell he has ready, the familiar
 // at his shoulder, things that fly (boomerangs, pistol balls, bolts), and the loot the dead let fall.
-import { G, WEAPONS, rnd, irnd, clamp, overlap, pickOf, storeSave } from './state.js';
+import { G, WEAPONS, DRAUGHT, rnd, irnd, clamp, overlap, pickOf, storeSave } from './state.js';
 import { SPELLS, FAMILIARS, SLOTS, ITEM, ALL_IDS, ownList, kindOf } from './gear.js';
 import { SETS } from './kit.js';
 import { ART, draw, animAt, need, atlasMeta, lazyNames } from './assets.js';
@@ -36,7 +36,7 @@ export const gift = (k) => {
 export const setCount = (id) => { const s = G.save; let n = 0; for (const slot of WORN) { const it = ITEM(s.eq[slot]); if (it && it.set === id) n++; } return n; };
 export const stat = (k) => (G.save[k] || 0) + gift(k);
 export const defence = () => Math.floor(stat('con') / 3) + gift('def') + (G.buffs.ward ? G.buffs.ward.pow : 0);
-export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.06 * ((G.save.lvl || 1) - 1))) + Math.floor(stat('int') * 0.8);   // a spell grows with him: 6% of its power for every level past the first
+export const spellPower = (sp) => Math.round(sp.pow * (1 + 0.017 * ((G.save.lvl || 1) - 1))) + Math.floor(stat('int') * 0.8);   // a spell grows with him: a little for every level past the first (ninety-five of them make it two and a half times what it was)
 // icons: the arms and the harness have their own (lazy) icon atlases; the rest are in the old ones
 export const iconOf = (id) => (kindOf(id) === 'chart' ? (need('charts'), ['charts', 'icon']) : SPELLS[id] ? ['spellbook', 'icon_' + id] : WEAPONS[id] ? (need('arms_icons'), ['arms_icons', 'i_' + id]) : ITEM(id) && (ITEM(id).slot || ITEM(id).look) ? (need('kit_icons'), ['kit_icons', 'k_' + id]) : FAMILIARS[id] ? (FAMILIARS[id].kind === 'blade' ? (need('famarms'), ['famarms', 'icon_' + id]) : ['fam', 'icon_' + id]) : ART.atlases.props.frames['icon_' + id] ? ['props', 'icon_' + id] : ['gear', 'icon_' + id]);
 export const owns = (id) => G.save[ownList(id)].includes(id);
@@ -49,6 +49,8 @@ export function found(b) {
   if (b.item) iconOf(b.item);   // its icon's atlas is sent for now, so the tab has it when it comes down
   q.push({ ...b, t: 0 });
 }
+// a draught found: onto his belt, or, with the belt full, sold on the spot
+export function draughtFound(x, y) { const s = G.save; if (s.vials < DRAUGHT.most) { s.vials++; sfx('vial'); found({ vial: true }); return; } const v = 15 + 3 * (s.deep || 0); s.gold += v; sfx('coin'); number(x, y - 12, '+' + v + ' GOLD', '#f7d868'); }
 // take something into his keeping. It goes on only if its place on him is empty (a second ring on the free hand); the
 // weapon in his hand is never swapped, and a familiar is never called up by picking it up: everything else goes in the pack.
 export function grant(id, quiet = false) {

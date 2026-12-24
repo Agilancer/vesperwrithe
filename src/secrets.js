@@ -8,7 +8,7 @@
 //        the level the souls and the dead on the way would have made him. But no lord has fallen: every one of them is
 //        alive and waiting, Velscour too.
 import { CHART_IDS } from './charts.js';
-import { WEAPONS, xpFor, raise } from './state.js';
+import { WEAPONS, raise, roadLevel, VESSEL } from './state.js';
 import { ROOMS } from './rooms.js';
 import { AREA, ABILITIES, roomLv } from './castle.js';
 import { BOSSES } from './bosses/index.js';
@@ -60,7 +60,7 @@ function throneRoad(s) {
     for (const e of r.ents || []) {
       if (e.type === 'warp') s.warps[r.id] = 1;
       if (e.type === 'relic' && ABILITIES[e.abil] && !s.abil[e.abil]) { s.abil[e.abil] = true; s.where[e.abil] = placeOf(r); }
-      if (e.type === 'vessel' && e.id && !s.opened.includes(e.id)) { s.opened.push(e.id); if (e.what === 'life') s.hpMax += 10; else s.mpMax += 5; }
+      if (e.type === 'vessel' && e.id && !s.opened.includes(e.id)) { s.opened.push(e.id); if (e.what === 'life') s.hpMax += VESSEL.life; else s.mpMax += VESSEL.mana; }
     }
     if (r.kind === 'warp') s.warps[r.id] = 1;
   }
