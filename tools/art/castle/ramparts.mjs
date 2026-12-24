@@ -155,7 +155,7 @@ const posternFoot = (r) => { const B = room(r), K = B.K, P = B.P, Y = 240; walls
 const casemates = (r) => { const B = room(r, { ...steel, under: 'corbels' }), K = B.K, P = B.P, xs = [272, 472, 672, 872, 1024]; walls(B, { drum: 0, lamps: 'iron' }); colonnade(K, xs, 166, 120, f, { pier: { w: 22 } }); ribs(K, 1024, 1264, 166, 120, { foot: 304 }); pier(K, 1258, 166, 304, { w: 16 }); plinth(K, 272, 1024, f);
   for (const x of [372, 772]) X.embrasure(K, x, f - 58, 136, 124, { kind: 'port', r: 170, splay: 12 }); X.embrasure(K, 572, f - 78, 60, 152, { r: 130, moon: 1 }); X.embrasure(K, 948, f - 78, 60, 152, { r: 130 }); X.embrasure(K, 1144, 226, 60, 130, { r: 120, moon: 1 });
   W2.springald(K, 372, f); W2.wreck(K, 778, f); cracks(K, [[712, 262, 2.6, 60], [832, 232, -0.5, 60]], 4); X.scorch(K, 772, 190, 80, 1.1); X.rubble(K, 806, 858, f, 14, { seed: 4 }); shot(K, 448, f, 3, 7); cauldron(K, 948, f, { r: 18, up: 22 }); W2.coil(K, 648, f, 36, 18);
-  for (const x of xs.slice(0, 5)) B.torch(x, 226, { z: 44, r: 160 }); B.torch(56, 304 - 90).torch(1224, 304 - 90);
+  for (const x of xs.slice(0, 5)) B.torch(x, 226, { z: 44, r: 160 }); B.torch(66, 304 - 102).torch(1214, 304 - 102);
   dusk(B, [[32, 110]]); B.back(); return fin(B, fires(B)); };
 
 // ---------------------------------------------------------------- 8c  the East Breach: the storm comes in where the wall was
