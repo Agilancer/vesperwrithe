@@ -68,6 +68,8 @@ export function drawLeg(V, g, L, far, o) {
   const root = [...L.root, L.z], knee = [...L.knee, z], shin = sub(L.ankle, L.knee), sl = len(shin) || 1, u = [shin[0] / sl, shin[1] / sl], n = [-u[1], u[0]], bk = n[0] <= 0 ? 1 : -1;
   const T = (q) => TR(lum(q), d);
   if (!o.robe) V.tube([root, m3(root, knee, 0.5), knee], [3.9 * k, 3.45 * k, 2.7 * k], T, gl);
+  // trunk hose: slop: { S: [stuff, stuff], band } two stuffs in panes, blown out over the thigh and gathered above the knee
+  if (o.slop) { const W = o.slop; V.tube([[root[0], root[1] - 1, root[2]], m3(root, knee, 0.2), m3(root, knee, 0.46), m3(root, knee, 0.64)], [4.4 * k, 5.6 * k, 5.7 * k, 4 * k], (q) => W.S[Math.floor((q.x - lerp(root[0], knee[0], q.q * 0.64) + 20.4) / 2) & 1](lum(q) - (q.q > 0.84 ? 0.3 : 0), d), gl, { flat1: true }); V.tube([m3(root, knee, 0.62), m3(root, knee, 0.76)], [3.9 * k, 3.6 * k], (q) => W.band(lum(q), d), gl, { flat0: true, flat1: true }); }
   const at = (t, b = 0) => [lerp(L.knee[0], L.ankle[0], t) + n[0] * bk * b, lerp(L.knee[1], L.ankle[1], t) + n[1] * bk * b, z];
   const calf = (q) => (-q.s * bk > 0.34 && -q.s * bk < 0.86 ? 1 : 0);
   if (o.kind === 'tall') {
@@ -86,18 +88,22 @@ export function drawLeg(V, g, L, far, o) {
   V.poly([Q(-2.6, -1.7), Q(2, -1.9), Q(4, -0.3), Q(7, plate ? 1.2 : 1.3), Q(7.3, 2.95), Q(1.1, 2.95), Q(0.6, 2.3), Q(-0.4, 2.3), Q(-0.5, 2.95), Q(-2.9, 2.95)], z + 2.2, (x, y) => { const v = [x - L.ankle[0], y - L.ankle[1]], lx = (v[0] * fa[0] + v[1] * fa[1]) / w, ly = v[0] * fb[0] + v[1] * fb[1]; return ly > 2.05 ? BT(-1, d - 1) : plate && lx > 0 && Math.abs(((lx + 0.4) % 2.3) - 1.1) < 0.42 ? BT(plate ? 0.1 : -1, d) : lx > (plate ? -1 : 1.4) && ly < 1.1 + (lx - 1.4) * 0.12 ? BT(0.95, d) : BT(plate ? 0.66 : 0.4, d); }, gb);
 }
 
-// an arm. o: { S sleeve (mat), kind: 'full' | 'rolled' | 'wide' | 'puff', skin (mat), cuff (mat), trim (colour of a cuff's edge),
+// an arm. o: { S sleeve (mat), kind: 'full' | 'rolled' | 'wide' | 'puff' (trim its bands, cuff its cuff), skin (mat), cuff (mat), trim (colour of a cuff's edge),
 // hand ramp, shape, under (mat of a shirt cuff), cape: { S (mat), hem (colour), l } a mantle's fall over the sleeve,
-// plate: (mat) an armoured arm, plateOnly: the pauldron alone (plateK its size), strap: (mat) a band of hide at the wrist }
+// plate: (mat) an armoured arm, plateOnly: the pauldron alone (plateK its size, plateDy let down by so much), strap: (mat) a band of hide at the wrist }
 export function drawArm(V, g, A, far, o) {
   const B = g.B, k = B.arm, z0 = A.z, d2 = sub(A.hand, A.el), dl = len(d2) || 1, u = [d2[0] / dl, d2[1] / dl], fr = !!o.front, dk = far && !fr ? -1 : 0, zb = o.z || 0;
   const zs = far ? (fr ? [z0 + 3, 7.5 + zb, 9.5 + zb] : [z0, z0 - 0.6, z0 + 1]) : [z0, z0 + 2.6 + zb * 0.5, z0 + 2.8 + zb], sh = [...A.sh, zs[0]], el = [...A.el, zs[1]], gr = far ? G.armF : G.armN, S = o.S, cut = (q) => lum(q) + (far ? -0.04 : 0.04);
-  V.tube([sh, m3(sh, el, 0.42), el], [3.5 * k, 3.1 * k, 2.45 * k], (q) => S(cut(q), dk - (q.q > 0.86 && q.s * (u[0] >= 0 ? 1 : -1) > 0.1 ? 1 : 0)), gr);
+  // a puffed sleeve: blown out from the shoulder, gathered over the elbow by a band, and again to the cuff; its folds run into the gathers
+  const puff = o.kind === 'puff', pf = (q, a, b) => { const t = (q.q - a) / (b - a), e = Math.min(t, 1 - t), f = Math.abs(((q.s + 1) * 1.9 + 0.2) % 1.27); return S(cut(q) + (e > 0.3 ? 0.1 : -0.1), dk - (e < 0.26 && f < 0.5 ? 1 : 0)); };
+  if (puff) V.tube([sh, m3(sh, el, 0.2), m3(sh, el, 0.52), m3(sh, el, 0.84), el], [3.6 * k, 4.7 * k, 5.2 * k, 3.7 * k, 2.6 * k], (q) => (q.q > 0.88 ? (o.trim ? o.trim[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : S(-1, dk)) : pf(q, 0, 0.88)), gr);
+  else V.tube([sh, m3(sh, el, 0.42), el], [3.5 * k, 3.1 * k, 2.45 * k], (q) => S(cut(q), dk - (q.q > 0.86 && q.s * (u[0] >= 0 ? 1 : -1) > 0.1 ? 1 : 0)), gr);
   const on = (t) => [A.el[0] + d2[0] * t, A.el[1] + d2[1] * t, lerp(zs[1], zs[2], t)], back = (px) => on(clamp(1 - px / dl, 0, 1)), past = (px) => [A.hand[0] + u[0] * px, A.hand[1] + u[1] * px, zs[2]];
   let hz = zs[2] + 1.5;
   if (o.kind === 'rolled') {
     V.tube([el, on(0.35), back(0.4)], [2.35 * k, 2.55 * k, 1.8 * k], (q) => o.skin(cut(q), dk), gr);
-    V.tube([on(-0.12), on(0.14)], [2.75 * k, 2.85 * k], (q) => (q.q > 0.7 ? S(-1, dk) : S(cut(q) + 0.25, dk)), gr, { flat0: true, flat1: true });
+    if (o.roll) V.tube([on(-0.12), on(o.roll)], [2.6 * k, 2.6 * k], (q) => S(cut(q), dk), gr);   // (roll: how far down the forearm the sleeve still comes)
+    V.tube([on((o.roll || 0) - 0.12), on((o.roll || 0) + 0.14)], [2.75 * k, 2.85 * k], (q) => (q.q > 0.7 ? S(-1, dk) : S(cut(q) + 0.25, dk)), gr, { flat0: true, flat1: true });
   } else if (o.kind === 'wide') {
     const m = o.mouth || 3.5; V.tube([el, on(0.45), back(1.8)], [2.6 * k, 3 * k, m * k], (q) => S(cut(q), dk), gr, { flat1: true });
     V.tube([back(2.6), back(1.2)], [m * k + 0.1, m * k + 0.15], (q) => (o.trim ? o.trim[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : S(cut(q), dk + 1)), gr, { flat0: true, flat1: true });
@@ -105,6 +111,9 @@ export function drawArm(V, g, A, far, o) {
     const sw = o.swing || 0, w0 = on(0.25), w1 = back(1.4), dp = o.fall ?? 6.5, lay = w1[1] >= w0[1] ? 1 : 1, bot = [w1[0] - u[0] * 1.2 + sw, w1[1] + dp * lay, 0], mid = [lerp(w0[0], w1[0], 0.42) + sw * 0.6, lerp(w0[1], w1[1], 0.42) + dp * 0.62 + 1, 0], zz = Math.min(w0[2], w1[2]) - 0.8;
     if (dp > 0) V.poly([[w0[0], w0[1]], [w1[0], w1[1]], [bot[0], bot[1]], [mid[0], mid[1]]], zz, (x, y) => { const t = clamp((y - w1[1]) / dp), e = bot[1] - y; const hx = lerp(w1[0], bot[0], t); return x > hx - 1.25 ? (o.trim ? o.trim[far && !fr ? 1 : 2] : S(0.7, dk)) : e < 1.1 && x > mid[0] ? S(-1, dk) : S(Math.abs(((x - hx) * 0.55 + t * 2.2) % 2) < 0.7 ? 0 : 0.4, dk); }, far ? G.bellF : G.bell);
     V.tube([back(1.6), past(0.2)], [1.9 * k, 1.75 * k], (q) => (o.under || o.skin)(cut(q), dk), gr);
+  } else if (puff) {
+    V.tube([el, on(0.2), on(0.52), back(3)], [2.7 * k, 3.9 * k, 3.8 * k, 2.4 * k], (q) => pf(q, 0, 1), gr);
+    V.tube([back(3.2), back(0.4)], [2.5 * k, 2.4 * k], (q) => (o.trim && q.q < 0.34 ? o.trim[far && !fr ? 1 : q.s > 0.35 ? 2 : 3] : (o.cuff || S)(cut(q) + 0.1, dk)), gr, { flat0: true, flat1: true });
   } else {
     V.tube([el, back(1.4)], [2.45 * k, 2.1 * k], (q) => S(cut(q), dk - (q.q < 0.1 ? 1 : 0)), gr);
     if (o.cuff) { const cl = o.cuffL || 4.2; V.tube([back(cl), back(0.5)], [2.9 * k, 2.6 * k], (q) => (o.trim && q.q < 0.27 ? o.trim[far && !fr ? 1 : q.s > 0.35 ? 2 : 3] : o.cuff(cut(q) + 0.1, dk)), gr, { flat0: true, flat1: true }); }
@@ -112,7 +121,7 @@ export function drawArm(V, g, A, far, o) {
   }
   if (o.cape) { const c = o.cape, cu = sub(A.el, A.sh), cl = len(cu) || 1, L = c.l || 6.2, ce = [A.sh[0] + cu[0] / cl * L, A.sh[1] + cu[1] / cl * L, lerp(zs[0], zs[1], 0.66) + 0.5], cs = [A.sh[0], A.sh[1] - 0.2, zs[0] + 0.3], w = c.w || 4.35;
     V.tube([cs, ce], [w * k - 0.35, w * k], (q) => { const rag = c.rag ? (Math.floor((q.s + 2) * 2.4) & 1) * 0.12 : 0; if (rag && q.q > 0.9) return 0; return q.q > 0.84 - rag && c.hem ? c.hem[far && !fr ? 1 : cut(q) > 0.45 ? 3 : 2] : q.q > 0.72 - rag ? c.S(cut(q), dk - 1) : c.S(cut(q), dk); }, gr, { flat1: true }); }
-  if (o.plate) { const P = o.plate, cu = sub(A.el, A.sh), cl = len(cu) || 1, at = (l, zz = 0) => [A.sh[0] + cu[0] / cl * l, A.sh[1] + cu[1] / cl * l, lerp(zs[0], zs[1], clamp(l / cl)) + zz], gp = far ? G.plateF : G.plateN;
+  if (o.plate) { const P = o.plate, cu = sub(A.el, A.sh), cl = len(cu) || 1, py = o.plateDy || 0, at = (l, zz = 0) => [A.sh[0] + cu[0] / cl * l, A.sh[1] + cu[1] / cl * l + py, lerp(zs[0], zs[1], clamp(l / cl)) + zz], gp = far ? G.plateF : G.plateN;
     // a domed pauldron with a gilt edge and one lame under it, the cop at the elbow, the vambrace
     const pk = k * (o.plateK ?? 1), pl = o.plateK ?? 1;
     V.tube([at(3.4 * pl, 0.4), at(7.2 * pl, 0.4)], [3.9 * pk, 4 * pk], (q) => (q.q > 0.8 ? P(-1, dk) : P(lum(q) - 0.05, dk)), gp, { flat1: true });

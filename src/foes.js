@@ -1007,8 +1007,8 @@ export function updateFoes(onDown) {
     if (!ART.atlases[e.atlas]) need(e.atlas);
     if (st.flame) burnFoe(e, st, F);   // a kind that is alight (src/flames.js): cosmetic, and only in the view
     if (st.cloth) wearCloth(e, st, F);   // a kind that wears cloth on a chain (src/foecloth.js): pennons, palls, tabards; cosmetic too
-    if (e.asleep) {   // a boss in the open (road, hall) wakes when he walks into its ground; an arena's wakes when the portcullis falls
-      const fb = e.boss && fam.field; if (fb && p.x > fb.x0 * TILE && p.x < fb.x1 * TILE && !p.dead) { e.asleep = false; e.at = 0; G.banner = { text: e.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = Math.max(G.shake, 4); }
+    if (e.asleep) {   // a boss in the open (road, hall) wakes when he walks into its ground (held: not till they have done talking, src/castlescenes.js); an arena's wakes when the portcullis falls
+      const fb = e.boss && !e.held && fam.field; if (fb && p.x > fb.x0 * TILE && p.x < fb.x1 * TILE && !p.dead) { e.asleep = false; e.at = 0; G.banner = { text: e.name.toUpperCase(), t: 0 }; sfx('door'); G.shake = Math.max(G.shake, 4); }
       continue;
     }
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands

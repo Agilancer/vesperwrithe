@@ -17,6 +17,10 @@ the work goes on**: a scene is added to its table here in the same commit that a
    arrogant rich man's son with the best of everything, bought by his father. Several meetings, and in the end his death. He
    speaks with the same kind of voice as the rest, pitched higher and more heroic.
 
+5. (The owner's second order, the same month.) **At least ten more with Velscour, or his projection, and Gribb; fifteen more with other
+   people and lords**; an exchange with **the big red knight before Phobos** (Caldris); all of it in the same style. And **every one of the
+   castle's people looked at again** (not Velscour): Corin Lark to look like a bard, with a far better lute; Harke's axe the right way round.
+
 The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and serious when it matters.
 
 ## Where it stands
@@ -28,7 +32,11 @@ The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and 
 | 3. The other scenes (25 or more) | **done**: twelve with people, fourteen with foes |
 | 4. The rival lord | **done**: Lord Peregrine Ormolu, eight scenes, from the cloister to the sledge that takes him home |
 
-That is fifty scenes in the castle, one or more in every area of it. The table is under "The castle's scenes" below.
+| 5. Eleven more with Velscour and Gribb | **done**: `v_chess`, `v_vases`, `v_sleep`, `v_goose` in the castle; `v_crowd`, `v_wanted`, `v_cold`, `v_boots`, `v_duke`, `v_grave`, `v_titles` in Phobos |
+| 6. Sixteen more with others | **done**: eight lords who talk before they fight (`l_*`, Caldris first), four of the dead with something to say (`f_word`, `f_toll`, `f_play`, `f_post`), four with the wanderers (`w_verse`, `w_hunters`, `w_supper`, `r_robbed`) |
+| 7. The people looked at again | **done**: all ten repainted (dress, tools, hands), Corin Lark made again as a bard with a lute that is a lute; every face built again on Straker's own skull; the critics' notes put right |
+
+That is seventy-seven scenes, one or more in every area of the castle and in nine of the city's. The table is under "The castle's scenes" below.
 
 ## Rules the writing keeps
 
@@ -104,7 +112,7 @@ Try it: `?play=new&prologue`, or from a chapter: `?play=new&prologue=head`.
 
 ## The castle's scenes (`src/castlescenes.js`, `src/scenes/`)
 
-Fifty short talks (twenty-five seconds to a minute and a half) where he walks, in the rooms as they are: he comes up to somebody, the bars
+Seventy-seven short talks (twenty-five seconds to a minute and a half) where he walks, in the rooms as they are: he comes up to somebody, the bars
 close, they talk, and the game goes on from where he stands. Each is played once a journey (`save.loreSeen['sc_<id>']`) and never holds up
 a fight: it waits until nothing awake is near him, he is on his feet, no lord is alive in the room and, if there is a font there and he
 is badly hurt, until he has prayed. A room's own foes near the stage stand off until it has been played and come back by the usual rule, so
@@ -113,7 +121,7 @@ of them are about killing him. MENU passes over a scene, and leaves everyone whe
 not a press in the game (`settle` in `src/input.js`). If a scene cuts off the area's name, the name is shown again when it is over.
 
 Scripts: `velscour.js` (his sendings), `rival.js` (Ormolu), `folk.js` (the wanderers and the household), `foes.js` (those who ought to be
-killing him), `cast.js` (names, voices, colours, atlases), `index.js` (all of them, in one list).
+killing him), `city.js` (Phobos, from the Barbican to the castle road), `lords.js` (the lords, before they fight), `cast.js` (names, voices, colours, atlases), `index.js` (all of them, in one list).
 
 ### Lord Velscour and Gribb
 
@@ -140,6 +148,22 @@ answers him back to say yes (`v_offer`), and then to being caught practising (`v
 | `v_cap` | the first gallery of the Oubliette | The cap is on the lens |
 | `v_offer` | keep, behind the Three Heralds | He offers Straker his family back. He does not shout |
 | `v_practice` | the first font of the Throne Spire | He is practising the throne room, with Gribb as Straker |
+| `v_chess` | the Stacks, among the portraits | One game, and the winner has the world. Nobody dies in it, so it does not end; then a king will not get up |
+| `v_vases` | mirrors | "Strike me down!" He does, twice, and there were vases behind him. The third is a swan, and she made it |
+| `v_sleep` | observatory | He was practising his stare and it got the better of him. Why Gribb stays. "Lisandra. The window is open." |
+| `v_goose` | the deepest cell of the Oubliette | It was dug for one prisoner. It wants bread |
+
+**In the city** he is only ever the great head (`lens: 'head'`): Straker does not see the small man before the castle gate.
+
+| Scene | Where | What it is |
+| --- | --- | --- |
+| `v_crowd` | the Chain Market | He asks his people whether they love him. They have the one noise |
+| `v_wanted` | the Barracks | The poster. "Hands are very hard." He drew all four thousand himself |
+| `v_cold` | the Wharf | He abolished death. Dobody bedtioded colds |
+| `v_boots` | the first street of Dukes' Redoubt | Forty feet of him in bronze, and the Duke has had it melted down for spoons. The boots are left |
+| `v_duke` | behind the Duke | There is a dukedom going, and it comes with the mice |
+| `v_grave` | the first of the Bone Yards | HERE LIES LORD BAKER. The mason has not cut "at rest" since he died |
+| `v_titles` | the castle road | All his titles, before Straker may come nearer. One is crossed out |
 
 ### The rival: Lord Peregrine Ormolu, and Pomfret, his man
 
@@ -157,6 +181,7 @@ know how it will end; Pomfret has packed for it. His voice is the hero's own kin
 | `r_letter` | the first room of the Keep | By himself, writing to his mother. "Does it stop? Being frightened?" |
 | `r_death` | the great stair of the Keep | One great knight, one straight thrust, with his elbow in. Velscour would keep him; he is asked, and says no |
 | `r_home` | the foot of the Throne Spire | Pomfret takes him home. The IOU for one elbow, and the draughts |
+| `r_robbed` | armoury | Bettany is in Pomfret's bag. He has known since the chapel, and would like her to take the heaviest |
 
 Each needs only `r_met` before it and stops once he is dead, so a player who goes about the castle in another order loses scenes and never
 hears one that makes no sense. What runs through it and must be kept straight: "they let me win"; "did you see?", "I saw"; the elbow; "very
@@ -176,6 +201,9 @@ the letter Pomfret cannot find the moment for; nobody went ahead of him, at the 
 | `w_horn` | ramparts | **Pip** and the horn that goes pfff |
 | `w_keys` | oubliette | **Jory Tallis**: ninety-four keys, and the ninety-fifth lock |
 | `w_sing` | aqueduct | **Ondine**, who does not sing |
+| `w_verse` | ossuary | **Corin**, who has been playing since supper, because they stand still while he plays |
+| `w_hunters` | menagerie, behind the Chimera | **Nell and Harke** find it dead already (it lies there: the boss's own painter, `SLAIN` in `packs/castlefolk.mjs`). Straker says that it was somebody with an axe |
+| `w_supper` | the Keep, by the fire in the lord's own solar | **Tallis, Pip and Ondine** at table, and a fourth bowl. It heals him (`give`) |
 
 Most of them are still there afterwards and have a word for him as he goes by (`stay`), until something in the tale moves them on (`until`).
 
@@ -198,6 +226,28 @@ Most of them are still there afterwards and have a word for him as he goes by (`
 | `f_caller` | keep | He is announced, through a speaking-tube. His lordship is out |
 | `f_last` | spire | The last two. "Could you hit him? Not hard. For the look of it." |
 
+| `f_word` | the Barbican | The sentry has forgotten the password. It was a fruit |
+| `f_toll` | the Chain Market | One copper. Nobody has ever had one |
+| `f_play` | the Rookeries | They are putting on "The Fall of Lord Straker", and he is too short for it |
+| `f_post` | conservatory | The post: a letter a month from Gribb, all of them written in advance |
+
+### The lords, before they fight
+
+A lord may be spoken to on his own ground before he wakes. Each is said once; after it, or if he has died and come back, it is only the fight.
+
+| Scene | Where | Who, and what it is |
+| --- | --- | --- |
+| `l_caldris` | the Gate of Phobos | **Caldris, the Red Vow**, the big red knight. He swore that a drawbridge would never fall, and he has been kneeling since |
+| `l_warden` | the Grand Entrance | **The Gatewarden**: nobody comes through his gate. It is behind Straker. It was opened for him, for the draught |
+| `l_hermit` | the Wharf | **The Slough Hermit**: nobody is in |
+| `l_provost` | the Tanners | **The Lantern Provost**: a curfew until dawn, in a city that has none |
+| `l_duke` | Dukes' Redoubt | **Duke Ormolu**, Peregrine's father, who paid not to be dead |
+| `l_twins` | the Armoury | **The Twin Castellans**, who are not speaking. He stands between them |
+| `l_glass` | the Mirrors | **The Reflection**: it is a bun |
+| `l_heralds` | the Keep | **The Three Heralds** announce him, very nearly. If he has seen Ormolu fall, there is a name for the one they keep for funerals |
+
+The Capstan Bull is not among them and says nothing.
+
 They are the game's own foes and its own art. `K.loose` lets them go when the talk is over (they get the room's usual moment of grace first);
 those marked `safe: 1` never fight; any other who only talked will if he strikes it.
 
@@ -212,13 +262,37 @@ east the whole stage is turned about, so try both. `kit` in the same file is wha
 `K.topple` (the candle at Straker's elbow goes over, a real one), a `glass` prop (whoever stands before it is seen in it). A prop may be laid `front`
 of everybody, go `with` somebody (Osric's visor), or be `fix`ed to the room whichever way he came (the hat behind the bars).
 
+**A lord on the stage**: `{ lord: 1, tall, wide, dx, as, name }` in `who` (and `part`, `pre` for one of two or three: the Twins, the Heralds). The scene
+must be `flat`. He is held asleep (`e.held`) until it is over, his arena's bars with him; then there is a breath (`breath`, 40 ticks; the Twins' is longer, for
+Straker is between them) and he wakes as he always did, but for the line he would have said (`lordTick`, `lordRest`, `unhold`). Strike him, or go past him, and it
+is a fight at once. `tall` is where his slip hangs; one whose head is near the top of the view has `side` (his slip hangs beside his mouth) and `top` (how much of him is to
+be seen), and the view stands as high as it may with the floor still in it, and never moves for whoever is speaking (`lifted`). Clips that only make sense in the fight (an entrance, a visor shutting) do not run while he talks. `tools/lord_atlas.mjs` tells the checker his clips.
+
+**New on the stage since**: a prop may be several pictures (`pics`, `per`; `step: 1` only while it walks; `turns: 1` turns with it: the goose); `K.pics(k, list, per)`
+changes them; `K.strike()` has Straker really swing his own sword; `K.rest(k, clip)` leaves somebody at a clip (Corin at his lute); `glow: 1` for a dark room, where
+the machine and he light a pool round themselves; `K.fore()` and `K.sit()` (Straker goes round behind whatever is laid `front`, and
+sits down at it: he is drawn before it, `drawCastleFront`); `K.spray()` (the head sneezes: red light, in drops);
+`K.shiver(k, n)` (a lord shakes where he stands); `K.view(dx)` turns the view to something that is spoken of (the drawbridge) and back; `lean` on a scene is Straker's own slip's,
+and `high` lifts the great head's slips by so many px, off the thing he is speaking of. The things made for these scenes (the poster and its bare board, the titles, the boots, the stone and its
+grave, the wig, the chess table, the vases, the swan, the goose, the supper, the sack, the toll booth, and what is handed over: a coin, a button, a crust, a candlestick) are painted by `tools/art/scene_props.mjs` into `sceneprops`.
+
 **What is spoken of must be seen**, and be clear of the slip that speaks of it: `lean` on a line (0 to 1) says how much of its slip hangs on Straker's
 side of the speaker. Nobody stands in anybody, alive or dead; a machine stands clear of the room's candelabra; and look from the west and from the east.
 
 - **The art**: the castle's people are `tools/art/castle_people.mjs` on the hero's skeleton, their faces `tools/art/folk/heads_castle.mjs`; packs
   `folk_rival`, `folk_wander`, `folk_house` and `sceneprops`, all by `node tools/bake_packs.mjs castlefolk`. Look first, with no bake:
   `node tools/art/packs/castlefolk.mjs <out.png>` or `node tools/art/castle_people.mjs <out.png> [who ...] [clip=all]`.
-- **Try one**: `?play=new&scene=<id>` (`&from=-1`: he comes from the east) sets him down before it. With `scene=` only that one is played; a plain
+- **Their faces are built on Straker's skull** (the owner's order, 23 December 2026: "make sure their faces are built like Straker's face"). Ten columns by eleven
+  rows, column for column his: the ear at 8-9, a solid brow over the eye (12-14, row 4), the eye under it (white, then the dark, then a lit px), the nose a px
+  proud at 15 on row 6, the mouth at 12-13 on row 8 with skin in front of it, a jaw with a corner to it, a neck as thick as his. What makes each one somebody is
+  what is ON the skull (hat, hood, hair, beard, spectacles) and the jaw's length, never the features' places; a boy has the same eye and a row less of jaw.
+  An entry may have `down` (a nod drawn by hand, where a hat or a whisker tears), `fold` (the row at which the crown parts from the face in a nod), `jaw` (only what
+  is in front of this column drops when the mouth is wide), `plumb` (a beard hangs straight) and `faces` (a look laid over the level face: a smile with teeth in it,
+  Ormolu's `sad`, `fond`, `laugh`). Put any new head beside his before it is baked.
+- **When the rooms change under them**: a scene stands on a tile of a room, so a room laid out afresh, or given a scenario, can put it out. `check_scenes` and
+  `check_scen` say so; move the scene, not the room (`node tools/scene_spots.mjs [area]` lists the free floors), and look at it from both sides. The room's machines
+  (`src/gins.js`) stand still in a film, and what comes and goes (a jet, stakes in the floor) is put away until it is over; set nobody over a floor's stakes all the same.
+- **Try one**: `?play=new&scene=<id>` (`&from=-1`: he comes from the east; `&seen=r_death,...`: as if he had been through those already) sets him down before it. With `scene=` only that one is played; a plain
   `?play=new` has none, so that shots and bots are not stopped.
 - **See one whole**: `node tools/film_sheets.mjs <out.png> "scene=<id>"`.
 - **Check them all**: `node tools/check_scenes.mjs` (0 faults): the room and floor are there, everybody stands on it and clear of doors, every clip,
@@ -230,7 +304,10 @@ Two rounds, script, staging and play (`docs/CRITICS.md`). Everything they called
 
 - **Used enough**: "how long / how many", and then a dry number; "you are the meal"; Velscour cut off in the middle of a threat. No more of them.
 - Pleasant, and no more than that, if one is ever to be written again: `w_keys`, `v_melt`, `f_form`, `f_bowl`.
-- The whole set runs some forty minutes if no button is pressed. The Spire opens with about four minutes of talk in five rooms (`r_home`, `v_practice`,
+- Of the last twenty-seven the script critic put `f_toll`, `v_cold` and `r_robbed` lowest ("none is bad") and `v_titles`, `v_sleep`, `l_glass`, `f_word` and
+  `w_hunters` highest. An artist whose public is waiting for Straker to die is used up (`w_song`, `f_play`, `w_verse`); so is a stone, a pie or a baker.
+- Corin's strumming hand hides a px of his strings on two frames of `play`; Pomfret has one light px at his cuff in `bow`. Nobody will see either.
+- The whole set runs a little over an hour if no button is pressed. The Spire opens with about four minutes of talk in five rooms (`r_home`, `v_practice`,
   `w_true`, `w_stair`, `f_last`): put nothing more in it. No two scenes should stand in rooms next to each other with nothing to fight between them.
 
 ## Looking at a film
