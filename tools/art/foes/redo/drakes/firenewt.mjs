@@ -39,7 +39,7 @@ const back = (o = {}) => ({ nod: -34, h: 7.4, x: -2, tl: [30, 9], f: (i, s) => (
 const curl = (o = {}) => ({ h: 4.6, nod: 16, hd: [-30, 34], tl: [-6, 40, 0.9], fr: 0, f: (i, s) => [i ? -3 : 4, 0, s * 4], ...o });
 const TABLE = {
   idle: { loop: true, keys: [[14, { tl: [6, -3] }], [10, { h: 4.8, tl: [8, -5], hd: [8, -5] }], [12, { tl: [7, -2], hd: [-6, -3] }]] },
-  walk: { loop: true, speed: 0.9, keys: [0, 1, 2, 3, 4, 5].map((i) => [2, { h: 4.7, f: gait(i / 6), yaw: 24 + S((i / 6) * TAU) * 8, hd: [-S((i / 6) * TAU) * 12, -3], tl: [6, -2 + S((i / 6) * TAU) * 5] }]) },
+  walk: { loop: true, speed: 0.831, keys: [0, 1, 2, 3, 4, 5].map((i) => [2, { h: 4.7, f: gait(i / 6), yaw: 24 + S((i / 6) * TAU) * 8, hd: [-S((i / 6) * TAU) * 12, -3], tl: [6, -2 + S((i / 6) * TAU) * 5] }]) },
   crouch: { sfx: {}, keys: [[6, { h: 3.4, nod: -8, hd: [0, 6], tl: [4, 0] }]] },
   air: { loop: true, keys: [[4, { h: 6, nod: -12, tl: [-10, -4], f: (i, s) => [i ? -11 : 11, -3 - i * 2] }], [4, { h: 6, nod: -6, tl: [-4, -8], f: (i, s) => [i ? -11 : 11, -4] }]] },
   land: { sfx: { 0: 'tick' }, keys: [[4, { h: 3.2, nod: 6, tl: [30, -8] }], [4, { h: 4.2 }]] },

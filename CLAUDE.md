@@ -35,7 +35,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   Xbox in the Edge app, where an app gets 1 GB, the browser included. Ask for every picture through `askPic` (`src/assets.js`), paint rooms
   through `paintRoom`, and give any new cache of pictures, canvases or sound a bound and a place in `enterRoom`'s sweep
   (`sweepKit`, `trimArt`). After adding art, music or a cache run `node tools/mem_walk.mjs all 2`: what is held must level
-  off, not climb (`QUERY=lean=1` walks as a console, `FAIL=6` refuses pictures).
+  off, not climb (`QUERY=lean=1` walks as a console, `FAIL=6` refuses pictures); and `QUERY=lean=1 node tools/mem_soak.mjs walk 60`, which plays and
+  shows what the browser itself holds: the page's column must level off too. Never draw an `<img>` that comes and goes (Chromium keeps 512 MB of
+  them): `askPic` hands over an `ImageBitmap`, with no `naturalWidth` or `complete`. A music track that loops must end in silence (a console streams it).
 - Room layers are cut into strips at most 1024 px wide. Keep any single image under 2048 px on a side.
 - Rooms live in `src/rooms.js`; the same grid drives collision and the room painter.
 - Look at the hero before and after a change with `node tools/hero_sheets.mjs <out dir> [<checkout of the old revision>]`

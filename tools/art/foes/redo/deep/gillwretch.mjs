@@ -44,7 +44,7 @@ const slide = (o) => ({ h: 5.4, lean: 84, hd: [0, -4, 0], sl: 1.15, cr: 0.1, jw:
 const wall = (o) => ({ h: 11.6, lean: 26, hd: [0, 16, 0], cr: 0.9, fn: 1, sl: 1, aN: [6.4, -4.6, -1.6], aF: [7, -3.8, 2.4], bN: [0.7, 1, 0.3], bF: [0.8, 1, -0.2], oN: [1, 0, 0.3], oF: [1, 0, 0.2], gr: 1, fN: [5, 0, 0], fF: [-6, 0, 0], ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [[12, 10, 12, 10][i], breathe(i)]) },
-  walk: { loop: true, speed: 0.5, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, walk(i)]) },
+  walk: { loop: true, speed: 0.454, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [5, walk(i)]) },
   // its throat fills, its head goes back, and it hawks a gob of brine over at him
   spit: { tell: [1, 'glint', 14, [8, -40, 8, 8]], ev: { 4: 'spit' }, pt: { 4: [17, -29] }, sfx: { 1: 'squelch' }, keys: [[6, { ...breathe(1), lean: 24, sac: 0.8, hd: [0, -8, 0] }], [7, { lean: 12, h: 14.4, sac: 1.7, hd: [0, -26, 0], cr: 0.8, aN: [3, 11, 3], aF: [3, 11, -3] }], [7, { lean: 7, h: 14.6, sac: 2.2, hd: [0, -34, 0], cr: 1, jw: 0.2, aN: [3.4, 11.4, 3], aF: [3, 11.4, -3] }], [3, { lean: 30, h: 14, sac: 0.8, hd: [0, -6, 0], jw: 1, spit: 2.4, cr: 0.6, aN: [2, 10, 4], aF: [2, 10, -4] }], [5, { lean: 46, h: 13, hd: [0, 8, 0], jw: 1.1, cr: 0.2, aN: [4, 9, 4], aF: [3, 9, -4], fN: [6, 0, 0] }], [9, { ...breathe(2), lean: 38, jw: 0.3 }]] },
   crouch: { tell: [0, 'glint', 10, [6, -30, 8, 8]], sfx: { 0: 'squelch' }, keys: [[6, { h: 11, lean: 44, hd: [0, -2, 0], cr: 0.8, aN: [4, 9.6, 3], aF: [3, 9.6, -3] }], [8, { h: 8.4, lean: 56, hd: [0, -8, 0], cr: 1, jw: 0.5, lit: 2, aN: [-2, 7, 4.4], aF: [-3, 6.4, -4.4], fN: [5, 0, 0], fF: [-3, 0, 0] }]] },

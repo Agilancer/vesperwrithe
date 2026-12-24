@@ -61,24 +61,25 @@ export const paint = (st, f, p) => {
   for (const [i, [x, y, a]] of (p.bits || []).entries()) c.body({ f: slab([[-2.2, 0.8], [0.4, -1.5], [2.4, 0.5]], 0.5, 0.1), at: [x + (p.x || 0), -y, 15], M: turn3([20, a, 0]), mid: [0, 0, 0], r: 3, R: SH, d: i & 1, lo: 0, th: STUFF.metal, id: 100 + i });
   const { box: q } = c.bake(), x = p.x || 0; return { lies: p.lies, body: p.body || [Math.max(q[0], x - 14), Math.max(q[1], -56), 28, Math.min(56, q[3])], keep: (v) => v === EYE || v === FL[4] || v === BL[4] };
 };
-const walk = (i) => ({ turn: [0, 14, 0, -14][i], rock: [0, 5, 0, -5][i], sw: [2, 5, -2, -5][i], up: i & 1 ? 0.8 : 0, w: i, fc: { ey: 1, lk: [0, 1, 0, -1][i] } });
-const press = (i) => ({ sw: 7 + (i & 1) * 1.4, rock: (i & 1 ? 1 : -1) * 1, fing: 1, fc: { ey: 2, pr: 1, mo: 1 }, w: i });
-const lean = (i, x, u, o = {}) => ({ sw: 5, out: [x, u, o.re ?? 1, i], w: i, ...o });
+const walk = (i) => { const j = i % 4, s = i < 4 ? 1 : -1; return { x: [1.7, 0, -1.7, 0][j], up: j === 3 ? 1.8 : 0, turn: s * [10, 10, 10, 0][j], rock: [-3, 0.6, 4, 1.4][j], sw: [-6, -1, 5, 2][j], w: i, fc: { ey: 1, lk: [0, 1, 1, 0, 0, -1, -1, 0][i] } }; };
+const lop = (a) => ({ tilt: a, up: Math.abs(S(a / 57.3)) * 13 });   // leant over on one foot of it, the other off the floor
+const press = (i) => ({ sw: 13 + (i & 1) * 2, ...lop(6 + i * 0.9 + (i & 1 ? 0.7 : 0)), fing: 1, fc: { ey: 2, pr: 1, mo: 1 }, w: i });
+const lean = (i, x, u, o = {}) => ({ sw: 5, ...lop([5, 3, 2, 0][i]), out: [x, u, o.re ?? 1, i], w: i, ...o });
 const TABLE = {
   idle: { loop: true, keys: [[26, { fc: { ey: 1 } }], [14, { fc: { ey: 1, lk: 1 }, sw: 1 }], [5, { fc: { ey: 0, lk: 1 }, sw: 1 }], [14, { fc: { ey: 1, lk: -0.6 }, sw: -1 }]] },
-  walk: { loop: true, speed: 0.42, sfx: { 1: 'knock', 3: 'knock' }, keys: [0, 1, 2, 3].map((i) => [8, walk(i)]) },
+  walk: { loop: true, speed: 0.42, sfx: { 0: 'knock', 4: 'knock' }, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [4, walk(i)]) },
   jump: { keys: [[6, { rock: 4, sw: -8, fc: { ey: 1 } }], [8, { rock: -4, sw: 12, fc: { ey: 1, lk: 1 } }], [8, { rock: 4, sw: -12, fc: { ey: 1 } }]] },
   land: { sfx: { 0: 'thud' }, keys: [[4, { rock: 3, sw: 10, fc: { ey: 0 } }], [6, { rock: -1, sw: -4, fc: { ey: 1 } }]] },
   // the glass cracks from her brow out; and it goes, all of it, at him
-  burst: { sfx: { 0: 'tick', 1: 'grind', 3: 'die' }, ev: { 3: 'shards' }, pt: { 3: [0, -36] }, keys: [[6, { ck: 1, fc: { ey: 1 }, sw: -3 }], [10, { ck: 3, hot: 1, fc: { ey: 2, mo: 1 }, sw: -7 }], [6, { ck: 3, hot: 2, fc: { ey: 2, mo: 1 }, sw: -9 }], [3, { br: 1, sw: 12, bits: [[12, 46, 20], [15, 38, -30], [13, 30, 60], [9, 25, 10]] }], [20, { br: 1, sw: 2 }]] },
+  burst: { sfx: { 0: 'tick', 1: 'grind', 3: 'die' }, ev: { 3: 'shards' }, pt: { 3: [0, -36] }, keys: [[6, { ck: 1, fc: { ey: 1 }, sw: -8, ...lop(-3) }], [10, { ck: 3, hot: 1, fc: { ey: 2, mo: 1 }, sw: -20, ...lop(-9), x: -2 }], [6, { ck: 3, hot: 2, fc: { ey: 2, mo: 1 }, sw: -25, ...lop(-11), x: -3 }], [3, { br: 1, sw: 16, ...lop(5), bits: [[12, 46, 20], [15, 38, -30], [13, 30, 60], [9, 25, 10]] }], [20, { br: 1, sw: 2 }]] },
   empty: { loop: true, keys: [[12, { br: 1, sw: 1 }], [12, { br: 1, sw: -2 }]] },
   mend: { sfx: { 0: 'glint' }, keys: [[4, { br: 1, bits: [[9, 48, 10], [16, 40, 50], [15, 30, -40], [8, 24, 90]] }], [4, { br: 1, bits: [[5, 44, 30], [9, 38, 70], [8, 32, -20], [4, 28, 60]] }], [4, { ck: 3, fc: { ey: 0 } }], [4, { ck: 2, fc: { ey: 0 } }], [4, { ck: 1, fc: { ey: 1 } }], [4, { fc: { ey: 1 } }]] },
   // her face comes up against the glass and her fingers come over the rim; and then she is out of it to the waist
-  reach: { tell: [1, 'heavy', 36, [2, -58, 12, 12]], sfx: { 0: 'creak', 1: 'groan', 3: 'tick', 5: 'swing' }, hit: { 5: [8, -52, 26, 15], 6: [8, -52, 40, 15] }, keys: [[6, { sw: 3, fc: { ey: 2, pr: 0.4 } }], ...[0, 1, 2, 3].map((i) => [9, press(i)]), [3, lean(0, 20, 43, { re: 0.5 })], [5, lean(1, 32, 43)], [12, lean(2, 31, 40, { re: 0.7 })], [6, lean(3, 19, 38, { re: 0.2 })], [6, { sw: -4, fc: { ey: 0 } }]] },
+  reach: { tell: [1, 'heavy', 36, [2, -58, 12, 12]], sfx: { 0: 'creak', 1: 'groan', 3: 'tick', 5: 'swing' }, hit: { 5: [8, -52, 26, 15], 6: [8, -52, 40, 15] }, keys: [[6, { sw: 6, ...lop(3), fc: { ey: 2, pr: 0.4 } }], ...[0, 1, 2, 3].map((i) => [9, press(i)]), [3, lean(0, 20, 43, { re: 0.5 })], [5, lean(1, 32, 43)], [12, lean(2, 31, 40, { re: 0.7 })], [6, lean(3, 19, 38, { re: 0.2 })], [6, { sw: -4, fc: { ey: 0 } }]] },
   // the glass goes right over on its pins, and there is only the back of it
   guard: { sfx: { 0: 'creak' }, keys: [[4, { sw: -62, fc: { ey: 1 } }], [14, { sw: 180, turn: 0 }], [14, { sw: 183, rock: 1 }], [4, { sw: -62, fc: { ey: 1 } }]] },
   jolt: { sfx: {}, keys: [[4, { x: -3, sw: 168, rock: -5 }], [5, { x: -1, sw: 190, rock: 3 }], [3, { sw: 120 }]] },
-  hurt: { sfx: { 0: 'creak' }, keys: [[3, { x: -3, rock: -6, sw: -14, ck: 1, fc: { ey: 0, mo: 1 } }], [6, { x: -1, rock: 3, sw: 7, fc: { ey: 0 } }]] },
+  hurt: { sfx: { 0: 'creak' }, keys: [[3, { x: -2, tilt: -9, rock: -3, sw: 24, ck: 1, fc: { ey: 0, mo: 1 } }], [6, { x: -1, tilt: 3, rock: 2, sw: -12, fc: { ey: 0 } }]] },
   // it goes to pieces: the glass first, then the posts of it, one each way
   death: { sfx: { 0: 'die', 2: 'clank', 3: 'thud' }, keys: [[5, { rock: -4, sw: -12, ck: 3, hot: 2, fc: { ey: 0, mo: 1 } }], [5, { br: 1, posts: [12, -12], ov: [0, 33, -8, 6], bits: [[14, 40, 20], [-12, 34, -30], [17, 26, 60], [-9, 20, 10], [8, 18, 40]] }], [5, { br: 1, posts: [48, -46], ov: [0, 19, -22, 12], bits: [[19, 20, 80], [-15, 16, 30], [23, 9, 10], [-12, 7, 60], [10, 6, 0]] }], [5, { lies: 1, br: 1, posts: [86, -85], ov: [-1, 11, -52, 14], bits: [[21, 1.6, 0], [-17, 1.6, 20], [27, 1.4, 0], [-22, 1.6, 0], [13, 1.4, 10]] }], [38, { lies: 1, br: 1, posts: [89, -89], ov: [-1, 9.4, -58, 14], bits: [[22, 1.4, 0], [-18, 1.4, 14], [28, 1.4, 0], [-24, 1.4, 0], [14, 1.4, 4]] }]] },
 };
