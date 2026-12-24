@@ -41,8 +41,9 @@ export function paint(st, f, p) {
   // off: the head broken from its neck, [where its middle lies, how it has rolled]
   const off = p.off, hr = off ? off[2] : p.roll || 0, HT = off ? [yw, hr, 5] : T, ha = off ? [off[0] - S((hr * Math.PI) / 180) * 16, off[1] + Math.cos((hr * Math.PI) / 180) * 16, 0] : at;
   const vein = ({ x, y, z }) => (Math.abs(x * 0.8 + y * 0.5 + S(y * 0.9 + z) * 1.3 - 2.2) < 0.26 && z > 0 ? -1 : 0);
-  c.body({ f: foot, at, turn: TC, mid: [0, 13, 0], r: 11, R: MB, d: -1, th: STUFF.stone, id: 1 });
-  c.body({ f: join(1.2, chest, neck), at, turn: TC, mid: [0, 1, 0], r: 14, R: MB, th: STUFF.stone, tone: off ? (q) => (q.y < -7.8 ? { c: MB[7] } : q.y < -7 ? -2 : vein(q)) : vein, id: 2 });
+  // the turned foot; once it is broken off (sock: [x, up, roll] of its own middle) it lies apart, dark where it snapped
+  { const k = p.sock, Q = k ? [yw + 10, k[2], 0] : TC, g = k ? (k[2] * Math.PI) / 180 : 0; c.body({ f: k ? cut(0, foot, box([0, 6, 0], [9, 3.6, 9], 0)) : foot, at: k ? [k[0] + S(g) * 13, -k[1] - Math.cos(g) * 13, 0] : at, turn: Q, mid: [0, 13, 0], r: 11, R: MB, d: -1, th: STUFF.stone, id: 1, tone: k ? (q) => (q.y < 10.4 ? { c: MB[2] } : 0) : undefined }); }
+  c.body({ f: join(1.2, chest, neck), at, turn: TC, mid: [0, 1, 0], r: 14, R: MB, th: STUFF.stone, tone: off ? (q) => (q.y < -7 ? { c: MB[2] } : vein(q)) : vein, id: 2 });
   c.body({ f: cloak, at, turn: TC, mid: [0, 4, 0], r: 14.6, R: MB, d: 0, lo: 2, th: STUFF.stone, id: 3, tone: ({ y, z, ny }) => { const q = y * 0.8 + z * 0.66 + 4; return Math.min(Math.abs(q - 2), Math.abs(q - 7), Math.abs(q - 11.4)) < 0.55 ? { c: MB[2] } : foldAt(y, z) === 2 ? -1 : ny < -0.5 ? 1 : 0; } });
   const b = c.body({ f: face, at: ha, turn: HT, mid: [1, -14.5, 0], r: 13, R: MB, th: STUFF.bone, id: 4, tone: (q) => (eyeAt(q) < 1.12 ? (e ? { c: EYE[e > 1 ? 4 : 3] } : -3) : 0), ramps: [EYE] });
   c.body({ f: hair, at: ha, turn: HT, mid: [-1.6, -16, 0], r: 12.5, R: MB, d: 0, th: STUFF.stone, id: 5, tone: curly(CURL) });
@@ -50,8 +51,8 @@ export function paint(st, f, p) {
   c.body({ f: laurel, at: ha, turn: HT, mid: [-1.4, -17, 0], r: 13.5, R: GD, th: STUFF.metal, id: 6, tone: leafy });
   c.body({ f: egg([2, 0.6, 9.8], [2.8, 2.8, 1.8]), at, turn: TC, mid: [2, 0.6, 9.8], r: 3.2, R: GD, th: STUFF.metal, id: 7, tone: ({ x, y }) => (Math.hypot(x - 2.2, y - 0.8) < 1.25 ? { c: EYE[3] } : 0), ramps: [EYE] });
   { const r = hr, flat = r > 70 && r < 110; if (!p.back && yw >= 20 && yw <= 60 && (Math.abs(r) < 26 || flat)) c.dot(b, [8.2 * HK, -7.2 * HK - HO, 0], faceAt(e, flat), 9, [4, 5]); }
-  const { box } = c.bake({ gap: 3 });
-  return { body: box, keep: (q) => EYE.includes(q) && q !== EYE[0] };
+  const { box: q } = c.bake({ gap: 3 });
+  return { body: q, keep: (q) => EYE.includes(q) && q !== EYE[0] };
 }
 // rocked on the edge of its foot: a, degrees (+ forward), and it stands where that edge stands
 const rock = (a, o = {}) => { const r = (a * Math.PI) / 180, w = 6 * Math.sign(a || 1), h = C0; return { roll: a, x: w - (w * Math.cos(r) - h * S(r)), y: h * Math.cos(r) + Math.abs(w * S(r)), ...o }; };
@@ -70,7 +71,7 @@ const TABLE = {
   hurt: { keys: [[3, rock(-13, { eye: 2 })], [5, rock(-7, { eye: 1 })], [4, rock(3)]] },
   jump: { keys: [[4, rock(-4)], [6, { roll: -7, y: C0 + 1 }], [6, { roll: 5, y: C0 + 1 }]] },
   land: { keys: [[4, {}], [6, rock(3)]] },
-  death: { sfx: { 5: 'thud' }, keys: [[4, rock(-14, { eye: 2 })], [5, rock(-22, { eye: 1 })], [4, rock(12, { eye: 1 })], [4, rock(40, { eye: 0 })], [4, { roll: 74, x: 13, y: 13 }], [5, { roll: 97, x: 11, y: 11.4, off: [27, -14, 24], dead: 1 }], [4, { roll: 91, x: 10, y: 12, off: [31, -9.6, 2], dead: 1 }], [40, { roll: 94, x: 10, y: 11.6, off: [32, -9.2, -14], dead: 1 }]] },
+  death: { sfx: { 5: 'thud' }, keys: [[4, rock(-14, { eye: 2 })], [5, rock(-22, { eye: 1 })], [4, rock(12, { eye: 1 })], [4, rock(40, { eye: 0 })], [4, { roll: 74, x: 13, y: 13 }], [5, { roll: 97, x: 11, y: 11.4, off: [27, -14, 24], sock: [-9, 7, 60], dead: 1 }], [4, { roll: 91, x: 10, y: 12, off: [31, -9.6, 2], sock: [-12, 7, 84], dead: 1 }], [40, { roll: 94, x: 10, y: 11.6, off: [32, -9.2, -14], sock: [-13, 7, 78], dead: 1 }]] },
 };
 // chips thrown up off the floor: a low run of stone splinters over a line of dust, leaning the way it goes
 const wave = (i) => { const st = stage({ w: 8, h: 8, n: 7 }, { name: 's', j: i }), [x, y] = st.P([0, -60]), L = st.frame.img, H = [7, 9, 8, 6]; for (let k = 0; k < 4; k++) { const h = H[(k + i) % 4], a = -8 + k * 4.6; L.poly([[x + a, y + 5], [x + a + 4.4, y + 5], [x + a + 5.2, y + 5 - h]], MB[5]); L.poly([[x + a + 2.6, y + 5], [x + a + 4.4, y + 5], [x + a + 5.2, y + 5 - h]], MB[7]); } L.rect(x - 9, y + 4, 19, 1, MB[3]); L.outline(INK); L.rect(x - 14, y + 5, 28, 6, 0); return { img: L, ox: x, oy: y }; };

@@ -16,7 +16,7 @@ function enter(e, F, i) {
   if (o.f !== undefined) show(e, F, o.f); if (o.tell) F.telegraph(e, o.tell, b[2], { hold: false, tip: o.tip }); if (o.sfx && F.seen(e, 20)) F.sfx(o.sfx); if (o.in) o.in(e, F); e.sca = e.anim;
 }
 // is the floor between them one floor? (a run along it is not begun at a gap, a kerb or a wall: it walks, and finds its way)
-function lane(e, F) { const d = Math.sign(F.p.x - e.x), n = Math.min(14, Math.floor(Math.abs(F.p.x - e.x) / 14)); for (let i = 1; i <= n; i++) { const x = e.x + d * i * 14, f = F.floorAt(x, e.y - 18, e.y + 18); if (f === null || Math.abs(f - e.y) > 9 || F.wallAt(x, e.y, 3, 24)) return false; } return true; }
+export function lane(e, F) { const d = Math.sign(F.p.x - e.x), n = Math.min(14, Math.floor(Math.abs(F.p.x - e.x) / 14)); for (let i = 1; i <= n; i++) { const x = e.x + d * i * 14, f = F.floorAt(x, e.y - 18, e.y + 18); if (f === null || Math.abs(f - e.y) > 9 || F.wallAt(x, e.y, 3, 24)) return false; } return true; }
 export function begin(e, F, score, kind = 'melee') {
   if (score.lane === undefined) score.lane = score.some((b) => b[3] && b[3].lane);
   if (score.lane && !F.st(e).fly && !lane(e, F)) return false;

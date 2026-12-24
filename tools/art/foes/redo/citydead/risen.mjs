@@ -32,7 +32,7 @@ const up = (sunk, earth, o) => st0({ sunk, earth, ln: [3, 0], lf: [-3, 0], ...o 
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [[14, 10, 14, 10][i], st0({ hy: H0 - [0, 0.5, 0.9, 0.5][i], hd: [0, [0, 1, 3, 1][i], [0, 1, 3, 2][i]], hn: [12, 6 + [0, 0.5, 0.9, 0.4][i], 5], hf: [14, 3.6 + [0, 0.3, 0.8, 0.5][i], -3], w: i * 0.8 })]) },
   walk: { loop: true, speed: 0.3571, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [7, step(i)]) },
-  attack: claws(st0, H0, [6, 12, 3, 6, 10]),
+  attack: claws(st0, H0, [6, 12, 3, 6, 10], { held: 10 }),
   // one hand, the other, the crown of his head; he hauls himself up by the ground
   rise: { sfx: { 0: 'grind', 3: 'groan' }, keys: [[8, up(51, 2, { hn: [4, -14, 5], hf: [6, 2, -4], cn: 0.6, wn: [-30], lean: 0, bend: 0 })], [6, up(50, 1, { hn: [2, -13, 6], hf: [8, -13, -5], cn: 0.3, cf: 0.5, lean: 0, bend: 0 })], [6, up(46, 0, { hn: [-1, -9, 8], hf: [10, -9, -6], cn: 0.2, cf: 0.2, hd: [0, -16, 0], lean: 0, bend: 4 })], [8, up(40, 0, { hn: [3, -1, 8], hf: [14, -2, -6], wn: [0], wf: [0], hd: [0, -10, 0], lean: 4, bend: 10, mo: 0.6 })], [8, up(31, 0, { hn: [7, 7, 8], hf: [16, 6, -6], wn: [0], wf: [0], hd: [0, -14, 0], lean: 16, bend: 20, mo: 0.6 })], [8, up(18, 1, { hy: 24, hn: [8, 14, 7], hf: [15, 13, -5], wn: [0], wf: [0], hd: [0, -16, 0], lean: 28, bend: 24 })], [8, st0({ earth: 3, hy: 17, hx: -2, ln: [8, 0], lf: [-9, 0, 30], hn: [10, 13, 6], hf: [14, 12, -4], lean: 34, bend: 20, hd: [0, -14, 0] })], [6, st0({ hy: 22, lean: 18, bend: 20, ln: [6, 0], hn: [11, 10, 5], hf: [13, 8, -3] })]] },
   // he leans back, and back, moaning, his arms hanging behind him; then he comes, too fast for his own legs, and goes down on his face

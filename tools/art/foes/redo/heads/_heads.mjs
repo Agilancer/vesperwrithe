@@ -6,10 +6,14 @@ import { followAll, toHead } from '../_trunk.mjs';
 export * from '../_clay.mjs';
 export { PAL, INK, Img, clamp, lerp, R, stage };
 export const S = Math.sin, TAU = Math.PI * 2;
+// a mark given as nought ticks is shown till the blow lands, or the thing leaves its hand (a clip with neither: as long as its key). The game no
+// longer holds the pose of a clip that has a mark of its own: `wind: [key, ticks]` is how much longer that key is held, so he has the time he had
+const markOf = (tell, keys, blow) => { const at = Object.keys(blow || {}).map(Number).filter((j) => j > tell[0]), to = at.length ? Math.min(...at) : tell[0] + 1; return [tell[0], tell[1], keys.slice(tell[0], to).reduce((n, q) => n + q[0], 0), ...tell.slice(3)]; };
 // table: { clip: { keys: [[dur, pose] ...], loop, ev, hit, tell, ... } }; paint(st, f, pose) -> what finish wants
 export function bakeTable(K, paint, table, only) {
   const clips = {};
-  for (const [name, c] of Object.entries(table)) { if (only && !only.includes(name)) continue; const { keys, loop, ev, hit, pt, live, ...rest } = c;
+  for (const [name, c] of Object.entries(table)) { if (only && !only.includes(name)) continue; const { keys: K0, wind, loop, ev, hit, pt, live, ...rest } = c, keys = wind ? K0.map((q, i) => (i === wind[0] ? [q[0] + wind[1], q[1]] : q)) : K0;
+    if (rest.tell && !rest.tell[2]) rest.tell = markOf(rest.tell, keys, hit || ev);
     const r = clip({ canvas: { w: 220, h: 190, ox: 110 }, ...K }, name, keys.length, keys.map((q) => q[0]), (st, f) => { const p = keys[f.j][1]; return finish(st, { back: K.back ?? 0, low: p.lies ? 0 : K.low, ...paint(st, f, p) }); }, { loop, ev, live: live || (hit ? Object.keys(hit).map(Number) : []) });
     if (hit) r.hit = hit; if (pt) r.pt = { ...r.pt, ...pt }; clips[name] = Object.assign(r, rest); }
   followAll(clips, (v) => (j, x, y) => { const f = v.frames[j]; return f.img.a(x + f.ox, y + f.oy) > 0; });
