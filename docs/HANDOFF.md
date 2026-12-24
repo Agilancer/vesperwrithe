@@ -1361,8 +1361,9 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   shut edge and the open face both sit in the plane at one texel to a pixel. There are no exceptions: the old
   `out: true` (swing away into the doorway's recess) is gone.
   Every area has a doorway of its own as well (`FRAMES`): jamb, lintel and half a crown, a picture the game lays over the
-  plain arch the room was baked with (`doorway` in `src/doors.js`; cut off under a low ceiling; none where the room lays its
-  own stone, `r.ownArch`), and on the jamb the plates the leaf's hinges turn on.
+  plain arch the room was baked with (`doorway` in `src/doors.js`; none where the room lays its own stone, `r.ownArch`).
+  Under a low ceiling a crown is never cut through: the doorway has its low crown (`LOW` in `tools/art/doors/frames.mjs`),
+  and right under the masonry its lintel alone. On the jamb are the plates the leaf's hinges turn on.
   They are painted by `tools/art/doors/` (`kit.mjs` the joinery and ironwork, `leaves.mjs` the skins, `frames.mjs` the
   doorways) and put together by `tools/art/door.mjs`: u = 0 is always the hinge side. A leaf at the other end of a room is
   turned about, except one that bears the V or words, which is baked a second time (`<key>~`) so it is never read backwards.
@@ -1371,7 +1372,8 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
   **A door needs its floor.** The leaf comes to rest flat on the back wall from its hinge to `hinge + dir * D`, so
   that stretch of floor is the door's: no stair foot, ledge, candle, chest or piece of furniture stands on it, there
   is floor under all of it, and the ceiling clears the lintel. `node tools/check_doors.mjs` reads every doorway of
-  every room against this (size, solid, floor, thing, prop, pair), and every baked leaf (its hinges at the jamb, its lock at the free edge, its second skin), and must report 0 faults; `-v` lists them.
+  every room against this (size, solid, floor, thing, prop, pair), its crown (cut by nothing), the lights painted into the
+  room (none against a crown or where a leaf rests: `lamp`), and every baked leaf (its hinges at the jamb, its lock at the free edge, its second skin), and must report 0 faults; `-v` lists them.
   `node tools/door_sheets.mjs <out dir> <room> ...` photographs each door of a room as the game draws it: shut with
   Straker beside it, swinging, open, and Straker in the doorway (`SWING=1`: six angles of the swing, close to). A candle set in a door's way is stood clear of it
   when the room is built, and a generated set piece there is left out (`clearSwings` in `src/doorkinds.js`); a

@@ -6,7 +6,8 @@
 //   floor     there is floor under the whole of the open leaf: no door hangs out over a drop
 //   thing     nothing set down (a candle, a chest, a stone, a shrine...) stands where the leaf comes to rest
 //   prop      no piece of a designed room's furniture (its scenery and extras) stands on the floor there either
-//   crown     a low ceiling leaves a doorway its lintel alone or a crown that can be read, never a stub of one
+//   crown     no crown is cut through by a ceiling: a doorway has its tall one, its low one (LOW in tools/art/doors/frames.mjs) or its lintel alone
+//   lamp      no light painted into a room (assets/whole.json) hangs against a doorway's crown or stands where its leaf comes to rest
 //   pair      one door is one thing: the same kind seen from both of its rooms, a leaf on both sides or on neither
 // and the baked leaves themselves (assets/art.json, against their painters in tools/art/doors/), for every kind and size hung:
 //   baked     its pictures, its relief, its hinge plates and its doorway are in the atlas and are what the painter paints today
@@ -19,12 +20,13 @@
 import fs from 'node:fs';
 const R = new URL('../', import.meta.url).pathname;
 await import(R + 'src/castle.js'); await import(R + 'src/woods.js'); await import(R + 'src/phobos.js'); await import(R + 'src/town.js');
-const { ROOMS, TILE, T } = await import(R + 'src/rooms.js'), { leafOf, headroom, GEN } = await import(R + 'src/doorkinds.js');
+const { ROOMS, TILE, T } = await import(R + 'src/rooms.js'), { leafOf, headroom, crownOf, standOf, GEN } = await import(R + 'src/doorkinds.js');
 const args = process.argv.slice(2), verbose = args.includes('-v'), only = args.filter((a) => a !== '-v');
 const faults = {}, add = (k, s) => { (faults[k] = faults[k] || []).push(s); };
 const mans = {}, man = (a) => { if (!(a in mans)) { try { mans[a] = JSON.parse(fs.readFileSync(`${R}assets/${a}/manifest.json`)).groups; } catch { mans[a] = null; } } return mans[a]; };
 const metaOf = (ref, area) => { const i = ref.indexOf(':'), a = i < 0 ? area : ref.slice(0, i), [g, k] = (i < 0 ? ref : ref.slice(i + 1)).split('/'), m = man(a); return m && m[g] ? m[g][k] : null; };
 const STANDS = new Set(['candle', 'chest', 'relic', 'save', 'warp', 'shrine', 'npc', 'sign', 'font', 'stone', 'vessel', 'lever', 'winch', 'hearth']);
+const WHOLE = JSON.parse(fs.readFileSync(`${R}assets/whole.json`)), WIDE = { 1: 8, 2: 9, 3: 3, 7: 3 };   // (half as wide as the thing that burns: a lantern, a torch or a bowl, a stub, a candle)
 const FRAMED = JSON.parse(fs.readFileSync(`${R}assets/art.json`)).atlases.door.frames, { max } = Math;
 let leaves = 0, doors = 0;
 for (const r of Object.values(ROOMS)) { if (r.gen && r.at) r.at(0, 0); }
@@ -34,7 +36,10 @@ for (const r of Object.values(ROOMS)) for (const d of r.doors) {
     if (back.length && !!l !== !!lb.length && !(back.length > 1)) add('pair', `${tag}: a leaf on one side only`);
     else if (l && lb.length && !lb.some((k) => k.kind === l.kind)) add('pair', `${tag}: ${l.kind} here, ${lb[0].kind} there`); }
   if (!l) continue; leaves++;
-  if (l.frame) { const pic = FRAMED[`frame_${l.frame}_${l.H}`], up = pic ? l.top - 9 - max(l.top + l.H - pic.oy, headroom(r, l)) : 0; if (up > 0 && up < 14) add('crown', `${tag}: ${up} px of its crown`); }
+  if (l.frame) { const head = headroom(r, l), pic = FRAMED[crownOf({ ...l, head }, FRAMED)], foot = l.top + l.H, top = pic ? foot - pic.oy : l.top;
+    if (pic && head > top + 1 && head < l.top - 9) add('crown', `${tag}: ${head - top} px are cut off its crown`);
+    if (pic && WHOLE[r.id]) { const W = r.w * TILE, a0 = Math.min(l.hinge, l.hinge + l.dir * l.D), a1 = max(l.hinge, l.hinge + l.dir * l.D);
+      for (const q of WHOLE[r.id].lights || []) { const w = WIDE[q.lamp] || 6, x = l.dir > 0 ? q.x : W - q.x; if ((x - w < (l.dir > 0 ? l.hinge : W - l.hinge) - standOf(l.frame) + pic.w && q.y > max(top, head) - 12 && q.y < l.top + 12) || (q.x + w > a0 && q.x - w < a1 && q.y > l.top - 8 && q.y < foot)) add('lamp', `${tag}: a light at ${q.x},${q.y}`); } } }
   const bot = l.top + l.H, x0 = Math.min(l.hinge, l.hinge + l.dir * l.D), x1 = Math.max(l.hinge, l.hinge + l.dir * l.D), c0 = Math.floor(x0 / TILE), c1 = Math.floor((x1 - 1) / TILE);
   if (l.H < 72 || l.D < 28 || l.D > 40) add('size', `${tag}: ${l.D} x ${l.H}`);
   if (bot !== d.y + d.h) add('size', `${tag}: the leaf's foot (${bot}) is not on the doorway's floor (${d.y + d.h})`);

@@ -72,7 +72,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   air (`bare`, `leaf: false`, the woods) has none. A new kind is a leaf in `tools/art/doors/leaves.mjs`, a doorway in `frames.mjs` and a line in
   `KINDS`. In every skin u = 0 is the hinge side: hinges at the jamb, lock and handle at the free edge; one that bears the V or words is
   `leaf(name, fn, true)`, and gets a second skin for the other end of a room. A door stands a head over him (a generated one is 30 x 72, `GEN`), and the floor it opens onto is its own: no stair foot, ledge,
-  candle, chest or furniture where the leaf comes to rest. `node tools/check_doors.mjs` must report 0 faults; see
+  candle, chest or furniture where the leaf comes to rest, painted into the room or stood in it, and no lamp against its crown (36 px out from the end wall, 44 over the leaf). A crown is never cut by a ceiling: `LOW` in `frames.mjs` is its low one. `node tools/check_doors.mjs` must report 0 faults; see
   any room's doors with `node tools/door_sheets.mjs <out dir> <room id> ...` (`SWING=1` for the swing close to). Candle light is a per-candle patch,
   never baked into the room: use `candlePools` in `tools/art/env.mjs` for a new room's candles.
 - Places must make sense: he walks THROUGH doors and gates (side-on, never past a gate painted on a wall), nothing

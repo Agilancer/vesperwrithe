@@ -201,7 +201,7 @@ const ROOM = {
     B.ledges['1,36'] = B.ledges['9,36'] = 'timber'; C.wells(B); wallOf(K, 16, 32, 624, f1, 31, { mt: { ...HW, b: 2.4 } }); stringer(K, 16, 624, f0 + 62, -9);
     // the window they never glazed, nor finished: its tracery half set, the timber centring still under the arch
     win(K, 520, f0 - 42, 132, 236); K.erase((x, y) => x > 456 && x < 584 && y > 98 + 0.7 * abs(x - 520) && y < 186 + 9 * vnoise(x / 7, 3), [456, 90, 584, 210]); for (const [x0, y0, x1, y1] of [[470, 326, 470, 196], [570, 326, 570, 196], [462, 196, 578, 196], [470, 196, 520, 122], [570, 196, 520, 122], [520, 196, 520, 122], [494, 196, 520, 158], [546, 196, 520, 158]]) K.timber(x0, y0, x1, y1, 5, WAL, { sq: 1, z: 2, wob: 0.3 });
-    win(K, 82, 628, 82, 160, { n: 2 }); win(K, 96, 172, 84, 126, { n: 2 }); torch3(K, P, 598, f1);
+    win(K, 82, 628, 82, 160, { n: 2 }); win(K, 96, 172, 84, 126, { n: 2 }); torch3(K, P, 573, f1);
     // the wheel that works their hoists: nobody has been in it for a year, and it goes round
     const R = 52, wx = 108, wy = f0 - R - 9; C.treadwheel(K, wx, wy, R, f0, 6); K.timber(wx + 58, wy, wx - 10, wy, 9, WAL, { z: 14, wob: 0 }); for (let i = 0; i < 7; i++) K.timber(wx + 40 + i * 3, wy - 5, wx + 41 + i * 3, wy + 5, 2.2, { R: [...A.ochre], b: 2.6, amp: 2, tex: 'none' }, { z: 20, wob: 0 }); for (const q of [52, 58]) K.timber(wx + q, wy - 3, wx + q, 34, 2, { R: [...A.ochre], b: 2.6, amp: 2, tex: 'none' }, { z: 8, wob: 0, rough: 0 });   // (its rope goes up to the blocks the two hoists hang from)
     // the yard floor: blocks, the banker, the window drawn out on the plaster over it, their squares and mallets
@@ -305,7 +305,7 @@ const ROOM = {
     // where the canons sat: their stalls round the wall under the gallery, the reader's desk before them, and more on the tiers
     for (let i = 0; i < 8; i++) { const x = 872 + i * 48; if (x > 1210) break; C.stall(K, x, f1, 46, { h: 138 }); } for (const c of [932, 1070, 1190]) win(K, c, 606, 84, 150, { n: 2 }); for (const [a, b] of [[848, 1264]]) stringer(K, a, b, f1 - 146, -6); for (const [x, y] of [[40, 576], [120, 624], [200, 672], [280, 720]]) C.stall(K, x + 16, y, 44, { h: 122 });
     for (const x of [592]) { shaft(K, x, f1 - 34, f1 - 5, 5, 14, {}); K.slab(quad(x - 11, f1 - 6, 22, 6), HT, { z: 18, bev: 1.8 }); K.slab([[x - 17, f1 - 44], [x + 17, f1 - 52], [x + 17, f1 - 45], [x - 17, f1 - 36]], HTL, { z: 20, bev: 2, h: 3 }); for (const e of [-1, 1]) K.slab([[x, f1 - 50], [x + e * 13, f1 - 50 - e * 3 - 2], [x + e * 13, f1 - 54 - e * 3 - 2], [x, f1 - 53]], { R: [...B2.vellum], b: 5, amp: 1.6, tex: 'none' }, { z: 24, bev: 1, t: e > 0 ? 0.3 : -0.4 }); }
-    for (const x of [678, 1230]) torch3(K, P, x, f1); B.lamp(678, f1 - 60, { r: 84, k: 0.8 });
+    for (const x of [678, 1206]) torch3(K, P, x, f1); B.lamp(678, f1 - 60, { r: 84, k: 0.8 });
     // the abbot's seat, up in the corner out of everyone's reach
     C.stall(K, 66, f0, 52, { h: 150 });
     C.flyer(B, byFoot(B, 28), { from: 100, p: 86 }); for (const [a, b, y] of L) { K.slab(disc((a + b) / 2, 38, 9, 5), HTD, { box: box((a + b) / 2, 38, 11), z: 4, bev: 3, h: 4 }); K.slab(disc((a + b) / 2, 41, 4, 3), IRO, { box: box((a + b) / 2, 41, 6), z: 8, bev: 1.6 }); C.lilyLamp(K, a, b, y, 40); }

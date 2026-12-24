@@ -119,6 +119,9 @@ export function headroom(r, l) {
   for (const d of r.doors) { const foot = d.y + d.h; if (Math.abs(d.x + d.w / 2 - l.hinge) < 60 && foot < l.top && foot > l.top - 60) y = Math.max(y, foot + 10); }
   return y > l.top - LINTEL - STUB ? Math.max(y, l.top - LINTEL) : y;
 }
+// The picture of the doorway a leaf hangs in (l.head: its headroom), out of the frames baked: the one with the low crown
+// where the tall one would not go under the ceiling.
+export function crownOf(l, frames) { const k = `frame_${l.frame}_${l.H}`, f = frames[k]; return f && l.head > l.top + l.H - f.oy && frames[k + '_low'] ? k + '_low' : k; }
 // The px of a leaf (D x H, none(i): nothing there) that are the bars of a cage or a grille: daylight within 4 px on both sides of
 // them. The game models them as rods (src/doors.js) and the bake paints the shut leaf to match (tools/art/door.mjs).
 export function barsOf(D, H, none) {

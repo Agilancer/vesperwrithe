@@ -8,7 +8,8 @@
 //   <key>_shut          the shut door: the edge, with whatever stands off its two faces standing off it. A flat 2D picture
 //   <key>_pins          the plates on the jamb that its hinges turn on (they stand still while it swings)
 //   meta.models[key]    its heights, px by px, in runs: the game builds the solid leaf from them
-//   frame_<name>        a doorway: jamb, capital, lintel and crown, and the dark way through (x = 0 the end wall's face)
+//   frame_<name>        a doorway: jamb, capital, lintel and crown, and the dark way through (x = 0 the end wall's face); .._low the
+//                       same with the low crown it has under a ceiling (LOW in tools/art/doors/frames.mjs)
 // A leaf that bears Velscour's V is baked twice (<key>~...): the second is for the other end of a room, where the
 // game turns the picture about, and his V must not be turned (docs/HERALDRY.md).
 //
@@ -17,7 +18,7 @@ import { Img, Atlas } from './px.mjs';
 import { KINDS, GEN, STAND, standOf, leafKey, barsOf } from '../../src/doorkinds.js';
 import { Piece, REACH, IR, hash, vnoise, clamp } from './doors/kit.mjs';
 import { LEAVES } from './doors/leaves.mjs';
-import { FRAMES } from './doors/frames.mjs';
+import { FRAMES, LOW } from './doors/frames.mjs';
 const { max, min, round, floor, hypot } = Math;
 export const FRAME = { W: 44, H: 158 };          // a doorway's picture: x from the end wall's face, its foot at the bottom
 
@@ -50,15 +51,15 @@ export function packed(h, D, H) { let s = ''; for (let y = 0; y < H; y++) { let 
 // ---------------------------------------------------------------- a doorway
 // the arch every room was baked with (mason.mjs doorway), leaf 72 tall: (x, y) from the wall's face and the leaf's head
 export const oldArch = (x, y) => (y >= 0 ? x < 23 || (x < 25 && (y >= 58 || y < 6)) : y >= -9 ? x < 28 : hypot(x + 0.5, y + 9.5) < 22);
-export function frameOf(name, o = {}) { const H = o.H || GEN.H, P = new Piece(FRAME.W, FRAME.H); FRAMES[name](P, H, { jamb: standOf(name) }); const I = P.light(), t = FRAME.H - H;
-  for (let y = 0; y < I.h; y++) { if (I.a(1, y) && I.a(0, y)) I.px(0, y, I.get(1, y)); if (STAND[name]) continue; for (let x = 0; x < 28; x++) if (y >= t - 31 && oldArch(x, y - t) && !I.a(x, y)) { I.px(x, y, P.dark[0]); if (o.miss) o.miss.push([x, y - t]); } }   // it goes on past the wall, so no line is drawn there; and none of the old arch looks out from behind it
+export function frameOf(name, o = {}) { const H = o.H || GEN.H, P = new Piece(FRAME.W, FRAME.H); FRAMES[name](P, H, { jamb: standOf(name), low: o.low }); const I = P.light(), t = FRAME.H - H;
+  for (let y = 0; y < I.h; y++) { if (I.a(1, y) && I.a(0, y)) I.px(0, y, I.get(1, y)); if (STAND[name]) continue; for (let x = 0; x < 28; x++) if (y >= t - (o.low ? min(31, 10 + o.low) : 31) && oldArch(x, y - t) && !I.a(x, y)) { I.px(x, y, P.dark[0]); if (o.miss) o.miss.push([x, y - t]); } }   // it goes on past the wall, so no line is drawn there; and none of the old arch looks out from behind it
   return I; }
 
 export function bakeDoors(leaves, atlas = new Atlas(1024)) {
   const models = {}, done = new Set(), frames = new Set();
   for (const l of leaves) { const key = leafKey(l), f = l.frame && `${l.frame}_${l.H}`;
     if (!done.has(key)) { done.add(key); for (const flip of LEAVES[l.kind].mark ? [0, 1] : [0]) { const L = leafOf(l.kind, l.D, l.H, { flip }), k = key + (flip ? '~' : ''); L.face.forEach((im, i) => atlas.add(`${k}_face_${i}`, whole(im), {})); if (flip) continue; L.edge.forEach((im, i) => atlas.add(`${k}_edge_${i}`, whole(im), {})); atlas.add(`${k}_shut`, whole(L.shut), {}); atlas.add(`${k}_pins`, whole(L.pins), {}); models[key] = packed(L.h, l.D, l.H); } }
-    if (f && !frames.has(f)) { frames.add(f); atlas.add(`frame_${f}`, frameOf(l.frame, { H: l.H }), { ox: 0, oy: FRAME.H }); } }
+    if (f && !frames.has(f)) { frames.add(f); atlas.add(`frame_${f}`, frameOf(l.frame, { H: l.H }), { ox: 0, oy: FRAME.H }); if (LOW[l.frame]) atlas.add(`frame_${f}_low`, frameOf(l.frame, { H: l.H, low: LOW[l.frame] }), { ox: 0, oy: FRAME.H }); } }
   return { atlas, meta: { reach: REACH, models } };
 }
 // (the atlas crops a picture to its pixels: these are laid by their corners, so their corners are kept)

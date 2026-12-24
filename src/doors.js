@@ -32,7 +32,7 @@ import { sfx } from './audio.js';
 import { held } from './input.js';
 import { spawnFx } from './fx.js';
 import { TILE, T } from './rooms.js';
-import { KINDS, leafOf, leafKey, standOf, headroom, barsOf } from './doorkinds.js';
+import { KINDS, leafOf, leafKey, standOf, headroom, barsOf, crownOf } from './doorkinds.js';
 
 const DCAM = 200;                                   // the eye's distance from the leaf's hinge, in world px
 const NEAR = 20, LEAD = 7;                          // a door opens to a man walking INTO it: within NEAR px, plus LEAD px for every px/tick of his speed
@@ -215,10 +215,10 @@ function still(ctx, l, cx, cy, open) {
   const im = pic(`${l.key}_shut`, l.dir < 0), off = ART.atlases.door.reach, x = (l.dir > 0 ? l.hinge - off : l.hinge - l.T - off) - cx; ctx.drawImage(im, x, l.top - cy);
   if (G.scen && G.scen.glow > 0 && !(G.scen.goal && G.scen.goal.door === l.d)) { let rc = reds.get(im); if (!rc) { rc = tinted(im, '#d8283a'); reds.set(im, rc); } ctx.globalAlpha = G.scen.glow * (0.5 + 0.12 * ((G.tick >> 3) & 1)); ctx.drawImage(rc, x, l.top - cy); ctx.globalAlpha = 1; }   // a scenario's lock: the shut door glows red
 }
-// The doorway it stands in, from the end wall's face to the jamb, its lintel reaching over the shut door; its crown is
-// left off above a low ceiling. Then the plates on the jamb that the leaf's hinges turn on.
+// The doorway it stands in, from the end wall's face to the jamb, its lintel reaching over the shut door; under a low
+// ceiling it has its low crown, and right under the masonry none. Then the plates on the jamb that the leaf's hinges turn on.
 function doorway(ctx, l, cx, cy) {
-  const f = ART.atlases.door.frames[`frame_${l.frame}_${l.H}`];
-  if (f) { const c = pic(`frame_${l.frame}_${l.H}`, l.dir < 0), wall = l.hinge - l.dir * standOf(l.frame), y = l.bot - f.oy, cut = max(0, l.head - y); if (cut < f.h) ctx.drawImage(c, 0, cut, f.w, f.h - cut, (l.dir > 0 ? wall - f.ox : wall - f.w + f.ox) - cx, y + cut - cy, f.w, f.h - cut); }
+  const k = crownOf(l, ART.atlases.door.frames), f = ART.atlases.door.frames[k];
+  if (f) { const c = pic(k, l.dir < 0), wall = l.hinge - l.dir * standOf(l.frame), y = l.bot - f.oy, cut = max(0, l.head - y); if (cut < f.h) ctx.drawImage(c, 0, cut, f.w, f.h - cut, (l.dir > 0 ? wall - f.ox : wall - f.w + f.ox) - cx, y + cut - cy, f.w, f.h - cut); }
   const p = pic(`${l.key}_pins`, l.dir < 0); ctx.drawImage(p, (l.dir > 0 ? l.hinge - 6 : l.hinge - 1) - cx, l.top - cy);
 }
