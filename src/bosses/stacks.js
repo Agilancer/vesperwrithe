@@ -117,7 +117,7 @@ export default {
   think(e, F) {
     if (e.beaten) { e.at = 9999; e.box = [e.x, -999, 1, 1]; return; }
     const p = F.p, G = F.G, floor = e.floor, atk = F.st(e).atk, P2 = e.p2 ? 1 : 0; e.hero = p;
-    if (p.onGround) e.gy = p.y; const gy = e.gy ?? floor;   // the boards he last stood on: the floor or a gallery
+    if (p.onGround && p.y > floor - 150) e.gy = Math.min(floor, p.y); const gy = e.gy ?? floor;   // the boards he last stood on: the floor or a gallery
     const STUCK = markOf(e, F, 'plant', 'in', 'nib', [40, 1]), DIVE = markOf(e, F, 'stuck', 'hit', 'nib', [52, 1]);
     e.k++; if (e.pool && --e.pool[2] <= 0) e.pool = null; if (e.fl > 0) e.fl--; if (e.glint > 0) e.glint--;
     const fin = F.done(e), fr = F.frame(e), first = fr !== e.lf; e.lf = fr;
