@@ -4,7 +4,7 @@
 const thing = (r, type, x, y, far) => { const c = r.ents.find((e) => e.type === type); c.x = x * 16 + 8; c.y = y * 16; if (far) c.far = true; };
 export default {
   magesrise_1: { why: 'cross: the wardwrights\' undercroft: the first Rise warden alone at the end of the arcade, with four bays to be read in; the second in the dark of the stair\'s arches', foes: [['risewarden', 30, 23], ['risewarden', 62, 23]] },
-  magesrise_2: { why: 'hunt: the ward court: a blinker by itself on open flags, an adept and a warden in the arcade on either side of the stair, and up at the scrying pool a second pair, who come while he is busy', foes: [['blinker', 59, 23], ['risewarden', 71, 23], ['blinker', 95, 21], ['emberadept', 48, 23], ['risewarden', 89, 21]] },
+  magesrise_2: { why: 'hunt: the ward court: a blinker by itself on open flags, an adept and a warden in the arcade on either side of the stair, and up at the scrying pool a second pair, who come while he is busy', foes: [['blinker', 59, 23], ['risewarden', 71, 23], ['blinker', 95, 21], ['emberadept', 48, 23], ['wardweaver', 89, 21]] },
   magesrise_g: { why: 'rest: the wayring over the court', calm: 1, foes: [] },
   magesrise_4: { why: 'climb: the ward tower: a guard to each landing, his side changing each storey; and in the nave of windows, before the grille, the brass car goes up to where the first lights lead on to the wardens\' purse',
     foes: [['risewarden', 18, 98], ['emberadept', 15, 73], ['blinker', 30, 73], ['risewarden', 37, 61], ['risewarden', 36, 73]],
@@ -22,8 +22,8 @@ export default {
     foes: [['risewarden', 14, 48], ['emberadept', 22, 32], ['blinker', 74, 35], ['rimemagus', 72, 46], ['blindaugur', 104, 48], ['blinker', 99, 23], ['blinker', 46, 32], ['blinker', 93, 48], ['risewarden', 112, 48], ['emberadept', 95, 23]],
     grid: (r, K) => { K.plat(61, 82, 35, 'own'); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'pane', x: 84, y: 32, w: 3 }, { k: 'pane', x: 79, y: 29, w: 3, ph: 0.8 }, { k: 'pane', x: 85, y: 26, w: 3, ph: 0.6 }] },
-  magesrise_a: { why: 'choose: the wardwrights\' yard: along the flags past the blinker in the lodge and the adept at the crane\'s foot, up to the warden on the great stack; or off the door\'s own terrace onto the lodge roof, and by a last light out to the block that hangs from the crane, and what a mason left on it, over a warden\'s head',
-    foes: [['blinker', 31, 23], ['emberadept', 51, 23], ['risewarden', 75, 14], ['risewarden', 43, 23]],
+  magesrise_a: { why: 'choose: the wardwrights\' yard: along the flags past the weaver in the lodge and the adept at the crane\'s foot, up to the warden on the great stack; or off the door\'s own terrace onto the lodge roof, and by a last light out to the block that hangs from the crane, and what a mason left on it, over a warden\'s head',
+    foes: [['wardweaver', 31, 23], ['emberadept', 51, 23], ['risewarden', 75, 14], ['risewarden', 43, 23]],
     grid: (r, K) => { K.plat(20, 33, 11, 'own').plat(41, 45, 12, 'boards'); thing(r, 'vessel', 44, 12, 1); },
     gins: [{ k: 'pane', x: 17, y: 14, w: 3 }, { k: 'pane', x: 36, y: 11, w: 3, ph: 0.7 }] },
   magesrise_c: { why: 'dodge: the High Bridge: a warden and a listening augur hold this side of the breach; the first storm magus stands seven paces back from the far lip and throws over the held stones, with a warden at his shoulder and a blinker behind to finish it', foes: [['risewarden', 30, 15], ['stormmagus', 83, 15], ['blinker', 101, 15], ['blindaugur', 36, 15], ['risewarden', 91, 15]] },
@@ -35,7 +35,7 @@ export default {
     grid: (r, K) => { K.plat(70, 78, 24, 'stone').ent('chest', 76, 24, { item: 'gold', id: r.id, far: true }); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'pane', x: 65, y: 32, w: 3 }, { k: 'pane', x: 66, y: 29, w: 3, ph: 0.8 }, { k: 'pane', x: 65, y: 26, w: 3, ph: 0.6 }] },
   magesrise_o: { why: 'hold: the quarry gallery: a warden on each bench and a weaver down in the cutting among the crystals, warding them both; over her head the cutters\' cradle, their purse, and a block\'s swing across to the far bench',
-    foes: [['risewarden', 35, 17], ['wardweaver', 56, 23], ['emberadept', 77, 17], ['risewarden', 103, 19], ['blinker', 90, 17]],
+    foes: [['risewarden', 35, 17], ['wardweaver', 56, 23], ['emberadept', 77, 17], ['risewarden', 103, 19], ['blindaugur', 90, 17]],
     gins: [{ k: 'swing', x: 58.5, y: 6, len: 8, w: 3, arc: 30 }] },
   magesrise_9: { why: 'climb: the Great Stair: a guard to a terrace, now under the hill and now out on its edge, a storm magus at the foot and another on the far side of the broken span, and two of its landings fallen in; and off the middle flight one light, out over the drop to the lookout\'s ledge',
     foes: [['stormmagus', 36, 87], ['blinker', 12, 73], ['risewarden', 31, 57], ['stormmagus', 37, 32], ['risewarden', 12, 18], ['risewarden', 22, 87]],

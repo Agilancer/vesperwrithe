@@ -17,7 +17,7 @@ const cover = (e, a, F) => {
 };
 
 // ---- moves written as scores (_beats.js)
-const POINT = [38, -46, 52, 13];   // skating, only the lance hurts, level at a man's breast: under it, or over it and its horseman both
+const POINT = [38, -46, 52, 11];   // skating, only the lance hurts, level at a man's breast: under it, or over it and its horseman both
 const RUNIN = [['dazed', 'hurt', 66, { f: 1 }]], DRAWN = [['spent', 'idle', 44]];   // the lance shivered on a wall; or gone by, and his shield is on the wrong side of him
 // the crystal spider, down off its thread: up on its points, and then along the floor at him like a dropped plate
 const SKITTER = [['points', 'attack', 28, { f: 1, tell: 'heavy', face: 1 }], runs('skitter', 'move', 46, 3.2, { hit: [-6, -16, 30, 16], past: 44 }), ['spent', 'idle', 36]];
@@ -170,7 +170,7 @@ const kinds = scored({
     // its lance is long: near, it levels it and thrusts. Further off it sets its feet behind the shield, then skates at him
     // across the floor, lance down, until it is past him or meets a wall. Blows on the shield while it braces glance off
     think(e, F) {
-      const dx = Math.abs(F.dx(e));
+      const dx = Math.abs(F.dx(e)); e.harmless = e.state === 'charge';   // (the lance hurts then, never the horseman)
       if (e.state === 'attack') { blow(e, F); if (once(e, F) === 0) F.sfx('stab'); done(e, F, 80); return; }
       if (e.state === 'stamp') { F.face(e); const n = since(e), last = e.again ? 22 : 34; if (F.done(e)) e.at = 1; if (n % 11 === 5) { F.sfx('knock'); F.shake(1); F.spawnFx('dust', e.x + e.face * 14, e.y); } if (n >= last) { e.pricked = false; go(e, F, 'charge'); e.cx = F.p.x; F.sfx('dash'); } return; }
       if (e.state === 'charge') {

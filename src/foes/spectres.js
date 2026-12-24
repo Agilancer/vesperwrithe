@@ -188,12 +188,12 @@ AI.fettered = (e, F) => {
 };
 
 // glides a slow measure about you, a waltz: one, two, and on the third she curtseys and comes spinning across the floor, her skirts a
-// blade. Hurt, she turns at the end of it and comes back across. Then she curtseys to you, long and low: that is your dance
+// blade: along the floor one time, and at the height of his head the next. Hurt, she turns at the end of it and comes back across. Then she curtseys to you, long and low: that is your dance
 AI.waltzer = (e, F) => {
   if (e.state === 'step') { if (++e.run > 18) { e.state = 'idle'; e.cd = 4; e.vx *= 0.5; return; } e.vx = e.dir * 2.4 * Math.sin((e.run / 18) * Math.PI); e.vy = F.clamp((F.p.y - 2 - e.y) * 0.08, -2, 2); F.move(e); play(e, F, 'walk'); F.face(e); return; }
-  if (e.state === 'bow') { settle(e, F); if (F.done(e)) { e.state = 'spin'; e.run = 0; e.struck = false; e.dir = Math.sign(F.dx(e)) || e.face; play(e, F, 'spin'); F.trail(e, 30); F.sfx('dash'); } return; }
+  if (e.state === 'bow') { if (e.hi) { e.vx *= 0.8; e.vy = F.clamp((F.p.y - 36 - e.y) * 0.2, -3, 3); F.move(e); } else settle(e, F); if (F.done(e)) { e.state = 'spin'; e.run = 0; e.struck = false; e.dir = Math.sign(F.dx(e)) || e.face; play(e, F, 'spin'); F.trail(e, 30); F.sfx('dash'); } return; }
   if (e.state === 'spin') {
-    e.run++; e.vx = e.dir * 3.2; e.vy = F.p.onGround ? (F.p.y - e.y) * 0.04 : 0; F.move(e); if (!e.struck && F.strike(e, SKIRT)) e.struck = true;
+    e.run++; e.vx = e.dir * 3.2; e.vy = e.hi ? 0 : F.p.onGround ? (F.p.y - e.y) * 0.04 : 0; F.move(e); if (!e.struck && F.strike(e, SKIRT)) e.struck = true;
     if (e.run > 56 || (F.dx(e) * e.dir < -70 && e.run > 20)) { e.vx = 0; if (!e.back && e.hp < e.hpMax * 0.6) { e.back = 1; F.face(e); e.state = 'bow'; play(e, F, 'bow', true); return; } e.back = 0; e.state = 'spent'; e.run = 0; play(e, F, 'bow', true); F.releaseToken(e); }
     return;
   }
@@ -201,7 +201,7 @@ AI.waltzer = (e, F) => {
   e.cd--; e.struck = false; drift(e, F, 80, 0, 0.05, 1);
   if (e.cd > 0 || Math.abs(F.dx(e)) > 180 || Math.abs(F.dy(e)) > 66) return; const rushed = F.pressed(e);
   if (!rushed && (e.beat = (e.beat || 0) + 1) < 3) { const ad = Math.abs(F.dx(e)); e.state = 'step'; e.run = 0; e.dir = (Math.sign(F.dx(e)) || 1) * (ad > 100 ? 1 : ad < 56 ? -1 : e.beat & 1 ? 1 : -1); F.sfx('step'); return; }
-  if (F.claimToken(e, 1, 200, 'melee')) { e.beat = 0; F.face(e); e.state = 'bow'; play(e, F, 'bow', true); F.telegraph(e, 'glint', 24, { hold: false }); } else e.cd = F.irnd(14, 24);
+  if (F.claimToken(e, 1, 200, 'melee')) { e.beat = 0; e.hi = !e.hi; F.face(e); e.state = 'bow'; play(e, F, 'bow', true); F.telegraph(e, 'glint', 24, { hold: false }); } else e.cd = F.irnd(14, 24);
 };
 const SKIRT = [-12, -40, 24, 40];
 

@@ -15,7 +15,7 @@ const K = {
   pillory: { name: 'Pilloried Wretch', areas: ['undercroft', 'oubliette', 'cloister'], hp: 18, atk: 10, def: 1, xp: 10, gold: [1, 5], w: 9, h: 42, spawn: 'edge', bits: RAG },
   hangman: { name: 'Hangman', areas: ['oubliette', 'keep', 'spire', 'cloister'], hp: 18, atk: 8, def: 0, xp: 11, gold: [2, 8], w: 7, h: 58, spawn: 'edge', bits: RAG },
   flagellant: { name: 'Flagellant', areas: ['chapel', 'oubliette', 'cloister'], hp: 20, atk: 9, def: 0, xp: 10, gold: [1, 6], w: 7, h: 52, spawn: 'edge', resist: ['holy'], bits: ['#554037', '#8c7454', '#c2a878', '#eadaac'] },
-  brute: { name: 'Manacled Brute', areas: ['oubliette', 'keep', 'undercroft'], hp: 48, atk: 15, def: 1, xp: 24, gold: [4, 12], w: 11, h: 70, spawn: 'edge', reel: 5, bits: RAG },
+  brute: { name: 'Manacled Brute', areas: ['oubliette', 'keep', 'undercroft'], hp: 48, atk: 15, def: 1, xp: 24, gold: [4, 12], w: 11, h: 70, spawn: 'edge', reel: 5, touch: 0.3, bits: RAG },
   inquisitor: { name: 'Inquisitor', areas: ['chapel', 'spire', 'oubliette'], hp: 22, atk: 9, def: 0, xp: 13, gold: [5, 12], w: 7, h: 62, spawn: 'edge', resist: ['holy'], weak: ['dark'], bits: ['#09050f', '#271725', '#3c2734', '#a8721c'] },
   starveling: { name: 'Starveling', areas: ['oubliette', 'undercroft'], hp: 10, atk: 7, def: 0, xp: 6, gold: [0, 2], w: 10, h: 24, spawn: 'edge', bits: RAG },
   boltwarden: { name: 'Bolt Warden', areas: ['keep', 'armoury', 'undercroft', 'oubliette'], hp: 18, atk: 10, def: 1, xp: 11, gold: [3, 9], w: 7, h: 54, spawn: 'edge', bits: RAG },

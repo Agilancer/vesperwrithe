@@ -266,7 +266,7 @@ export default family('demons', 'The Infernal', scored({
     hurtThink: (e) => brake(e, 0.88),
   },
   chainfiend: {
-    name: 'Chain Fiend', areas: ['keep', 'spire'], pay: 0.8, hp: 23, atk: 18, def: 3, xp: 42, gold: [6, 18], w: 13, h: 68, spawn: 'edge', armour: true, touch: 0.5, rare: 0.5, weak: ['holy', 'ice'], resist: ['dark', 'fire', 'slash'],
+    name: 'Chain Fiend', areas: ['keep', 'spire'], pay: 0.8, hp: 23, atk: 18, def: 3, xp: 42, gold: [6, 18], w: 13, h: 68, spawn: 'edge', armour: true, touch: 0.3, rare: 0.5, weak: ['holy', 'ice'], resist: ['dark', 'fire', 'slash'],
     // a gaoler of the pit, tall and slow, with a hook on a length of chain. Over the top it brings the hook down in front
     // of it; when he is close and on his feet it sweeps the chain along the floor, and he must jump it
     think(e, F) {

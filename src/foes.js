@@ -983,7 +983,7 @@ export function technique(e, st, zombie = false) {
     const reach = Math.min(Math.abs(F.dx(e)), b[0]+b[2]);
     let clear = true;
     for (let x=4; x<reach; x+=4) if (solid(e.x+e.face*x, e.y+b[1]+b[3]/2)) { clear=false; break; }
-    if (clear && F.strike(e,b,st.atk)) turn.landed = true;
+    if (clear && F.strike(e,b,!zombie && kindOf(e).atk >= 14 ? Math.round(st.atk * 0.65) : st.atk)) turn.landed = true;
   }
   return true;
 }

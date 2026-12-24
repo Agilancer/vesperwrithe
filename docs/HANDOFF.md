@@ -5,15 +5,19 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
-### The gameplay overhaul, in progress · 23 December 2026
+### The gameplay overhaul · 23 to 24 December 2026
 The owner's order: far more fun, truly challenging, platforming a bigger part of it, never a cluster of foes at a way in, no big room empty, every
-fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; how each part is built is in
-CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the gins). Merged in parts while it is made. Still owed:
-- Part two (24 December) brought every area through the designers' hands. The critics' second round, over the second half of the game, said REVISE with
-  "nothing is broken": their lists (the last fight before a lord is too often the lightest; clock_77, ramparts_89, spire_a2, observatory_7d, foundry_6n,
-  clock_6u too flat; a few areas repeat one foe) are being worked through.
-- Foes' fights: 415 of 439 kinds clean by the bots; the 24 others and why are in `docs/research/foe_worklist.md`. No one has judged them by hand.
-- The scenarios: all twenty-two kinds played to a win and a loss by a bot that cannot climb.
+fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; what was changed is
+`docs/GAMEPLAY_OVERHAUL.md`; how each part is built is in CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the gins).
+What could come next is `docs/WISHLIST.md` (the owner chooses). Three critics looked at it (the world, the encounters, the fights). All three said REVISE
+the last time they looked; what they asked was then done but for the list below, and none has looked again since. Still owed:
+- From the world critic: aqueduct_3c has no machine; casks could roll off undercroft_10's west step; the gatehouses approach_4, approach_6, dukesrow_1,
+  dukesrow_4, aqueduct_2w and ossuary_a5 are plain walks (approach_8 was mended); ramparts_82 and ramparts_8g have no machine; ramparts_89 got its wind and
+  brood, but no hole in its road (a trap and a weapon rack are in the way).
+- Small things: painted buckets hang behind the live ones (undercroft_w, ossuary_3q, keep_98); some far prizes can be had by dropping through a deck
+  (mirrors_61, clock_6t, observatory_7c, observatory_7e, ramparts_87); `gibbetkey` can stand idle; a slime cannot pass a one-way floor.
+- Foes' fights: the kinds the bots still flag, and why, are in `docs/research/foe_worklist.md`. Judged by bots, traces and one critic, not by a hand on a pad.
+- The scenarios were played to a win and a loss by a bot that cannot climb. `node tools/check_portents.mjs` failed on the `sawhelix` frames.
 - Not measured on a real Xbox or iPhone. The memory walk levels off (434 MB at most in a browser that keeps everything).
 
 ### The title screen, and Velscour's new V · 23 December 2026

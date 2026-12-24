@@ -241,8 +241,8 @@ B.dockhook = {
 // Depth-0 numbers (the districts are lv 1-5). `reel: 0`: the drill above decides when a blow staggers.
 const K = (name, areas, hp, atk, def, xp, gold, w, h, o = {}) => ({ name, areas, hp, atk, def, xp, gold, w, h, spawn: 'edge', reel: 0, touch: 0.2, ...o });
 const kinds = {
-  snatcher: K('Cutpurse', ['barbican', 'cinder', 'rookeries', 'chainmarket'], 8, 4, 0, 5, [1, 4], 7, 44, { weak: ['slash', 'throw'], touch: 0 }),
-  knifeman: K('Knife-thrower', ['barbican', 'cinder', 'rookeries', 'chainmarket', 'wharf'], 10, 6, 0, 7, [1, 5], 7, 50, { weak: ['slash'] }),
+  snatcher: K('Cutpurse', ['barbican', 'cinder', 'rookeries', 'chainmarket'], 14, 4, 0, 5, [1, 4], 7, 44, { weak: ['slash', 'throw'], touch: 0 }),
+  knifeman: K('Knife-thrower', ['barbican', 'cinder', 'rookeries', 'chainmarket', 'wharf'], 14, 9, 0, 7, [1, 5], 7, 50, { weak: ['slash'] }),
   roofrunner: K('Roof-runner', ['cinder', 'rookeries', 'chainmarket'], 11, 7, 0, 8, [1, 5], 7, 50, { spawn: 'air', weak: ['slash', 'shoot'], turns: { far: ['leap'], near: ['behind', 'twice'] } }),
   garrotter: K('Garrotter', ['cinder', 'rookeries', 'tanners', 'sewers'], 14, 9, 0, 10, [2, 6], 7, 50, { spawn: 'place', weak: ['stab', 'thrust'], turns: { far: ['leap'], near: ['behind'] } }),
   bravo: K('Bravo', ['rookeries', 'chainmarket', 'dukesrow'], 18, 8, 1, 12, [3, 8], 8, 54, { weak: ['crush', 'heavy'], resist: ['stab'], turns: { far: ['rush'], near: ['feint', 'held'] } }),

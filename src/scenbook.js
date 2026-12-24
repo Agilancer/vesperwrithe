@@ -43,7 +43,7 @@ export const SCENBOOK = {
   mirrors_60: { type: 'shadow', zone: [98, 2, 158, 23] },
   foundry_6n: { type: 'keystone', pool: ['gremlin'], title: 'THE CENTRE PROP', text: 'ONE STONE HOLDS THE CASTING HALL UP. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
   foundry_6i: { sands: [[27, 17], [92, 17]] },
-  clock_77: { sands: [[79, 18], [30, 23], [120, 23]] },
+  clock_77: { time: 1050, sands: [[79, 18], [30, 23], [120, 23]] },
   clock_73: { type: 'dance', pool: ['ballerina', 'footman', 'doll'], title: 'THE MUSIC BOX' },
   observatory_7g: { type: 'wager', dealer: 'illusionist' },
   ramparts_88: { type: 'duel', kinds: ['axeknight', 'lancer'], title: 'THE CASTELLAN' },

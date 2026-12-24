@@ -32,7 +32,7 @@ function run(e, F, B) {
     }
     e.fi = i;
   }
-  if (an.hit && an.hit[i] && !e.hd && F.strike(e, an.hit[i], dmgOf(e, F))) e.hd = true;
+  if (an.hit && an.hit[i] && !e.hd && F.strike(e, e.kind === 'twinregent' && e.anim === 'thrust' ? [an.hit[i][0], an.hit[i][1], an.hit[i][2], an.hit[i][3] - 3] : an.hit[i], dmgOf(e, F))) e.hd = true;
 }
 // the garrison's families (its own seven on a second atlas, the Iron Guard, and its great armours, the Sworn, march
 // and rally with it)
@@ -563,9 +563,10 @@ B.crossbowman = {
     if (adx < 30 * z && level(e, F, 34) && e.t >= (e.buttT || 0) && F.claimToken(e, 1, 80)) { e.buttT = e.t + 150; F.face(e); force(e, 'span', 'butt'); e.wt = 0; e.hd = false; tell(e, F, 'glint', 8, zb(e, F, [4, -46, 26, 22])); return; }
     if (adx < 80 && e.cd2 <= 0) { flee(e, F, 44); e.cd2 = 160; return; }
     if (adx > 280) { close(e, F, 240); return; } if (e.state === 'walk') play(e, F, 'idle'); F.face(e);
-    if (e.cd > 0) return;
+    if (e.cd > 0) return; if (!F.seen(e, -8)) { close(e, F, 150); return; }   // never from where he cannot be seen
     const el = (Math.atan2(e.y - 34 * z - (F.p.y - 30), adx) * 180) / Math.PI;
     play(e, F, el < 11 ? 'aim0' : el < 33 ? 'aim1' : 'aim2'); e.aim = el < 11 ? 0 : el < 33 ? 22 : 44;
+    tell(e, F, 'glint', 14, [34, e.lo ? -14 : -46]);   // the glint is where the bolt will come: high, kneel under it; low, over it
   },
   flee: fleeing,
   butt(e, F) {
@@ -577,7 +578,7 @@ B.crossbowman = {
   aim0: aimed, aim1: aimed, aim2: aimed,
   span(e, F) { if (F.done(e)) rest(e, F, F.irnd(20, 50)); },
   ev(e, F, n, x, y) {
-    if (n !== 'fire') return; const p = F.p, a0 = e.aim, el = F.clamp((Math.atan2(y - (p.y - 30), Math.abs(p.x - x)) * 180) / Math.PI, a0 - 14, a0 + 14), r = (el * Math.PI) / 180;
+    if (n !== 'fire' || !F.seen(e, 0)) return; const p = F.p, a0 = e.aim, el = F.clamp((Math.atan2(y - (p.y - (e.lo ? 14 : 46)), Math.abs(p.x - x)) * 180) / Math.PI, a0 - 14, a0 + 14), r = (el * Math.PI) / 180;
     F.shoot(e, { x, y, vx: e.face * Math.cos(r) * 5.4, vy: -Math.sin(r) * 5.4, r: 4, stick: 50, parry: true, set: BOLT, draw: drawAngled, life: 150, dmg: dmgOf(e, F, e.dbl ? 0.75 : 1) }); F.sfx('shot');
   },
 };
@@ -586,7 +587,7 @@ B.crossbowman = {
 function aimed(e, F) {
   if (!F.done(e)) return;
   if (!e.dbl && Math.random() < 0.34 && Math.abs(F.dx(e)) > 90) { e.dbl = true; const a0 = e.anim; force(e, a0, a0); seek(e, F, 2); return; }
-  e.dbl = false; play(e, F, 'span');
+  e.dbl = false; e.lo = !e.lo; play(e, F, 'span');   // one bolt at the breast, the next at the shins
 }
 // The Hollow Champion: an empty suit of tourney plate with a cold light inside. A duellist: he backsteps your swing,
 // lunges, and leaps to cut down from above. Cut down once, he falls to pieces and pulls himself together again,
