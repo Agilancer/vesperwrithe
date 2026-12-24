@@ -21,8 +21,9 @@ export default own('corpsecandle', {
   creep(e, F) {
     e.vx = e.face * 3.4; const f = floorOf(e, F); e.vy = f === null ? 0 : Math.max(-2, Math.min(2, f - 1 - e.y)); const x = e.x; F.move(e); const gone = (e.x - e.x0) * e.face;
     if (f !== null && e.lit < 3 && gone > 28 + e.lit * 34) { e.lit++; if (Math.abs(e.x - e.face * 8 - F.p.x) > 26) F.shoot(e, { x: e.x - e.face * 8, y: f, vx: 0, vy: 0, r: 5, ghost: true, pierce: true, token: true, frames: LICK, dur: 5, life: 60, dmg: Math.ceil(F.st(e).atk * 0.5) }); F.sfx('candle'); }
-    if (gone > 142 || Math.abs(e.x - x) < 0.5 || e.tm > 60) { F.releaseToken(e); play(e, F, 'spent'); }
+    if (gone > 142 || Math.abs(e.x - x) < 0.5 || e.tm > 60) { F.releaseToken(e); play(e, F, 'gutter'); }
   },
+  gutter(e, F) { slow(e, F, 0.8); if (F.done(e)) play(e, F, 'spent'); },
   spent(e, F) { slow(e, F, 0.85); if (e.tm > 60) { e.back = 0; rest(e, F, F.irnd(50, 80)); } },
   each(e) { e.harmless = true; if (e.state === 'idle') e.back = 0; },
   free(e, F) {
