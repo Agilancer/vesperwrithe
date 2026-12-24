@@ -47,7 +47,7 @@ const TABLE = {
   weep: { tell: [0, 'glint', 18, [0, -30, 8, 8]], sfx: { 0: 'groan', 2: 'candle' }, keys: [[8, G0(0, 6, { nod: 22, tr: 0.5, mo: 0.2 })], [10, G0(1, 6, { nod: 30, tr: 0.8, mo: 0.3, rb: { to: [112, 104] } })], [4, G0(2, 6, { nod: 34, y: 23, tr: 1, mo: 0.5, cast: 1, rb: { to: [118, 110] } })], [9, G0(3, 6, { nod: 26, tr: 0.7, mo: 0.3 })], [6, G0(4, 6, { nod: 14 })]] },
   // down before his face, and its mouth comes open
   gape: { tell: [1, 'heavy', 28, [4, -34, 12, 12]], sfx: { 1: 'groan' }, keys: [[6, G0(0, 6, { mo: 0.2, nod: 0 })], [9, G0(1, 6, { nod: -14, mo: 0.6, ey: 2, tr: 0.8, rb: { to: [118, 128], wag: 8 } })], [9, G0(2, 6, { x: -2, nod: -20, mo: 0.8, ey: 2, tr: 0.9, rb: { to: [104, 112], wag: 8 } })], [10, G0(3, 6, { x: -4, nod: -26, mo: 1, ey: 2, tr: 1, rb: { to: [84, 92], wag: 6, curl: 2 } })]] },
-  wail: { loop: true, sfx: {}, hit: { 0: [-9, -34, 22, 22], 1: [-9, -34, 22, 22], 2: [-9, -34, 22, 22] }, keys: [0, 1, 2].map((i) => [4, { w: i * 2.1, y: 24, x: 1, yaw: 44, nod: 10, mo: 1, ey: 2, tr: 1, rb: { to: [176, 184], wag: 9, len: 31, curl: 0 } }]) },
+  wail: { loop: true, sfx: {}, hit: { 0: [-9, -35, 22, 22], 1: [-9, -35, 22, 22], 2: [-9, -35, 22, 22] }, keys: [0, 1, 2].map((i) => [4, { w: i * 2.1, y: 24, x: 1, yaw: 44, nod: 10, mo: 1, ey: 2, tr: 1, rb: { to: [176, 184], wag: 9, len: 31, curl: 0 } }]) },
   // it has no breath left, and hangs there
   spent: { loop: true, sfx: {}, keys: [0, 1, 2, 3].map((i) => [9, { w: i * 1.6, y: 20 + S(i * 1.57), nod: 40 + S(i * 1.57) * 4, tilt: (i - 1.5) * 6, ey: 0, mo: 0.2, tr: 0.3, rb: { to: [100, 96], wag: 6, len: 20, curl: 0 } }]) },
   // new: it turns over, and it is laughing; the two ribbons draw up behind it like arms; and they crack, the one and the other, at his breast
@@ -61,5 +61,5 @@ const TABLE = {
 };
 // a tear: a red drop with a light on it
 const tear = (i) => { const s = stage({ w: 5, h: 16, n: 2 }, { name: 'tear', j: i }), L = s.frame.img, o = s.P([0, -8]).map(Math.round); for (const [y, x0, x1] of [[-4, 0, 0], [-3, 0, 0], [-2, -1, 0], [-1, -1, 1], [0, -2, 1], [1, -2, 1], [2, -1, 1 - i]]) for (let x = x0; x <= x1; x++) L.px(o[0] + x, o[1] + y, x === x0 && y >= 0 ? RD[5] : y > 1 || x === x1 ? RD[2] : RD[4]); L.outline(INK); return { img: L, ox: o[0], oy: o[1] }; };
-export const bakeKind = (only) => { const t = Object.fromEntries(Object.entries(TABLE).map(([k, v]) => [k, { ...v }])); t.weep.ev = { 2: 'tears' }; t.weep.pt = { 2: [2, -20] }; return { ...bakeTable(K, paint, t, only), shots: { tear: [0, 1].map(tear) } }; };
+export const bakeKind = (only) => { const t = Object.fromEntries(Object.entries(TABLE).map(([k, v]) => [k, { ...v }])); t.weep.ev = { 2: 'tears' }; t.weep.pt = { 2: [2, -20] }; t.mirth.ev = { 6: 'again' }; return { ...bakeTable(K, paint, t, only), shots: { tear: [0, 1].map(tear) } }; };
 void [slab, go, mul, turn3, pair, K0];
