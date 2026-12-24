@@ -174,7 +174,7 @@ const ROOM = {
   // Under the screen of the east grotto only a slide passes, to where the giant's head lies.
   cloister_c(r, K) {
     night(r, { fx: 0.42, y: 58 }); K.air(1, 2, 158, 22).air(21, 0, 76, 1).solid(1, 2, 20, 6).solid(120, 2, 158, 5);
-    K.up(25, 22, 4).plat(29, 32, 19).plat(36, 38, 19).solid(43, 19, 45, 24).down(46, 19, 4);
+    K.up(25, 22, 4).plat(29, 32, 19).plat(36, 39, 19).solid(43, 19, 45, 24).down(46, 19, 4);
     K.air(30, 23, 42, 23).down(29, 23, 1); water(r, 30, 42, 23);     // (who falls in wades out by the step at the west bank; the east abutment is five rows up, the very most he can leap)
     flight(K, 80, 22, 21, 1); lip(K, 101, 102); K.solid(136, 6, 139, 20);
     K.candles(23, 22, 66, 112, 131, 156);

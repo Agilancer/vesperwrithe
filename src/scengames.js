@@ -17,7 +17,7 @@
 //   breath      one of the stone figures is not stone: it comes on when his back is turned. Three to find, three wrong guesses
 //   volley      two archers and a man between them: leap the low bolt, duck the high, and be struck fewer than four times
 import { G, irnd, rnd, overlap } from './state.js';
-import { TILE } from './rooms.js';
+import { TILE, T } from './rooms.js';
 import { roomLv } from './castle.js';
 import { floorAt, solid, onScreen } from './world.js';
 import { clearFoe, smite } from './enemies.js';
@@ -39,7 +39,7 @@ function spread(S, n, edge = 60, gap = 34, near = 156) {
   const p = G.player, z = S.def.zone, a = Math.max(edge, z ? z[0] * TILE + 40 : 0), b = Math.min(G.rw - edge, z ? (z[2] + 1) * TILE - 40 : G.rw), y0 = ahead(S).r[2]; let best = [];
   for (const [u, v] of [[66, 50], [170, 170], [460, 460]]) {
     const L = [], top = Math.max(24, y0 - u, z ? z[1] * TILE : 0), foot = Math.min(G.rh - 8, y0 + v, z ? (z[3] + 1) * TILE : G.rh);
-    for (let x = a; x <= b; x += 8) for (let y = floorAt(x, top, foot); y !== null; y = floorAt(x, y + 60, foot)) { if ((Math.abs(x - p.x) < near && Math.abs(y - p.y) < 110) || y < 64 || y < top || solid(x, y - 20) || solid(x, y - 44) || G.room.doors.some((q) => Math.abs(q.x + q.w / 2 - x) < 70 && Math.abs(q.y + q.h - y) < 60)) continue; L.push({ x, y }); if (y + 60 >= foot) break; }
+    for (let x = a; x <= b; x += 8) for (let y = floorAt(x, top, foot); y !== null; y = floorAt(x, y + 60, foot)) { if ((Math.abs(x - p.x) < near && Math.abs(y - p.y) < 110) || y < 64 || y < top || ramp(x, y) || solid(x, y - 20) || solid(x, y - 44) || G.room.doors.some((q) => Math.abs(q.x + q.w / 2 - x) < 70 && Math.abs(q.y + q.h - y) < 60)) continue; L.push({ x, y }); if (y + 60 >= foot) break; }
     const out = [], ok = (q) => q && !out.some((o) => Math.abs(o.x - q.x) < gap && Math.abs(o.y - q.y) < 60); for (let i = 0; i < n && L.length; i++) { const k = Math.min(L.length - 1, Math.floor(((i + 0.5) / n) * L.length)); let q = null; for (let e = 0; e < L.length && !q; e++) q = ok(L[k + e]) ? L[k + e] : ok(L[k - e]) ? L[k - e] : null; if (q) out.push(q); }
     if (out.length > best.length) best = out; if (best.length >= n) break;
   }
@@ -57,6 +57,9 @@ function leave(e) { if (!e || gone(e)) return; e.dead = true; spawnFx('dust', e.
 function facing(S, far) { const { r, dir } = ahead(S), p = G.player; for (const d of [far, far * 0.8, far * 0.62]) for (const s of [dir, -dir]) { const x = p.x + s * d; if (x > r[0] + 24 && x < r[1] - 24 && d > 160 && clear(S, x, footing(x, r[2]))) return [x, footing(x, r[2]), s]; } 
   const q = spread(S, 9, 60, 40).filter((o) => clear(S, o.x, o.y)).sort((a, b) => Math.abs(Math.abs(a.x - p.x) - far) - Math.abs(Math.abs(b.x - p.x) - far))[0]; return q ? [q.x, q.y, Math.sign(q.x - p.x) || 1] : [p.x + dir * far, r[2], dir];   // (he is on a stair, or has the door at his back: anywhere about the room, then)
 }
+// where they may come out, at these distances from x: on whatever floor is there
+const beside = (x, y, dxs) => dxs.map((dx) => x + dx).filter((q) => q > 40 && q < G.rw - 40).map((q) => [q, footing(q, y)]);
+const ramp = (x, y) => { const a = Math.floor(x / TILE), b = Math.floor(y / TILE), r = G.room; for (const t of [r.at(a, b), r.at(a, b - 1)]) if (t === T.UP || t === T.DOWN) return true; return false; };   // the steps of a flight: nothing is stood on them
 const ceil = (x, y) => { let q = y - 40; for (let n = 0; n < 36 && !solid(x, q); n++) q -= 8; return Math.max(8, q); };
 // what the castle does to him in one of these never ends his journey: it takes a share of his life, and leaves him the last of it
 function bruise(share, x) { const s = G.save; if (s.hp > s.hpMax * share + 1) hurtPlayer(0, x, { share }); else { const p = G.player; if (p.inv > 0) return; p.inv = 60; p.hurtT = 14; p.flash = 6; sfx('hurt'); } }
@@ -127,7 +130,7 @@ export const GAMES = {
       const v = b.halt > 0 ? 0 : (S.pace * [0, 0, 0.6, 0.8, 1][men.length]) * b.dir; b.x += v; b.y = footing(b.x, b.y);
       for (const e of men) { lead(e, 0, { pose: v ? 'walk' : 'idle' }); e.x = b.x + e.slotX; e.y = footing(e.x, b.y); e.face = b.dir; }
       if (Math.abs(b.x - b.to) < 4) { men.forEach(leave); return lose(S, d.lost || 'THEY ARE THROUGH THE DOOR', 'THEY WILL CARRY HIM OUT AGAIN.'); }
-      const pts = [-330, -270, 270, 330].map((dx) => [b.x + dx, b.y]).filter(([x]) => x > 40 && x < G.rw - 40);
+      const pts = beside(b.x, b.y, [-330, -270, 270, 330]);
       trickle(S, d, lv, pts, { every: way > 0.55 ? 90 : 130, max: men.length + (way > 0.55 ? 3 : 2), budget: 10 });
       G.note = { text: d.note || 'STOP THE BIER', kill: men.length, bar: [Math.max(0, 1 - way), 1] };
     },
@@ -161,7 +164,7 @@ export const GAMES = {
         if (o.y >= o.y1) { o.dead = true; debris(o.x, o.y1 - 4, 5, STONE.slice(1)); if (onScreen(o.x, o.y1, 20)) { spawnFx('dust', o.x, o.y1); if (o.n > 20) sfx('thud'); } }
       }
       S.rocks = S.rocks.filter((o) => !o.dead);
-      if (d.pool && t > 120) trickle(S, d, lv, [p.x - k * 260, p.x - k * 320].map((x) => [x, p.y]), { every: 170, max: 2, budget: 4 });
+      if (d.pool && t > 120) trickle(S, d, lv, beside(p.x, p.y, [-k * 260, -k * 320]), { every: 170, max: 2, budget: 4 });
       if ((S.front - p.x) * k < -14) { G.shake = 9; bruise(0.12, p.x + k); return lose(S, d.lost || 'IT IS LOST UNDER THE FALL', 'SOMEONE WILL PROP IT UP AGAIN.'); }
       if (Math.abs(p.x - S.goal.x) < 28 && Math.abs(p.y - S.goal.y) < 40) return finish(S);
       G.note = { text: 'BACK THE WAY YOU CAME', bar: [Math.max(0, Math.min(240, (S.front - p.x) * k)), 240] };
@@ -194,7 +197,7 @@ export const GAMES = {
       const L = S.lamp; if (has.length && Math.abs(p.x - L.x) < 26 && Math.abs(p.y - L.y) < 44) { for (const q of has) q.st = 2; S.home += has.length; S.lit = 40; sfx('orbChime'); motes(L.x, L.y - 28, 6 + has.length * 3, COLD.slice(2)); }
       if (S.lit > 0) S.lit--; if (S.home >= S.L.length) return finish(S);
       if (left <= 0) return lose(S, d.lost || 'THE LIGHTS HAVE GONE OUT', 'THEY WILL BE HANGING THERE AGAIN.');
-      const pts = d.points || [-300, -240, 240, 300].map((dx) => [p.x + dx, p.y]); trickle(S, d, lv, pts, { every: Math.round((d.every || 150) * (1 - 0.13 * has.length)), max: (d.max || 3) + (S.home > 2 ? 1 : 0), budget: 16 });   // the more he carries, the more of them it draws
+      const pts = d.points || beside(p.x, p.y, [-300, -240, 240, 300]); trickle(S, d, lv, pts, { every: Math.round((d.every || 150) * (1 - 0.13 * has.length)), max: (d.max || 3) + (S.home > 2 ? 1 : 0), budget: 16 });   // the more he carries, the more of them it draws
       if (left <= 600 && left % 60 === 0) sfx('tick');
       G.note = { text: has.length ? 'BRING THEM TO THE LAMP' : d.note || 'GATHER THE LIGHTS', tally: S.home + ' OF ' + S.L.length + ' HOME', timer: secs(left) };
     },
@@ -241,11 +244,12 @@ export const GAMES = {
       const e = k[k.length - 1] || [s.x, s.y]; if (Math.hypot(p.x - e[0], p.y - e[1]) > 2.4 && k.length < 900) { const n = Math.max(1, Math.round(Math.hypot(p.x - e[0], p.y - e[1]) / 2)); for (let i = 1; i <= Math.min(n, 60); i++) k.push([e[0] + ((p.x - e[0]) * i) / n, e[1] + ((p.y - e[1]) * i) / n]); }
       s.go = false; if (k.length > (Math.abs(p.x - S.goal.x) < 60 ? 2 : 15) && (S.t & 3)) { const q = k.shift(); if (Math.abs(q[0] - s.x) > 0.4) s.face = Math.sign(q[0] - s.x); s.x = q[0]; s.y = q[1]; s.go = true; }   // his own steps, a little slower than he took them
       S.prey.x = s.x; S.prey.y = s.y; for (const f of S.foes) if (f.goal === S.prey && f.calm > G.tick + 60) f.calm = G.tick + 60;   // struck, they come back to it soon
+      S.lit = (S.lit || 0) + 1; const left = (d.time || 4200) - S.lit; if (left <= 0) s.lights = 0; if (left <= 600 && left % 60 === 0) sfx('tick');   // they burn down by themselves, too
       if (s.lights <= 0) { spawnFx('burst_big', s.x, s.y - 28); return lose(S, d.lost || 'ITS LIGHTS ARE OUT', 'IT WILL BE WAITING WHERE YOU FOUND IT.'); }
       if (Math.abs(s.x - S.goal.x) < 34 && Math.abs(s.y - S.goal.y) < 50) { motes(s.x, s.y - 30, 16, COLD.slice(2)); return finish(S); }
-      const way = Math.abs(s.x - S.goal.x), pts = [-320, -270, 270, 320].map((dx) => [s.x + dx, s.y]).filter(([x]) => x > 40 && x < G.rw - 40 && Math.abs(x - S.goal.x) > 120); valve(S);
+      const way = Math.abs(s.x - S.goal.x), pts = beside(s.x, s.y, [-320, -270, -190, 190, 270, 320]).filter(([x]) => Math.abs(x - S.goal.x) > 120); valve(S);
       trickle(S, d, lv, pts, { every: way < 500 ? 100 : 140, max: way < 500 ? 4 : 3, budget: 14, opt: { goal: S.prey } });
-      G.note = { text: d.note || 'SEE IT TO THE FAR DOOR', tally: s.lights + (s.lights === 1 ? ' LIGHT LEFT' : ' LIGHTS LEFT') };
+      G.note = { text: d.note || 'SEE IT TO THE FAR DOOR', tally: s.lights + (s.lights === 1 ? ' LIGHT LEFT' : ' LIGHTS LEFT'), ...(left < 1200 ? { timer: secs(left) } : {}) };
     },
     end(S) { if (S.prey) S.prey.dead = true; for (const e of S.foes) e.goal = null; },
     marks: (S) => [mark(S.soul.x, S.soul.y - 30, S.soul.y - 74, { main: !S.soul.with, on: S.soul.with }), ...(S.soul.with ? [mark(S.goal.x, S.goal.y - 30, S.goal.y - 66)] : []), ...foeMarks(S, true)],

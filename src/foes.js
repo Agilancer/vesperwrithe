@@ -141,7 +141,7 @@ export const F = {
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
   strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); return true; } return false; },
-  hurt: (dmg, fromX) => hurtPlayer(dmg, fromX),
+  hurt: (dmg, fromX) => { if (!activeFoe || !early(activeFoe)) hurtPlayer(dmg, fromX); },   // (from a kind's own think it is a blow like any other, and no sooner)
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
@@ -368,7 +368,7 @@ function blows(e) {
 // the first and the last live frame of a clip's first run of them, or null; and its boxes on frame i
 function liveOf(an) { const n = an.frames.length; let a = -1; for (let i = 0; i < n; i++) { const on = hitsAt(an, i).length > 0; if (on && a < 0) a = i; else if (!on && a >= 0) return a ? [a, i - 1] : null; } return a > 0 ? [a, n - 1] : null; }
 function hitsAt(an, i) {
-  if (an.strikes) return an.strikes[i] || [];   // (the wake's and the portents' bakes: a list of boxes a frame)
+  if (an.strikes) { const S = an.strikes[i]; return !S ? [] : typeof S[0] === 'number' ? S[1] || [] : S; }   // (the wake's and the portents' bakes: a list of boxes a frame; the Procession's and the Vigil's: [which beat, the boxes])
   if (an.active) return an.box && i >= an.active[0] && i <= an.active[1] ? [an.box] : []; const h = an.hit; if (h === undefined || h === null) return [];
   if (typeof h === 'number') return i === h && an.box ? [an.box] : [];
   if (Array.isArray(h) && typeof h[0] === 'number') return an.box && (h.length === 2 ? i >= h[0] && i <= h[1] : h.includes(i)) ? [an.box] : [];
