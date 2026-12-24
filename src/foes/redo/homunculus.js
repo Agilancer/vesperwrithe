@@ -1,7 +1,7 @@
 // The Homunculus, remade (painted by tools/art/foes/redo/demons/homunculus.mjs). As it did, he sidles up, stabs twice, and hops back out of reach. New:
 //   hoist   the shard up over his head in both fists, teetering under the weight of his own skull; then he throws himself at him and comes down behind
 //           it. Step out from under: the point goes in between two flags and he has to haul it out
-//   guard   crouched with the flat of the shard over his head: one light blow rings off the glass
+//   guard   the shard held upright in both fists before his face: one light blow rings off the glass
 import { own, play, rest, begin } from './_own.js';
 import { pays, open } from '../_beats.js';
 export default own('homunculus', {
