@@ -270,8 +270,10 @@ be seen), and the view stands as high as it may with the floor still in it, and 
 
 **New on the stage since**: a prop may be several pictures (`pics`, `per`; `step: 1` only while it walks; `turns: 1` turns with it: the goose); `K.pics(k, list, per)`
 changes them; `K.strike()` has Straker really swing his own sword; `K.rest(k, clip)` leaves somebody at a clip (Corin at his lute); `glow: 1` for a dark room, where
-the machine and he light a pool round themselves; `K.sit()` (Straker on a low stool, `K.sit(0)` up again); `K.spray()` (the head sneezes: red light, in drops);
-`K.shiver(k, n)` (a lord shakes where he stands); `K.view(dx)` turns the view to something that is spoken of (the drawbridge) and back; `lean` on a scene is Straker's own slip's. The things made for these scenes (the poster and its bare board, the titles, the boots, the stone and its
+the machine and he light a pool round themselves; `K.fore()` and `K.sit()` (Straker goes round behind whatever is laid `front`, and
+sits down at it: he is drawn before it, `drawCastleFront`); `K.spray()` (the head sneezes: red light, in drops);
+`K.shiver(k, n)` (a lord shakes where he stands); `K.view(dx)` turns the view to something that is spoken of (the drawbridge) and back; `lean` on a scene is Straker's own slip's,
+and `high` lifts the great head's slips by so many px, off the thing he is speaking of. The things made for these scenes (the poster and its bare board, the titles, the boots, the stone and its
 grave, the wig, the chess table, the vases, the swan, the goose, the supper, the sack, the toll booth, and what is handed over: a coin, a button, a crust, a candlestick) are painted by `tools/art/scene_props.mjs` into `sceneprops`.
 
 **What is spoken of must be seen**, and be clear of the slip that speaks of it: `lean` on a line (0 to 1) says how much of its slip hangs on Straker's
@@ -292,7 +294,10 @@ Two rounds, script, staging and play (`docs/CRITICS.md`). Everything they called
 
 - **Used enough**: "how long / how many", and then a dry number; "you are the meal"; Velscour cut off in the middle of a threat. No more of them.
 - Pleasant, and no more than that, if one is ever to be written again: `w_keys`, `v_melt`, `f_form`, `f_bowl`.
-- The whole set runs some forty minutes if no button is pressed. The Spire opens with about four minutes of talk in five rooms (`r_home`, `v_practice`,
+- Of the last twenty-seven the script critic put `f_toll`, `v_cold` and `r_robbed` lowest ("none is bad") and `v_titles`, `v_sleep`, `l_glass`, `f_word` and
+  `w_hunters` highest. An artist whose public is waiting for Straker to die is used up (`w_song`, `f_play`, `w_verse`); so is a stone, a pie or a baker.
+- Corin's strumming hand hides a px of his strings on two frames of `play`; Pomfret has one light px at his cuff in `bow`. Nobody will see either.
+- The whole set runs a little over an hour if no button is pressed. The Spire opens with about four minutes of talk in five rooms (`r_home`, `v_practice`,
   `w_true`, `w_stair`, `f_last`): put nothing more in it. No two scenes should stand in rooms next to each other with nothing to fight between them.
 
 ## Looking at a film
