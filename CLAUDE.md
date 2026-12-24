@@ -236,6 +236,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   by `src/scenbook.js` (never in `src/areas/`). Never two sealed rooms side by side, two to four an area, no kind twice running:
   `node tools/check_scen.mjs` (`--plan`: which rooms are free) must report 0 faults. `node tools/scen_play.mjs <kind|all|kind@room,...> [win|lose|both]`
   (serve first; `SHOTS=<dir>`) plays each to a win and a loss with a small bot, and all must end as they should.
+  Their music is ten songs (`SCEN_SONGS` in `src/audio.js`), any song for any kind, dealt from a shuffled pack kept in the browser: none again till
+  all ten have been heard (`dealScenSong`). The owner's rule: never tie a song to a kind.
 - **Whatever hangs, hangs from something**: a rod, chain or pole (`K.pole`) must meet a floor, a ledge, the ceiling, another
   rod or the room's top at its head (or stand on a floor at its foot). `node tools/check_hung.mjs [room id prefix]` lists
   every one that does not; it must report 0 for an area before its PR.
