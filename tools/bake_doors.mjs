@@ -9,7 +9,7 @@ export async function doorsWanted() {
   for (const f of ['castle', 'woods', 'phobos', 'town']) await import(`../src/${f}.js`); const want = new Map();   // generated rooms are built here, to be asked
   for (const r of Object.values(ROOMS)) { if (r.gen && r.at) r.at(0, 0); for (const d of r.doors) { const l = leafOf(r, d); if (l) want.set(leafKey(l) + (l.frame || ''), l); } }
   for (const k of Object.keys(KINDS)) if (k !== 'gate') want.set(`${k}_${GEN.D}x${GEN.H}${k}`, { kind: k, D: GEN.D, H: GEN.H, frame: k });   // every kind at the common size, used yet or not
-  return [...want.values()];
+  return [...want.keys()].sort().map((k) => want.get(k));   // (in one order, whichever rooms were opened first: tools/bake.mjs bakes the same file)
 }
 if (process.argv[1] && process.argv[1].endsWith('bake_doors.mjs')) {
   const f = 'assets/art.json', { atlas, meta } = bakeDoors(await doorsWanted()), b = atlas.build(), data = JSON.parse(fs.readFileSync(f, 'utf8')); if (b.img.w > 2048 || b.img.h > 2048) throw new Error('the door atlas is over 2048 px');
