@@ -19,15 +19,16 @@ export const skull = (c, o, M, { jw = 0, ey = 1, id = 40, d = 0 } = {}) => {
 };
 // one bone of the spine: k its size; hood: its ribs thrown out to either side instead of hanging
 export const vert = (c, o, M, k, { hood = 0, id = 10, d = 0 } = {}) => {
-  const rib = (s) => hood ? rope([[0, 0, s], [-1.4 * k, s * 5 * k, s * 1.6], [-3.4 * k, s * 9.4 * k, s * 1.4], [-6.8 * k, s * 12 * k, 0.6 * s]], [1.25 * k, 1.1 * k, 0.9 * k, 0.4]) : rope([[-0.4, 1, s * 1.8 * k], [-2 * k, 4 * k, s * 4.6 * k], [-2 * k, 7.6 * k, s * 4.4 * k], [0.4 * k, 9.8 * k, s * 2.6 * k]], [1.15 * k, 1.05 * k, 0.9 * k, 0.4]);
-  for (const s of [-1, 1]) c.body({ f: rib(s), at: o, M, mid: [-2 * k, hood ? s * 6 * k : 5 * k, 0], r: 9.4 * k + 1, R: BN, d: d + (hood ? 0 : s < 0 ? -2 : 0), lo: hood ? 1 : s < 0 ? 0 : 1, th: STUFF.bone, id: id + (s < 0 ? -0.4 : 0.4), ramps: RM });
-  c.body({ f: join(0.7, egg([0, 0, 0], [3.2 * k, 2.5 * k, 2.6 * k]), ball([2.8 * k, 0, 0], 1.9 * k), slab([[-1.8 * k, -1.4 * k], [-4.2 * k, -6 * k], [-2.6 * k, -6.2 * k], [1.4 * k, -1.6 * k]], 0.8, 0.3)), at: o, M, mid: [-0.6, -1.6 * k, 0], r: 6.4 * k + 1, R: BN, d, lo: 1, th: STUFF.bone, id, ramps: RM, tone: ({ x }) => (Math.abs(x - 1.7 * k) < 0.45 ? -2 : 0) });
+  const rib = (s) => hood ? rope([[0.6, 0, -2], [1.4, s * hood * 0.36, -2.6], [0.2, s * hood * 0.72, -2.8], [-3.2, s * hood * 0.96, -2.8], [-6.4, s * hood, -2.8]], [1.5, 1.35, 1.2, 1, 0.5]) : rope([[-0.4, 1, s * 1.8 * k], [-2 * k, 4 * k, s * 4.6 * k], [-2 * k, 7.6 * k, s * 4.4 * k], [0.4 * k, 9.8 * k, s * 2.6 * k]], [1.15 * k, 1.05 * k, 0.9 * k, 0.4]);
+  if (hood !== 1) for (const s of [-1, 1]) c.body({ f: rib(s), at: o, M, mid: [-2 * k, hood ? s * hood * 0.5 : 5 * k, 0], r: hood ? hood * 0.62 + 4 : 9.4 * k + 1, R: BN, d: d + (hood ? -1 : s < 0 ? -2 : 0), lo: hood ? 0 : s < 0 ? 0 : 1, th: STUFF.bone, id: id + (s < 0 ? -0.4 : 0.4), ramps: RM });
+  if (!hood || hood === 1) c.body({ f: join(0.7, egg([0, 0, 0], [3.2 * k, 2.5 * k, 2.6 * k]), ball([2.8 * k, 0, 0], 1.9 * k), hood ? bar([-3.4, 0, 0], [3.4, 0, 0], 1.9) : slab([[-1.8 * k, -1.4 * k], [-4.2 * k, -6 * k], [-2.6 * k, -6.2 * k], [1.4 * k, -1.6 * k]], 0.8, 0.3)), at: o, M, mid: [-0.6, -1.6 * k, 0], r: 6.4 * k + 1, R: BN, d, lo: 1, th: STUFF.bone, id, ramps: RM, tone: ({ x }) => (Math.abs(x - 1.7 * k) < 0.45 ? -2 : 0) });
 };
 export const tail = (c, o, M, { id = 4, d = 0 } = {}) => c.body({ f: join(0.5, bar([2, 0, 0], [-11, 0, 0], 1.9, 0.35), ...[[0, 3.4], [-3.4, 3], [-6.4, 2.2]].flatMap(([x, l]) => [bar([x, 0, 0], [x - l, -l, 0], 0.9, 0.3), bar([x, 0, 0], [x - l, l, 0], 0.9, 0.3)])), at: o, M, mid: [-4, 0, 0], r: 8.6, R: BN, d, lo: 1, th: STUFF.bone, id, ramps: RM });
-const face = (a, y = 0) => turn3([14, a + y, 0]);
+const face = (a, rl = 0) => turn3([14, a, rl]);
+const gust = (c, o, M) => { for (const [i, [x, y, l, w]] of [[-20, -8.6, 15, 0.95], [-10, -3.6, 13, 0.6], [-8, 5.4, 16, 0.95]].entries()) c.body({ f: slab([[x, y - w], [x, y + w], [x - l, y]], 0.6, 0.1), at: o, M, mid: [0, 0, 0], r: 40, R: BN, id: 90 + i, ghost: true, ao: 0, shade: 0, ramps: RM, tone: ({ x: u }) => ({ c: BN[u > x - l * 0.45 ? 5 : 4] }) }); };
 // p: t what is painted ('skull' 'v' 'tail', or a whole of them: parts [[t, x, up, tilt, o] ...]); a its tilt; k size; or a list of parts
 export const paint = (st, f, p) => {
-  const c = clay(st), one = (t, x, up, a, o = {}, i = 0) => (t === 'skull' ? skull(c, [x, -up, 6], face(a), o) : t === 'tail' ? tail(c, [x, -up, 0], face(a), { id: 4 }) : vert(c, [x, -up, 0], face(a), o.k ?? 1, { ...o, id: 10 + i * 2 }));
+  const c = clay(st), one = (t, x, up, a, o = {}, i = 0) => (t === 'skull' ? skull(c, [x, -up, 6], face(a, o.rl), o) : t === 'gust' ? gust(c, [x, -up, 6], face(a)) : t === 'tail' ? tail(c, [x, -up, 0], face(a), { id: 4 }) : vert(c, [x, -up, 0], face(a, o.rl), o.k ?? 1, { ...o, id: 10 + i * 2 }));
   if (p.parts) p.parts.forEach((q, i) => one(...q, i)); else one(p.t, 0, UP, p.a, p);
   const { box: b } = c.bake(); return { lies: p.lies, body: [Math.max(-20, b[0]), Math.max(-60, b[1]), Math.min(40, b[2]), Math.min(60, b[3])], keep: (q) => FL.includes(q) || q === BN[5] };
 };
@@ -36,8 +37,11 @@ const NINE = [-90, -67.5, -45, -22.5, 0, 22.5, 45, 67.5, 90], all = (o) => ({ sf
 const swim = (w) => { const P = []; for (let k = 9; k >= 1; k--) { const u = k * 6.6, x = 10 - u, up = 30 + S((k / 9) * 5.4 + w) * 7 * Math.min(1, k / 3), n = 30 + S(((k - 1) / 9) * 5.4 + w) * 7 * Math.min(1, (k - 1) / 3); P.push([k === 9 ? 'tail' : 'v', x, up, (Math.atan2(-(n - up), 6.6) * 180) / Math.PI, { k: size(k) }]); } P.push(['skull', 18, 31 + S(w) * 1, S(w) * 5, {}]); return { parts: P }; };
 const TABLE = {
   idle: { loop: true, sfx: {}, keys: [0, 1, 2, 3, 4, 5].map((i) => [8, swim((i / 6) * TAU)]) },
-  head: all({ t: 'skull' }), bite: all({ t: 'skull', jw: 1, ey: 2 }), rap: all({ t: 'skull', jw: 0.45, ey: 2 }), dead: all({ t: 'skull', jw: 0.3, ey: 0 }),
-  va: all({ t: 'v', k: 1.06 }), vb: all({ t: 'v', k: 0.86 }), vc: all({ t: 'v', k: 0.64 }), hood: all({ t: 'v', k: 1.02, hood: 1 }), tail: all({ t: 'tail' }),
+  head: all({ t: 'skull' }), bite: all({ t: 'skull', jw: 1, ey: 2 }), rap: all({ t: 'skull', jw: 0.45, ey: 2 }), dead: all({ t: 'skull', jw: 0.24, ey: 0, rl: 30 }),
+  va: all({ t: 'v', k: 1.06 }), vb: all({ t: 'v', k: 0.86 }), vc: all({ t: 'v', k: 0.64 }), ha: all({ t: 'v', k: 1, hood: 9.6 }), hb: all({ t: 'v', k: 1, hood: 13.4 }), hc: all({ t: 'v', k: 0.96, hood: 11.4 }), hd: all({ t: 'v', k: 0.92, hood: 8 }),
+  hs: all({ t: 'v', k: 1, hood: 1 }),   // (the spine alone, to go over the ribs)
+  // the air it leaves: from the horn, the ridge and the jaw of it. And bones as they lie: tipped on a side, or on their backs, in three sizes
+  gust: all({ t: 'gust' }), lay: { sfx: {}, keys: [1.06, 0.86, 0.64].flatMap((k) => [64, 184, -58].map((rl) => [4, { t: 'v', a: rl === 184 ? 6 : -8, k, rl }])) }, tail: all({ t: 'tail' }),
 };
 export const bakeKind = (only) => ({ ...bakeTable(K, paint, TABLE, only), shots: {} });
 void box; void lerp; void INK; void stage; void FB;

@@ -32,8 +32,8 @@ export default own('cistocto', {
   lash(e, F) { if (F.done(e)) { F.releaseToken(e); play(e, F, 'hang'); e.cd = 50; } },
   hurtH(e, F) { if (F.done(e)) play(e, F, 'hang'); },
   sag(e, F) { if (e.tm & 2) e.x += e.tm & 4 ? 1 : -1; if (e.tm > 28) { e.hang = false; e.vy = 0; play(e, F, 'fall'); } },
-  fall(e, F) { if (e.ground && e.tm > 2) { F.releaseToken(e); F.sfx('squelch'); F.shake(2); F.spawnFx('dust', e.x - 14, e.y); F.spawnFx('dust', e.x + 14, e.y); play(e, F, 'stuck'); } },
-  stuck(e, F) { if (e.tm > 40) rest(e, F, 14); },
+  fall(e, F) { if (e.ground && e.tm > 2) { F.releaseToken(e); F.sfx('squelch'); F.shake(2); F.spawnFx('dust', e.x - 14, e.y); F.spawnFx('dust', e.x + 14, e.y); play(e, F, 'stuck'); F.anim(e, 'splat'); } },
+  stuck(e, F) { if (e.anim === 'splat' && F.done(e)) F.anim(e, 'stuck'); if (e.tm > 44) rest(e, F, 14); },
   attack(e, F) { if (F.done(e)) rest(e, F, 50); },
   sail(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) rest(e, F, F.irnd(50, 80)); },
   free(e, F) {

@@ -16,7 +16,7 @@ export default own('claygolem', {
   each(e) { e.liveCycle = true; e.harmless = e.state === 'spent'; },
   ev(e, F, v, x, y) {
     if (v === 'slam') { F.spawnFx('dust', x, e.y); F.shake(5); F.sfx('slam'); F.debris(x, e.y - 2, 6, CLAY); } else if (v === 'crumble') { F.shake(3); F.debris(x, y, 8, CLAY); F.spawnFx('dust', x, e.y); }
-    else if (v === 'hand') F.shoot(e, { x: e.mkx, y: e.mky, r: -99, ghost: true, pierce: true, frames: HAND, dur: 4, life: 27, think: reach, flip: e.face < 0, dmg: Math.ceil(F.st(e).atk * 0.9) });
+    else if (v === 'hand') e.mkh = F.shoot(e, { x: e.mkx, y: e.mky, r: -99, ghost: true, pierce: true, frames: HAND, dur: 4, life: 27, think: reach, flip: e.face < 0, dmg: Math.ceil(F.st(e).atk * 0.9) });
   },
   // gathered; then up, and down on the mark
   heave(e, F) { if (!F.done(e)) return; F.jump(e, 6.6, F.clamp((e.mkx - e.x) / 46, -2.4, 2.4)); play(e, F, 'stamp'); },
@@ -37,4 +37,7 @@ export default own('claygolem', {
     }
     if (d > 34 && F.walk(e, 0.326 * 1.6)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
-}, { turns: false });
+}, { turns: false }, {
+  // the hand comes up in front of him, not behind his legs
+  front(ctx, e, sx, sy, F) { const s = e.mkh; if (s && !s.dead && s.t < s.life) F.drawFrame(ctx, e, HAND[Math.min(6, Math.floor(s.t / 4))], sx + s.x - e.x, sy + s.y - e.y, s.flip, null); },
+});

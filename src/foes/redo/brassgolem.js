@@ -7,7 +7,7 @@ import { own, play, rest, begin, set } from './_own.js';
 import { pays, open } from '../_beats.js';
 const STEAM = set('brassgolem', 'steam', 5), BRASS = ['#6d3b37', '#995f3f', '#c18b4a', '#ffe49a'], EMPTY = 4;   // the key of `vent` it stands empty from
 const near = (e, F, up, down = 24) => { const d = F.dy(e); return d > -up && d < down; };
-function scald(s, F) { const p = F.p; if (s.t < 22 && s.t % 10 === 0 && !p.dead && Math.abs(p.x - s.x) < 30 && Math.abs(p.y - 27 - s.y) < 34) F.hurt(s.dmg, s.x); if (s.t >= 25) s.dead = true; }
+function scald(s, F) { const p = F.p; if (s.t < 20 && s.t % 10 === 0 && !p.dead && Math.abs(p.x - s.x) < 30 && Math.abs(p.y - 27 - s.y) < 34) F.hurt(s.dmg, s.x); if (s.t >= 25) s.dead = true; }
 const run = (e, F) => { play(e, F, 'ram'); e.x0 = F.p.x; F.sfx('dash'); F.trail(e, 40); };
 const empty = (e, F) => { F.releaseToken(e); play(e, F, 'spent'); };
 export default own('brassgolem', {
