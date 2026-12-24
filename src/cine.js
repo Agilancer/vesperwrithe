@@ -6,7 +6,7 @@
 //
 // STEPS, played in order:  ['wait', n, still]  ['do', fn(C)]  ['till', fn(C, t) → done, most]  ['walk', x]  ['mark']
 //   ['say', who, text, { loud: 0 spoken, 1 raised, 2 screamed; small: under his breath; cut: the next speaker is on top of it;
-//     hold: ticks it stays up when it has all been said; on(C): as it starts; off(C): as it ends }]
+//     hold: ticks it stays up when it has all been said (left out: as long as it takes to read, `dwell` in src/state.js; a long line is never given less than it needs); on(C): as it starts; off(C): as it ends }]
 // A step that is false or null is passed over, so a line can depend on something. A step may also be a function that gives a step.
 // CAST: { V: { name, voice, col, rule, dim, at(C) → [x, y] over his head in the room, side: 'up' | 'down' | 'left' | 'right',
 // lean: how much of the slip lies to the west of him, jaw(k), shout(loud), head(C) → [x, y, w, h]: where his face is, which nobody else's
@@ -14,7 +14,7 @@
 // Any button hurries a line. MENU (or a finger on the word) skips to the next ['mark'], or to the end: every ['do'] between is still
 // done, so the world is left as the scene would have left it. o.quick: a button ends a silence as well (not one marked still). o.long: a film of many chapters: a button ends a silence as well (not one marked still), and
 // MENU (or the word) held skips the whole of it, and the word is only there at first and after a press. C.noSkip: the word is put away for a while (the dark is to be dark).
-import { G, clamp } from './state.js';
+import { G, clamp, TALK, dwell } from './state.js';
 import { force, settle, rawHeld, taps, pressing, label, touchActive } from './input.js';
 import { duck, speak, sfx, mum } from './audio.js';
 import { read, readW, text, textW, wrap, sentence } from './font.js';
@@ -64,17 +64,17 @@ const VOWEL = /[AEIOUY]/;
 function tickSay(C, st, any) {
   const who = st[1], o = st[3] || {}, w = C.cast[who] || {}, full = st[2];
   if (C.t === 1) { C.say = { who, full: sentence(full), n: 0, f: 0, o, done: 0, lines: null, k: 0 }; C.last = who; if (o.on) o.on(C); if (o.loud) G.shake = Math.max(G.shake, w.quake ? 2 + o.loud * 2 : o.loud - 0.5); }
-  const S = C.say; if (!S) return; const pace = (w.pace || 0.56) * (o.loud === 2 ? 1.4 : o.loud ? 1.2 : o.small ? 0.66 : 1) * (o.pace || 1);
+  const S = C.say; if (!S) return; const pace = (w.pace || 0.56) * (o.loud === 2 ? 1.4 : o.loud ? 1.2 : o.small ? 0.66 : 1) * (o.pace || 1) * (o.cut && S.full.length > 24 ? 0.65 : TALK);   // (one that is cut off is gone as it ends: it is read while it is said)
   if (S.n < S.full.length) {
     if (any) S.f = S.n = S.full.length;
     else { S.f += pace; while (S.n < Math.min(S.full.length, Math.floor(S.f))) { const ch = S.full[S.n++].toUpperCase();
       if (/[A-Z]/.test(ch)) { S.k++; const v = VOWEL.test(ch); if (w.jaw) w.jaw((v ? 7 : 3.5) + (o.loud || 0) * 1.5 - (o.small ? 2 : 0)); if (S.k % 2 === 1) speak(o.voice || w.voice || 'S', ch, o.loud || 0, !!o.small); }
       else if (/[.!?,:;]/.test(ch)) { S.f -= ch === ',' ? 5 : S.full[S.n] === undefined ? 0 : 10; if (w.jaw) w.jaw(0); if (ch === '!' && w.shout) w.shout(o.loud || 0); if (ch === '!' && w.quake) G.shake = Math.max(G.shake, 2 + (o.loud || 0) * 2); }
       else if (ch === '…') { S.f -= 14; if (w.jaw) w.jaw(0); } } }
-    if (S.n >= S.full.length) { if (w.jaw) w.jaw(0); if (o.cut) { hush(C); next(C); } }
+    if (S.n >= S.full.length) { if (w.jaw) w.jaw(0); if (o.cut && S.full.length <= 24) { hush(C); next(C); } }
     return;
   }
-  S.done++; const hold = o.hold ?? Math.max(50, Math.round(S.full.length * 1.2));
+  S.done++; const hold = o.cut ? 18 : dwell(S.full.length, o.hold);
   if ((any && S.done > 6) || S.done > hold) { hush(C); next(C); }
 }
 // ---------------------------------------------------------------- the camera: o.camera(C) gives where the middle of the view should stand, and the row its foot should show

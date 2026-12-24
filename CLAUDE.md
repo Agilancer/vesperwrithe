@@ -53,8 +53,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   breast, Straker on the crag at the left (the game's own head and coat, `tools/art/title/straker.mjs`), and Velscour's banner with the new V at the right. No
   castle behind the name. It waits for any button ("Press any button to start", the bell tolls, the name breaks up and his face
   comes out of the dark) before it shows the journeys. His eyes blink; he looks straight out, then to one side, then to the other, and now and then mutters something
-  (`src/glower.js`: his looks, his timing, every line he has, by page; five heads painted in `tools/art/title/lord.mjs`, `POSES`; a new line is a
-  boast that trips over something petty, 50 letters at most, and `tools/test_lore.mjs` reads them all). The fire, smoke and sparks are live (`src/blaze.js`:
+  (`src/glower.js`: his looks, his timing, every line he has, by page; five heads painted in `tools/art/title/lord.mjs`, `POSES`; a new line is
+  swagger first and then the laugh, 66 letters at most, about what is on the screen and nobody who is not, and `tools/test_lore.mjs` reads them all; the order is a
+  shuffled pack the browser keeps, the slip hangs to the right of him between his jaw and his banner, and he is heard as loud as in a cutscene: `wake` in `src/audio.js`
+  asks the browser for sound before anything is pressed). The fire, smoke and sparks are live (`src/blaze.js`:
   shapes read off the clock, nothing baked and no list of particles; they stand still when the system asks for less motion).
   Bake with `node tools/art/title.mjs assets/title`.
 - Every built doorway holds a door (`src/doorkinds.js` says which kind; `src/doors.js` swings it; pictures painted by
@@ -283,6 +285,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
   each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
   rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
+- **Barred ways** (`src/barred.js`): a lock on every map where he has met a gate he cannot pass, gold once he has what it wants, gone once he is through (`save.barred`). What bars a room is read from
+  the room (`r.gate`, `r.ph`, `r.bars`, a `seal`, `r.crack`, `WOODS_SECRETS`): a new kind of gate needs its line in `NEEDS` (`src/castle.js`), nothing else.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it

@@ -41,10 +41,20 @@ That is seventy-seven scenes, one or more in every area of the castle and in nin
 ## Rules the writing keeps
 
 - Every line is our own; nothing is quoted from a film.
+- **People talk like people** (the owner's: it must sound "like it was written by a human"). Straker, Gribb, the wanderers, the
+  townsfolk and the ordinary dead say *don't*, *I'm*, *it's*. The full words (*I do not drip! I loom!*) are for whoever stands on his
+  dignity: Velscour and Ormolu when they shout, Pomfret, the footman, the dolls, the clockwork sentry, the Provost, Homunculus,
+  Lily Belle, Zafir and Malakor. No "I thought **that** it was", no "is let" for "is allowed to".
+- No mottoes ("A blade is a promise you keep with your arm"). If nobody would say it across a stall, it becomes something that
+  happened to them, or a joke. A reply answers what was said. Read a scene aloud before it goes in.
+- **Everything stays up long enough for a slow reader** (the owner's: his daughter reads them). How long is worked out in one place,
+  `TALK`, `dwell` and `linger` in `src/state.js`, about fourteen letters a second from the first letter to the last look; any button
+  still hurries a line. Leave `hold` out unless the joke wants a beat of its own: it is kept for a word or two, and a long line is
+  given what it needs whatever `hold` says. A line that is `cut` off is written slower instead, since it goes as it ends.
 - Straker is deadpan and says little. Velscour is grand, and easily hurt. Gribb, who works the machine, is loyal and exact, and
   that is what is funny about him.
 - **Lisandra, the little girl and the nine nights** (`src/lore.js`) are why he put out the sun and raised the dead. The grief is never
-  the joke. What may be funny is Gribb, who treads on it by accident ("Is that not why she left you, my Lord?", the owner's), and
+  the joke. What may be funny is Gribb, who treads on it by accident ("Isn't that why she left you, my Lord?", the owner's), and
   Velscour, who will not hear it. When he comes near it he goes quiet, and so does the scene.
 - **He is easy to make out** (the owner's: a sending that tears and flickers all the time cannot be read). A film's sending is
   steady and whole; it breaks up only when something happens to it. The one over the moat and at the castle gate stay as they were.
@@ -85,7 +95,7 @@ on a chapter, and MENU **held** (on a phone, a finger held on the word SKIP) lea
 | --- | --- |
 | (start) | Black. He walks in. "A long, long time ago…" "Two hundred years, my Lord." |
 | `tale` | The second lantern: his own portrait, put in the right way up and so upside down; and the box. A morning, and the hand that put it out. |
-| `nine` | The slide that is not in the set: the healer's sickroom, the little girl, Lisandra, nine candles, the dawn she missed by a minute. He puts it out; the dead go by the window. Gribb: "Is that not why she left you, my Lord?" |
+| `nine` | The slide that is not in the set: the healer's sickroom, the little girl, Lisandra, nine candles, the dawn she missed by a minute. He puts it out; the dead go by the window. Gribb: "Isn't that why she left you, my Lord?" |
 | `home` | The house by the lake. Four thousand books, and one word in them nobody could explain. |
 | `dead` | The dead only want to go home. His family knock. He puts them back himself, and it takes him all night. |
 | `books` | He looks up whose fault it was: page 904, under Dawn, loss of. They have engraved the box. |

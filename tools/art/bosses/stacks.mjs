@@ -135,5 +135,13 @@ export function sheetMain(url, bake, title) {
 }
 
 // ================================================================================================ THE LAST ARCHIVIST
-// his painter is its own file (the forge's way: a skeleton, parts in their own snapped frames); this one only bakes it
-export { bake, drawArchivist, anims } from './_stacks_archivist.mjs';
+// his painters are files of their own (_archivist.mjs the figure, _cloth, _clips and _kit); this one only bakes them. w: 0 with the Ledger whole, 1 with it
+// torn, 2 the loose pieces of the fight. (_stacks_archivist.mjs is the painter he had before: history.)
+const KEYS = ['lamp', 'pack', 'head', 'eye', 'face', 'crown', 'beard', 'book', 'nib', 'plume', 'waist', 'chest', 'hand', 'handF', 'hem'];
+export async function form(w) {
+  const [{ OX, OY }, { CLIPS, CLIPS2 }, { kit }, { Tight, figurePack }, { Pack: Sheets }] = await Promise.all(['./_archivist.mjs', './_archivist_clips.mjs', './_archivist_kit.mjs', './_figure.mjs', './_phobos.mjs'].map((f) => import(new URL(f, import.meta.url))));
+  const pk = new Sheets('stacks'), L = [CLIPS, CLIPS2][w]; pk.atlas = new Tight(); if (w === 2) { kit(pk); return pk; }
+  await figurePack(pk, 'stacks', new URL('./_archivist.mjs', import.meta.url).href, L, { ox: OX, oy: OY, keys: KEYS, most: 6 }); const K = pk.kinds.stacks; for (const n of Object.keys(L)) K[n].key = L[n].key;
+  return pk;
+}
+export const bake = async () => (await form(0)).bake();

@@ -9,7 +9,7 @@
 // THE V AND T RULE: nothing of Tessariel's (her name, her blue and gold, her flame, her oaths) is seen or said on
 // Velscour's ground, the City State of Phobos and the castle. Her name is spoken in Bellmourn and nowhere east of it;
 // those who keep faith inside Phobos and the castle hide as plain folk. tools/test_lore.mjs holds every string to it.
-import { G } from './state.js';
+import { G, linger } from './state.js';
 import { alternate } from './bosses/selection.js';   // the other cycle of lords (?lords=vespers) has its own: they say nothing of these
 
 // ---- how far the tale has gone: 0 Bellmourn and the woods, 1 the Barbican's chains run out, 2 the city stirs (the
@@ -59,9 +59,9 @@ export const PLAQUES = [
   { id: 'cv_nine', room: 'chapel_ax', x: 9, y: 23, name: 'The Altar Cloth', text: 'AN ALTAR CLOTH STITCHED WITH NINE CANDLES, THE LAST UNLIT. NINE NIGHTS HE AND LISANDRA SAT BY A DYING GIRL. SHE DIED AT DAWN.' },
   { id: 'cv_unread', room: 'stacks_2a', x: 9, y: 23, name: 'A Catalogue Card', text: 'A CATALOGUE CARD IN A FINE OLD HAND: EVERY BOOK IN THIS CASTLE IS HIS. HE HAS NOT OPENED ONE IN TWO HUNDRED YEARS. A. P.' },
   { id: 'cv_tally', room: 'lab_ba', x: 9, y: 23, name: "The Alchemists' Tally", text: 'A TALLY OF MAGIC DRAWN FROM THE WELLS OF ELDRAVAYNE, YEAR ON YEAR. EVERY COLUMN ENDS THE SAME: ENOUGH FOR ONE MORE NIGHT.' },
-  { id: 'cv_bones', room: 'ossuary_bn', x: 9, y: 23, name: 'The Ossuary Rule', text: 'NOBODY IN THIS CASTLE IS LET STAY DEAD. THE OSSUARY KEEPS THE PIECES THAT TRIED. THE SHELVES RAN OUT A CENTURY AGO.' },
+  { id: 'cv_bones', room: 'ossuary_bn', x: 9, y: 23, name: 'The Ossuary Rule', text: 'NOBODY IN THIS CASTLE IS ALLOWED TO STAY DEAD. THE OSSUARY KEEPS THE PIECES THAT TRIED. THE SHELVES RAN OUT A CENTURY AGO.' },
   { id: 'cv_hooks', room: 'armoury_bt', x: 9, y: 23, name: 'The Key Board', text: "A QUARTERMASTER'S BOARD OF NINETY-FOUR HOOKS, EVERY ONE EMPTY. CHALKED UNDER IT: TALLIS HAS THEM. ASK IN THE LIBRARY." },
-  { id: 'cv_roses', room: 'conservatory_by', x: 9, y: 23, name: "A Gardener's Note", text: "A GARDENER'S NOTE: NOTHING IN HERE WILTS. NOTHING IS LET. THE ROSES HAVE BLOOMED FOR TWO HUNDRED YEARS AND SMELL OF NOTHING." },
+  { id: 'cv_roses', room: 'conservatory_by', x: 9, y: 23, name: "A Gardener's Note", text: "A GARDENER'S NOTE: NOTHING IN HERE WILTS. IT IS NOT ALLOWED TO. THE ROSES HAVE BLOOMED FOR TWO HUNDRED YEARS AND SMELL OF NOTHING." },
   { id: 'cv_glass', room: 'mirrors_cd', x: 9, y: 23, name: 'Scratched in a Frame', text: 'SCRATCHED IN A FRAME: IN THE OLDEST GLASS YOU CAN SEE THE BREACH BEHIND THE SKY, AND SOMETHING VERY LARGE GOING ROUND IT.' },
   { id: 'cv_breach', room: 'observatory_cw', x: 9, y: 23, name: 'The Red Chart', text: 'A STAR CHART INKED OVER IN RED: THE ETERNAL BREACH, AND FOUR CIRCLING THE MAW. THYRRAXIS. KALDURRA. MORVEKH. NIHVAROTH. EVERY YEAR, CLOSER.' },
   { id: 'cv_titles', room: 'keep_di', x: 9, y: 23, name: 'The Roll of Titles', text: "THE HERALDS' ROLL OF HIS TITLES RUNS TO NINE PAGES. HEALER IS NOT AMONG THEM. ON THE LAST PAGE, IN HIS OWN HAND: MERCY." },
@@ -106,7 +106,7 @@ export const BOSS_LINES = {
   aqueduct: { wake: 'THE WATER RISES, AND SOMETHING RISES WITH IT.', phase: 'IT HEAVES UP OUT OF THE SLUICE.' },
   ossuary: { wake: 'THE BONES OF THE OSSUARY STAND UP TOGETHER.', phase: 'IT PULLS ITSELF TOGETHER AGAIN.' },
   armoury: { wake: 'TWO KEYS TO EVERY RACK. WE HOLD BOTH.', phase: 'BROTHER. TOGETHER, NOW.' },
-  conservatory: { wake: 'NOTHING WILTS IN MY GARDEN. NOTHING IS LET.', phase: 'THEN BE COMPOST.' },
+  conservatory: { wake: 'NOTHING WILTS IN MY GARDEN. I WOULD NOT HEAR OF IT.', phase: 'THEN BE COMPOST.' },
   menagerie: { wake: 'ALL ITS HEADS TURN AT ONCE.', phase: 'IT SHRIEKS WITH EVERY THROAT.' },
   mirrors: { wake: 'YOU CAME A LONG WAY TO LOOK AT ME.', phase: 'WHICH OF US IS THE GLASS?' },
   foundry: { wake: 'THE CASTLE\'S FIRES BURN ON STOLEN MAGIC. FEED THEM.', phase: 'HOTTER!' },
@@ -126,7 +126,7 @@ export const BOSS_LINES = {
 export function sayBoss(g, text, dur = 230, at = null) {
   if (!text) return;
   const p = g.player, x = at ? at.x : p ? p.x : 0, y = at ? at.y : p ? p.y : 0;
-  g.msg = { text, t: 0, x, y, life: dur, lord: true };
+  g.msg = { text, t: 0, x, y, life: linger(text.length, dur), lord: true };
 }
 // called every tick a lord thinks (src/foes.js): his line on waking and on his first turn, each once a journey
 export function bossSays(e) {
@@ -147,13 +147,13 @@ export function bossFalls(e) { const L = BOSS_LINES[e.area]; if (!alternate && L
 // He greets Lord Straker once a visit; then, while he stays, the lines of the tale so far, then the rest. Never a word
 // of Tessariel: this is Velscour's house.
 export const PELL = {
-  hello: ['A READER? NO. A WALKER. COME IN, AND MIND THE STACKS. I AM ALDRIC PELL.', 'BACK AGAIN. SIT, IF YOU LIKE. NOBODY ELSE COMES IN HERE BUT US.'],
+  hello: ['A READER? NO. A WALKER. COME IN, AND MIND THE STACKS. I AM ALDRIC PELL.', 'BACK AGAIN. SIT, IF YOU LIKE. NOBODY COMES IN HERE BUT US.'],
   lines: [
-    'HE OWNS EVERY BOOK IN THIS CASTLE. HE HAS NOT READ ONE OF THEM. I HAVE READ THEM ALL.',
-    'FORTY YEARS I HAVE KEPT THIS LIBRARY. HE HAS NEVER ONCE ASKED FOR A BOOK.',
+    'HE OWNS EVERY BOOK IN THIS CASTLE. HE SAYS HE HAS READ THEM ALL. I HAVE READ THEM ALL.',
+    'FORTY YEARS I HAVE KEPT THIS LIBRARY. HE HAS BORROWED ONE BOOK. IT IS STILL OUT.',
     'MY HOUSEHOLD HIDES IN THE STACKS. WYNN DRAWS THE MAPS. DO NOT STEP ON THEM.',
     'ONDINE SANG IN THE SANCTUARY ONCE. DO NOT ASK HER ABOUT THE GREAT HALL.',
-    'JORY TALLIS STILL HOLDS NINETY-FOUR ARMOURY KEYS. HE SAYS THEY GET HEAVIER EVERY YEAR.',
+    'TALLIS STILL HOLDS NINETY-FOUR ARMOURY KEYS. HE SAYS THEY GET HEAVIER EVERY YEAR.',
     'PIP KEEPS A HORN BY THE DOOR. ONE BLAST IF THEY COME. HE HAS NEVER HAD TO BLOW IT.',
     'MY NEPHEW JORY WALKS THE WALL IN BELLMOURN. TELL HIM THE OLD MAN STILL MENDS BOOKS.',
     'THE LAST ARCHIVIST HUNTS THE STACKS FOR ANYONE WHO STILL READS. WE READ VERY QUIETLY.',
@@ -161,7 +161,7 @@ export const PELL = {
   stage: {
     3: ['THE ARMOURY RACKS ARE FULLER THAN HE KNOWS. TALLIS COULD SAY WHICH, IF HE TRUSTED YOU.',
       'ABOVE THE MIDDLE WARDS ARE THE HIGH ONES, THE KEEP, AND OVER THEM ALL THE THRONE SPIRE.',
-      'THE OBSERVATORY CHARTS THE SKY BEHIND THE SKY. READ THEM IF YOU CAN STAND TO.'],
+      'THE OBSERVATORY HAS CHARTS OF THE SKY BEHIND THE SKY. READ THEM IF YOU CAN STAND TO.'],
     4: ['YOU HAVE BEEN IN THE HIGH WARDS. YOU HOLD YOUR BREATH LIKE A MAN STILL CLIMBING.',
       'WHEN YOU REACH HIM HE WILL CALL IT MERCY. IT WAS MERCY ONCE. NINE NIGHTS OF IT.',
       'HE KEEPS HIS SWORD ON THE DAIS. IT IS BLACK GLASS, THE SAME AS EVERYTHING HE MAKES.'],
@@ -191,7 +191,7 @@ export const STAGE_LINES = {
     0: ['MY UNCLE ALDRIC KEPT THE LIBRARY IN THAT CASTLE. FORTY YEARS. NO WORD IN TEN.', 'IF YOU SEE AN OLD MAN WITH INK ON HIS CUFFS IN THERE, SAY JORY STILL WALKS THE WALL.'],
     1: ['THE CHAINS ARE OUT IN THE BARBICAN? THEN THE ROAD TO THE CASTLE IS OPEN. TO HIM.'],
     3: ['IS IT TRUE THE LIBRARY STILL STANDS? DON\'T TELL ME IF IT ISN\'T.'],
-    5: ['NO BELL. I WALKED THE WALL TILL SUNRISE AND THERE WAS A SUNRISE. I\'D FORGOTTEN THE COLOUR.'],
+    5: ['NO BELL. I WALKED THE WALL TILL SUNRISE AND THERE WAS A SUNRISE. NOBODY SAID IT WAS PINK.'],
   },
   malakor: {
     0: ['PHOBOS. ELEVEN WARDS, ELEVEN LORDS, ONE MASTER. WALK AS IF YOU BELONG TO HIM.', 'THE PENNYLESS PAID ME IN BITTEN COPPER. KEEP ONE, IF YOU ARE GIVEN ONE.'],
@@ -207,7 +207,7 @@ export const STAGE_LINES = {
   garrick: {
     1: ['THE BARBICAN\'S OPEN? THEN SOMEBODY WILL WANT A SWORD THAT CAN TAKE A CHAIN. I HAVE ONE.'],
     3: ['THAT STEEL CAME OFF VELSCOUR\'S OWN RACKS. IT HUMS. I DON\'T LIKE STEEL THAT HUMS.'],
-    5: ['NOTHING LEFT TO SHARPEN FOR. I MIGHT MAKE A PLOUGHSHARE. DON\'T TELL ANYONE.', 'A FELLOW NAMED GRIBB DOES MY WINDOWS NOW. I HAVE NO WINDOWS. HE IS VERY KEEN.'],
+    5: ['NOTHING LEFT TO SHARPEN FOR. I MIGHT MAKE A PLOUGHSHARE. I MIGHT HATE IT.', 'A FELLOW NAMED GRIBB DOES MY WINDOWS NOW. I HAVE NO WINDOWS. HE IS VERY KEEN.'],
   },
   jamie: {
     3: ['IF THERE IS A CATALOGUE IN THAT LIBRARY, BRING IT. I HAVE ALWAYS WANTED TO SEE HIS SYSTEM.'],
@@ -215,7 +215,7 @@ export const STAGE_LINES = {
   },
   wren: {
     1: ['THE WHARF DRAINED? GOOD. MY SALTS COME UP THAT RIVER, WHEN ANYTHING COMES AT ALL.'],
-    5: ['STAIRS IS ASLEEP IN THE CAULDRON. IT ISN\'T LIT. I CHECKED. TWICE.', 'DAWN! MY GRANDMOTHER LEFT A BREW THAT ONLY TAKES IN SUNLIGHT. TODAY I OPEN IT.'],
+    5: ['STAIRS THE CAT IS ASLEEP IN THE CAULDRON. IT ISN\'T LIT. I CHECKED. TWICE.', 'DAWN! MY GRANDMOTHER LEFT A BREW THAT ONLY TAKES IN SUNLIGHT. TODAY I OPEN IT.'],
   },
   fortunato: {
     1: ['ODDS ON THE BARBICAN STAYING OPEN? FIVE TO ONE. NOBODY WILL TAKE IT.'],
@@ -223,7 +223,7 @@ export const STAGE_LINES = {
   },
   zafir: {
     1: ['A STONE CAME UP FROM PHOBOS. IN THE LAMP IT SHOWS A BITTEN COPPER. CURIOUS.'],
-    5: ['SEE HOW THE STONES TAKE THE SUN? I HAD FORGOTTEN WHAT THEY WERE FOR.'],
+    5: ['SEE HOW THE STONES TAKE THE SUN? SO THIS IS WHAT THEY WERE FOR.'],
   },
   stevie: { 5: ['I MENDED YOUR COAT. ELEVEN HOLES. I LEFT ONE, SO YOU\'D HAVE TO COME BACK.', 'I LIFT THE ANVIL AT FIVE. THE WALL AT SIX? BRING THE BIG LOAF.', 'NOTHING TO KNOCK ON THE ARMOUR FOR NOW. I KNOCK ON IT ANYWAY. FOR LUCK.'] },
   homunculus: { 5: ['THE LIGHT RETURNS, AS I ALWAYS SAID IT WOULD. I SAID IT LOUDLY.'] },
@@ -280,11 +280,11 @@ export const PORTENTS = {
   emberkite: { name: 'Char Kestrel', where: 'THE FOUNDRY', text: "A KESTREL OF CHARCOAL THAT HUNTS THE FOUNDRY'S UPDRAUGHTS." },
   molarfly: { name: 'Wisdom Fly', where: "THE ALCHEMIST'S LABORATORY", text: "A FLY WITH A WISDOM TOOTH FOR A BODY, HATCHED IN THE LABORATORY'S JARS." },
   rosaryfinch: { name: 'Rosary Finch', where: 'THE MARBLE CLOISTER', text: 'A FINCH STRUNG ON ROSARY BEADS. IT COUNTS PRAYERS NOBODY SAYS.' },
-  clotrose: { name: 'Clot Rose', where: 'THE THORN CONSERVATORY', text: 'A ROSE THAT BLOOMS IN CLOTTED RED. NOTHING IN THE CONSERVATORY IS LET WILT.' },
+  clotrose: { name: 'Clot Rose', where: 'THE THORN CONSERVATORY', text: 'A ROSE THAT BLOOMS IN CLOTTED RED. NOTHING IN THE CONSERVATORY IS ALLOWED TO WILT.' },
   pailworm: { name: 'Well Wisher', where: 'THE UNDERCROFT', text: "A WORM COILED IN THE UNDERCROFT'S LAST WELL. IT GRANTS NOTHING." },
   adderquill: { name: 'Adder Quill', where: 'THE LONG LIBRARY', text: "AN ADDER OF QUILLS. THE LIBRARY'S PENS GREW TEETH WHEN THE WRITING STOPPED." },
   tripepipe: { name: 'Tripe Pipe', where: "TANNERS' STEPS", text: "A WALKING GUT OF THE TANNERS' VATS, PIPING STEAM." },
-  kingbolete: { name: 'King Bolete', where: 'THE THORN CONSERVATORY', text: 'A MUSHROOM KING OF THE ROT BEDS. IT HAS NEVER BEEN LET DIE BACK.' },
+  kingbolete: { name: 'King Bolete', where: 'THE THORN CONSERVATORY', text: 'A MUSHROOM KING OF THE ROT BEDS. IT HAS NEVER BEEN ALLOWED TO DIE BACK.' },
   pearlwidow: { name: 'Pearl Widow', where: 'THE DROWNED WHARF', text: 'A SPIDER OF PEARL AND SILT. SHE WEAVES THE DROWNED A SECOND TIME.' },
   kelpieflame: { name: "Sailor's Lantern", where: 'THE DROWNED AQUEDUCT', text: 'A LANTERN THAT DRIFTS THE AQUEDUCT, LEADING NO SHIP HOME.' },
   gibbetmoon: { name: 'Gibbet Moon', where: 'THE FROZEN OBSERVATORY', text: "A HANGED MOON FROM THE OBSERVATORY'S DOME. IT WAXES OVER THE BREACH." },
@@ -307,7 +307,7 @@ export const PORTENTS = {
   jackofclubs: { name: 'Knave of Thorns', where: "MAGES' RISE", text: "A KNAVE OF THORNS THAT WALKED OFF A WARDWRIGHT'S CARD TABLE." },
   oastfather: { name: 'Father Oast', where: 'THE FOUNDRY', text: 'A KILN-HOUSE PRIEST WHO ROASTS WHATEVER THE CASTLE GIVES HIM TO BURN.' },
   yokewife: { name: 'The Yoke Wife', where: "DUKES' ROW", text: 'A WIFE UNDER A WATER YOKE, CARRYING BUCKETS TO A HOUSE THAT NEVER DRINKS.' },
-  dirgeorgan: { name: 'Dirge Organ', where: 'THE THRONE SPIRE', text: 'AN ORGAN THAT PLAYS HIS DIRGE FOR EVERY ONE WHO WAS NOT LET DIE.' },
+  dirgeorgan: { name: 'Dirge Organ', where: 'THE THRONE SPIRE', text: 'AN ORGAN THAT PLAYS HIS DIRGE FOR EVERYONE WHO WAS NOT ALLOWED TO DIE.' },
   charnelape: { name: 'Charnel Ape', where: 'THE MENAGERIE', text: "AN APE FROM THE MENAGERIE'S CHARNEL PIT, STRONGER EVERY TIME IT IS PUT DOWN." },
   glacierabbot: { name: 'Abbot of Rime', where: 'THE OUTER RAMPARTS', text: 'AN ABBOT FROZEN AT HIS PRAYERS ON THE RAMPARTS. THE RIME HAS GROWN HIM TALL.' },
 };
