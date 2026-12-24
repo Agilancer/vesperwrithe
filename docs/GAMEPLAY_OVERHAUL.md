@@ -42,6 +42,11 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
 ## Scenarios
 - The old ten kinds told better, new kinds added (their list is the header of `src/scenario.js` and section 7 of the bible).
 
+## The six after it (24 December, from the owner's list)
+- **His other hand and his first spell are found at once.** A throwing knife past the log on the first road (`woods_0`), the Spark on the bank of the Elder Oaks (`woods_1`): in plain
+  sight, each just before something to try it on. The first weapon he finds goes into the empty hand by itself, and a slip says once a journey which button uses it (`teach` in
+  `src/magic.js`). A chest that holds a thing he already owns gives another of its depth.
+
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room
 as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`.

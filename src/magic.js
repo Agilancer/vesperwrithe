@@ -7,6 +7,7 @@ import { ART, draw, animAt, need, atlasMeta, lazyNames } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { spawnFx, number } from './fx.js';
 import { sfx } from './audio.js';
+import { label } from './input.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './spellfx.js';
 import { updateAfflict, drawAfflict, resetAfflict, hazard, burst } from './afflict.js';
@@ -53,12 +54,17 @@ export function found(b) {
 export function draughtFound(x, y) { const s = G.save; if (s.vials < DRAUGHT.most) { s.vials++; sfx('vial'); found({ vial: true }); return; } const v = 15 + 3 * (s.deep || 0); s.gold += v; sfx('coin'); number(x, y - 12, '+' + v + ' GOLD', '#f7d868'); }
 // take something into his keeping. It goes on only if its place on him is empty (a second ring on the free hand); the
 // weapon in his hand is never swapped, and a familiar is never called up by picking it up: everything else goes in the pack.
+// a thing told once a journey, on a slip over his head, the first time he has the use of a button
+const taught = (k) => !!(G.save.taught || {})[k];
+function teach(k, words) { if (taught(k)) return; G.save.taught = { ...(G.save.taught || {}), [k]: 1 }; if (G.player) G.msg = { text: words, t: 0, x: G.player.x, y: G.player.y, life: 300 }; }
 export function grant(id, quiet = false) {
   const s = G.save, k = kindOf(id); if (!k || owns(id)) return false;
   s[ownList(id)].push(id);
   if (k === 'chart') G.ink = { area: ITEM(id).area };   // its rooms ink themselves onto the corner map (src/ui.js)
   if (k === 'ring') { if (!s.eq.ring1) s.eq.ring1 = id; else if (!s.eq.ring2) s.eq.ring2 = id; }
   else if (k !== 'weapon' && k !== 'fam' && k in s.eq && !s.eq[k]) s.eq[k] = id;
+  else if (k === 'weapon' && !quiet && !s.equip2 && !taught('hand')) { s.equip2 = id; teach('hand', label('attack2') + ': ' + (WEAPONS[id].cls === 'throw' ? 'THROW IT' : WEAPONS[id].cls === 'shoot' ? 'SHOOT IT' : 'STRIKE WITH IT') + ' FROM YOUR OTHER HAND.'); }   // the first he ever finds goes straight into the empty hand
+  if (k === 'spell' && s.eq.spell === id && !quiet) teach('spell', label('spell') + ': CAST IT. YOUR MANA COMES BACK BY ITSELF.');
   if (!quiet) { sfx('get'); found({ item: id }); storeSave(); }
   return true;
 }
