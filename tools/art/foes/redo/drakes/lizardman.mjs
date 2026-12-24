@@ -10,7 +10,7 @@ const SK = O.SK || P.forest, BE = O.BE || FE.scaleB, RMS = [SK, BE, RD, IV, LE];
 const B = { yaw: 30, hip: HP, waist: 7.2, sh: 11.4, sw: 6.6, neck: 14, nx: 5.4, hw: 3.4, lean: 12, bend: 12, look: 18, ht: 6, R: SK, th: STUFF.skin, ramps: RMS, far: -1, nk: 0,
   legs: { len: [11.8, 11.2], r: [4.9, 3.1, 1.9], tone: ({ x, y, z, ny }) => (ny < -0.5 ? 1 : scale(x + z * 0.5, y)) }, foot: ({ x, y }) => (x > 4.2 && y > 0.4 ? { R: IV, d: -1 } : 0), fs: [1.12, 1], ...O.build,
   torso: { hip: [4.8, 4.6, 5.4], belly: [4.4, 5.6, 5], chest: [6, 7.6, 7.2], bx: 0.6, low: ({ x, y, z }) => (x > 2.4 && z > -2 ? { R: BE, d: ((y + 40) % 2.6) < 0.8 ? -2 : -1 } : scale(x + z, y)), high: ({ x, y, z, ny }) => (x > 3 && z > -3 && z < 3.6 && y < 3 ? { R: BE, d: ((y + 40) % 2.6) < 0.8 ? -2 : 0 } : ny < -0.5 ? 1 : scale(x + z, y)) },
-  arms: { len: [10.4, 9.8], r: [3.3, 2.5, 1.9], hand: 1.32, nail: 0.9, tone: ({ x, y, z, u }) => (u > 1.5 && u < 1.82 ? { R: BR, d: u > 1.76 || u < 1.56 ? -2 : 0, th: STUFF.metal } : scale(x + z * 0.5, y)) } };
+  arms: { len: [10.4, 9.8], r: [3.3, 2.5, 1.9], hand: 1.32, nail: 0.9, tone: ({ x, y, z, u }) => (u > 1.5 && u < 1.82 ? { R: BR, d: u > 1.76 || u < 1.56 ? -2 : 0, th: STUFF.metal } : scale(x + z * 0.5, y)) }, ...O.over };
 // p (figure's), and: sd the scimitar's way (degrees from the forearm); se 1 edge the other way about; sh the shield [turn, nod] held off the far fist; no: 'sword' | 'both' gone from his hands; lie [x, turn] they lie there; jw; ey; cr the crest's rise 0..1; tl [slope, curl, sway] of the tail
 const paint = (st, f, p) => {
   const c = clay(st), F = figure(c, p, B), { T, C, H, MY } = F, w = p.w || 0, jw = p.jw || 0, cr = p.cr ?? 0.5, tl = p.tl || [34, -5, 0];
