@@ -74,12 +74,12 @@ function slip(n = 1) {
 // who, what is said, { mood: his eye and brow, loud: 0 spoken, 1 raised, 2 screamed, slip: notches the bridge loses as it starts, tear: the sending comes apart over the line, small: under his breath }
 const SCRIPT = [
   ['walk'], ['wait', 34],
-  ['say', 'S', 'UP. OF COURSE IT IS UP.'],
+  ['say', 'S', 'UP. OF COURSE IT\'S UP.'],
   ['wait', 16], ['appear'],
   ['say', 'V', 'LORD STRAKER. YOU HAVE WALKED A LONG WAY TO STAND AT A MOAT.', { mood: 'calm' }],
-  ['say', 'S', 'LORD VELSCOUR. I THOUGHT YOU WOULD BE TALLER. OR HERE.'],
+  ['say', 'S', 'LORD VELSCOUR. I THOUGHT YOU\'D BE TALLER. OR HERE.'],
   ['say', 'V', 'THIS IS A MAGIC PROJECTION. I AM IN MY SPIRE, BEHIND TWELVE WALLS. AND THAT BRIDGE RISES AND FALLS AT MY WORD ALONE.', { mood: 'hard' }],
-  ['say', 'S', 'THEN SAY THE WORD. I HAVE COME TO KILL YOU, AND I AM ALREADY LATE.'],
+  ['say', 'S', 'THEN SAY THE WORD. I\'VE COME TO KILL YOU, AND I\'M ALREADY LATE.'],
   ['say', 'V', 'YOU WILL KILL NOTHING! FOR TWO HUNDRED YEARS NOTHING HAS DIED HERE!', { mood: 'rage', loud: 1, slip: 1 }],
   ['say', 'S', 'YOUR BRIDGE TWITCHED.'],
   ['say', 'V', 'IT DID NOT.', { mood: 'hard' }],

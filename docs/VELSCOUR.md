@@ -4,7 +4,7 @@ The owner's order (22 December 2026): the last fight made again from nothing, wi
 design; the code's own headers say how each part works. Owner's wishes that are not finished stand at the foot.
 
 ## The joke that holds it together
-At the drawbridge (`src/gatescene.js`) Straker tells a projection three men high: *I thought you would be taller.* He was
+At the drawbridge (`src/gatescene.js`) Straker tells a projection three men high: *I thought you'd be taller.* He was
 right. Velscour in the flesh is no bigger than Straker: his feet do not reach the floor from his own throne. Every form he
 takes is bigger than the last because somebody has just called him small, and in the last and biggest of them the little
 man can still be seen, at the very top, conducting. The humour is dry and quick, two proud men who will not let the other
