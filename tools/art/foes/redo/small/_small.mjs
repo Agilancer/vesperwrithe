@@ -29,3 +29,5 @@ export function through(...pts) {
   P.push(pts[pts.length - 1]); const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
   const f = (s) => { let i = 1; while (i < P.length - 1 && L[i] < s) i++; const k = (s - L[i - 1]) / (L[i] - L[i - 1] || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k]; }; f.len = L[L.length - 1]; return f;
 }
+// a key's own cast: [name, ahead, up] is what it lets go and where from: written into its clip's ev and pt
+export const casts = (T) => { for (const c of Object.values(T)) c.keys.forEach(([, p], j) => { if (p && p.cast) { const [n, x, y] = p.cast; (c.ev ||= {})[j] = n; (c.pt ||= {})[j] = [x, -y]; } }); return T; };
