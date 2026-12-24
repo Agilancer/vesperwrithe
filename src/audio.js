@@ -157,13 +157,38 @@ const TRACKS = {
   conservatory: ['lament_of_the_conservatory', 0.65, 0.8], menagerie: ['gilded_claws', 0.65, 0.8], foundry: ['beneath_the_iron_arch', 0.65, 0.7],
   armoury: ['vigil_of_the_gilded_steel', 0.66, 0.75], clockwork: ['the_iron_pendulum', 0.65, 0.7], ramparts: ['above_the_storm_lashed_stone', 0.66, 0.8],
   observatory: ['crown_of_perpetual_winter', 0.68, 0.8], keep: ['throne_room_threshold', 0.68, 0.8], spire: ['the_crimson_spire', 0.68, 0.8],
-  miniboss: ['steel_behind_the_altar', 0.68, 0.35], boss: ['cathedral_of_steel', 0.70, 0.4], boss_mid: ['crowned_in_iron', 0.70, 0.4],
+  boss: ['cathedral_of_steel', 0.70, 0.4], boss_mid: ['crowned_in_iron', 0.70, 0.4],
   boss_fast: ['requiem_for_the_stone_king', 0.70, 0.35], boss_deathcore: ['throne_of_the_cursed_spire', 0.70, 0.25], boss_final: ['crown_of_fallen_kings', 0.72, 0.35],
   gameover: ['silence_in_the_nave', 0.65, 0.3, false], credits: ['the_weight_of_gold_and_bone', 0.65, 1.2],
   // a lord falls: eighteen seconds that cut in over the fight at once (decoded and held ready from the moment he walks in
   // on a boss: musicPreload), then the area's own theme is crossfaded back in under its last chord (src/main.js score)
   victory: ['crowned_in_stone', 0.72, 0.02, false],
 };
+// the scenarios' ten songs (src/scenario.js): any of them for any scenario, dealt like a pack of cards. None is heard again till
+// all ten have been; then they are shuffled anew (never the last one heard first). What is left of the pack is kept in the
+// browser, so that it goes on where it was after a reload, whichever journey is played.
+const SCEN_SONGS = [
+  'the_last_prayer_in_stone', 'the_bells_last_toll', 'blade_in_the_cathedral',
+  'final_toll_for_the_warden', 'held_by_cold_iron', 'cathedral_of_the_falling_hour',
+  'the_altars_last_vigil', 'requiem_for_the_sunken_hall', 'the_warded_archive',
+  'escape_from_the_obsidian_spire',
+];
+for (const s of SCEN_SONGS) TRACKS[s] = [s, 0.68, 0.35];
+const PACK_KEY = 'vesperwrithe-scensongs';
+let pack = null, dealt = null;   // the songs still to come, the next one first, and the last one dealt
+function openPack() {
+  if (!pack) {
+    pack = [];
+    try { const k = JSON.parse(localStorage.getItem(PACK_KEY)); if (k && Array.isArray(k.pack)) { pack = [...new Set(k.pack)].filter((s) => SCEN_SONGS.includes(s)); dealt = k.dealt; } } catch (e) { /* none kept, or unreadable: a new pack */ }
+  }
+  if (!pack.length) {
+    pack = [...SCEN_SONGS]; for (let i = pack.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pack[i], pack[j]] = [pack[j], pack[i]]; }
+    if (pack[0] === dealt) pack.push(pack.shift());
+  }
+  return pack;
+}
+export const scenSongNext = () => openPack()[0];   // the one that would be dealt now (to fetch it before the doors shut)
+export function dealScenSong() { dealt = openPack().shift(); try { localStorage.setItem(PACK_KEY, JSON.stringify({ pack, dealt })); } catch (e) { /* private mode, or storage is full: kept till the page is closed */ } return dealt; }
 // an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
 const AREA_TRACK = {
   bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',

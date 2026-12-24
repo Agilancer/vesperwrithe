@@ -1,7 +1,7 @@
 {
   "game": "Vesperwrithe",
   "repo": "Agilancer/vesperwrithe",
-  "version": 45,
+  "version": 46,
   "audio_dir": "assets/audio/music",
   "tracks": [
     {
@@ -620,21 +620,174 @@
       "notes": "Awe-inspiring and foreboding 120 BPM Castlevania-inspired final-pinnacle gothic symphonic metal exploration theme for The Throne Spire, featuring massive tolling cathedral bells, thunderous pipe organ, haunting wordless gothic choir, sweeping tragic orchestral strings, rapid baroque harpsichord runs, searing neoclassical electric guitar melody, and driving dramatic rock drums."
     },
     {
-      "id": "miniboss",
-      "title": "Steel Behind the Altar",
+      "id": "the_last_prayer_in_stone",
+      "title": "The Last Prayer in Stone",
       "files": {
-        "mp3": "assets/audio/music/steel_behind_the_altar.mp3",
-        "ogg": "assets/audio/music/steel_behind_the_altar.ogg"
+        "mp3": "assets/audio/music/the_last_prayer_in_stone.mp3",
+        "ogg": "assets/audio/music/the_last_prayer_in_stone.ogg"
       },
-      "bpm": 120,
-      "duration_seconds": 121.4,
+      "bpm": 150,
+      "duration_seconds": 177.8,
       "loop": true,
       "gain": 0.68,
       "fade_seconds": 0.35,
       "assigned_areas": [
-        "Mini-boss, locked-room ambush & elite guardian encounters (src/main.js)"
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
       ],
-      "notes": "Urgent 120 BPM Castlevania-inspired gothic rock mini-boss and elite encounter theme featuring punchy driving electric guitar riffs, tense staccato baroque harpsichord, dramatic strings, and a pounding snare and bass groove."
+      "notes": "High-octane 150 BPM Castlevania-inspired neoclassical gothic metal and baroque rock combat theme for Ambush locked-room battles, featuring lightning-fast baroque harpsichord runs, towering cathedral pipe organ, slashing dark orchestral strings, driving double-kick drums, and searing electric guitar leads."
+    },
+    {
+      "id": "the_bells_last_toll",
+      "title": "The Bell's Last Toll",
+      "files": {
+        "mp3": "assets/audio/music/the_bells_last_toll.mp3",
+        "ogg": "assets/audio/music/the_bells_last_toll.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 118.2,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Relentless 120 BPM Castlevania-inspired neoclassical gothic metal and baroque rock survival theme for The Vigil, featuring ominous tolling cathedral bell accents, driving chugging electric guitar riffs, desperate soaring minor-key violin and dark strings, urgent baroque harpsichord ostinatos, grand pipe organ, and a pounding rock drum groove."
+    },
+    {
+      "id": "blade_in_the_cathedral",
+      "title": "Blade In The Cathedral",
+      "files": {
+        "mp3": "assets/audio/music/blade_in_the_cathedral.mp3",
+        "ogg": "assets/audio/music/blade_in_the_cathedral.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.4,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Tense and agile 120 BPM Castlevania-inspired neoclassical gothic rock and dark baroque combat theme for The Ward, featuring rapid intricate baroque harpsichord runs, shimmering eerie celesta accents, haunting cathedral pipe organ, nimble neoclassical electric guitar leads, staccato dark strings, prowling bass, and crisp urgent rock drums."
+    },
+    {
+      "id": "final_toll_for_the_warden",
+      "title": "Final Toll for the Warden",
+      "files": {
+        "mp3": "assets/audio/music/final_toll_for_the_warden.mp3",
+        "ogg": "assets/audio/music/final_toll_for_the_warden.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 129.7,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Fierce 150 BPM Castlevania-inspired neoclassical gothic metal and baroque rock combat theme for The Hunt, featuring galloping double-kick drums, bold dark French horn and brass stabs, razor-sharp harmonized twin electric guitar leads, aggressive baroque harpsichord runs, dramatic cathedral pipe organ, and slashing orchestral strings."
+    },
+    {
+      "id": "held_by_cold_iron",
+      "title": "Held by Cold Iron",
+      "files": {
+        "mp3": "assets/audio/music/held_by_cold_iron.mp3",
+        "ogg": "assets/audio/music/held_by_cold_iron.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 177.7,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Chilling yet heroic 150 BPM Castlevania-inspired baroque metal and neoclassical gothic rock combat theme for The Cold, featuring crystalline icy harpsichord and frosty celesta arpeggios, dramatic cathedral pipe organ swells, soaring determined electric guitar lead melodies, urgent dark strings, and driving rock drums."
+    },
+    {
+      "id": "cathedral_of_the_falling_hour",
+      "title": "Cathedral of the Falling Hour",
+      "files": {
+        "mp3": "assets/audio/music/cathedral_of_the_falling_hour.mp3",
+        "ogg": "assets/audio/music/cathedral_of_the_falling_hour.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 129.5,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Frantic and grand 150 BPM Castlevania-inspired neoclassical gothic metal and baroque rock combat theme for The Bells, featuring resonant orchestral tubular bells and carillon chimes, fast virtuosic baroque harpsichord runs, soaring melodic electric guitar leads, massive cathedral pipe organ, dramatic strings, and driving double-kick drums."
+    },
+    {
+      "id": "the_altars_last_vigil",
+      "title": "The Altar's Last Vigil",
+      "files": {
+        "mp3": "assets/audio/music/the_altars_last_vigil.mp3",
+        "ogg": "assets/audio/music/the_altars_last_vigil.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 181.8,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Steadfast and defiant 120 BPM Castlevania-inspired symphonic gothic metal and baroque rock combat theme for The Keeping, featuring noble heroic brass horns, grand cathedral pipe organ, resolute harmonized electric guitar leads, crisp baroque harpsichord counterpoint, sweeping dark strings, and driving rock drums."
+    },
+    {
+      "id": "requiem_for_the_sunken_hall",
+      "title": "Requiem for the Sunken Hall",
+      "files": {
+        "mp3": "assets/audio/music/requiem_for_the_sunken_hall.mp3",
+        "ogg": "assets/audio/music/requiem_for_the_sunken_hall.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.2,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Frantic 120 BPM Castlevania-inspired neoclassical gothic metal and baroque rock combat theme for The Nests, featuring skittering staccato violins, rapid chromatic baroque harpsichord runs, aggressive palm-muted chugging electric guitar riffs, sharp leads, brooding cathedral pipe organ, and pounding double-kick rock drums."
+    },
+    {
+      "id": "the_warded_archive",
+      "title": "The Warded Archive",
+      "files": {
+        "mp3": "assets/audio/music/the_warded_archive.mp3",
+        "ogg": "assets/audio/music/the_warded_archive.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 179.6,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Arcane and ominous 120 BPM Castlevania-inspired neoclassical gothic metal and baroque rock combat theme for The Warded One, featuring shimmering crystalline chime and celesta accents, virtuosic baroque harpsichord runs, towering cathedral pipe organ, soaring neoclassical electric guitar duel leads, dramatic dark orchestral strings, and driving rock and double-kick metal drums."
+    },
+    {
+      "id": "escape_from_the_obsidian_spire",
+      "title": "Escape from the Obsidian Spire",
+      "files": {
+        "mp3": "assets/audio/music/escape_from_the_obsidian_spire.mp3",
+        "ogg": "assets/audio/music/escape_from_the_obsidian_spire.ogg"
+      },
+      "bpm": 150,
+      "duration_seconds": 180.3,
+      "loop": true,
+      "gain": 0.68,
+      "fade_seconds": 0.35,
+      "assigned_areas": [
+        "Scenarios, any kind: dealt at random, none again till all ten have been heard (dealScenSong, src/audio.js)"
+      ],
+      "notes": "Blistering, high-speed 150 BPM Castlevania-inspired neoclassical gothic rock and baroque speed-metal escape theme for The Run, featuring rapid virtuosic baroque harpsichord runs, soaring urgent neoclassical electric guitar leads, frantic sweeping minor-key orchestral strings, dramatic cathedral pipe organ, distant urgent bell accents, and relentless double-kick metal drums."
     },
     {
       "id": "boss",

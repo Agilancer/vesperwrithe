@@ -38,7 +38,7 @@ import { AREA } from './castle.js';
 import './woods.js';   // the Gallowswood, a land of its own east of Bellmourn
 import { updateFx, drawFx, drawDecals, drawGibs, drawLights } from './fx.js';
 import { drawHud, tickHud, drawDeath, drawTouch, updateTouchEdit, drawMenu, updateMenu, openMenu, quaff, markSeen, openShop, updateShop, drawShop, updateGot, drawGot } from './ui.js';
-import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft } from './audio.js';
+import { unlock, sfx, music, roomTrack, bossTrack, musicDone, musicPrefetch, musicPreload, musicRelease, musicLeft, scenSongNext, dealScenSong } from './audio.js';
 import { makeTitle } from './title.js';
 import { applySecret } from './secrets.js';
 import { ALL_IDS } from './gear.js';
@@ -133,17 +133,19 @@ function arriveArea() {
   if (r.kind === 'boss' || (G.boss && !G.boss.dead)) { musicPrefetch(bossTrack(r)); musicPreload('victory'); }
 }
 // What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the victory cue the
-// moment one falls (the fight's music is cut, not faded), the ambush theme while a scenario holds the doors, the shop's
+// moment one falls (the fight's music is cut, not faded), one of the scenarios' ten songs while a scenario holds the doors, the shop's
 // at a counter, and otherwise the area's. A change of area fades the old track out and brings the new one up; the
 // victory cue hands back to the area's theme by a crossfade begun under its last chord (src/audio.js).
 const XF_AT = 1.6, XF = 3.6;   // the crossfade starts this many seconds before the cue ends, and takes this long
-let wasFighting = false, victory = 0, pick = null;
+let wasFighting = false, victory = 0, pick = null, scenSong = null, scenAsked = null;   // (scenSong: the one dealt to the scenario now running)
 function score() {
+  if (!G.lock) scenSong = null;
   const r = G.room, p = G.player; if (!r) return;
+  if (G.scen && G.scen.phase === 'wait' && scenAsked !== G.scen) { scenAsked = G.scen; musicPrefetch(scenSongNext()); }   // one is about to spring: its song is fetched
   const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = G.tick || 1; wasFighting = f;
   if (f || (p && p.dead)) victory = 0;
   else if (victory) { const left = musicLeft('victory'); if ((left !== null && left < XF_AT) || musicDone() || G.tick - victory > 60 * 22) { victory = 0; musicRelease('victory'); } }   // (22 s: it never came)
-  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? 'miniboss' : G.shop ? 'shop' : roomTrack(r);
+  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? (scenSong ||= dealScenSong()) : G.shop ? 'shop' : roomTrack(r);
   music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
 }
 function goRoom(id, x, y, face) {
