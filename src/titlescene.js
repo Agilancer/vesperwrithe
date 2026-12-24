@@ -6,13 +6,14 @@
 // banner, his coat and his scarf (`w`, the wind's own clock: it gusts when the bell tolls). All of it stands still when the
 // system asks for less motion. It is let go of when a journey is taken up (`dropScene`): the game has better things to keep in memory.
 import { makeBlaze, sparks, spark } from './blaze.js';
+import { askPic } from './assets.js';
 
 const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
 const { sin, cos, floor, round, min, max, sqrt } = Math, frac = (v) => v - floor(v), hash = (a, b = 0) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453), ease = (v) => v * v * (3 - 2 * v);
 const GOLD = ['#a8721c', '#d9a633', '#f7d868', '#fff6c4'], DEEP = '#04030c';
 const NAMES = ['sky', 'sun', 'ring0', 'ring1', 'ring2', 'ring3', 'ring_flare', 'ring_dawn', 'cloud0', 'cloud1', 'lord', 'lord_gold', 'lord_dim', 'head', 'eyes', 'haze', 'phobos', 'phobos_lit', 'glow_on', 'sea1', 'crag_l', 'crag_r', 'flag', 'straker', 'straker_dawn', 'crow_sit', 'crow_up', 'crow_mid', 'crow_down'];
 let P = {}, blaze = null;
-export function loadScene() { for (const n of NAMES) { const im = new Image(); im.onload = () => { if (P) P[n] = im; }; im.src = 'assets/title/' + n + '.png'; } }
+export function loadScene() { for (const n of NAMES) askPic('assets/title/' + n + '.png', (im) => { if (P) P[n] = im; }, () => {}); }
 export function dropScene() { P = null; blaze = null; }
 // where each picture's own zero is (the same numbers as tools/art/title/scene.mjs and lord.mjs)
 const AT = { sky: [360, 112], ring: [150, 104], sun: [44, 44], cloud: [360, 60], lord: [320, 90], head: [92, -34], eyes: [22, -109], phobos: [320, 128], glow_on: [320, -2], crag_l: [118, 30], crag_r: [82, 24], flag: [44, 92], straker: [110, 90] };
