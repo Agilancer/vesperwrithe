@@ -54,7 +54,7 @@ async function shoot(page, t) {
     x.fillStyle = '#141a3a'; x.fillRect(0, 0, a.w, a.h); const N = ART.sky.woods_night || ART.sky.night;
     if (r.fog) { x.fillStyle = r.fog; x.fillRect(0, 0, a.w, a.h); } else if (r.par && r.par.length && N) for (let X = 0; X < a.w; X += N.w) x.drawImage(N.img, X, 0);
     for (const L of r.par || []) { const im = kitPic('parallax/' + L.k, r.theme, L.dim || 0); if (!im) continue; const y = a.h - 40 - L.y - im.height; for (let X = 0; X < a.w; X += im.width) x.drawImage(im, X, y); if (L.ground) { x.fillStyle = L.ground; x.fillRect(0, y + im.height, a.w, a.h); } }
-    const lay = (k) => (a.img[k] || []).forEach((im, i) => im && x.drawImage(im, i * 1024, 0));
+    const lay = (k) => (a.img[k] || []).forEach((im, i) => { if (!im) return; const R = a.layers[k][i].runs; if (R) for (const [X, Y, w, h, u, v] of R) x.drawImage(im, u, v, w, h, X, Y, w, h); else x.drawImage(im, i * 1024, 0); });
     lay('back'); lay('tiles');
     for (const s of t.stairs) draw(x, 'hero', 'idle_0', s.foot.x, s.foot.y, s.face < 0);
     lay('front');

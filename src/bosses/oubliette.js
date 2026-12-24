@@ -35,7 +35,7 @@ export function layout(W, F0) {
 
 export default lean({
   area: 'oubliette', id: 'oubliette', name: 'The Gaoler',
-  hp: 480, atk: 9, def: 3, xp: 440, gold: [300, 480], w: 30, h: 128, armour: true, touch: 0,
+  hp: 420, atk: 9, def: 3, xp: 440, gold: [300, 480], w: 30, h: 128, armour: true, touch: 0,
   weak: ['holy', 'stab'], resist: ['fire'], immune: [],
 
   arena(r, A) {

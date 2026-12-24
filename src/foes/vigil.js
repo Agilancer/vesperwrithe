@@ -1,9 +1,40 @@
 import {vigil} from './vigil_roster.js';
+import {ART} from '../assets.js';
+import {part} from './_strikes.js';
+
+// How each of them fights beside its own blows, so that no two sentries are the same duel. Data for the core's TURNS
+// (src/foes.js): what it does to a man out of its reach, and to one inside it.
+const TURNS={
+  oxbell:{far:['charge'],near:['held']},                 // an ox: straight at him, and a wall stops it
+  vesperwing:{far:['leap'],near:['behind']},             // over him, and at his back
+  gibbetkey:{far:['rush'],near:['low','held']},          // the key goes for his ankles
+  frostprior:{far:['leap'],near:['low']},
+  candlemass:{far:['rush'],near:['held','twice']},       // slow as wax, and then it runs
+  gildedasp:{far:['rush'],near:['feint','guard']},       // a fencer: the first thrust is a lie
+  tidehook:{far:['rush'],near:['low','twice']},
+  ashmantle:{far:['leap'],near:['held']},
+  chimesplitter:{near:['twice','held']},                 // it strikes the hour, and then the half
+  ivoryhart:{near:['feint','twice']},
+  veilrazor:{far:['rush'],near:['behind','feint']},      // never where it was
+  ironabbot:{far:['charge'],near:['guard','held']},
+  clamprelic:{near:['guard','low']},                     // it shuts, and then it bites
+  lanternwyrm:{far:['rush'],near:['twice']},
+  ironrook:{far:['leap'],near:['twice']},
+  gravewheel:{near:['twice']},
+  bonevise:{far:['leap'],near:['held']},
+  roselance:{far:['rush'],near:['low']},
+  crookjaw:{far:['leap','rush'],near:['twice']},
+  starwarden:{far:['rush'],near:['held']}
+};
+// a run at him with one of its own blows out before it, ending in a daze if it meets a wall
+const AT={ivoryhart:'impale',gravewheel:'roll'};
+// the organ's three notes, up the scale: over the low ones, under the high one
+const SCALE=[-12,-28,-46],BEAT=16;
 
 // The timeline is also the collision track. A new frame can advance the
 // feet once. Each numbered contact may land only once across all its keys.
 function play(e,F,anim){
-  e.state=anim;e.key=-1;e.landedBlow=0;e.box=null;e.exposed=false;
+  e.state=anim==='orbit'?'starfall':anim;e.key=-1;e.landedBlow=0;e.box=null;e.exposed=false;
   F.anim(e,anim,true);
 }
 function release(e,F,t){
@@ -37,24 +68,30 @@ function cast(e,F,k){
       }
     }
   }
+  if(e.note<3&&e.anim==='pipe'&&--e.noteT<=0){
+    e.noteT=BEAT;
+    F.shoot(e,{x:e.x+30*e.face,y:e.y+SCALE[e.note++],vx:3*e.face,vy:0,r:5,parry:true,life:90,frames:['bolt0','bolt1']});
+    F.sfx('shot');
+  }
   const b=a.body[j],box=e.box??=[0,0,0,0];
   box[0]=e.x+(e.face>0?b[0]:-b[0]-b[2]);box[1]=e.y+b[1];box[2]=b[2];box[3]=b[3];
   const contact=a.strikes[j];
   if(!contact)return;
-  const [beat,slices]=contact;
-  if(fresh&&a.strikes[j-1]?.[0]!==beat){
+  const beat=a.beat[j];
+  if(fresh&&a.beat[j-1]!==beat){
     F.sfx(k.index>=15?'swing':'swingHeavy');
     if(e.boss||k.hp>=35)F.shake(2);
-    if(['flare','pipe','eclipse'].includes(e.anim)){
+    if(e.anim==='pipe'){e.note=0;e.noteT=0}
+    else if(e.anim==='eclipse'){
+      // three stars thrown up: the first comes down where he is going, the other two a little later on either side of it
       const [x,y]=a.muzzle[j];
-      const [vx,vy]=F.leadAim(e.x+x*e.face,e.y+y,2.6,.24,27);
-      for(const angle of (e.anim==='flare'?[0]:[-.26,0,.26])){
-        const c=Math.cos(angle),s=Math.sin(angle);
-        F.shoot(e,{x:e.x+x*e.face,y:e.y+y,vx:c*vx-s*vy,vy:s*vx+c*vy,r:5,parry:true,life:100,frames:['bolt0','bolt1']});
-      }
+      for(let i=0;i<3;i++)F.mortar(e,{x:e.x+x*e.face,y:e.y+y,time:i?72:52,off:i?(i===1?-48:48):0,lead:.35,w:24,r:6,frames:['bolt0','bolt1']});
+    }else if(e.anim==='flare'){
+      const [x,y]=a.muzzle[j],[vx,vy]=F.leadAim(e.x+x*e.face,e.y+y,2.6,.24,27);
+      F.shoot(e,{x:e.x+x*e.face,y:e.y+y,vx,vy,r:5,parry:true,life:100,frames:['bolt0','bolt1']});
     }
   }
-  if(fresh&&a.strikes[j+1]?.[0]!==beat){
+  if(fresh&&a.beat[j+1]!==beat){
     if(e.boss&&beat===(e.anim==='vesper'?2:1)){
       e.exposed=true;
       F.sfx('glint');
@@ -66,15 +103,16 @@ function cast(e,F,k){
     }
     if(wave)F.shoot(e,{x,y:e.y-11,vx:e.face*3.1,r:9,life:66,flip:e.face<0,frames:['wave0','wave1','wave2'],parry:true});
   }
-  if(e.landedBlow!==beat)for(const b of slices)if(F.strike(e,b)){e.landedBlow=beat;break}
+  if(e.landedBlow!==beat)for(const b of contact)if(F.strike(e,b)){e.landedBlow=beat;break}
 }
 const soldier={
   init(e){
-    e.home=e.x;e.esc=Infinity;e.cd=24;e.evade=65;e.turn=0;e.key=-1;e.anchored=true;
+    e.home=e.x;e.esc=Infinity;e.cd=24;e.evade=65;e.turn=0;e.key=-1;e.note=3;e.ranAt=0;e.loose=0;e.anchored=true;
   },
   think(e,F){
     if(e.boss)e.camX=e.x;
     if(!F.an(e))return;
+    if(!e.parted){e.parted=true;part(ART.atlases[e.atlas].kinds[e.kind])}
     const k=F.st(e),d=Math.abs(F.dx(e)),dy=Math.abs(F.dy(e));
     if(e.evade>0)e.evade--;
     if(e.boss&&!e.arrived){
@@ -95,19 +133,27 @@ const soldier={
     }
     if(e.cd>0)e.cd--;
     if(F.p.dead||dy>112||!F.seen(e,38)){play(e,F,'idle');return}
+    // led off its beat and left there, it walks back to its post (it follows him off it for four seconds after a blow, his or its own)
+    if(!e.boss&&Math.abs(e.x-e.home)>122&&d>150&&e.t>e.loose&&!(e.stuck>e.t)){
+      e.face=Math.sign(e.home-e.x);
+      if(e.anim!=='march'||e.heading!==e.face){e.heading=e.face;play(e,F,'march');e.key=0}
+      cast(e,F,k);return;
+    }
     F.face(e);
     if(e.evade<=0&&d<72&&(F.p.atk||d<k.w+17)&&movePossible(e,F,k)){
       e.evade=e.boss?100:145;play(e,F,'dodge');
       F.spawnFx('dust',e.x,e.y);F.sfx('swing');return;
     }
+    const run=AT[e.kind];
+    if(run&&!e.cd&&d>96&&d<220&&dy<24&&e.t>e.ranAt&&F.seen(e)&&F.act(e,'charge',{anim:run,dash:3.5,charge:46,wind:36,tell:'heavy',stick:18,wall:58,cd:k.cool})){e.ranAt=e.t+260;return}
     const seq=e.boss?(e.phase===1?['verdict','reap','impale']:['vesper','impale','reap','verdict']):k.drill;
     const name=seq[e.turn%seq.length];
     const ranged=['flare','pipe','eclipse'].includes(name);
     const reach=ranged?216:k.reach-(k.index>=15||['impale','vault','vesper','dive','roll','pounce'].includes(name)?0:17);
     if(!e.cd&&dy<58&&d<=reach&&F.seen(e)&&F.claimToken(e,1,148,ranged?'ranged':'melee')){
-      play(e,F,name);e.turn++;cast(e,F,k);return;
+      play(e,F,name);e.turn++;e.loose=e.t+240;cast(e,F,k);return;
     }
-    if(d>Math.min(reach-8,60)&&!(e.stuck>e.t)&&dy<66&&(e.boss||d<295&&(e.x-e.home)*e.face<122)){
+    if(d>Math.min(reach-8,60)&&!(e.stuck>e.t)&&dy<66&&(e.boss||d<295&&((e.x-e.home)*e.face<122||e.t<e.loose))){
       if(e.anim!=='march'||e.heading!==e.face){e.heading=e.face;play(e,F,'march');e.key=0}
       cast(e,F,k);return;
     }
@@ -116,6 +162,7 @@ const soldier={
   },
   hit(e,dmg,a,F){
     if(e.anim==='dodge'&&F.frame(e)>=2&&F.frame(e)<=4)return false;
+    e.loose=e.t+240;
     if(!dmg||!['idle','march'].includes(e.anim))return;
     if(e.boss&&e.staggerUntil>F.G.tick)return;
     e.staggerUntil=F.G.tick+88;play(e,F,'hurt');
@@ -135,7 +182,7 @@ function movePossible(e,F,k){
   const x=e.x-44*e.face;
   return (!e.bounds||x>e.bounds[0]+k.w&&x<e.bounds[1]-k.w)&&!F.wallAt(x,e.y,k.w,k.h)&&F.floorAt(x,e.y-4,e.y+4)!=null;
 }
-export const sentries=vigil.slice(1).map(k=>({id:'vigil_'+k.id,name:'Red Vigil',kinds:{[k.id]:k},...soldier}));
+export const sentries=vigil.slice(1).map(k=>({id:'vigil_'+k.id,name:'Red Vigil',kinds:{[k.id]:TURNS[k.id]?{...k,turns:TURNS[k.id]}:k},...soldier}));
 
 const lord=vigil[0],field={room:lord.room,x0:29,x1:54,x:lord.x/16,y:lord.y/16};
 export const caldris={

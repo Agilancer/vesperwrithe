@@ -6,7 +6,7 @@
 //   up round him till he blinks out, and on the far platform it all runs backwards and leaves him standing.
 // In the castle the font stands in a room of its own (kind 'save') with an apse behind it; Bellmourn's stands before a stele.
 // src/enemies.js calls updateShrine / drawShrine for each; src/main.js ticks the rite and draws its front.
-import { G, storeSave, rnd, irnd } from './state.js';
+import { G, storeSave, rnd, irnd, DRAUGHT } from './state.js';
 import { stepWay, stormTo, flicker, still, drawWay, drawWayFront } from './wayring.js';
 import { ART, draw } from './assets.js';
 import { pressed, force, rawHeld, ACTIONS } from './input.js';
@@ -111,9 +111,9 @@ export function tickRite() {
     force({}); p.face = -r.side;
     if (r.t === 1) sfx('cast');
     if (t < 48 && t % 2 === 0) to(chest[0] + rnd(-4, 4), chest[1] + rnd(-10, 12), hx + rnd(-2, 2), hy + rnd(-4, 4), BLOOD, irnd(22, 32));          // out of him, into the shard
-    if (t === 56) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); flare = 40; G.shake = Math.max(G.shake || 0, 3); sfx('rise'); for (let i = 0; i < 26; i++) out(hx, hy, BLOOD, rnd(0.8, 2.6)); }
+    if (t === 56) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; r.filled = s.vials < DRAUGHT.rest; s.vials = Math.max(s.vials, DRAUGHT.rest); s.room = G.roomId; s.px = e.x; s.py = e.y; storeSave(); flare = 40; G.shake = Math.max(G.shake || 0, 3); sfx('rise'); for (let i = 0; i < 26; i++) out(hx, hy, BLOOD, rnd(0.8, 2.6)); }
     if (t > 62 && t < 112 && t % 2 === 0) to(hx + rnd(-3, 3), hy + rnd(-5, 5), chest[0] + rnd(-3, 3), chest[1] + rnd(-8, 10), [...BLOOD].reverse(), irnd(20, 30), { hit: (m) => { for (let i = 0; i < 2; i++) out(m.bx, m.by, BLOOD, 0.6, { life: 10 }); } });   // and back to him, bright
-    if (t === 112) { G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: 'LIFE AND MANA RESTORED.', t: 0 }; sfx('get'); }
+    if (t === 112) { G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: r.filled ? 'LIFE AND MANA RESTORED. YOUR FLASKS ARE FILLED.' : 'LIFE AND MANA RESTORED.', t: 0 }; sfx('get'); }
     // the first rest of a journey: what the font is, a slip hung over it under the notice (src/lore.js)
     if (t === 112 && G.save && !(G.save.loreSeen && G.save.loreSeen.heartfont_0)) { (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y, life: 330 }; storeSave(); }
     if (t >= SAVE_LEN) { G.rite = null; force(null); }

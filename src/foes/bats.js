@@ -1,6 +1,7 @@
 // The Wing: bats, the brood mother and her young, the vampire bat, the screech bat, the ember bat, the bat cloud,
 // gargoyles, rainspout grotesques, chapel cherubs, harpies and carrion crows.
 // A family module: see the contract at the top of src/foes.js. Art: tools/art/foes/bats.mjs -> atlas foe_bats.
+import { begin, playing, firm, open, pays } from './_beats.js';
 const STONE = { weak: ['crush', 'heavy', 'earth'], resist: ['slash', 'thrust', 'stab', 'whip', 'shoot'], bloodless: true, bits: ['#211d29', '#4a4450', '#857d84', '#aaa1a2'] };
 const names = (b, n) => Array.from({ length: n }, (_, i) => [b + '_' + i]);
 const GUST = names('gust', 8), RING = [0, 1, 2].map((z) => names('ring' + z, 8)), FEATHER = names('feather', 16), ARROW = names('arrow', 16), SPOUT = names('spout', 8);
@@ -35,6 +36,25 @@ const lowY = (F) => footOf(F) - 9;
 // turn [vx, vy] by angle da
 const turnV = ([vx, vy], da) => { const c = Math.cos(da), s = Math.sin(da); return [vx * c - vy * s, vx * s + vy * c]; };
 
+// ---- the grotesque's scores (_beats.js): three mouthfuls on a beat, at him, short of him and where he is going; and, for one who
+// has come in under it, all that is in the gutter straight down
+function spout(e, F, off, lead) {
+  const p = F.p, x = e.x + e.face * 14, y = e.y - 22, g = 0.17, tx = p.x + off * e.face + F.clamp((p.vx || 0) * lead, -60, 60), T = F.clamp(Math.abs(tx - x) / 2.6, 26, 60), vx = (tx - x) / T, vy = (p.y - 10 - y - 0.5 * g * T * T) / T;
+  F.shoot(e, { x, y, vx, vy, g, frames: SPOUT[0], dur: 99, r: 5, life: 160, think: steerS, onEnd: wet }); F.sfx('squelch');
+}
+const wet = (s, F) => show(s.from, F, SPLASH, s.x, s.y - 4, 5, 15);
+const SPIT = [['gulp', 'attack', 24, { f: 1, tell: 'glint', tip: [12, -24] }], ['spit', 'attack', 7, { f: 4, in: (e, F) => spout(e, F, 0, 0) }], ['gulp', 'attack', 17, { f: 2 }], ['spit', 'attack', 7, { f: 4, in: (e, F) => spout(e, F, -46, 0) }], ['gulp', 'attack', 17, { f: 2 }], ['spit', 'attack', 7, { f: 4, in: (e, F) => spout(e, F, 0, 34) }], ['spent', 'attack', 36, { f: 6 }]];
+const POUR = [['swell', 'attack', 28, { f: 2, tell: 'heavy', tip: [14, -20], in: (e, F) => { F.rune(e.x + e.face * 16, F.floorAt(e.x + e.face * 16, e.y - 4, e.y + 160) ?? e.y, 30, { w: 34 }); } }],
+  ['pour', 'attack', 9, { f: 4, hit: [-6, -30, 46, 34], in: (e, F) => { F.sfx('squelch'); for (const d of [10, 18]) F.shoot(e, { x: e.x + e.face * d, y: e.y - 12, vx: 0, vy: 2, g: 0.2, frames: SPOUT[2], dur: 99, r: 6, life: 90, ghost: false, think: steerS, onEnd: wet }); } }], ['spent', 'attack', 40, { f: 6 }]];
+// oil let fall: where it comes down it burns a while
+function oil(e, F, x, vx = 0) {
+  const dmg = F.st(e).atk; F.shoot(e, { x, y: e.y + 2, vx, vy: 0.6, g: 0.16, frames: OIL, dur: 4, r: 3, life: 260, stick: 100, dmg, think: burning });
+}
+function burning(s, F) {
+  if (!s.stuck) return; if (!s.lit) { s.lit = true; s.frames = FIRE; const f = F.floorAt(s.x, s.y - 10, s.y + 18); if (f !== null) s.y = f - 4; F.sfx('candle'); }
+  const q = F.p; if (s.t % 20 === 0 && Math.abs(q.x - s.x) < 10 && s.y + 4 > q.y - 54 && s.y < q.y + 2) F.hurt(s.dmg, s.x);
+}
+
 export default {
   id: 'bats', name: 'The Wing',
   kinds: {
@@ -43,10 +63,10 @@ export default {
     broodmother: { name: 'Brood Mother', areas: ['woods', 'aqueduct', 'ossuary', 'oubliette', 'menagerie'], hp: 60, atk: 10, xp: 32, gold: [4, 12], w: 18, h: 44, fly: true, spawn: 'air', rare: 0.5, weak: ['fire', 'storm'], touch: 0.5, reel: 6 },
     vampbat: { name: 'Vampire Bat', areas: ['woods', 'chapel', 'mirrors', 'oubliette', 'keep', 'spire'], hp: 14, atk: 8, xp: 10, gold: [1, 4], w: 7, h: 22, fly: true, spawn: 'air', weak: ['holy', 'fire'], resist: ['blood', 'dark'], touch: 0.5 },
     screecher: { name: 'Screech Bat', areas: ['woods', 'stacks', 'aqueduct', 'ossuary', 'observatory', 'oubliette'], hp: 12, atk: 8, xp: 9, gold: [1, 3], w: 7, h: 22, fly: true, spawn: 'air', weak: ['wind'], touch: 0.5 },
-    lanternbat: { name: 'Ember Bat', flame: { rate: 0.15, embers: 0.06, size: 1, at: [[0, -12, 2]] }, areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 12, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
+    lanternbat: { name: 'Ember Bat', flame: { rate: 0.15, embers: 0.06, size: 1, at: [[0, -12, 2]] }, areas: ['undercroft', 'foundry', 'oubliette', 'keep'], hp: 17, atk: 9, xp: 10, gold: [1, 4], w: 7, h: 24, fly: true, spawn: 'air', weak: ['ice'], immune: ['fire'], touch: 0.5 },
     batswarm: { name: 'Bat Cloud', areas: ['woods', 'undercroft', 'aqueduct', 'ossuary', 'oubliette', 'clock'], hp: 16, atk: 4, xp: 12, gold: [1, 4], w: 14, h: 28, fly: true, spawn: 'air', weak: ['fire', 'wind', 'storm'], touch: 0.6, reel: 0, bloodless: true },
-    gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts'], hp: 36, atk: 12, def: 2, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
-    grotesque: { name: 'Rainspout Grotesque', areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
+    gargoyle: { name: 'Gargoyle', areas: ['cloister', 'chapel', 'clock', 'ramparts'], hp: 30, atk: 12, def: 1, xp: 24, gold: [3, 9], w: 10, h: 30, fly: true, spawn: 'place', armour: true, touch: 0.4, ...STONE },
+    grotesque: { name: 'Rainspout Grotesque', turns: false, areas: ['cloister', 'chapel', 'aqueduct', 'ramparts'], hp: 30, atk: 9, def: 2, xp: 16, gold: [2, 6], w: 10, h: 30, spawn: 'place', armour: true, touch: 0.3, ...STONE },
     harpy: { name: 'Harpy', areas: ['woods', 'menagerie', 'clock', 'observatory'], hp: 26, atk: 10, xp: 18, gold: [2, 7], w: 9, h: 40, fly: true, spawn: 'air', weak: ['storm', 'fire'], touch: 0.4 },
     cherub: { name: 'Stone Cherub', areas: ['cloister', 'chapel', 'mirrors'], hp: 18, atk: 8, def: 1, xp: 12, gold: [1, 5], w: 8, h: 34, fly: true, spawn: 'air', touch: 0.4, reel: 5, ...STONE },
     crow: { name: 'Carrion Crow', areas: ['woods', 'cloister', 'ossuary', 'menagerie'], hp: 6, atk: 5, xp: 3, gold: [0, 2], w: 6, h: 14, spawn: 'edge', weak: ['wind', 'storm'], touch: 0.4 },
@@ -61,7 +81,7 @@ export default {
       case 'grotesque': go(e, 'sit', F, 'idle'); e.cd = F.irnd(20, 60); break;
       case 'crow': go(e, 'walk', F, 'walk'); break;
       case 'batswarm': { e.m = []; for (let i = 0; i < 8; i++) e.m.push({ a: (i / 8) * Math.PI * 2, s: F.rnd(0.04, 0.07) * (i & 1 ? 1 : -1), ph: F.irnd(0, 12), r: F.rnd(0.7, 1.15), dx: 0, dy: 0, vy: 0, up: (i % 3) - 1 }); e.rad = 16; go(e, 'drift', F, 'fly'); break; }
-      case 'lanternbat': go(e, 'hover', F, 'fly'); { const self = e; F.G.lights.push({ get x() { return self.x; }, get y() { return self.y - 4; }, a: 0.45, ent: { get broken() { return self.dead || self.dying; } } }); } break;
+      case 'lanternbat': go(e, 'hover', F, 'fly'); e.cd = F.irnd(8, 24); { const self = e; F.G.lights.push({ get x() { return self.x; }, get y() { return self.y - 4; }, a: 0.45, ent: { get broken() { return self.dead || self.dying; } } }); } break;
       default: go(e, 'hover', F, 'fly');
     }
   },
@@ -69,6 +89,7 @@ export default {
   think(e, F) {
     if (!F.an(e)) return;                         // the art is still on its way
     const p = F.p, st = F.st(e); e.tm++;
+    if (playing(e, F)) return; if (e.state === 'idle' && e.kind === 'grotesque') go(e, 'sit', F, 'idle');
     if (e.stag > 0) { e.stag--; return; }
     if ((e.anim === 'hurt' || e.anim === 'hurtAir') && !F.done(e)) { if (st.fly || e.hang) { e.vx *= 0.9; e.vy *= 0.9; F.move(e); } return; }
     if (e.anim === 'hurt' || e.anim === 'hurtAir') { e.anim = ''; this.after(e, F); }
@@ -209,21 +230,33 @@ export default {
     if (F.done(e) && e.fired >= 3 && e.tm >= e.t0) { F.releaseToken(e); e.cd = F.irnd(100, 160); e.t0 = 0; go(e, 'hover', F, 'fly'); }
   },
 
-  // ---- the ember bat: floats over him and lets fall drops of burning oil that cling to the floor
+  // ---- the ember bat: floats over him and lets fall burning oil that clings to the floor, and is off to the roof for more; or
+  // it stands off to one side with its lamp turned up, then crosses over his head and lays a line of drops, a stride between
+  // each and the next. Struck, it lets fall what it has
   lanternbat(e, F, p) {
-    if (e.state === 'hover') {
-      F.fly(e, p.x + Math.sin(e.t * 0.02) * 40, p.y - 84, 0.07, 1.3); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); F.anim(e, 'fly');
-      if (--e.cd <= 0 && Math.abs(p.x - e.x) < 40) { go(e, 'drip', F, 'attack'); e.fired = false; }
+    const s = e.state, dx = p.x - e.x;
+    if (s === 'hover') {
+      F.fly(e, p.x + Math.sin(e.t * 0.02) * 40, p.y - 100, 0.07, 1.3); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); F.anim(e, 'fly');
+      if (--e.cd > 0 || !F.seen(e, 0)) return;
+      if (e.turn) { if (F.claimToken(e, 1, 200, 'ranged')) { e.turn = false; e.side = -Math.sign(dx) || 1; go(e, 'aside', F, 'fly'); } else e.cd = 16; }
+      else if (Math.abs(dx) < 40 && F.claimToken(e, 1, 90, 'ranged')) { e.turn = true; go(e, 'drip', F, 'attack'); e.fired = false; F.rune(e.x + e.vx * 6, F.floorAt(e.x, e.y, e.y + 200) ?? p.y, 34, { w: 20 }); F.telegraph(e, 'glint', 22, { hold: false, tip: [0, -4] }); }
       return;
     }
-    e.vx *= 0.9; e.vy *= 0.9; F.move(e);
-    if (past(e, F) && !e.fired) {
-      e.fired = true; const dmg = F.st(e).atk;
-      F.shoot(e, { x: e.x, y: e.y + 2, vx: e.vx * 0.5, vy: 0.6, g: 0.16, frames: OIL, dur: 4, r: 3, life: 260, stick: 100, dmg, think: (s) => {
-        if (!s.stuck) return; if (!s.lit) { s.lit = true; s.frames = FIRE; const f = F.floorAt(s.x, s.y - 10, s.y + 18); if (f !== null) s.y = f - 4; F.sfx('candle'); }
-        const q = F.p; if (s.t % 20 === 0 && Math.abs(q.x - s.x) < 10 && s.y + 4 > q.y - 54 && s.y < q.y + 2) F.hurt(dmg, s.x); } });
+    if (s === 'aside') {   // off to one side, on a level
+      F.fly(e, p.x + e.side * 104, p.y - 88, 0.2, 2.6); F.face(e);
+      if ((Math.abs(e.x - p.x - e.side * 104) < 16 && e.tm > 10) || e.tm > 70) { go(e, 'flare', F, 'attack'); F.telegraph(e, 'glint', 24, { hold: false, tip: [0, -4] }); e.vx = e.vy = 0; }
+      return;
     }
-    if (F.done(e)) { e.cd = F.irnd(80, 140); go(e, 'hover', F, 'fly'); }
+    if (s === 'flare') { if (e.at > 14) e.at = 14; e.vx *= 0.8; e.vy *= 0.8; F.move(e); if (e.tm >= 24) { go(e, 'cross', F, 'fly'); e.way = -e.side; e.face = e.way; e.x1 = e.x + e.way * 26; F.sfx('dash'); } return; }
+    if (s === 'cross') {
+      e.vx = e.way * 2.7; e.vy = 0; F.move(e); if ((e.x - e.x1) * e.way >= 0) { oil(e, F, e.x); e.x1 += e.way * 46; }
+      if (e.tm > 78 || F.solid(e.x + e.way * 14, e.y - 8)) { F.releaseToken(e); go(e, 'away', F, 'fly'); }
+      return;
+    }
+    if (s === 'away') { F.fly(e, p.x + (Math.sign(e.x - p.x) || 1) * 120, p.y - 128, 0.1, 1.9); if (Math.abs(e.vx) > 0.2) e.face = Math.sign(e.vx); if (e.tm > 54) { e.cd = F.irnd(10, 36); go(e, 'hover', F, 'fly'); } return; }
+    e.vx *= 0.9; e.vy *= 0.9; F.move(e); if (e.tm < 22 && F.frame(e) > 2) e.at--;
+    if (past(e, F) && !e.fired) { e.fired = true; oil(e, F, e.x, e.vx * 0.5); }
+    if (F.done(e)) { F.releaseToken(e); go(e, 'away', F, 'fly'); }
   },
 
   // ---- the bat cloud: a knot of tiny bats that drifts after him, gathers tight, then pours over him
@@ -235,44 +268,44 @@ export default {
     else { e.rad += (16 - e.rad) * 0.05; F.fly(e, p.x, p.y - 40, 0.05, 0.9); if (e.tm > 30) go(e, 'drift', F, 'fly'); }
   },
 
-  // ---- the gargoyle: a statue on its perch until he comes near; then it leaps, hangs in the air, and stoops on him
+  // ---- the gargoyle: a statue on its perch until he has gone by it (or has stood under it too long). It leaps, hangs in the
+  // air behind him, and stoops on the place it has marked; where it comes down it is stone again, and he may break it. From
+  // the second time on it comes down twice, the second hard on the first, before it sets
   gargoyle(e, F, p) {
     const st = F.st(e), s = e.state;
-    if (s === 'perch') { F.anim(e, 'perch'); if (Math.abs(p.x - e.x) < 130 && Math.abs(p.y - e.y) < 110) { go(e, 'wake', F, 'wake'); F.face(e); F.sfx('rise'); } return; }
+    if (s === 'perch') {
+      F.anim(e, 'perch'); const ad = Math.abs(p.x - e.x); if (ad > 170 || Math.abs(p.y - e.y) > 110 || !F.seen(e, 0)) return; e.nearT = (e.nearT || 0) + 1; const by = ad > 20 && p.face === Math.sign(p.x - e.x);
+      if ((by && ad < 130) || e.nearT > 80) { go(e, 'wake', F, 'wake'); if (by) e.at = 20; F.face(e); F.sfx('rise'); } return;
+    }
     if (s === 'wake') { if (e.at === 30) F.debris(e.x, e.y - 20, 6, st.bits); if (F.done(e)) { go(e, 'leap', F, 'leap'); } return; }
-    if (s === 'leap') { if (F.frame(e) >= 2) { e.y -= 2.4 * Math.max(0.2, 1 - e.tm / 30); e.ground = false; } if (F.done(e)) { go(e, 'hover', F, 'idle'); e.tm = -F.irnd(30, 60); } return; }
+    if (s === 'leap') { if (F.frame(e) >= 2) { e.y -= 2.4 * Math.max(0.2, 1 - e.tm / 30); e.ground = false; } if (F.done(e)) { go(e, 'hover', F, 'idle'); e.tm = e.two ? -8 : -F.irnd(24, 44); } return; }
     if (s === 'hover') {
-      const sd = Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 64, p.y - 86, 0.1, 1.5); F.face(e); F.anim(e, 'idle');
-      if (e.tm > 0 && F.seen(e, -16)) { go(e, 'aim', F, 'attack'); }
+      const sd = e.tm < 0 && !e.two ? -p.face : Math.sign(e.x - p.x) || 1; F.fly(e, p.x + sd * 64, p.y - 86, 0.12, 2); F.face(e); F.anim(e, 'idle');
+      if (e.tm > 0 && F.seen(e, -16)) { if (!F.claimToken(e, 1, 160)) { e.tm = -14; return; } go(e, 'aim', F, 'attack'); e.tx = F.clamp(p.x + F.clamp((p.vx || 0) * 16, -34, 34), 20, F.G.rw - 20); e.ty = F.floorAt(e.tx, p.y - 30, p.y + 70) ?? p.y; F.rune(e.tx, e.ty, 44, { w: 30 }); F.telegraph(e, 'heavy', 28, { hold: false, tip: [16, -20] }); }
       return;
     }
-    if (s === 'aim') { e.vx *= 0.8; e.vy = e.vy * 0.8 - 0.05; F.move(e); F.face(e); if (past(e, F)) { const [vx, vy] = aim(F, e.x, e.y - 12, 4.2, 24); e.vx = vx; e.vy = Math.max(1.2, vy); e.face = Math.sign(vx) || e.face; go(e, 'dive', F, 'dive'); F.sfx('dash'); } return; }
+    if (s === 'aim') {
+      e.vx *= 0.8; e.vy = e.vy * 0.8 - 0.05; F.move(e); e.face = Math.sign(e.tx - e.x) || e.face; if (e.tm < 28) { if (past(e, F)) e.at--; return; }
+      const ax = e.tx - e.x, ay = e.ty - e.y, d = Math.hypot(ax, ay) || 1; e.vx = (ax / d) * 4.6; e.vy = Math.max(1.2, (ay / d) * 4.6); go(e, 'dive', F, 'dive'); F.sfx('dash'); F.trail(e, 24); return;
+    }
     if (s === 'dive') {
       F.strike(e, [-4, -24, 22, 24], st.atk);
       const f = e.vy > 0 ? F.floorAt(e.x, e.y - 4, e.y + e.vy + 2) : null;
-      if (f !== null || F.solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - 8) || e.tm > 70) { if (f !== null) e.y = f; else { const g = F.floorAt(e.x, e.y - 8, e.y + 300); if (g !== null && g - e.y < 30) e.y = g; } e.vx = e.vy = 0; e.ground = true; go(e, 'land', F, 'land'); F.shake(4); F.spawnFx('dust', e.x, e.y, { front: false }); F.sfx('thud'); return; }
+      if (f !== null || F.solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - 8) || e.tm > 70) { if (f !== null) e.y = f; else { const g = F.floorAt(e.x, e.y - 8, e.y + 300); if (g !== null && g - e.y < 30) e.y = g; } e.vx = e.vy = 0; e.ground = true; F.releaseToken(e); e.two = !e.two && !!e.dives; e.dives = (e.dives || 0) + 1; go(e, e.two ? 'land' : 'stuck', F, 'land'); F.shake(4); F.spawnFx('dust', e.x, e.y, { front: false }); F.sfx('thud'); return; }
       e.x += e.vx; e.y += e.vy; return;
     }
-    if (s === 'land') { if (F.done(e)) { go(e, 'leap', F, 'leap'); F.face(e); } }
+    if (s === 'stuck') { if (F.done(e)) F.anim(e, 'perch'); if (e.tm > 78) { F.face(e); F.debris(e.x, e.y - 20, 5, st.bits); go(e, 'leap', F, 'leap'); } return; }   // it sets where it struck
+    if (s === 'land') { if (e.tm > 16) { go(e, 'leap', F, 'leap'); F.face(e); } }
   },
 
-  // ---- the grotesque: sits where the builders set it and spits gutter-water at him in long arcs
+  // ---- the grotesque: sits where the builders set it and spits gutter-water at him in long arcs, three to a breath (SPIT);
+  // under its chin he has it poured on his head (POUR). It turns about slowly, being stone
   grotesque(e, F, p) {
-    const dx = p.x - e.x;
-    if (e.state === 'sit') {
-      F.anim(e, 'idle');
-      if (Math.sign(dx) !== e.face && Math.abs(dx) < 180 && Math.abs(dx) > 8) { go(e, 'turn', F, 'turn'); return; }
-      if (--e.cd <= 0 && Math.abs(dx) > 30 && Math.abs(dx) < 250 && Math.abs(p.y - e.y) < 140) { go(e, 'spit', F, 'attack'); e.fired = false; }
-      return;
-    }
-    if (e.state === 'turn') { if (F.done(e)) { e.face = -e.face; go(e, 'sit', F, 'idle'); e.cd = Math.max(e.cd, 20); } return; }
-    if (e.state === 'spit') {
-      if (past(e, F) && !e.fired) {
-        e.fired = true; const x = e.x + e.face * 14, y = e.y - 22, g = 0.17, T = F.clamp(Math.abs(p.x - x) / 2.6, 22, 52), vx = (p.x - x) / T, vy = (p.y - 14 - y - 0.5 * g * T * T) / T;
-        F.shoot(e, { x, y, vx, vy, g, frames: SPOUT[0], dur: 99, r: 5, life: 160, think: steerS, onEnd: (s) => show(e, F, SPLASH, s.x, s.y - 4, 5, 15) }); F.sfx('squelch');
-      }
-      if (F.done(e)) { e.cd = F.irnd(70, 120); go(e, 'sit', F, 'idle'); }
-    }
+    const dx = p.x - e.x, ad = Math.abs(dx), below = p.y - e.y;
+    if (e.state === 'turn') { if (F.done(e)) { e.face = -e.face; go(e, 'sit', F, 'idle'); e.cd = Math.max(e.cd, 14); } return; }
+    F.anim(e, 'idle'); if (Math.sign(dx) !== e.face && ad < 200 && ad > 8) { go(e, 'turn', F, 'turn'); return; }
+    if (--e.cd > 0 || ad > 270 || Math.abs(below) > 150 || !F.seen(e, 0)) return;
+    if (ad < 46 && below > -40) { if (begin(e, F, POUR)) e.cd = F.irnd(16, 40); } else if (ad > 30 && begin(e, F, SPIT, 'ranged')) e.cd = F.irnd(16, 40);
   },
 
   // ---- the harpy: wheels over him; flings a fan of pinions, or drops on him talons first
@@ -375,7 +408,9 @@ export default {
     const k = e.kind;
     if (k === 'batswarm') { e.rad = 34; return; }
     if (k === 'broodmother' && !e.shedHurt && e.hp - dmg < e.hpMax * 0.5 && e.hp - dmg > 0) { e.shedHurt = true; this.pups(e, F, 3); }
-    if (k === 'gargoyle') { if (e.state === 'perch' || e.state === 'wake' || e.state === 'dive') return; F.anim(e, e.state === 'land' || e.state === 'leap' ? 'hurt' : 'hurtAir', true); e.stag = 8; return; }
+    pays(e, F, dmg, a); if (firm(e) || open(e)) return;
+    if (k === 'lanternbat') { if (e.state === 'drip' || e.state === 'flare') return; e.cd = 0; e.turn = false; }   // struck, it lets go what it has as soon as it can
+    if (k === 'gargoyle') { if (e.state === 'perch') { F.debris(e.x, e.y - 20, 6, F.st(e).bits); F.sfx('rise'); e.two = true; go(e, 'leap', F, 'leap'); F.face(e); return; } if (e.state === 'wake' || e.state === 'dive') return; F.anim(e, e.state === 'land' || e.state === 'leap' ? 'hurt' : 'hurtAir', true); e.stag = 8; return; }
     if (k === 'grotesque') { F.anim(e, 'hurt', true); e.stag = 6; return; }
     if (k === 'crow' && e.hang) { F.anim(e, 'hurtAir', true); return; }
     if (k === 'duskbat' && e.state === 'hang') { e.y0 = undefined; }

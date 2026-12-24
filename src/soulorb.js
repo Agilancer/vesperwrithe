@@ -22,7 +22,7 @@ const MIX = [W, W, V, M];
 const phone = () => G.phone ?? (G.phone = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 
 // how many levels a lord's soul is worth: the first lords of the road and the city one, the later city lords two, the
-// castle's three
+// castle's three (they are small steps each: src/state.js raise; and what the road is reckoned to make him counts them)
 export const levelsFor = (lv) => (lv <= 2 ? 1 : lv <= 6 ? 2 : 3);
 // the arena stays shut while the soul hangs untaken, and until its gift has been told
 const GATE_AT = 70;   // ticks after LEVEL UP that the portcullis rises

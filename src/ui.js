@@ -152,7 +152,7 @@ const sipWait = () => clamp(1 - (G.tick - (G.quaffAt ?? -999)) / SIP_LOCK, 0, 1)
 export function quaff() {
   const s = G.save, p = G.player; if (sipWait() > 0) return;
   if (s.vials < 1 || s.hp >= s.hpMax) { sfx('deny'); G.quaffNo = G.tick; return; }
-  const v = Math.min(DRAUGHT.heal, s.hpMax - s.hp); s.vials--; G.quaffAt = G.tick; G.sip = { left: v, per: v / SIP, acc: 0, hp: s.hp }; hpLag = s.hp; sfx('vial');
+  const v = Math.min(DRAUGHT.of(s), s.hpMax - s.hp); s.vials--; G.quaffAt = G.tick; G.sip = { left: v, per: v / SIP, acc: 0, hp: s.hp }; hpLag = s.hp; sfx('vial');
   number(p.x, p.y - 70, '+' + v, GREEN, true); motes(p.x, p.y - 20, 16, [RED[4], RED[5], GOLD[5]]);
 }
 function tickSip() {
@@ -722,7 +722,7 @@ export function drawMenu(ctx) {
     }
     ctx.drawImage(socket(1), bx + 6, by); iconIn(ctx, 'props', 'vial', bx + 7, by + 1, 18, 18);
     text(ctx, DRAUGHT.name + ' × ' + s.vials, bx + 30, by + 1, s.vials ? RED[5] : FAINT);
-    text(ctx, label('potion') + '    DRINK +' + DRAUGHT.heal + ' LIFE', bx + 30, by + 11, s.vials ? GOLD[3] : FAINT);
+    text(ctx, label('potion') + '    DRINK +' + DRAUGHT.of(G.save) + ' LIFE', bx + 30, by + 11, s.vials ? GOLD[3] : FAINT);
     by = Y + 86 + (touch ? 6 : 0); const t = Math.floor(s.time / 60);
     for (const r of [['GOLD', s.gold, GOLD[4]], ['THINGS FOUND', (s.weapons.length + s.items.length + s.spells.length + s.fams.length) + ' / ' + (Object.keys(WEAPONS).length + ALL_IDS.length - Object.keys(WEAPONS).length)], ['RELICS', keptBy(s).length + ' / ' + allKept().length, PURPLE[4]], ['SLAIN', s.kills], ['TIME', String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0')]]) { if (by + 9 > Y + Hc) break; row(ctx, r[0], r[1], bx + 7, by, bw - 14, r[2]); by += pitch; }
   } else if (m.page === 1) {
@@ -1210,7 +1210,7 @@ export function drawShop(ctx) {
   { ctx.save(); ctx.beginPath(); ctx.rect(dx + 2, Y + Hc - dh + 2, 34, dh - 4); ctx.clip(); bust(ctx, m.who, dx + 3, Y + Hc - dh + 3, dh - 6); ctx.restore(); }
   const nmx = x + W / 2 + 10; text(ctx, fit(kp.name.toUpperCase(), 150), nmx, y + 11, GOLD[4], { align: 0.5 }); text(ctx, fit(kp.title.toUpperCase(), 150), nmx, y + 21, DIM, { align: 0.5 });
   const px = dx + 7, pw = dw - 14;
-  if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.heal + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.heal + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('Distilled under the chapel. One swallow closes a wound.', pw, readW)) { read(ctx, l, px, ly, PALE); ly += 10; } }
+  if (id === 'draught') { text(ctx, DRAUGHT.name, px, Y + 6, GOLD[4]); R(ctx, GOLD[1], px, Y + 15, pw, 1); text(ctx, '+' + DRAUGHT.of(G.save) + ' LIFE', px, Y + 18, BLUE[4]); text(ctx, 'YOU CARRY ' + s.vials + ' OF ' + MAX_DRAUGHTS, px + textW('+' + DRAUGHT.of(G.save) + ' LIFE') + 8, Y + 18, MOON); let ly = Y + 30; for (const l of wrap('Distilled under the chapel. One swallow closes a wound.', pw, readW)) { read(ctx, l, px, ly, PALE); ly += 10; } }
   else if (id) describe(ctx, id, px, Y + 6, pw, Y + Hc - dh - 8, s.equip);
   const by = Y + Hc - dh + 5;
   if (id) { const price = m.tab ? sellPrice(id) : buyPrice(id), can = m.tab || s.gold >= price, verb = m.tab ? (m.sure === id ? 'YES, SELL' : 'SELL') : 'BUY';

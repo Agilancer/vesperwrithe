@@ -267,6 +267,7 @@ const BUILD = {
     k.bough(21, 29, 22); k.bough(39, 44, 22); k.bough(46, 56, 19); k.bough(55, 63, 22);
     k.bough(61, 68, 25); k.bough(51, 60, 28); k.bough(61, 65, 32); k.bough(56, 60, 35); k.bough(61, 68, 38); k.bough(56, 61, 41);
     k.ent('chest', 51, 19, { item: 'gold', id: 'woods_1:gold' });
+    k.sign(61, 'CUT IN THE OAK: THE OLD CAPS THROW A MAN WHO LANDS ON THEM. SO DOES A SKULL. IN THE AIR, DOWN AND JUMP.');   // the heel (src/player.js), beside the first cap that throws him
     // high in the middle crown, out of reach of anything that only jumps: a life vessel
     k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 40, { foot: 5, dx: 4, dy: 0 });   // its lamp: a hint seen from below
     k.zones(2, 77, ['walker', 'wolf', 'mourner', 'sporepod', 'tick'], { max: 2 });

@@ -7,6 +7,8 @@ const ease = x => { const t = unit(x); return t*t*(3-2*t); };
 const mix = (a,b,t) => a+(b-a)*ease(t);
 const target = (e,F) => F.clamp(F.p.x-e.hole-14,34,205);
 const active = e => !e.untargetable && !e.dying;
+// Can a lunge along the floor get to him? Up on the bank, in the willow or beyond the last plate, it cannot.
+const inReach = (e,F) => F.p.x>e.hole+8 && F.p.x<e.hole+246 && F.p.y>e.y-74;
 
 function phase(e,state) {
   e.state = state; e.tm = 0;
@@ -37,7 +39,7 @@ function spit(e,F) {
   const ticks=F.clamp(Math.round(Math.abs(p.x-x)/4),24,53);
   const dx=F.clamp(p.x-x,-240,270);
   F.shoot(e,{x,y,vx:dx/ticks,vy:(p.y-23-y)/ticks-g*(ticks+1)/2,g,r:5,life:94,parry:true,
-    dmg:Math.ceil(F.st(e).atk*.76),frames:['rm_glob'],
+    dmg:Math.ceil(F.st(e).atk*.7),frames:['rm_glob'],
     think(s) { if(s.t%3===0) F.debris(s.x,s.y,1,['#94a426','#ecf27e']); },
     onEnd(s) { F.debris(s.x,s.y,7,['#465816','#94a426','#ecf27e']); }});
   F.sfx('squelch');
@@ -69,14 +71,19 @@ export function thinkRootmaw(e,F) {
       break;
     case 'coil': {
       // Pull back and open the jaws before committing. The last 16 ticks are dodge time.
-      const n=angry?34:44;
-      if(t===1) F.sfx('tick');
+      // He is spat at where no lunge would find him. How long it holds the coil is never twice the same.
+      if(t===1) {
+        if(!inReach(e,F) && !e.spat) { phase(e,'venom'); break; }
+        e.held=(angry?36:44)+F.irnd(-4,10); F.sfx('tick');
+      }
+      const n=e.held;
       if(t<=n-16) e.aim=target(e,F);
       pose(mix(e.start,Math.max(24,e.aim-80),t/n),mix(e.fromH,38,t/n)+Math.sin(t*.3)*2,1,3*ease(t/18));
       if(t>=n) phase(e,'lunge');
       break;
     }
     case 'lunge': {
+      e.spat=false;
       pose(mix(e.start,e.aim+8,t/12),mix(e.fromH,18,t/10),1,3-3*ease((t-7)/5));
       if(t===1) F.sfx('swing');
       if(t>=4 && t<=15 && !e.bit) e.bit=F.strike(e,[-12,-e.height-10,39,22]);
@@ -86,10 +93,15 @@ export function thinkRootmaw(e,F) {
     }
     case 'winded':
       pose(e.start,18+2*Math.sin(t*.14),.58);
-      if(t>=(angry?32:48)) phase(e,'venom');
+      if(t>=(angry?32:48)) {
+        // Hurt, it may coil and come a second time before it spits. Never a third.
+        const again=angry && !e.twice && inReach(e,F) && Math.random()<.6;
+        e.twice=again; phase(e,again?'coil':'venom');
+      }
       break;
     case 'venom':
       pose(mix(e.start,92,t/32),mix(e.fromH,49,t/32)+2*Math.sin(t*.15),1,3*ease(t/22));
+      e.spat=true;
       if(t===12) F.sfx('tick');
       if(t===40 || t===60 || (angry && t===80)) spit(e,F);
       if(t>=(angry?103:87)) phase(e,'retreat');

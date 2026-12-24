@@ -15,8 +15,8 @@ function hunt(e, F, stop, fast = 2.6, far = 110) {
 }
 // the spring: a crouch (the tell), the leap at where he is, the claws out all the way down, the landing
 function spring(e, F, vy, vmax) {
-  if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, vy, e.face * Math.min(vmax, Math.abs(F.dx(e)) / 30 + 0.8)); go(e, F, 'air'); F.sfx('jump'); } return true; }
-  if (e.state === 'air') { blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); } return true; }
+  if (e.state === 'crouch') { if (F.done(e)) { F.face(e); F.jump(e, vy, e.face * Math.min(vmax, Math.max(0.8, (Math.abs(F.dx(e)) - 8) / (vy * 8)))); go(e, F, 'air'); F.sfx('jump'); } return true; }
+  if (e.state === 'air') { if (e.vy > 0) blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); F.sfx('land'); } return true; }
   if (e.state === 'land') { done(e, F, 50); return true; }
   return false;
 }
@@ -193,7 +193,7 @@ export default family('lycans', 'The Lycans', {
     },
   },
   moonhowler: {
-    name: 'Moonhowler', areas: ['woods'], hp: 70, atk: 13, def: 2, xp: 40, gold: [6, 14], w: 14, h: 74, spawn: 'edge', touch: 0.6, weak: ['holy', 'fire'], resist: ['dark', 'crush'], rare: 0.5, reel: 2, bits: ['#161837', '#2d355f', '#5e748e', '#c9cbc4'],
+    name: 'Moonhowler', areas: ['woods'], hp: 56, atk: 13, def: 2, xp: 40, gold: [6, 14], w: 14, h: 74, spawn: 'edge', touch: 0.6, weak: ['holy', 'fire'], resist: ['dark', 'crush'], rare: 0.5, reel: 2, bits: ['#161837', '#2d355f', '#5e748e', '#c9cbc4'],
     think(e, F) {
       if (swipe(e, F) || spring(e, F, 5.2, 3.6) || leapSlam(e, F)) return;
       // the howl: a ring of sound bursts off it and drives him back, and it calls the wolves (two of its own at most)

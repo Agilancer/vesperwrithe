@@ -18,7 +18,7 @@ import { text, textW, title, titleW, read, readW, wrap, sentence } from './font.
 import { pressed, taps, lastDevice, label } from './input.js';
 import { ROOMS } from './rooms.js';
 import { BOSSES } from './bosses/index.js';
-import { PIC } from './title.js';
+import { PIC, endNight } from './title.js';
 import { sfx, speak } from './audio.js';
 import { keptBy, allKept } from './relics.js';
 import { ALL_IDS } from './gear.js';
@@ -69,7 +69,7 @@ export function watchEnding() {
 export function beginEnding(at) {
   const s = G.save;
   if (s.bosses && s.bosses.spire && !s.cleared) { s.cleared = { time: s.time, lvl: s.lvl, at: Date.now() }; s.clears = (s.clears || 0) + 1; s.crown = true; storeSave(); }   // the crown on the title (src/title.js)
-  G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
+  endNight(); G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
   if (G.player) { G.player.vx = 0; G.player.atk = null; }
   if (at === 'credits') { G.ending.st = 'credits'; G.ending.t = 0; }
   if (at === 'dawn') morning();

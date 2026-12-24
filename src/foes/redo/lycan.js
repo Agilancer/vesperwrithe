@@ -35,7 +35,7 @@ const DO = {
   },
   attack(e, F) { blow(e, F); const i = fresh(e, F), h = F.an(e).hit; if (h && h[i] && !h[i - 1]) F.sfx('swing'); if (F.done(e)) rest(e, F, 40); },
   crouch(e, F) { if (F.done(e)) { F.face(e); F.jump(e, 4.4, e.face * Math.min(3.2, Math.abs(F.dx(e)) / 30 + 0.8)); go(e, F, 'air'); F.sfx('jump'); } },
-  air(e, F) { flying(e, F); blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); e.after = 50; F.sfx('land'); } },
+  air(e, F) { flying(e, F); if (e.vy > 0) blow(e, F); if (e.ground && since(e) > 4) { e.vx = 0; go(e, F, 'land', 'pland'); e.after = 50; F.sfx('land'); } },
   land(e, F) { if (F.done(e)) rest(e, F, Math.max(e.cd, e.after || 50)); },
   rake(e, F) {
     blow(e, F); const i = fresh(e, F); if (i === 3) F.sfx('swing');
@@ -78,11 +78,13 @@ const DO = {
   hurt(e, F) { if (!F.done(e) && since(e) <= 30) return; rest(e, F); if (!(e.guardCd > 0) && near(e, F, 80, 30) && F.rnd(0, 1) < 0.35) guard(e, F); },
 };
 function hunt(e, F) {
-  if (!e.howled && F.seen(e, -20) && level(e, F, 60)) { e.howled = true; if (Math.abs(F.dx(e)) >= 90) { F.face(e); return go(e, F, 'howl'); } }
+  const now = F.pressed(e);   // you are upon him and he has not struck: no howl, no feint, no hop; the claw
+  if (!e.howled && !now && F.seen(e, -20) && level(e, F, 60)) { e.howled = true; if (Math.abs(F.dx(e)) >= (F.p.vx ? 200 : 90)) { F.face(e); return go(e, F, 'howl'); } }
   const dx = Math.abs(F.dx(e)), g = e.ground;
   if (g && e.cd <= 12 && F.dy(e) < -36 && dx < 56 && tok(e, F)) { F.face(e); e.rose = 0; return go(e, F, 'rise', 'upclaw'); }   // he jumps over its head
-  if (g && F.atkBox() && dx < 70 && level(e, F, 30) && !(e.baitT > F.G.tick) && F.hopBack(e, 1.1)) { e.baitT = F.G.tick + 150; e.mv.after = (q) => lurk(q, F); return; }
-  if (g && hears(e, F, 78, 0.45)) return guard(e, F);
+  if (g && !now && F.atkBox() && dx < 70 && level(e, F, 30) && !(e.baitT > F.G.tick) && F.hopBack(e, 1.1)) { e.baitT = F.G.tick + 150; e.mv.after = (q) => lurk(q, F); return; }
+  if (g && !now && hears(e, F, 78, 0.45)) return guard(e, F);
+  if (now && g && e.cd <= 0 && near(e, F, 84, 30)) { if (!tok(e, F)) return busy(e, F); F.face(e); return go(e, F, 'attack'); }
   if (e.cd <= 0 && g && near(e, F, 56, 30)) {
     if (!tok(e, F)) return busy(e, F); F.face(e);
     if (!(e.slamT > F.G.tick) && (dx <= 30 || !cornered(e, F)) && F.rnd(0, 1) < 0.5) { e.slamT = F.G.tick + F.irnd(260, 400); go(e, F, 'slam'); F.telegraph(e, 'heavy', 38, { hold: false, tip: [2, -112, 10, 10], socket: true }); return; }

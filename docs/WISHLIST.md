@@ -1,0 +1,36 @@
+# What the game does not have yet, and could
+
+Ideas from the gameplay overhaul (December 2026), for the owner to choose from. Nothing here is begun. Each has its reason: what it would give the play.
+
+## What the rooms themselves asked for (small to middling; mostly new painting for places that exist)
+1. **City fliers to kick across**: a slow lantern-kite or a fat carrion bird that crosses a gap on a fixed line, so that the Heel is a way over as well as a blow.
+2. **Barges that move** on the wharf: the painted ones, live, to ride from quay to quay as they load and settle.
+3. **A bell he can strike** (the Foundry, the Clock): its note stuns what stands under it and shakes loose what hangs.
+4. **A ballista he can loose** (the Ramparts): turn it, let it go, and it opens a wall or nails a flier.
+5. **A mirror that shows a foe before he is there** (the Mirrors): the room is read in the glass.
+6. **Lifts that stop at stages**, with a lever he pulls: a shaft becomes a choice of floors.
+7. **Climbable goods**: trunks, coaches, tombs and casks painted to be stood on.
+8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery.
+
+## New foes, each for a question nothing asks now
+1. **The Bell-ringer**: harmless alone; every toll hastens the others. Whom do you go for first?
+2. **The Tether pair**: two gaolers with a chain between them. Jump it, duck it, or make them wind it round a pillar.
+3. **The Ferryman**: poles a raft and fights from it, and his raft is the only way over.
+4. **The Glazier**: sets panes of glass in the air that stop your blows and carry your weight.
+5. **The Copyist**: does what you did three seconds ago. Trick him into his own trap.
+6. **The Mimic stair**: a flight that was not there the last time.
+7. **The Kite-knight**: a knight on a tether of wind out on the walls, brought down only by the Heel.
+
+## New areas
+1. **The Drowned Quarter**, under the wharf: streets he knows, flooded. Air bells, currents, and a tide he sets by a sluice that opens and shuts ways.
+2. **The Hanging Gardens**, on chains under the Rookeries: every floor sways with his weight. The platforming area.
+3. **The Whispering Mines**, under the Gallowswood: ore carts, falling roofs, a light he carries that both shows and draws.
+4. **The Carnival of Ash**: a burnt fair outside the walls, where the scenarios live: wagers, races, masks, a wheel to ride.
+5. **The Inverted Keep**, after the ending: the castle's great rooms again from the other side, foes and ways laid anew.
+
+## Ways to play
+1. **A boss rush** and **a time trial** for each area's main way, with his own ghost to race.
+2. **A hunter's book**: a bounty for each kind of foe (fell it unhurt, with its own weapon, by the Heel), a small gift for each page filled.
+3. **Heel upgrades** found late: a kick that breaks cracked floors, one that skips along water.
+4. **A harder journey** after the first: other casts in the same rooms, from a second line in the encounter book.
+5. **Room challenges marked on the map**: a gold corner on a room crossed without touching the floor or taking a blow.

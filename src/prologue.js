@@ -49,11 +49,11 @@ const PICS = {
     const h = (t) => pic(t, 'hand_' + Math.round(v.k || 0), sx, sy + Math.round((1 - v.hand) * -150)); if (v.out) live(g, h); else h(g);
     if (v.out) for (let i = 0; i < 9; i++) { const a = ((L.t + i * 17) % 150) / 150; g.fillStyle = a < 0.5 ? '#8a5a30' : '#653c22'; g.fillRect(Math.round(sx + Math.sin(i * 2.4 + a * 5) * (3 + a * 9)), Math.round(sy - a * 74), 3, 2); }   // the wick smokes
   },
-  // the sickroom. v.light: when the candles began to be lit, one a night, eight of them; v.dawn 0..1 the sun; v.bow: they have seen; v.dark: he has put it out; v.alone: one stool is empty
+  // the sickroom. v.light: when the candles began to be lit, one a night, eight of them, NIGHT ticks apart, and with each of them she is worse (kid_0 .. kid_8); v.dawn 0..1 the sun; v.bow: they have seen; v.dark: he has put it out; v.alone: one stool is empty
   nine(g, v) {
-    const N = meta().nine, n = v.light === undefined || v.dark ? 0 : Math.min(8, Math.floor((L.t - v.light) / 13) + 1), day = v.dawn || 0; if (n > (v.n || 0)) { v.n = n; sfx('candle'); }
-    const all = (t, e) => { const b = e === '_d' ? 'b_d' : v.dark ? 'x' : 'w'; pic(t, 's_nine' + e); if (e === '_x' && v.go !== undefined) pass(t, v.go, N.glass); if (!v.alone) pic(t, 'nl_' + b, ...N.her); pic(t, 'nine_bed' + e); pic(t, 'nh_' + b, ...N.him); };
-    all(g, v.dark ? '_x' : ''); const dim = v.dark ? 0 : Math.round(4 - n * 0.5); if (dim > 0) veil(g, 0, 0, SW, SH, '#170d10', dim);
+    const N = meta().nine, n = v.light === undefined || v.dark ? 0 : v.dawn !== undefined ? 8 : Math.min(8, Math.floor((L.t - v.light) / NIGHT) + 1), day = v.dawn || 0; if (n > (v.n || 0)) { v.n = n; sfx('candle'); }
+    const all = (t, e) => { const b = e === '_d' ? 'b_d' : v.dark ? 'x' : 'w'; pic(t, 's_nine' + e); if (e === '_x' && v.go !== undefined) pass(t, v.go, N.glass); if (!v.alone) pic(t, 'nl_' + b, ...N.her); pic(t, 'nine_bed' + e); if (!e) pic(t, 'kid_' + n); pic(t, 'nh_' + b, ...N.him); };   // (her face is a night older with every candle)
+    all(g, v.dark ? '_x' : ''); const dim = v.dark ? 0 : Math.round(4 - n * 0.5); if (dim > 0) { veil(g, 0, 0, SW, SH, '#170d10', dim); pic(g, 'kid_' + n); }   // (her face is never lost in the dark of the room)
     if (day > 0) { const c = TC || (TC = canvasOf(SW, SH)), t = c.getContext('2d', { willReadFrequently: true }); t.clearRect(0, 0, SW, SH); all(t, '_d'); g.save(); g.globalAlpha = Math.round(day * 12) / 12; g.drawImage(c, 0, 0); g.restore(); }
     for (let i = 0; i < n; i++) { const [x, y] = N.sill[i], f = ((L.t >> 2) + i * 5) % 7, h = f === 0 ? 6 : f < 4 ? 5 : 4, dx = f === 2 ? 1 : 0;
       if (day > 0.12 + i * 0.09) { const a = ((L.t + i * 23) % 120) / 120; if (day < 1) { g.fillStyle = '#8a5a30'; g.fillRect(Math.round(x + Math.sin(i + a * 5) * 2), Math.round(y - 2 - a * 22), 2, 2); } continue; }   // out, one after another, as it gets light
@@ -192,6 +192,7 @@ function script() {
 const spot = (k) => { const A = lay(), a = 104, b = Math.max(a + 60, A.px + 8); return Math.round(a + (b - a) * k); };   // where he stands: 0 by the machine, 1 at the edge of the picture
 
 // begun as the journey is (src/main.js start). from: a mark to begin at, for trying it
+const NIGHT = 46;   // from one of the nine nights' candles to the next: long enough to see what it has done to her
 const MARKS = ['', 'tale', 'nine', 'home', 'dead', 'books', 'road', 'town', 'head', 'boot', 'wake'];
 export function prologue(from = '', done) {
   const p = G.player, sign = G.banner; if (!p) return; Q = Object.assign(sending(), { clear: true }); L = { seen: 0, on: false, lit: 0, id: '', v: {}, t: 0, ch: 99, hit: 0, had: false }; B = W = null; p.gone = true; G.fade = 0; for (const n of ['prologue', 'velscour_man', 'gatescene']) need(n);

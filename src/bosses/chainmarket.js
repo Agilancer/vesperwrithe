@@ -30,7 +30,7 @@ const CAGE_COLS = [30, 35, 45, 50];
 
 export default lean({
   area: 'chainmarket', id: 'chainmarket', name: 'The Chain Duke', remains: true,
-  hp: 700, atk: 8, def: 1, xp: 300, gold: [120, 220], w: 30, h: 196, armour: true, touch: 0,
+  hp: 600, atk: 10, def: 1, xp: 300, gold: [120, 220], w: 30, h: 196, armour: true, touch: 0,
   weak: ['holy'], resist: ['dark'], immune: [],
 
   // the square: the gibbet's arm across the top (a timber ledge 12 rows up), a ledge and a stall's awning on each side

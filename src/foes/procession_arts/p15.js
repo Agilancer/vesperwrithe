@@ -101,7 +101,7 @@ export default {
     // he stands and walks to the beat, and strikes only on it (the wait after a blow is cut or stretched to the nearest one)
     if (free(e)) {
       if (e.busy) { const r = BEAT - (((e.beat % BEAT) + BEAT) % BEAT); if (e.cd > 14) e.cd = r + (r < 20 ? BEAT : 0); e.busy = false; }
-      e.at = phase(e); if (e.cd <= 1 && e.beat % BEAT) e.cd = 2;
+      e.at = phase(e); if (e.cd <= 1 && e.beat % BEAT && (e.did || !e.answered)) e.cd = 2;   // (struck before he has struck, he does not wait for the tick)
     } else e.busy = true;
     const at = e.action + j; if (at !== e.heard) { e.heard = at; if (at === 'minute2' || at === 'chime2' || at === 'shears2') F.sfx('creak'); else if (at === 'jam1' || at === 'jam3' || at === 'jam5') F.sfx('clank');
       else if (at === 'shears7') { F.sfx('clang'); F.shake(3); F.debris(e.x + e.face * 50, e.y - 48, 5, STEEL); } else if (at === 'minute8') F.debris(e.x + e.face * 78, e.y - 3, 6, STEEL); }

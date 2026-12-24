@@ -12,10 +12,12 @@
 //            chips crack it through), and cracked through, or left alone long enough, it bursts outward in shards
 //            after a white flash (stand off). Then he is bent and shivering, open, and has no more of it for a while
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
+import { begin, playing, open as spent, pays } from '../_beats.js';
 const N = (n, k) => Array.from({ length: k }, (_, i) => 'rd_rimescholar_s_' + n + '_' + i);
 const LANCE = N('lance', 16), CREST = N('crest', 3), SHEET = N('sheet', 2), BIT = N('bit', 4);
 const GOWN = ['#1c2964', '#2c468d', '#476db1', '#73a1cc', '#b3dbe6'], SNOW = ['#405495', '#6781bc', '#99b5d9', '#cbe4ec', '#efffff'], WINE = ['#280d28', '#4a153c', '#7a234d', '#ac3b55', '#d56c5f'];
 const CHIP = ['#2e6c94', '#8cc4d2', '#cceeee', '#f4ffff'];
+const DONE = [['spent', 'idle', 52]];   // three spells said: it must get its breath, and that is the time to be at it
 const FREE = { idle: 1, walk: 1, drift: 1, flee: 1 }, SPEED = 0.6, NEAR = 60, FAR = 220, TAU = Math.PI * 2;
 const sgn = (v) => (v < 0 ? -1 : 1);
 const angIx = (vx, vy, n) => ((Math.round((Math.atan2(vy, vx) / TAU) * n) % n) + n) % n;
@@ -55,10 +57,10 @@ function onKey(e, F, i) {
   const an = F.an(e), q = an && an.pt && an.pt[i], x = q ? e.x + e.face * q[0] : e.x, y = q ? e.y + q[1] : e.y - 30, p = F.p;
   if (e.state === 'cast') {
     if (i === 3) { F.telegraph(e, 'glint', 16, { hold: false }); F.rune(x, y, 20, { to: [p.x, p.y - 30] }); }
-    else if (i === 6) { const [vx, vy] = F.leadAim(x, y, 5.2, 0.6); lance(e, F, x, y, vx, vy); }
+    else if (i === 6) { const [vx, vy] = F.leadAim(x, y, 4.4, 0.3); lance(e, F, x, y, vx, vy); }
   } else if (e.state === 'volley') {
     if (i === 3) F.telegraph(e, 'glint', 20, { hold: false });
-    else if (i === 6) { const a0 = Math.atan2(p.y - 30 - y, p.x - x); [-0.24, 0, 0.24].forEach((d, k) => later(e, F, 1 + k * 9, () => lance(e, F, x, y, Math.cos(a0 + d) * 4.6, Math.sin(a0 + d) * 4.6))); }
+    else if (i === 6) { const a0 = Math.atan2(p.y - 30 - y, p.x - x); [-0.3, 0, 0.3].forEach((d, k) => later(e, F, 1 + k * 13, () => lance(e, F, x, y, Math.cos(a0 + d) * 3.9, Math.sin(a0 + d) * 3.9))); }
   } else if (e.state === 'castIce') {
     if (i === 3) { F.telegraph(e, 'heavy', 18, { hold: false }); F.rune(e.x + e.face * 90, e.y, 24, { w: 60 }); }
     else if (i === 6) blackIce(e, F, x);
@@ -116,6 +118,7 @@ export default {
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(24, 90); e.kb = 0; e.pz = 0; e.fcd = 0; e.icd = 70; e.dg = 0; e.drCd = 0; e.pat = 0; e.fi = -1; },
   think(e, F) {
+    if (playing(e, F)) { if (e.cd > 0) e.cd--; return; } if (e.state === 'idle' && e.anim !== 'idle') { F.anim(e, 'idle'); e.fi = -1; }
     const an = F.an(e); if (!an) return;
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.dg > 0) e.dg--; if (e.fcd > 0) e.fcd--; if (e.icd > 0) e.icd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
@@ -127,6 +130,7 @@ export default {
       const k = e.chip >= 1 ? 4 : 3;
       if (e.chip >= 2 || --e.fzT <= 0) { e.fz = 'go'; e.at = startOf(an, 5); } else if (i >= k) e.at = startOf(an, k) + 1; else if (e.chip >= 1) e.at = startOf(an, 4);
     }
+    if (F.done(e) && s === 'castIce') { rest(e, F); begin(e, F, DONE); return; }
     if (F.done(e)) rest(e, F, s === 'freeze' ? Math.max(e.cd, 20) : s === 'hurt' ? Math.max(e.cd, 14) : undefined);
   },
   hit(e, dmg, a, F) {
@@ -136,7 +140,7 @@ export default {
       if (i >= 2 && i <= 5) { if (!(a && a.quiet)) { if (e.fz === 'hold') e.chip++; F.sfx('clank'); F.debris((p.x + e.x) / 2, e.y - 30, 5, CHIP); } return false; }
       return true;
     }
-    if (e.hp - dmg <= 0) return true;
+    pays(e, F, dmg, a); if (e.hp - dmg <= 0 || spent(e)) return true;
     e.pz += dmg; const busy = !FREE[e.state] && e.state !== 'hurt';
     if ((a && a.cls === 'heavy') || e.pz >= e.hpMax * 0.2 * (busy ? 2 : 1)) {
       e.pz = 0; F.releaseToken(e); e.tg = null; F.anim(e, 'hurt', true); e.state = 'hurt'; e.fi = -1; e.kb = sgn(e.x - p.x) * 2; e.cd = Math.max(e.cd, 14);

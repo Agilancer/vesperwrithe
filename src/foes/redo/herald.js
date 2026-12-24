@@ -9,7 +9,7 @@ const BLAST = [0, 1, 2, 3].map((i) => `rd_herald_s_blast_${i}`);
 const FREE = { idle: 1, walk: 1 };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; e.hd = false; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
-function blastRun(s, F) { const p = F.p; if (!s.hd && !p.dead && Math.abs(p.x - s.x) < 14 && p.y > s.y - 20 && p.y - 54 < s.y + 20) { F.hurt(s.dmg, s.x - s.vx * 4); p.vx = Math.sign(s.vx) * 3.6; s.hd = true; } s.vx *= 0.985; }
+function blastRun(s, F) { const p = F.p; if (!s.hd && !p.dead && Math.abs(p.x - s.x) < 14 && p.y > s.y + 8 && p.y - 54 < s.y + 20) { F.hurt(s.dmg, s.x - s.vx * 4); p.vx = Math.sign(s.vx) * 3.6; s.hd = true; } s.vx *= 0.985; }
 export default {
   kind: 'herald',
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = F.irnd(40, 70); e.cCd = 60; e.pz = 0; e.kb = 0; e.fi = -1; },

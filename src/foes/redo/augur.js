@@ -7,9 +7,11 @@
 //   scatter  struck, he bursts into crows (the skull mask hangs a moment where his face was) and re-forms across the
 //            room. The blow still lands; he cannot do it again for five seconds, and is slow to cast after it
 // Pure data and behaviour: nothing here imports the engine. F is the core's helpers (src/foes.js).
+import { begin, playing, open as spent, pays } from '../_beats.js';
 const RAVEN = ['#0e0f2a', '#181739', '#232249', '#32335b', '#484d74'], BONE = ['#211c40', '#603d68', '#97758c', '#cab19f', '#f0dfbc'], CORD = ['#290c29', '#4d1238', '#821d43', '#bd3243', '#eb644c'], BRASS = ['#44212c', '#6d3b37', '#995f3f', '#c18b4a', '#e4bb68'];
 const FEATHERS = ['#181739', '#32335b', '#677597'];
 const CROW = ['rd_augur_s_crow_0', 'rd_augur_s_crow_1', 'rd_augur_s_crow_2', 'rd_augur_s_crow_1'];
+const DONE = [['spent', 'idle', 58]];   // three spells said: it must get its breath, and that is the time to be at it
 const FREE = { idle: 1, walk: 1, back: 1 };
 function go(e, F, state) { e.state = state; F.anim(e, state, !FREE[state]); e.fi = -1; }
 function rest(e, F, cd) { F.releaseToken(e); if (e.state !== 'idle') go(e, F, 'idle'); if (cd !== undefined) e.cd = cd; }
@@ -37,6 +39,7 @@ export default {
   ],
   init(e, F) { F.anim(e, 'idle'); e.state = 'idle'; e.cd = Math.round(F.irnd(24, 96) * 0.9); e.turn = 0; e.pz = 0; e.kb = 0; e.blinkCd = 0; e.fi = -1; },
   think(e, F) {
+    if (playing(e, F)) { if (e.cd > 0) e.cd--; return; } if (e.state === 'idle' && e.anim !== 'idle') { F.anim(e, 'idle'); e.fi = -1; }
     const an = F.an(e); if (!an) return; const p = F.p, G = F.G, i = F.frame(e), key = i !== e.fi, s = e.state; e.fi = i;
     if (e.kb) { F.step(e, e.kb); e.kb = Math.abs(e.kb) < 0.3 ? 0 : e.kb * 0.8; }
     if (e.cd > 0) e.cd--; if (e.blinkCd > 0) e.blinkCd--; if (e.pz > 0) e.pz = Math.max(0, e.pz - e.hpMax * 0.003);
@@ -60,7 +63,7 @@ export default {
       if (i < 5) F.face(e);
       if (key && i === 3) { F.telegraph(e, 'heavy', 20, { hold: false }); F.sfx('groan'); }
       if (key && i === 6) { const x = e.x + e.face * 30; F.shoot(e, { x, y: e.y - 28, x0: x, dir: e.face, ph: 0, vx: e.face * 3.6, r: -999, ghost: true, life: 280, dmg: F.st(e).atk, draw: drawFlock, think: flockRun }); F.sfx('jump'); F.debris(x, e.y - 30, 6, FEATHERS); }
-      if (F.done(e)) rest(e, F);
+      if (F.done(e)) { rest(e, F); begin(e, F, DONE); }   // he waits for his birds to come home
     } else if (s === 'vanish') {
       e.hidden = i >= 1;
       if (F.done(e)) { e.x = e.to[0]; e.y = e.to[1]; F.face(e); go(e, F, 'appear'); F.sfx('rise'); }
@@ -71,7 +74,7 @@ export default {
   },
   hit(e, dmg, a, F) {
     if (e.state === 'vanish' || e.state === 'appear') return false;
-    if (e.hp - dmg <= 0) return true;
+    pays(e, F, dmg, a); if (e.hp - dmg <= 0 || spent(e)) return true;
     if (!e.blinkCd && !(a && a.quiet)) {   // into crows, and together again across the room
       F.releaseToken(e); e.tg = null; e.blinkCd = 300; e.to = perch(e, F); go(e, F, 'vanish'); e.untargetable = true; e.harmless = true;
       F.sfx('squeal'); F.debris(e.x, e.y - 30, 8, FEATHERS); F.debris(e.to[0], e.to[1] - 30, 5, FEATHERS); return true;

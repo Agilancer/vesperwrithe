@@ -50,7 +50,7 @@ const BARKC = ['#35212a', '#4a2f31', '#63433a', '#2c6a36'], LEAVES = ['#1a4a32',
 
 export default {
   area: 'conservatory', id: 'conservatory', name: 'Mother Nettle',
-  hp: 385, atk: 13, def: 2, xp: 420, gold: [70, 130], w: 26, h: 112, touch: 0, armour: true,
+  hp: 350, atk: 13, def: 2, xp: 420, gold: [70, 130], w: 26, h: 112, touch: 0, armour: true,
   weak: WEAK, resist: RESIST,
 
   // ---- the glasshouse: potting galleries climbing both walls of the dome in a stagger, a jump apart; a gallery each side

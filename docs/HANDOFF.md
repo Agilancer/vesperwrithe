@@ -5,6 +5,49 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### The gameplay overhaul · 23 to 24 December 2026
+The owner's order: far more fun, truly challenging, platforming a bigger part of it, never a cluster of foes at a way in, no big room empty, every
+fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; what was changed is
+`docs/GAMEPLAY_OVERHAUL.md`; how each part is built is in CLAUDE.md (the gameplay bible, the Heel, how hard it is, the encounter book, the gins).
+What could come next is `docs/WISHLIST.md` (the owner chooses). Three critics looked at it (the world, the encounters, the fights). All three said REVISE
+the last time they looked; what they asked was then done but for the list below, and none has looked again since. Still owed:
+- From the world critic: aqueduct_3c has no machine; casks could roll off undercroft_10's west step; the gatehouses dukesrow_1, dukesrow_4 and ossuary_a5 are plain walks
+  (approach_4, approach_6 and aqueduct_2w, which he also named, are NOT to be changed: each is the arena of one of the Procession's great ones); ramparts_82 and ramparts_8g have no
+  machine; ramparts_89 got its wind and brood, but no hole in its road (a trap and a weapon rack are in the way).
+- Eleven kinds that came up now and then in the old random fill stand in no room now: Broodmother, Gallowshade, Woodwraith (the Gallowswood), Red Notary, Gorehide, Wax Vicar, Twin Regent,
+  Bat Cloud, Sump Puddle, Strangler Creeper, Puffball. Told to the owner; they come back when the owner says so.
+- Tests that failed before the overhaul and still do: `check_glutton` and `check_wake` (a rebake or another PNG encoder), `check_carnage` (procession_17), `check_portents`, `test_weapon_slots` (no `Image` in node).
+- From the encounter critic: undercroft_10, the last room before its lord, is still too light (every foe added there stood too near a way in and was taken out again).
+- **Next, agreed with the owner**: mend the rooms in these two lists, then let the critics look once more, at what changed only.
+- Small things: painted buckets hang behind the live ones (undercroft_w, ossuary_3q, keep_98); some far prizes can be had by dropping through a deck
+  (mirrors_61, clock_6t, observatory_7c, observatory_7e, ramparts_87); `gibbetkey` can stand idle; a slime cannot pass a one-way floor.
+- Foes' fights: the kinds the bots still flag, and why, are in `docs/research/foe_worklist.md`. Judged by bots, traces and one critic, not by a hand on a pad.
+- The scenarios were played to a win and a loss by a bot that cannot climb. `node tools/check_portents.mjs` failed on the `sawhelix` frames.
+- Not measured on a real Xbox or iPhone. The memory walk levels off (434 MB at most in a browser that keeps everything).
+
+### The title screen, and Velscour's new V · 23 December 2026
+The owner's order: the title much cooler and the game as it is now; a new V for Velscour after the one in the `bm` repository, on the
+title first; and a handoff for the rest of the V's. Then, as it went: Straker must not look bearded, the fire and smoke must be
+alive, Velscour's eyes must blink; and last, he must look forward, then to one side, then to the other, and now and then mutter something smart.
+- **What it is now**: Velscour stands up behind the owner's name with the sun he put out between his horns, Phobos burning before him,
+  Straker on the crag, his banner on the other. A button tolls the bell, the name breaks and falls, his eyes open and his face is
+  held bare for a moment, and the journeys come up under him with him looking over the panel. Choosing one lets the
+  morning's gold into the ring, and his face goes dark. The old rule stands: no castle behind the name.
+- **He looks about him and mutters** (`src/glower.js`): straight out for three to five seconds, a second or two to one side, the same to the other, and
+  back. The first mutter comes some five seconds into the title (two on a journey's own page, where nobody stays), then every fifteen to twenty-five: he turns to what he is talking about, his
+  mouth goes with the letters, his voice is the scenes' own. The lines go by the page and by the journey under the cursor (`LINES`), none twice till
+  all are said, the scarf always first): *Army of Darkness*, the owner's word, so a great boast that trips over something petty. A button hushes him. With less motion asked for he keeps still and the line is there whole; the phone's name page has no room for one.
+- **Where**: `src/titlescene.js` (the picture), `src/blaze.js` (live fire, smoke, sparks: read off the clock, no store of particles,
+  still when the system asks for less motion), `src/title.js` (name, bell, pages); painters `tools/art/title/lord.mjs` (Velscour, on the
+  forge of the prologue's face), `scene.mjs` (sky, ring, city, crags, banner), `straker.mjs`. Bake: `node tools/art/title.mjs assets/title`.
+- **The V**: `tools/art/heraldry_horned.mjs`. Only the title bears it. The other 111 are for later sessions, an area at a time, by
+  [the V's handoff](VELSCOUR_V_HANDOFF.md) (`node tools/v_marks.mjs` counts them).
+- **The critics**, four rounds on the picture and two on his turning head and the mutters: both approved it at 9.5.
+- **Left over**: Straker's brow and eye can still pass for spectacles at phone size (his brow is a shade browner here than in the game; his head is the
+  owner's, so no more was done); the lit gables by the left fire are evenly spaced; the 47 px V's ring has a few loose thorns; while a journey is taken up one
+  flame can stand very tall and a rag of another hang torn; at 1280x720 his slip on the smaller pages has no room for his name.
+  Not tested on a real Xbox or iPhone, and the sound was not judged by ear.
+
 ### The Wayrings, the map they are used by, and the surveyor's charts · 22 December 2026
 The owner's order: the teleporter made cooler, only the platform he stands on and **nothing standing behind it**; a glow with
 particles while he chooses, then a storm that swirls up round him till he blinks out, and the reverse where he lands; the list
@@ -1335,7 +1378,8 @@ abilities beyond the backdash and the first relic, the Raven Step (added after t
 
 * The road gate is passed THROUGH: a front-layer near jamb hides him as he steps off the drawbridge, and the
   portcullis hangs out of its slot in the gateway head with solid points (tile 145,6). Never paint a gate on a back wall.
-* **The title screen was remade round the owner's logo** (gold blackletter under a cracked bell in black ironwork):
+* (**Its picture was replaced on 23 December 2026**: see the head of this file. What follows is how the logo is made, which still holds, and the fog it had.)
+  **The title screen was remade round the owner's logo** (gold blackletter under a cracked bell in black ironwork):
   `tools/art/title.mjs` reads `tools/art/title/source.png`, keys out the paper, brings it down to two sizes and sets
   every pixel on the gold, iron or plum ramp (the bell's crack and the rule's stones are keyed by hand), and paints the
   cold glow and the fog banks; `src/title.js` loads `assets/title/*.png` itself, before `art.json`. No castle. The page

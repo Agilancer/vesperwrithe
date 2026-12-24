@@ -14,7 +14,7 @@ function pounce(e, F) {
 export default own('chatterskull', {
   guard: { odds: 0.3, r: 64 },
   leap(e, F) {
-    const i = F.frame(e); if (i === 3 && !e.jumped && !e.ground) e.at--;   // still coming down from a hop: it springs once it is down
+    const i = F.frame(e); if (i === 2 && e.tm < 21) { e.at--; return; } if (i === 3 && !e.jumped && !e.ground) e.at--;   // still coming down from a hop: it springs once it is down
     else if (i === 3 && !e.jumped) { e.jumped = true; F.jump(e, 3.6, F.clamp((e.tox - e.x) / 29, -3, 3)); F.sfx('jump'); }
     if (e.jumped && !e.ground && !e.bit && F.strike(e, NIP)) e.bit = true;
     if (F.done(e) && e.ground) {

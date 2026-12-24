@@ -1,0 +1,47 @@
+# The gameplay overhaul: what was changed (December 2026)
+
+The owner's order: far more fun, truly challenging, every foe placed anew, platforming a bigger part of the game and always the building's own logic,
+no cluster at a way in, no big room empty, every fight fun, better and more scenarios. The rules it was built to are `docs/GAMEPLAY_BIBLE.md`; the study
+behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
+
+## In his hands
+- **The Heel**: down + jump in the air. A diving kick that throws him back up off what it strikes, higher with jump held, and gives him his second jump
+  back. His from the start. A shield takes no harm from it and still throws him up. A sign in the Gallowswood hints at it.
+- A jump asked for in the stagger after a fall waits until he can steer (it used to go straight up and drop him in again).
+
+## How hard it is
+- Armour softens a blow and never cancels it; one blow takes at most three tenths of his life; more than one foe may strike at once only later on.
+- Foes keep up with him; experience, prices, draughts, the lords' life and blows were set again along the whole journey (`node tools/balance.mjs`).
+
+## Where they stand
+- Every room has a line in the encounter book (`src/encounters/`): the one thing to do there, its foes tile by tile, its machines. The old random fill
+  is used only where a room has no line, and none is without.
+- Laws the checker holds every room to: nobody in his face at any way in or at the foot of the stair he comes down by; no big room empty or with one
+  foe; two to four kinds; no two of one soldier side by side; everyone where his kind can stand; the dead only out of earth.
+
+- **The Rootmaw is back** (24 December, the owner's order). The overhaul had written him out of Rootfall Hollow by mistake. He sleeps there again, alone, with the great cap at the
+  end of his reach, and stands up to today's hero: life 330 where he had 106 (he fell to a plain masher in under four seconds), a fifth of his life a bite, venom for the man no lunge can
+  reach, and hurt, sometimes a second lunge. A masher now loses nearly a whole life to him in twelve seconds; a man who reads him needs about fifty and can come away unhurt.
+- The same mistake had put soldiers on the ground of five lords who wait in the open, and holes in the floor of two (Caldris, the Last Procession). Their floors are whole and theirs again.
+
+## Platforming
+- The main way jumps: at least a third of every area's fighting rooms have a leap on the road he would take. Floors have fallen in, bridges are broken,
+  streets are flooded, each with a painted cause.
+- The gins (`src/gins.js`): hoists, swings, wheels, scales, flags that give way, panes of light, things that throw him up, to ride; bobs, jets, spikes,
+  stakes, presses, darts, rolling casks to mind; belts, draughts and gusts to be moved by; lamps to cut down on them. Each area owns one.
+
+## Fights
+- No blow without fair warning. Foes answer a rush, vary their timing, turn to something new when pressed, and owe him an opening after the big one.
+- Every kind was fought by three bots (`tools/foe_duel.mjs`: one who stands, one who mashes, one who reads) and the dull or unfair ones were given new
+  attacks and movement. Kind by kind: `docs/research/foe_worklist.md`.
+
+- A critic of fights went over the first hour and the harshest: the Barbican's soldiers stand up to more than two blows and hit like soldiers, a shield stays
+  up through its own wind-up, three blows that were meant to be ducked or jumped and could not be now can, a heavy's quick second blow costs less than
+  its big one, the crossbowman never shoots from where he cannot be seen and shoots high, then low, and the waltzer spins at two heights.
+
+## Scenarios
+- The old ten kinds told better, new kinds added (their list is the header of `src/scenario.js` and section 7 of the bible).
+
+## New tools
+`check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room
+as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`.

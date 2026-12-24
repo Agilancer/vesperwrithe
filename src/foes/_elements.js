@@ -58,7 +58,7 @@ export function warned(e, F, name, gx, gy, o = {}) {
 // above the room). o.flip mirrors it; o.len (px ahead of x the way it faces) clips it, and may be changed as it plays
 export function show(e, F, name, x, y, o = {}) {
   const spec = F.st(e).shots[name], L = framesOf(e.kind, name, spec), dur = spec.dur || 4, n = spec.n || 1, flip = !!o.flip;
-  const s = F.shoot(e, { x, y: -150, ghost: true, pierce: true, life: o.life ?? dur * n, r: 1, frames: L[0], dur, gx: x, gy: y }); s.dmg = 0; s.len = o.len;
+  const s = F.shoot(e, { x, y: -150, ghost: true, pierce: true, dmg: 0, life: o.life ?? dur * n, r: 1, frames: L[0], dur, gx: x, gy: y }); s.dmg = 0; s.len = o.len;
   s.think = (q) => { q.x = q.gx; q.y = -150; };
   s.draw = (ctx, q, sx, sy, FF) => {
     const X = q.gx - (q.x - sx), Y = q.gy - (q.y - sy), f = Math.floor(q.t / dur) % n;

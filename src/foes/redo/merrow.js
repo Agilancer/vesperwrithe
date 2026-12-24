@@ -11,7 +11,7 @@ export default own('merrow', {
   ev(e, F, v) { if (v === 'stick') { F.shake(3); F.sfx('slam'); F.debris(e.x + e.face * 24, e.y - 3, 7, ['#4a3f55', '#6b5f74', '#9a8ea0']); F.spawnFx('dust', e.x + e.face * 16, e.y); F.spawnFx('dust', e.x + e.face * 32, e.y); } },
   attack(e, F) { if (F.done(e)) rest(e, F, 50); },
   back(e, F) { F.face(e); if (F.step(e, -e.face * 0.8) || e.tm > 24) rest(e, F); },
-  dip(e, F) { if (!F.done(e)) return; F.face(e); F.jump(e, 5.3, F.clamp((F.dx(e) - e.face * 28) / AIR, -2.7, 2.7)); play(e, F, 'rise'); F.sfx('jump'); },
+  dip(e, F) { if (!F.done(e)) return; F.face(e); const q = F.floorAt(F.p.x, F.p.y - 20, F.p.y + 60); F.rune(F.p.x, q ?? e.y, AIR, { w: 24 }); F.jump(e, 5.3, F.clamp((F.dx(e) - e.face * 28) / AIR, -2.7, 2.7)); play(e, F, 'rise'); F.sfx('jump'); },
   rise(e, F) { if (e.vy > -1.2) play(e, F, 'drop'); else if (e.ground && e.tm > 3) play(e, F, 'stuck'); },
   drop(e, F) { if (e.ground || e.tm > 140) { const had = e.hd; play(e, F, 'stuck'); e.hd = had; e.vx = 0; } },
   stuck(e, F) { if (F.done(e)) rest(e, F, F.irnd(50, 80)); },

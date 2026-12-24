@@ -20,6 +20,7 @@ import { Img, clamp, lerp, hash } from './px.mjs';
 import { ENV, INK } from './palette.mjs';
 import { cloth, sculpt, trim, rivets, inlay, tone, ix, ON, bar } from './panels/_atelier.mjs';
 import { CLOTH } from './cloth.mjs';
+import { hornedGrid } from './heraldry_horned.mjs';
 
 export const VEE_SIZES = [7, 11, 15, 23, 31, 47];
 export const VEE = {
@@ -168,6 +169,7 @@ export const VEE = {
 // tallest at the outer ends, each a point over a foot of three so none is a lone pixel. From 15 px up; never under it.
 const CROWN = { 15: [2, 3], 23: [2, 4], 31: [3, 5], 47: [4, 6] };   // spikes a serif, the tallest's height
 export function veeGrid(size, o = {}) {
+  if (o.horned) return hornedGrid(size, o);   // the mark made again (tools/art/heraldry_horned.mjs, docs/VELSCOUR_V_HANDOFF.md): any carrier here bears it if asked with { horned: true }
   const s = VEE_SIZES.filter((v) => v <= size).pop() || 7, body = VEE[s], w = body[0].length, cr = o.crown && CROWN[s];
   if (!cr) return { rows: body, w, h: body.length, top: 0, size: s };
   const [n, tall] = cr, g = Array.from({ length: tall }, () => Array(w).fill('.')), sw = body[0].indexOf('.');
@@ -189,7 +191,7 @@ export function vee(img, cx, top, size, R, o = {}) {
   const each = (fn) => { for (let j = 0; j < at.h; j++) for (let i = 0; i < at.w; i++) { const ch = at(at.x0 + i, top + j); if (ch) fn(at.x0 + i, top + j, ch); } };
   if (o.ink != null) each((x, y) => { for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (!at(x + dx, y + dy) && ok(x + dx, y + dy)) img.px(x + dx, y + dy, o.ink); });
   if (o.shadow != null) each((x, y) => { if (!at(x - 1, y + 1) && ok(x - 1, y + 1)) img.px(x - 1, y + 1, o.shadow); });
-  each((x, y, ch) => { if (ok(x, y)) img.px(x, y, ix(R, o.flat ? b : ch === '+' ? b + 1 : ch === '-' ? b - 1 : b)); });
+  each((x, y, ch) => { if (ok(x, y)) img.px(x, y, ix(R, ch === 'd' || ch === 'D' || ch === 'o' ? 0 : o.flat ? b : ch === '+' ? b + 1 : ch === '-' ? b - 1 : b)); });
   return { x: at.x0, y: top, w: at.w, h: at.h };
 }
 // the V cut INTO stone or metal (o.raised: standing out of it), on what is already painted there: the cut two steps
@@ -237,10 +239,11 @@ export function shield(img, cx, top, o = {}) {
   // a painted shield wears an iron rim; one of a single stuff (a statue's) a raised border round a field sunk a step
   if (!mono) trim(img, m, RIM, { w: w >= 24 ? 2 : 1, inset: w >= 24 ? 1 : 0, base: 0.6 });
   else if (w >= 16) sculpt(img, shieldShape(cx, top + rimW - 1, w - rimW * 2 + 2, h - Math.round(rimW * 2.4), o.kind), F, { bevel: 2, base: (o.base ?? 0.4) - 0.08, contrast: -0.3, dome: 0.3 });
-  const size = o.size ?? veeFit(w - rimW * 2 - 2, h * (o.kind === 'kite' ? 0.5 : 0.62), o), g = veeGrid(size, o);
-  inlay(img, m, (t) => { if (mono) relief(t, cx, top + rimW + 1, size, M, Math.round((o.base ?? 0.4) * (M.length - 1)) + 1, { raised: true, crown: o.crown }); else vee(t, cx, top + rimW + 1, size, M, { crown: o.crown, shadow: size >= 11 ? F[0] : undefined }); });
+  const size = o.size ?? veeFit(w - rimW * 2 - 2, h * (o.kind === 'kite' ? 0.5 : 0.62) + (o.horned ? h * 0.16 : 0), o), g = veeGrid(size, o);
+  const vy = top + rimW + 1 + (o.horned ? Math.max(0, Math.round((h * (o.kind === 'kite' ? 0.62 : 0.8) - rimW * 2 - g.h) / 2)) : 0);   // (the horned one is drawn down to a point, as the shield is: it stands in its middle, not up under its rim)
+  inlay(img, m, (t) => { if (mono) relief(t, cx, vy, size, M, Math.round((o.base ?? 0.4) * (M.length - 1)) + 1, { raised: true, crown: o.crown, horned: o.horned, plain: o.plain }); else vee(t, cx, vy, size, M, { crown: o.crown, horned: o.horned, plain: o.plain, shadow: size >= 11 ? F[0] : undefined }); });
   if (o.studs !== false && w >= 20) rivets(img, [[cx - w / 2 + 3, top + 3], [cx + w / 2 - 5, top + 3], [cx - 1, top + h - 7]], RIM, m);
-  return Object.assign(m, { vee: { size, y: top + rimW + 1, h: g.h } });
+  return Object.assign(m, { vee: { size, y: vy, h: g.h } });
 }
 
 // ---------------------------------------------------------------- cloth: the hanging banner and the long standard
@@ -263,7 +266,7 @@ export function banner(img, o = {}) {
   if (!bare) m = cloth(img, top, hem, (u, v, x, y) => {
     if (u < bw || u > 1 - bw || v < 0.03) return body;                                               // the border, woven in the metal
     if ((u > bw + 0.03 && u < bw + 0.055) || (u < 1 - bw - 0.03 && u > 1 - bw - 0.055)) return dim;  // and a thread inside it
-    const c = at(Math.floor(x), Math.floor(y)); if (c) return c === '+' ? lit : c === '-' ? dim : body;
+    const c = at(Math.floor(x), Math.floor(y)); if (c) return c === 'd' || c === 'D' || c === 'o' ? sub(L.field, 0, 1) : c === '+' ? lit : c === '-' ? dim : body;
     if (size >= 11 && at(Math.floor(x) + 1, Math.floor(y) - 1)) return sub(L.field, 0, 2);            // the V's shadow on the cloth
     if (o.chevrons) for (let k = 0; k < o.chevrons; k++) { const d = y - (ch0 + k * 9) + Math.abs(x + 0.5 - cx) * 0.6; if (d >= 0 && d < 3 && Math.abs(x + 0.5 - cx) < hw * 0.62) return k % 2 ? dim : body; }
     return L.field;
@@ -285,9 +288,9 @@ export function seal(img, cx, cy, r, o = {}) {
   const disc = (rr) => (M) => M.ellipse(cx + 0.5, cy + 0.5, rr, rr, ON);
   const m = sculpt(img, disc(r), R, { bevel: Math.max(2, rw - 1), base, contrast: 0.5, dome: 0.2, spec: r >= 10 });
   const inner = sculpt(img, disc(r - rw), Fd, { bevel: Math.max(1, Math.round(r / 8)), base: o.field ? 0.34 : base - 0.24, contrast: -0.3, dome: -0.1 });   // sunk: its upper lip in shade
-  const fit = (r - rw) * 1.5, size = o.size ?? veeFit(fit * 0.86, fit, {});
+  const fit = (r - rw) * 1.5, mark = { horned: o.horned, plain: true }, size = o.size ?? veeFit(fit * (o.horned ? 1 : 0.86), fit, mark);
   const VMt = o.metal || (o.field ? ENV.gold.slice(1, 6) : R);   // on a coloured field the V is gilt (or o.metal); of one stuff, its two brightest steps
-  inlay(img, inner, (t) => vee(t, cx + 0.5, Math.round(cy + 0.5 - VEE[veeGrid(size).size].length / 2 + (size >= 15 ? 1 : 0)), size, VMt, { b: VMt.length - 2, shadow: size >= 11 ? ix(Fd, 0) : undefined }));
+  inlay(img, inner, (t) => vee(t, cx + 0.5, Math.round(cy + 0.5 - veeGrid(size, mark).h / 2 + (size >= 15 ? 1 : 0)), size, VMt, { ...mark, b: VMt.length - 2, shadow: size >= 11 ? ix(Fd, 0) : undefined }));
   if (o.studs) { const pts = []; for (let k = 0; k < o.studs; k++) { const a = (k / o.studs) * Math.PI * 2 + Math.PI / o.studs; pts.push([cx + Math.sin(a) * (r - rw / 2) - 0.5, cy - Math.cos(a) * (r - rw / 2) - 0.5]); } rivets(img, pts, R, m); }
   return m;
 }
@@ -301,7 +304,7 @@ export function tabard(img, cx, top, o = {}) {
   const w = o.w ?? 26, h = o.h ?? Math.round(w * 1.7), hw = w / 2, L = liv(o.livery), mono = o.mono, F = mono || L.field, M = mono || L.metal, belt = o.belt ?? Math.round(h * 0.5), n = 6;
   const tp = [], hm = [];
   for (let k = 0; k <= n; k++) { const u = k / n, e = Math.abs(u - 0.5) * 2; tp.push([cx - hw + u * w, top + (e < 0.34 ? 3 : 0)]); hm.push([cx - hw * 1.12 + u * w * 1.12, top + h - (e < 0.2 ? 5 : 0) - (k % 2 ? 0 : 2)]); }
-  const size = o.size ?? veeFit(w * 0.7, belt - 5, {}), at = veeAt(size, cx, top + 5, {}), bw = Math.max(1, Math.round(w / 13)) / w;
+  const mark = { horned: o.horned, plain: true }, size = o.size ?? veeFit(w * (o.horned ? 0.9 : 0.7), belt - 5, mark), at = veeAt(size, cx, top + 5, mark), bw = Math.max(1, Math.round(w / 13)) / w;
   const lo = mono ? sub(M, Math.max(0, Math.round((o.base ?? 0.4) * M.length) - 2), 4) : F, hi = mono ? sub(M, Math.min(M.length - 3, Math.round((o.base ?? 0.4) * M.length) + 1), 3) : sub(M, 1, 4), md = mono ? hi : sub(M, 0, 4);
   const m = cloth(img, tp, hm, (u, v, x, y) => {
     if (y - top >= belt && y - top < belt + Math.max(2, Math.round(w / 9))) return md;

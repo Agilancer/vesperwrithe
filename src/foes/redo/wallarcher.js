@@ -25,7 +25,8 @@ export default soldier('wallarcher', {
     const adx = Math.abs(F.dx(e)); if (e.cd > 0 || adx <= 40 || !F.seen(e, -10)) return;
     const x = e.x + e.face * 34, y = e.y - 46, ok = clear(F, x, y, ...flat(e, F, x, y)), high = (e.ncd <= 0 || !ok) && F.p.onGround && adx > 64 && adx < 300 && lob(F, e.x + e.face * 22, e.y - 70);
     if (!ok && !high) { e.cd = 12; return; }
-    const down = (F.p.y - 30 - y) / Math.max(1, adx - 34) > 0.26, c = high ? 'attackhigh' : down ? 'attackdown' : 'attack'; if (!play(e, F, c)) return; e.cd = F.irnd(100, 140); if (high) e.ncd = F.irnd(280, 440);
+    const down = (F.p.y - 30 - y) / Math.max(1, adx - 34) > 0.26, c = high ? 'attackhigh' : down ? 'attackdown' : 'attack'; if (!play(e, F, c)) return; e.pair = high || e.pair ? 0 : Math.random() < 0.35 ? 1 : 0; e.cd = e.pair ? 44 : F.irnd(94, 136);   // now and then the second arrow is on the string before the first has landed
+    if (high) e.ncd = F.irnd(280, 440);
   },
   ev(e, F, v, x, y) {
     if (v === 'arrow' || v === 'high') { if (!F.seen(e, 0)) return true; x = nose(e, F, x, y); const base = { x, y, r: 3, set: ARROW, draw: drawAngled, stick: 90, parry: true, life: 200, dmg: dmgOf(e, F, 0.9) }, L = v === 'high' && lob(F, x, y);

@@ -310,7 +310,7 @@ export default {
   // learned him lays about half his blows on the knee, double. His blows (DMG, shares of his attack) are set so that a
   // man who misreads one tell in three is in real danger and one who reads them is hit a few times: 18 the chop, the
   // barge and the heave, 20 / 20 / 31 the jointing, 16 the hook, the ham and the cask, of the 109 a hero has here
-  hp: 800, atk: 14, def: 1, xp: 170, gold: [10, 18], w: 20, h: 130, tall: 196, armour: true, touch: 0, weak: ['fire', 'thrust'], resist: ['crush', 'ice'],
+  hp: 880, atk: 14, def: 1, xp: 170, gold: [10, 18], w: 20, h: 130, tall: 196, armour: true, touch: 0, weak: ['fire', 'thrust'], resist: ['crush', 'ice'],
   bits: MEAT,
 
   arena(r, A) {

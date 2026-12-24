@@ -1,0 +1,30 @@
+// The Barbican: who stands in its rooms, and what moves in them (src/encounters/index.js). The rooms are in the order he meets them.
+// Its own machine is the arrow slit and the loose flag that looses it, taught on the gate tower's guard gallery and crossed on the floor over it; it borrows
+// the hoist: the shot-hoist of the hoarding, the water-drawers' bucket in the cistern.
+export default {
+  barbican_1: { why: 'cross: the ward\'s yard: the stores under the lodging are walled up, so the way is over its terrace, which the siege broke in two places with a sword waiting past the second; then the ballista\'s paving. Over it all the wall: by the stairs, a bow at each turn, or up by the shot-hoist through the hoarding to its own roof, where the pay is',
+    foes: [['redspear', 38, 48], ['wallarcher', 69, 41], ['redsword', 82, 41], ['wallarcher', 86, 32], ['redspear', 113, 23], ['wallarcher', 121, 23], ['redsword', 124, 48], ['snatcher', 137, 48], ['redsword', 78, 23], ['redshield', 131, 48], ['wallarcher', 120, 14]],
+    grid: (r, K) => { K.solid(66, 43, 67, 47).air(56, 41, 59, 42).air(71, 41, 74, 42).plat(98, 106, 14, 'own').plat(111, 128, 14, 'own'); const c = r.ents.filter((e) => e.type === 'chest').find((e) => e.x < 80 * 16); c.x = 126 * 16 + 8; c.y = 14 * 16; c.far = true; if (r.scen) r.scen.gins = 1; },
+    gins: [{ k: 'lift', x: 100, y: 47.7, w: 2, dx: 0, dy: -33.7, sp: 1.6, wait: 1, top: 6, mast: [105, 14], skin: 'oak' }] },
+  barbican_5: { why: 'climb: the gate tower, by its stairs, a guard at the foot of each flight; or straight up the shaft of its own hoist, a storey to a deck, past slits that fire across it. The loose flag on the guards\' gallery teaches them with nobody by; the reeve in the loft keeps the pay chest',
+    foes: [['redhalberd', 26, 98], ['watchman', 16, 73], ['redhalberd', 23, 48], ['redbow', 33, 36]],
+    grid: (r, K) => { const c = r.ents.find((e) => e.type === 'chest'); c.x = 34 * 16 + 8; c.y = 23 * 16; },
+    gins: [{ k: 'darts', x: 0, y: 83, dir: 1, plate: [16, 85] }, { k: 'darts', x: 39, y: 46, dir: -1, plate: [22, 48] }, { k: 'darts', x: 39, y: 60, dir: -1, every: 210 }, ...[97.7, 72.7, 47.7].map((y) => ({ k: 'lift', x: 5, y, w: 3, dx: 0, dy: -24.7, sp: 1.5, wait: 1, top: 7.6, skin: 'oak' }))] },
+  barbican_e: { why: 'rest: the wayring under the corner turret', calm: 1, foes: [] },
+  barbican_a: { why: 'ride: the drawers\' bucket up its own shaft of moonlight from the great stair\'s landing, and from column head to column head over the black water, along what is left of the water-walk, to the bow at the end of it and the chest behind him; the sure road is the stair, whose landing has gone in the middle',
+    foes: [['redsword', 30, 23], ['redbow', 73, 19], ['snatcher', 20, 23], ['redspear', 63, 19]],
+    grid: (r, K) => { K.air(50, 35, 52, 36).air(59, 31, 62, 32).plat(51, 54, 19, 'slab').plat(59, 64, 19, 'slab').plat(69, 78, 19, 'slab'); const c = r.ents.find((e) => e.type === 'chest'); c.x = 76 * 16 + 8; c.y = 19 * 16; c.far = true; },
+    gins: [{ k: 'lift', x: 47, y: 34.7, w: 3, dx: 0, dy: -15.7, sp: 1.4, wait: 1, top: 3.5, skin: 'oak' }] },
+  barbican_2: { why: 'hold: the toll-keepers: one on the loft over the counter with his strongbox, one with knives among the ledgers under it', foes: [['redsword', 25, 13], ['knifeman', 22, 23]] },
+  barbican_f: { why: 'rest: the keepers\' font', calm: 1, foes: [] },
+  barbican_3: { why: 'rest: the wall-walk in the wind, a font, and the Bull behind the west door', calm: 1, foes: [] },
+  barbican_b: { why: 'climb: two turns down round the counterweights: nobody on the upper landing, a thief at the far end of the lower, and the knight of the watch in the drain at the foot', foes: [['snatcher', 7, 36]] },
+  barbican_h: { why: 'rest: walled up and forgotten', calm: 1, foes: [] },
+  barbican_i: { why: 'rest: walled up and forgotten', calm: 1, foes: [] },
+  barbican_9: { why: 'dodge: one knife-thrower at the dead end of the smugglers\' passage, and between him and the stair the pit they dug for whoever paid no toll', foes: [['knifeman', 27, 23]],
+    grid: (r, K) => { K.air(13, 23, 16, 23); }, gins: [{ k: 'spikes', x0: 13, x1: 16, y: 24 }] },
+  barbican_c: { why: 'the Capstan Bull', calm: 1, foes: [] },
+  barbican_g: { why: 'rest: the wayring at the smugglers\' end', calm: 1, foes: [] },
+  barbican_4: { why: 'rest: the sally port\'s winch over its trap, and nobody at it: the way down to the Rookeries', calm: 1, foes: [] },
+  barbican_d: { why: 'rest: what the Bull kept', calm: 1, foes: [] },
+};

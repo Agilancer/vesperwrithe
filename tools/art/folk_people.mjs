@@ -36,7 +36,7 @@ export const drape = (S, o = {}) => (q) => {
 // ---------------------------------------------------------------- the generic figure
 export function drawPerson(V, g, p, X, S) {
   if (S.legs) { drawLeg(V, g, g.legF, true, S.legs); drawLeg(V, g, g.legN, false, S.legs); }
-  for (const [n, C] of Object.entries(S.cloth || {})) cloths(V, p, S, n, C.paint, C.group || G.skirt, { bias: C.bias || 0 });
+  for (const [n, C] of Object.entries(S.cloth || {})) if (!C.skip || !C.skip(p)) cloths(V, p, S, n, C.paint, C.group || G.skirt, { bias: C.bias || 0 });
   drawTrunk(V, g, p, S.trunk);
   const held = (h, r, hand, X) => { for (const it of [].concat(h || [])) { const a = IT[it.k](V, r.at, r.hz, it); if (a && /crystal|lantern/.test(it.k)) X.anchors.glow = R2(a); } };
   const front = p.front ?? S.front;

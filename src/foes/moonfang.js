@@ -22,10 +22,12 @@ const ice=Array.from({length:16},(_,i)=>['mf_s_ice_'+i]);
 function volley(e,F,[x,y]){
   x=e.x+e.face*x;
   y+=e.y;
-  const a=Math.atan2(F.p.y-30-y,F.p.x-x);
-  for(const angle of [a-.26,a,a+.26]){
+  // two at a time, by turns: the low pair is jumped, the high pair ducked
+  const low=(e.volleys=(e.volleys||0)+1)%2, up=low?24:48;
+  const a=Math.atan2(F.p.y-up-y,F.p.x-x)*1, s=F.p.x<x?-1:1;
+  for(const angle of [a,a+(low?.2:-.2)*s]){
     const frames=ice[(Math.round(angle*8/Math.PI)+16)%16];
-    F.shoot(e,{x,y,vx:3.6*Math.cos(angle),vy:3.6*Math.sin(angle),frames,parry:true,r:4,life:115,
+    F.shoot(e,{x,y,vx:3.3*Math.cos(angle),vy:3.3*Math.sin(angle),frames,parry:true,r:4,life:115,
       onEnd:s=>F.debris(s.x,s.y,4,['#6cb0d0','#b4e4ee','#f4ffff'])});
   }
   F.sfx('cast');
@@ -35,7 +37,7 @@ function perform(e,F,an){
   if(i!==e.event){
     e.event=i;
     const ev=an.ev?.[i];
-    if(ev==='tell')F.telegraph(e,'glint',14,{hold:false,tip:an.pt[i].concat(0,0)});
+    if(ev==='tell')F.telegraph(e,'glint',F.irnd(8,20),{tip:an.pt[i].concat(0,0)});   // drawn back and held there, never twice as long
     if(ev==='ice')volley(e,F,an.pt[i]);
     if(ev==='cut'||ev==='slam'){
       e.connected=false;
@@ -48,7 +50,7 @@ function perform(e,F,an){
   }
   if(hit&&(e.state==='nightfall'||e.state==='dash'))F.walk(e,4*F.st(e).z);
   if(hit&&!e.connected)e.connected=F.strike(e,hit);
-  if(F.done(e))finish(e,F,e.rage?18:32);
+  if(F.done(e))finish(e,F,e.rage?26:42);
 }
 const free=new Set(['idle','move','run']);
 function engage(e,F,name){
