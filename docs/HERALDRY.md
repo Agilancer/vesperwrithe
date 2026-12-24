@@ -569,7 +569,7 @@ Every non-atelier plate gets an arch, bays, pier and standards from `commissions
 | tiles.mjs:1355 | `gSealGaol()` | black iron double gate, box lock | V seal on lock |
 | tiles.mjs:1370,1383 | `gSealKeep()` | "the bell cast in a roundel" | V seal |
 | tiles.mjs:1440 | shared fitting in gate atlas | bell | V relief |
-| door.mjs:64,148,177 | three door kinds | bell in bronze or gold | V seal |
+| doors/leaves.mjs | the doors: road, hall, armoury, keep, spire, barbican, approach, barracks, dread | his V, never turned about (a second skin for the other end of a room) | done |
 | plats.mjs:33 | cloister ledge | marble bell | V relief |
 | phobos/house.mjs:136 | `banner()` | `mark`: iron ring, red horns | **V banner (fixes every city front at once)** |
 | phobos/house.mjs:205; looks.mjs:10,24,30 | house fronts with 'banner' | same mark | follows |

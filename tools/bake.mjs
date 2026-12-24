@@ -11,7 +11,7 @@ import { bakeProps } from './art/props.mjs';
 import { bakeIcon } from './art/icon.mjs';
 import { bakeTiles, bakeGates } from './art/tiles.mjs';
 import { bakeDoors } from './art/door.mjs';
-import { KINDS, GEN, leafOf, leafKey } from '../src/doorkinds.js';
+import { doorsWanted } from './bake_doors.mjs';
 import { bakeWoods, bakeWoodsSky, skyMeta } from './art/woods.mjs';
 import { bakeTownSky } from './art/town_sky.mjs';
 import { SKIES as CITY_SKY } from './art/phobos/skyline.mjs';
@@ -35,13 +35,8 @@ const saveAtlas = (name, atlas, extra) => { const b = atlas.build(); if (name ==
 writeHero(data, out);   // hero and hero_moves (his flourishes, lazy), indexed, each with its cloth map: where on his coat each pixel lies (src/coat.js)
 const zom = bakeZombies(); saveAtlas('zombie', zom.atlas, { kinds: zom.meta, techniques: zom.techniques });
 const props = bakeProps(); saveAtlas('props', props.atlas, props.meta);
-// the doors the game turns on their hinges (src/doors.js): one leaf for every kind and size any doorway of any room
-// asks for (src/doorkinds.js), its edge and its face in three light bands. Generated rooms are built here to be asked.
-{ await import('../src/castle.js'); await import('../src/woods.js');
-  const want = new Map();
-  for (const r of Object.values(ROOMS)) { if (r.gen && r.at) r.at(0, 0); for (const d of r.doors) { const l = leafOf(r, d); if (l) want.set(leafKey(l) + (l.frame || ''), l); } }
-  for (const k of Object.keys(KINDS)) want.set(`${k}_${GEN.D}x${GEN.H}`, { kind: k, D: GEN.D, H: GEN.H });   // every kind at the common size, used yet or not
-  const doors = bakeDoors([...want.values()]); saveAtlas('door', doors.atlas, doors.meta); }
+// the doors the game turns on their hinges (src/doors.js), and their doorways: tools/bake_doors.mjs bakes them alone
+{ const doors = bakeDoors(await doorsWanted()); saveAtlas('door', doors.atlas, doors.meta); }
 // gear icons, spell effects and things thrown; then the familiars
 for (const [name, file, fn] of [['gear', './art/gear.mjs', 'bakeGear'], ['fam', './art/familiars.mjs', 'bakeFamiliars']]) { if (!fs.existsSync(new URL(file, import.meta.url))) { console.log('(no ' + file + ' yet)'); continue; } const m = await import(file), r = m[fn](); saveAtlas(name, r.atlas, r.meta); }
 // the generated castle: a tileset per area, and the gates and fittings every area shares
