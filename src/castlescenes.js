@@ -42,7 +42,9 @@ export function castlePlay(on, id, from = 1) {
   return { room: TRY.room, x: Math.max(40, Math.min(r.w * TILE - 40, x - from * ((TRY.near || 120) + 24))), y: TRY.at[1] * TILE, face: from };
 }
 // (once Lord Velscour has fallen nothing that was not said is said: a sending of a dead man, and a rival with nobody to kill)
-const due = (s) => s.room === G.room.id && (TRY ? TRY === s : !(G.save.bosses || {}).spire && !G.save.cleared && !seen(s.id) && (!s.after || !!(G.save.bosses || {})[s.after]) && (!s.when || s.when(G.save, seen))) && (!lordly(s) || !!(G.boss && G.boss.asleep && !G.boss.dead && !alternate));
+// (a cracked floor that he has already gone through is no stage any more: nobody is stood over the hole)
+const whole = (s) => { const c = G.room.crack; return !c || !(G.save.broken || {})[G.room.id] || Math.abs(c.y0 - s.at[1]) > 1 || c.x1 < s.at[0] - 9 || c.x0 > s.at[0] + 9; };
+const due = (s) => s.room === G.room.id && whole(s) && (TRY ? TRY === s : !(G.save.bosses || {}).spire && !G.save.cleared && !seen(s.id) && (!s.after || !!(G.save.bosses || {})[s.after]) && (!s.when || s.when(G.save, seen))) && (!lordly(s) || !!(G.boss && G.boss.asleep && !G.boss.dead && !alternate));
 const lordly = (s) => Object.values(s.who || {}).some((o) => o.lord);
 
 // called as any room is entered (src/main.js goRoom, passInto), when its foes have been set down
