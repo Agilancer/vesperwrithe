@@ -142,11 +142,12 @@ const patterns={
  ramparts:['Wing screen','Gale shear','Raking downdraft','air',null,jade,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
- // The Leviathan shuts its iron jaw under the water while it cruises with time to spare (it has no clips: no pose). The
- // answer weighs .9 of its blow: 40 at the aqueduct, 19 through the 21 a hero of that depth wears, a seventh of his life.
- aqueduct:['Iron jaw','Fountain','Countercurrent','light',null,jade,
-  a=>{a.rise(-64,0,4.5);a.rise(0,16,4.5);a.rise(64,32,4.5)},
-  a=>{a.side(1,36,3.9,0,'coil');a.aim(.16,3.4,24)},.9],
+ // The Leviathan comes up with its iron jaw shut before it, and answers nothing but a blow that has rung on the gate
+ // (`gate` in src/bosses/aqueduct.js holds these back till then, and gives them pictures of its own): it spits back.
+ // The answer weighs .8 of its blow, as its spitting does.
+ aqueduct:['Iron jaw','Spit back','Long spit','light',null,jade,
+  a=>{a.aim(0,3.8,0);a.aim(-.24,3.8,12)},
+  a=>{a.lob(0,0);a.lob(-56,14)},.8],
  // Velscour's guard is the cloak shut round him in a column (src/bosses/spire.js: nothing lands on it from the front,
  // a blow from behind breaks it and he is gone). What leaves the cloak's edge comes at the breast, slow enough for a
  // blade to meet (or one leap to clear): three one after another; then one along the floor from either hand and one
@@ -218,6 +219,7 @@ function release(e,F,s){
    if(b.t>life||e.dead||e.dying)b.dead=true
   },
   draw(ctx,b,sx,sy){
+   if(e.missile){e.missile(ctx,b,sx,sy);return}   // a lord with pictures of his own for what he throws
    const C=responses[b.token].colours;
    const trail=trails[b.token];
    for(let j=Math.min(12,b.t);j>0;j--){
@@ -253,12 +255,11 @@ const neutral=/^(idle2?|walk2?|hover|drift|run|glide|stand|fly|float|pace|recove
 function canStart(e,F){
  // The Colossus's anchor is its skull, over the top of a small view: its cage is read at its ribs, so it asks of them
  if(e.area==='ossuary'){const G=F.G,c=G&&G.cam,ry=e.floor+e.sink-150,on=c?e.cx+60>c.x&&e.cx-60<c.x+G.ww&&ry>c.y+8&&ry<c.y+G.wh-8:F.seen(e,-22);return on&&!F.p.dead&&!e.hide&&!e.hidden&&!e.p2Shake&&abs(F.dx(e))<=318&&e.state==='idle'&&!(e.arms||[]).some(a=>a.gone)}
- if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
- if(e.area==='aqueduct')return e.hy<F.p.y-20&&e.hy>F.p.y-260;
  // the Leviathan answers only while it does nothing else (no move under way or due, none of its own shots in the air)
  // and only a man out of its water: a man swimming has the snap alone to fear. It cruises deep, below a phone's view of
  // the piers, so it is asked only how far off it is (the volley comes up round him, where he looks)
- if(e.area==='aqueduct')return !F.p.dead&&abs(F.dx(e))<=318&&!/^(breach|beach|slide|snap|spit|draw|bite|stuck|slap|jet|flood|death)/.test(e.state)&&!(e.cd<=45)&&!(F.p.y>=e.ws+2&&F.p.x>e.cx0-8&&F.p.x<e.cx1+8)&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
+ if(e.area==='aqueduct')return !F.p.dead&&abs(F.dx(e))<=318&&/^(cruise|idle)$/.test(e.state)&&!(e.cd<=45)&&!(F.p.y>=e.ws+2&&F.p.x>e.cx0-8&&F.p.x<e.cx1+8)&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
+ if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
@@ -506,7 +507,7 @@ export function drawResponse(ctx,e,cx,cy){
   }
   return
  }
- const marked=e.area!=='lab';   // (nor is the mark of the house drawn on the glass over the three of them)
+ const marked=e.area!=='lab'&&!e.missile;   // (nor is the mark of the house drawn on the glass over the three of them)
  for(const s of q.shots){
   const wait=q.lead+s.delay-age;
   if(wait<1){
