@@ -94,7 +94,7 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `mirrors` | The Reflection | `mirrors_66` | [#775](https://github.com/Agilancer/vesperwrithe/pull/775) | scarf at rest, his run, the talk before the fight |
 | `foundry` | The Forge Tyrant | `foundry_6o` | [#782](https://github.com/Agilancer/vesperwrithe/pull/782) | five points of finish, one hit box, how he gets up |
 | `observatory` | The Starless Seer | `observatory_7t` | [#787](https://github.com/Agilancer/vesperwrithe/pull/787) | shoulder mark, patch under the collar, the bell under his chin |
-| `ramparts` | The Rampart Wyvern | `ramparts_8h` | [#PRNUM](https://github.com/Agilancer/vesperwrithe/pull/PRNUM) | the strafe (fire lit only where the jet lands, teeth shut over a man), the haunch in the air, the chin strike, the long horn, the wingtips |
+| `ramparts` | The Rampart Wyvern | `ramparts_8h` | [#791](https://github.com/Agilancer/vesperwrithe/pull/791) | the strafe (fire lit only where the jet lands, teeth shut over a man), the haunch in the air, the chin strike, the long horn, the wingtips |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
 ### Next: the Gaoler (`oubliette`, room `oubliette_91`)
@@ -351,7 +351,7 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
   - the enemy session: ordinary enemies, still at work (`docs/ENEMY_HANDOFF.md`);
   - the knight session: all the knights and the seven knight lords, finished;
   - the room-art sessions: the areas and all the arenas are painted (`docs/CASTLE_ART_HANDOFF.md`). A remote branch `<area>-remake` that is not yet merged means that area is being painted right now;
-  - a session adding places (the Hanging Gardens, the Drowned Quarter). None of their rooms holds a lord.
+  - a session adding places (the Hanging Gardens, the Drowned Quarter, the Whispering Mines). None of their rooms holds a lord.
 - Main moves several times a day. Merge it just before you open the pull request and again just before you merge.
 - **Keep it lean.** One boss at a time. At most two painters at once (one for the lord, one for his room), then the two critics. Give each a short brief that names the files, so it need not search. Have them crop pictures before looking, and never read a file twice.
 - **What one lord costs, roughly:** three to six hours by the clock from one merge to the next, three rounds of the two critics (six short agents), and about 1,000 to 1,500 painted pictures in two or three atlases.

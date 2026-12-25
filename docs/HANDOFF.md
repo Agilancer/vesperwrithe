@@ -7,7 +7,7 @@ picking the project up, human or Claude.
 
 ### The bosses made again · 22 to 25 December 2026, paused at the owner's word
 The owner's order: every lord who is not a knight redone one at a time, art, animation, fight and room, a pull request each, to the owner's monster art directive.
-**23 of 24 main lords are done and merged**; the last was the Rampart Wyvern. The owner said to stop there for now, so wait for the word before going on.
+**23 of 24 main lords are done and merged**; the last was the Rampart Wyvern (#791). The owner said to stop there for now, so wait for the word before going on.
 - **Where to read**: `docs/BOSS_HANDOFF.md` (who is done with their pull requests, who is left, how one is made, the commands, the traps, what each still owes), `docs/BOSS_OVERHAUL.md` (every lord's fight and numbers), and the tools in
   `docs/boss_handoff/workbench/` (its README; copy them into `shots/`).
 - **Next**: the Gaoler (`oubliette`), not begun; notes for him are in section 2 of the boss handoff. Then the seven lesser lords of the Black Procession: **ask the owner first** whether the ordinary rooms they stand in are to be repainted too.
