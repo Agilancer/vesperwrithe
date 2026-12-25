@@ -138,7 +138,7 @@ const patterns={
  ossuary:['Crossed arms','Knucklebones','Bone vault','ranged',null,bone,
   a=>{a.lob(-50,0,'skip');a.lob(50,22,'skip')},
   a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)},.8],
- ramparts:['Wing screen','Gale shear','Raking downdraft','air',null,jade,
+ ramparts:['Wing screen','Ember shear','Raking downdraft','air','gale',fire,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
  // The Leviathan comes up with its iron jaw shut before it, and answers nothing but a blow that has rung on the gate
@@ -273,6 +273,7 @@ function canStart(e,F){
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  if(e.area==='lab')return /^(idle|walk)$/.test(e.state)&&!e.harmless&&!e.score&&F.dx(e)*e.face>0;   // (its curtain: `curtain` in src/bosses/lab.js)
  if(e.area==='stacks')return /^(idle|drift)$/.test(e.state)&&!e.harmless&&!e.line&&F.dx(e)*e.face>0;   // (he lifts the Ledger and reads: `guard` in src/bosses/stacks.js)
+ if(e.area==='ramparts')return /^(wait|fight)$/.test(e.st)&&/^(stand|idle)$/.test(e.anim)&&!e.harmless&&F.dx(e)*e.face>0;   // (on the stones only: one wing let down before it, `gale`)
  if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
 }
@@ -462,7 +463,7 @@ const trails={
  keep:(g,C,x,y,t,i)=>feather(g,C,x-t*.36,y,t,i),
  menagerie:(g,C,x,y,t,i)=>drop(g,C,x+t*.68*cos(i),y,t,i),
  ossuary:(g,C,x,y,t,i)=>mote(g,C,x,y-t*.65,t,i),
- ramparts:(g,C,x,y,t,i)=>feather(g,C,x+cos(t*.4)*t,y-t*.7,t,i),
+ ramparts:(g,C,x,y,t,i)=>cinder(g,C,x+cos(t*.4)*t*.6,y-t*.3,t,i),
  aqueduct:(g,C,x,y,t,i)=>drop(g,C,x,y-1.35*t,t,i),
  spire:(g,C,x,y,t,i)=>{
   const a=i*2+t*.23;
