@@ -157,9 +157,9 @@ const ROOM = {
   // that winds them, on the floor at its top, where the old keeper left his chest; the stair folds up round them. Storm eels swim the
   // damp air of it, the first of them.
   aqueduct_3c(r, K) {
-    K.air(1, 2, 38, 47).solid(29, 23, 38, 24).solid(11, 36, 15, 37).solid(1, 10, 17, 11);
+    K.air(1, 2, 38, 47).solid(29, 23, 31, 24).solid(35, 23, 38, 24).solid(11, 36, 15, 37).solid(1, 10, 17, 11);
     flight(K, 27, 47, 12, -1); flight(K, 16, 35, 13, 1); flight(K, 30, 22, 13, -1);
-    K.candles(48, 6, 36); K.candles(23, 34); K.candles(10, 13);
+    K.candles(48, 6, 36); K.candles(10, 13);
     K.ent('chest', 4, 10, { item: 'gold', id: r.id });
     K.foe('stormeel', 27, 30).foe('stormeel', 8, 20).foe('duskbat', 30, 2).foe('duskbat', 6, 12).foe('duskbat', 20, 12).foe('gillwretch', 13, 36);
     r.debut = 'stormeel';

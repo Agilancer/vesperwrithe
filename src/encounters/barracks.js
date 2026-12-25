@@ -23,7 +23,7 @@ export default {
     foes: [['redbow', 56, 15], ['redshield', 64, 23]],
     grid: (r, K) => { K.air(53, 19, 60, 19).air(63, 19, 70, 19); },
     gins: [{ k: 'bob', x: 51.5, y: 8, len: 5.6, arc: 32 }, { k: 'bob', x: 61.5, y: 8, len: 5.6, arc: 32, ph: 0.5 }] },
-  barracks_7: { why: 'hold: the mess: the standard-bearer eats alone at the high table, the pipers\' gallery has a halberd in it, and a sword keeps the far tables under the stair', foes: [['standardbearer', 17, 21], ['redhalberd', 25, 16], ['redsword', 63, 23]] },
+  barracks_7: { why: 'hold: the mess: the standard-bearer is up on the high table, plates and all, the pipers\' gallery has a halberd in it, and a sword keeps the far tables under the stair', foes: [['standardbearer', 16, 19], ['redhalberd', 25, 16], ['redsword', 63, 23]] },
   barracks_8: { why: 'cross: the curtain walk, end to end: a sergeant by his gun with a bow over him, the vowblade at the tower door under the curfew\'s own lamp, whose rope is made fast where a sword can reach it, then the bastion the siege broke, leapt breach by breach under the bow on the masons\' scaffold, a spear at the wheel past it and another at the far steps',
     foes: [['redbow', 28, 19], ['sergeant', 36, 23], ['vowblade', 76, 23], ['redbow', 108, 14], ['redspear', 118, 18], ['redspear', 134, 23]],
     grid: gins,

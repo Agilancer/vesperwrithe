@@ -9,8 +9,8 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 4. **A ballista he can loose** (DONE, the Ramparts and the Barbican): turn it, let it go, and it opens a wall or nails a flier.
 5. **A mirror that shows a foe before he is there** (DONE, three rooms of the Mirrors): the room is read in the glass.
 6. **Lifts that stop at stages** (DONE: the Barbican's gate tower, the water-gate tower, the Gardens' shaft, the tun shaft), with a lever he pulls: a shaft becomes a choice of floors.
-7. **Climbable goods**: trunks, coaches, tombs and casks painted to be stood on.
-8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery.
+7. **Climbable goods**: trunks, coaches, tombs and casks painted to be stood on. (DONE: `src/encounters/goods.js`, `tools/art/goods.mjs`)
+8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery. (DONE: `src/machines.js`)
 
 ## New foes, each for a question nothing asks now
 1. **The Bell-ringer** (DONE, Barracks Ward, Foundry, Clock Tower): harmless alone; every toll hastens the others. Whom do you go for first?
