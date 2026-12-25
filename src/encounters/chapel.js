@@ -38,7 +38,7 @@ export default {
     foes: [['shroud', 16, 25], ['ossuarch', 13, 23]], grid: (r, K) => { K.air(19, 23, 21, 24).air(7, 23, 9, 24); } },
   chapel_1o: { why: 'cross: two bays of the gallery floor are down before the choir\'s old stalls, and a rimehowl lies along them, looking over the gaps at whoever leaps', foes: [['rimehowl', 36, 21]],
     grid: (r, K) => { K.air(46, 23, 48, 24).air(52, 23, 54, 24); put(r, 'portrait', 21, 17); } },
-  chapel_1f: { why: 'hold: the first cultist, reading aloud among the presses, alone', foes: [['cultist', 28, 23]] },
+  chapel_1f: { why: 'hold: the first cultist, reading aloud among the presses, and a Copyist under the window taking it down', foes: [['cultist', 28, 23], ['copyist', 14, 23]] },
   chapel_1i: { why: 'cross: over the leads from gutter to spiked gutter, by rotten boards on the stump of a pinnacle, with a cherub over the first and another over the last; a stone thing on the ridge past the boards; an augur has the high step, the chest is up over the last of them',
     foes: [['cherub', 73, 9], ['augur', 121, 17], ['cherub', 141, 10]],
     grid: (r, K) => { K.air(74, 19, 83, 22).solid(78, 20, 78, 22).air(133, 23, 135, 23).air(139, 23, 142, 23); if (r.scen) r.scen.gins = 1; },

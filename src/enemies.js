@@ -20,7 +20,7 @@ import { gift, stat, grant, teach, found, draughtFound, loot, onKill, reserve, i
 import { ALL_IDS, ITEM } from './gear.js';
 import { standIn, chartWorth } from './charts.js';
 import { clearFlames } from './flames.js';
-import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
+import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts, famOf } from './foes.js';
 import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
@@ -149,13 +149,15 @@ export function heelHit(p) {
     const b = z.fam ? fbox(z) : [z.x - (z.hw || 8), z.y - (z.h || 40), (z.hw || 8) * 2, z.h || 40]; if (x1 < b[0] || x0 > b[0] + b[2] || y1 < b[1] || y0 > b[1] + b[3]) continue;
     if (!hit || Math.abs(z.x - p.x) < Math.abs(hit.x - p.x)) hit = z;
   }
+  // a thing stretched between two of them (src/foes/redo/_links.js): it goes down under his heel, and throws him all the same
+  for (const z of foes()) { const fam = z.fam && !z.dead && !z.dying && famOf(z); if (fam && fam.heelBox && fam.heelBox(z, F, x0, x1, y0, y1)) { fam.heeled(z, F); spawnFx('spark', p.x + p.face * 8, p.y); sfx('clang'); return true; } }
   if (!hit) return false;
   if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
   hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
   G.byHeel = true; try { smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); } finally { G.byHeel = false; } return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
-dropWith(drop);
+dropWith(drop, smite);
 
 function chestDrop(e) {
   const lv = roomLv(G.room);
