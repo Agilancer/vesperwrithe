@@ -2,6 +2,7 @@
 // head and over his mouth, a leather piece on the shoulder that carries the club, a white shirt sleeve, a brown jerkin
 // with a strap across it, green breeches, tall boots, and what is left of a blue and teal cloak behind him. The club lies
 // on his shoulder and he pats it there while he decides.
+import { eyes } from '../_visage.mjs';
 import { lay, bodyBox, puff, onFloor, quarter, bakeClips, sweep, strip, bodyOf, frameAt, shape, tube, rag, leg, legOf, armTo, walkKey, finish, stamp, mk, key, grid, add, sub, dir, len, lerp, clamp, R, INK, PAL, SKIN, GREEN, LEATHER, BOOT, JERKIN, WOOD, LINEN, BRASS, SATCHEL, PEWTER, BLUE, TEAL, GLOVE, SLATE, BIRCH, GOLD, down } from './_men.mjs';
 import { FOOTPAD as HEAD } from './_heads.mjs';
 import { whip, strand } from '../servants/_springs.mjs';
@@ -139,7 +140,7 @@ export function paint(st, f, pose) {
   lay(st, (L) => stamp(L, HAND[p.nh || 'grip'], aN.wr), { sep: INK });
   if (lc && p.near) lc();
   const T = [g.tip[0] - st.frame.ox, g.tip[1] - oy];
-  return finish(st, { body: p.box || bodyBox(K, st, nk, HEAD[p.head]), keep: (c) => c === PAL.HERO.steel[4] || SMEAR.includes(c), hold: (c) => WOOD.includes(c) || BLUE.includes(c) || TEAL.includes(c) || TL.includes(c), tip: T, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [st.frame.ox + x, st.frame.oy], r, DUST); } : 0 });
+  return finish(st, { body: p.box || bodyBox(K, st, nk, HEAD[p.head]), keep: (c) => eyes(c) || c === PAL.HERO.steel[4] || SMEAR.includes(c), hold: (c) => WOOD.includes(c) || BLUE.includes(c) || TEAL.includes(c) || TL.includes(c), tip: T, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [st.frame.ox + x, st.frame.oy], r, DUST); } : 0 });
 }
 export const DUST = [WOOD[3], PAL.FOES_GARRISON.birch[3], PAL.FOES_GARRISON.birch[4]];
 export const SMEAR = [PAL.ENV.moon[2], PAL.FOES_GARRISON.birch[5], WOOD[5]];

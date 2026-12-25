@@ -5,6 +5,7 @@
 // his collar and the links off his far wrist are cloth the game hangs on him (src/foes/redo/convict.js).
 import { clip, joint, sculpt, smear, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
+import { CONVICT, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 7, h: 50 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -13,19 +14,7 @@ const SKIN_F = dim(SKIN, 2), RAG_F = dim(RAGC, 2), IRON_F = dim(IRON, 1);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
 // his head (pivot: the top of the neck): shaven, scarred, a brand on the brow, a broken nose, the jaw set; v the eye
-const HEADS = [0, 1, 2].map((v) => grid(`
-  ...45554..
-  ..4555555.
-  .4455b555.
-  .445bbb55.
-  .3mmmmmm5.
-  .34m${['mm', 'W5', 'WW'][v]}455.
-  .3345554555
-  ..3h4555s5.
-  ..hHh5mmmh.
-  ..hhHhhhHh.
-  ...hhhHhh..
-  ....hhhh...`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], b: RUST[2], s: SKIN[1], W: SKIN[5], h: PAL.FOES_GARRISON.black[1], H: PAL.FOES_GARRISON.black[3] }));
+const V = CONVICT(SKIN, { beard: [1, 2, 3, 3].map((i) => PAL.FOES_GARRISON.black[i]), jewel: [RUST[2], RUST[2]] }), HEADS = Object.values(poses(V, { a: ['level', 'blink'], b: ['level'], c: ['level', 'strain'], d: ['level', 'blink', 0, -1] }, [0, 0]));
 // the ball: iron, pitted, a rust bloom on its shadow side, the staple its chain is on
 function ballImg() {
   const im = new Img(17, 18), c = [8, 9.5], r = 8.2;
@@ -86,7 +75,7 @@ function paint(st, f, p) {
   }, { sep: SKIN[0] });
   // ---- the head, the iron collar under it
   const N = add(wT(21.6, 1.8), [p.nod * 0.12, 0]);
-  st.part((L) => { tube(L, [P(wT(19.4, 1.4)), P(add(N, [0, -1]))], 2.6, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 11], N); const c = P(add(N, [0, 0.6])); L.poly([add(c, [-4, -1.6]), add(c, [4.4, -2]), add(c, [4.6, 1.2]), add(c, [-4, 1.6])], (x, y) => (y < c[1] - 0.4 ? IRON[4] : IRON[2])); for (const dx of [-2, 1, 4]) L.px(R(c[0] + dx), R(c[1]), IRON[5]); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(19.4, 1.4)), P(add(N, [0, -1]))], 2.6, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes].g, HEADS[p.eyes].piv, N); const c = P(add(N, [0, 2.6])); L.poly([add(c, [-4, -1.6]), add(c, [4.4, -2]), add(c, [4.6, 1.2]), add(c, [-4, 1.6])], (x, y) => (y < c[1] - 0.4 ? IRON[4] : IRON[2])); for (const dx of [-2, 1, 4]) L.px(R(c[0] + dx), R(c[1]), IRON[5]); }, { sep: SKIN[0] });
   // ---- the near arm; the ball when it is up or out
   st.part((L) => arm(L, SN, TN, false), { sep: SKIN[0] });
   if (p.taut) st.part((L) => chain(L, P(TN), P(TF), 0));
@@ -96,7 +85,7 @@ function paint(st, f, p) {
   if (p.spark) st.part((L) => { const q = P(p.spark).map(R); for (const [dx, dy] of [[-3, -2], [2, -4], [4, -1], [-1, -5]]) { L.px(q[0] + dx, q[1] + dy, ENV.flame[4]); L.px(q[0] + dx * 2, q[1] + dy * 2, ENV.flame[3]); } });
   if (p.dust) st.part((L) => { puff(L, P(add(p.dustAt || [0, 0], [-6, -1])), 5, j, DUSTC); puff(L, P(add(p.dustAt || [0, 0], [6, -1])), 4, j + 3, DUSTC); });
   st.aim(p.ball);
-  return st.done({ anch: { ragN: tails[1], ragF: tails[0], collar: add(N, [3, 1.6]), links: wristF } });
+  return st.done({ keep: eyes, anch: { ragN: tails[1], ragF: tails[0], collar: add(N, [3, 3.6]), links: wristF } });
 }
 // fallen: face down beside the ball that held him, the chain slack between them
 function heap(st, f, o) {
@@ -108,9 +97,9 @@ function heap(st, f, o) {
     const m = sculpt(L, [[-26, -1], [-25, -7], [-16, -9 - o.up], [-6, -8 - o.up], [-5, -1]].map(P), SKIN, { bevel: 3, base: 0.56, contrast: 0.66 }); for (const x of [-21, -17, -13]) { const a = P([x, -8]).map(R); for (let k = 0; k < 4; k++) if (m.a(a[0] + (k >> 1), a[1] + k)) L.px(a[0] + (k >> 1), a[1] + k, SKIN[1]); }
     st.limb(L, [-24, -6], [-32, -2], 2.2, 1.6, SKIN, { bevel: 1.4, base: 0.6, contrast: 0.6 });
   }, { sep: SKIN[0] });
-  st.part((L) => st.stamp(L, HEADS[0], [4, 11], [-28, -1 - o.up]), { sep: SKIN[0] });
+  st.part((L) => st.stamp(L, HEADS[3].g, HEADS[3].piv, [-24, -8 - o.up]), { sep: SKIN[0] });
   if (o.dust) st.part((L) => { puff(L, P([-34, -1]), 6, f.j, DUSTC); puff(L, P([26, -1]), 5, f.j + 4, DUSTC); });
-  return st.done({ anch: { ragN: [6, -3], ragF: [-4, -3], collar: [-24, -3], links: [-32, -2] } });
+  return st.done({ keep: eyes, anch: { ragN: [6, -3], ragF: [-4, -3], collar: [-24, -3], links: [-32, -2] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 5, 2], STRIDE = 3;
