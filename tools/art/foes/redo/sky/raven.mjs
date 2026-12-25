@@ -3,15 +3,17 @@
 import { ball, egg, bar, join, slab, rope, clay, STUFF, PAL, INK, bakeTable, casts, S, TAU, lerp, clamp, frame3, turn3, go, mul, limb } from '../small/_small.mjs';
 import { swoosh, streaks } from '../small/_dead.mjs';
 import { feather } from './stormharpy.mjs';
-const { FOES_ELEMENTS: FE, FOES_BEASTS: FB, HERO, PHOBOS: P0 } = PAL, RV = [...FB.crow, FB.feather[5]], EY = FE.frill, CL = P0.grey, GO = PAL.ENV.gold, BL = P0.blood, K0 = INK, RM = [RV, CL, GO, BL];
+const { FOES_ELEMENTS: FE, FOES_BEASTS: FB, HERO, PHOBOS: P0 } = PAL, RV0 = [...FB.crow, FB.feather[5]], EY = FE.frill, CL = P0.grey, GO = PAL.ENV.gold, BL = P0.blood, K0 = INK;
 export const K = { w: 8, h: 18, back: -90, low: 60 };
 // a wing in its own plane, u out along the arm, v back toward the tail; its hand spread in fingers
 const plan = (open) => { const P = [], w = 11 * (0.55 + 0.45 * open); for (let i = 0; i < 5; i++) P.push([w * (0.05 + i * 0.22), 1, lerp(116, 97 - i * 5, open), 11.4 + i * 0.5, 2]); for (let i = 0; i < 5; i++) P.push([w + 1.4 - i * 0.4, 0.2 + i * 0.6, lerp(92, -8 + i * 19, open), 20.4 - Math.abs(i - 1) * 1.7, 1.55]); return P; };
 const cache = {}, made = (open) => { const k = Math.round(open * 20); if (cache[k]) return cache[k]; const F = plan(k / 20).map((q) => feather(...q)), w = 11 * (0.55 + 0.45 * open); return (cache[k] = { F, all: join(0, ...F), cov: slab([[-2.2, 0.4], [-0.4, -1.8], [w * 0.7, -2.2], [w + 3, -0.8], [w + 2, 2], [w * 0.8, 4.6], [w * 0.35, 5.6], [-1.2, 4]], 0.9, 0.9) }); };
 // p: h its middle over the floor; pt pitch (nose down is over 0); hd [turn, nod]; wg [near, far] each wing's lift in degrees, op, sw swept back, sf the far one's, hang, hf; fan, tt the tail; fn, ff its feet from its body [x, y, toes]; gr grip; bk the bill open; ey 0 shut 1 2
 //    hk how its hackles stand; ch the chain's swing; wrap: both wings shut before it; foot: its feet are on the floor at these x; after: a smear
-export const paint = (st, f, p) => {
-  const c = clay(st), yaw = p.yaw ?? 24, T = frame3([p.x || 0, -(p.h ?? 14), 0], [yaw, p.pt ?? -12, p.roll || 0]), op = p.op ?? 1, MY = turn3([yaw]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+// any bird of this make. O: { k its size against the raven's, RV its feathers (seven tones), BD the feathers of its body where they are not the wing's, nc no chain }
+const sized = (c, k) => ({ ...c, body: (o) => c.body({ ...o, at: o.at.map((v) => v * k), k: (o.k || 1) * k }) });
+export const bird = (O = {}) => { const RV = O.RV || RV0, BD = O.BD || RV, RM = [RV, CL, GO, BL, ...(O.BD ? [BD] : [])], Z = O.k || 1; return (st, f, p0) => {
+  const p = O.nc ? { ...p0, nc: 1 } : p0, c = Z === 1 ? clay(st) : sized(clay(st), Z), yaw = p.yaw ?? 24, T = frame3([p.x || 0, -(p.h ?? 14), 0], [yaw, p.pt ?? -12, p.roll || 0]), op = p.op ?? 1, MY = turn3([yaw]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const tone9 = (F, far) => ({ x, y, z }) => { let a1 = 9, a2 = 9, b = null; for (const h of F) { const d = h(x, y, z); if (d < a1) { a2 = a1; a1 = d; b = h; } else if (d < a2) a2 = d; } const t = b.at(x, y), o = b.off(x, y); return a2 - a1 < 0.62 ? { c: RV[0] } : { c: RV[clamp((t > 0.8 ? 1 : 2) + (o < -0.35 ? 2 : 0) - (far ? 1 : 0), 1, 5)] }; };
   const wing = (s, lift, order) => { const a = lift / 57.3, sw = ((s < 0 ? p.sf : undefined) ?? p.sw ?? 0) / 57.3, u0 = [0, -S(a), s * Math.cos(a)], v0 = [-1, 0, 0], u = u0.map((q, i) => q * Math.cos(sw) + v0[i] * S(sw)), v1 = v0.map((q, i) => q * Math.cos(sw) - u0[i] * S(sw)), n1 = cross(u, v1), tw = ((s < 0 ? p.hf : undefined) ?? p.hang ?? 0) / 57.3, g = n1[1] < 0 ? -1 : 1, v = v1.map((q, i) => q * Math.cos(tw) + n1[i] * g * S(tw)), n = cross(u, v), M = mul(T.M, [0, 1, 2].map((i) => [u[i], v[i], n[i]])), at = T.p([2.8, -2.8, s * 3]), Q = made(op), far = s < 0;
     c.body({ f: Q.all, at, M, mid: [14, 4, 0], r: 24, R: RV, d: 0, lo: 0, th: STUFF.matte, id: order, ramps: RM, tone: tone9(Q.F, far) });
@@ -25,7 +27,7 @@ export const paint = (st, f, p) => {
     if (s > 0 && !p.nc) { const w = (p.ch || 0) / 57.3, A9 = T.p([0.4, 3.2, s * 2]), q0 = [B[0], B[1] - 2.2, B[2] + 0.6]; c.body({ f: (x, y, z) => Math.max(Math.abs(y) - 1.1, Math.hypot(x, z) - 1.9), at: p.lies ? B.map((v, i) => v + (A9[i] - v) * 0.52) : q0, mid: [0, 0, 0], r: 3.4, R: GO, d: 0, lo: 1, th: STUFF.metal, id: id + 8, ramps: RM }); const fl = (p.foot && !(v[3] > 2)) || p.lies; for (let i = 0; i < 3; i++) { const r = 1.4 + i * 2.9, sw = S(w) * r, q = fl ? (p.lies ? [T.at[0] - 12 - i * 3, -1] : [q0[0] - 2.2 - i * 2.9, i ? -1 : Math.min(-1, q0[1] + 1.2)]) : [q0[0] - 2 - sw - i * 0.9, Math.min(-1, q0[1] + Math.cos(w) * r)]; c.body({ f: egg([0, 0, 0], [1.05, 1.05, 0.6]), at: [q[0], q[1], q0[2] + 1.4], mid: [0, 0, 0], r: 2.4, R: CL, d: 2, lo: 4, th: STUFF.metal, id: id + 9 + i, gap: 0, ramps: RM }); } } };
   leg(-1, p.ff || [-4, 9.4, 14], 3);
   // the body, and the ragged edge of the feathers on its breast
-  c.body({ f: join(1.6, egg([0, 0, 0], [8.2, 5, 4.9]), egg([4, -0.8, 0], [5, 4.8, 4.7])), at: T.at, M: T.M, mid: [1, 0, 0], r: 10.4, R: RV, d: 1, lo: 1, th: STUFF.matte, id: 5, ramps: RM, tone: ({ x, y, ny }) => (ny < -0.86 ? { c: RV[6] } : ((x * 0.7 + y * 1.5 + S(x * 1.2) * 0.8 + 40) % 3.2) < 0.75 ? -1 : 0) });
+  c.body({ f: join(1.6, egg([0, 0, 0], [8.2, 5, 4.9]), egg([4, -0.8, 0], [5, 4.8, 4.7])), at: T.at, M: T.M, mid: [1, 0, 0], r: 10.4, R: BD, d: 1, lo: 1, th: STUFF.matte, id: 5, ramps: RM, tone: ({ x, y, ny }) => (ny < -0.86 ? { c: BD[6] } : ((x * 0.7 + y * 1.5 + S(x * 1.2) * 0.8 + 40) % 3.2) < 0.75 ? -1 : 0) });
   leg(1, p.fn || [2.8, 10.4, 10], 6);
   // the head
   const hd = p.hd || [0, 0], NK = T.p([7.4 + (p.nk || 0), -4.6, 0]).map((v, i) => (i === 1 && p.hl ? Math.min(v, -p.hl) : v)), H = frame3(NK, [yaw + hd[0], (p.pt ?? -12) + 12 + hd[1], p.roll || 0]), g = p.bk || 0;
@@ -38,10 +40,11 @@ export const paint = (st, f, p) => {
   if (p.wg) wing(1, p.wg[0], 20);
   if (p.wrap) { const k = p.wrap, G = [0, 1, 2, 3, 4].map((i) => feather(lerp(-4.6, 5.6, i / 4), -5.4 + Math.abs(i - 2) * 0.5, lerp(114, 70, i / 4), 16.8 - Math.abs(i - 2) * 1.4, 2.5)), Q = T.on([0, -(p.pt ?? -12) * 0.7, 0], [3.4 * k, 0, 6.6]); c.body({ f: join(0, ...G), at: Q.at, M: Q.M, mid: [0.6, 2.4, 0], r: 16.6, R: RV, lo: 1, id: 22, ramps: RM, tone: tone9(G, false) }); c.body({ f: egg([0.6, -5.8, 0.6], [7, 3.2, 2.2]), at: Q.at, M: Q.M, mid: [0.6, -5.8, 0], r: 8, R: RV, id: 22, d: 1, lo: 2, ramps: RM, tone: ({ x, y }) => (((y + S(x * 1.3) * 0.6 + 20) % 2.4) < 0.7 ? -1 : 0) }); }
   if (p.cut) for (const q of p.cut) swoosh(c, [T.at[0] + q[0], T.at[1] + q[1], 16], q[2], q[3], q[4], 3, [HERO.smear[3], HERO.smear[2], HERO.smear[1]], true);
-  const { box: b } = c.bake(); return { after: p.air && streaks(st, p.air, [HERO.smear[3], HERO.smear[2], HERO.smear[1]]), lies: p.lies, body: p.body || [(p.x || 0) - 11, Math.max(b[1], -(p.h ?? 14) - 10), 25, 20], keep: (k) => k === EY[4] || k === EY[5] };
+  const { box: b } = c.bake(); return { after: p.air && streaks(st, p.air, [HERO.smear[3], HERO.smear[2], HERO.smear[1]]), lies: p.lies, body: p.body || (Z === 1 ? [(p.x || 0) - 11, Math.max(b[1], -(p.h ?? 14) - 10), 25, 20] : [Math.round(((p.x || 0) - 11) * Z), Math.round((-(p.h ?? 14) - 10) * Z), Math.round(25 * Z), Math.round(20 * Z)]), keep: (k) => k === EY[4] || k === EY[5] };
   void rope; void op;
-};
-const flap = (t, o = {}) => { const w = S(t * TAU), d = Math.cos(t * TAU); return { h: 14 - w * 1.8, pt: -10 + d * 2, wg: [12 + w * 56, 16 + w * 54], sw: d < 0 ? 6 : 20, sf: -18 + (1 - Math.abs(w)) * 30, hf: 14 + (1 - Math.abs(w)) * 38, op: d > 0.2 ? 0.85 : 1, hang: 14, fan: 0.4 - w * 0.2, ch: 20 + d * 14, ...o }; };
+}; };
+export const paint = bird();
+export const flap = (t, o = {}) => { const w = S(t * TAU), d = Math.cos(t * TAU); return { h: 14 - w * 1.8, pt: -10 + d * 2, wg: [12 + w * 56, 16 + w * 54], sw: d < 0 ? 6 : 20, sf: -18 + (1 - Math.abs(w)) * 30, hf: 14 + (1 - Math.abs(w)) * 38, op: d > 0.2 ? 0.85 : 1, hang: 14, fan: 0.4 - w * 0.2, ch: 20 + d * 14, ...o }; };
 // on its feet, its wings held out and over like a cloak
 const stand = (o = {}) => ({ foot: 1, h: 11.4, pt: -20, hd: [0, 14], fn: [3.4, 0], ff: [-3.4, 0], wg: [-6, 56], sw: 22, sf: -14, op: 0.9, hang: 40, hf: 0, fan: 0.8, tt: -12, gr: 0, ...o });
 const stab = (o = {}) => stand({ h: 9.4, pt: 22, hd: [0, 4], x: 4, fn: [2, 0], ff: [-6, 0], wg: [34, 60], sw: 36, sf: 10, hang: 6, hf: 0, tt: -8, fan: 0.3, ey: 2, hk: 0.9, ...o });

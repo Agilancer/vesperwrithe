@@ -302,7 +302,8 @@ export const F = {
   // marks on the floor at (o.x, o.y) before something comes out of it (o.to: a sightline to there instead)
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
-    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null, socket: o.socket, ring: o.ring };
+    const tip = o.tip && o.tip.length === 2 ? [o.tip[0], o.tip[1], 0, 0] : o.tip || null;   // a tip may be a point: without a width and a height the star was never drawn
+    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip, socket: o.socket, ring: o.ring };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
     if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
