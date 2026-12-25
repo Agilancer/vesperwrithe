@@ -112,7 +112,7 @@ export default {
     if (/^(stuck|tear)$/.test(e.state) || busy(e, F) && !e.counterArt) e.replyAt = max(e.replyAt || 0, e.t + 1);   // the house's guard starts in none of it (src/bosses/responses.js)
     if (e.ph === 1 && e.hp <= e.hpMax / 2 && (e.state === 'wait' || e.state === 'recover') && !wading(e) && F.need(HOT)) { e.ph = 2; e.harmless = true; go(e, F, 'roar'); F.sfx('groan'); F.shake(5); return; }
     switch (e.state) {
-      case 'asleep': e.harmless = true; go(e, F, 'intro'); break;
+      case 'asleep': { e.harmless = true; e.slept = (e.slept || 0) + 1; if (inView(e, F, 50) || e.slept > 240) go(e, F, 'intro'); break; }   // he sits in the mouth of it till he is seen: his getting up is worth seeing, and no blow is begun out of sight
       case 'intro':
         if (is(F, e, 'light')) { F.sfx('rise'); F.shake(4); spray(e, F, 'gr', 0, 6); } if (is(F, e, 'look')) { F.sfx('groan'); F.shake(3); }
         if (F.done(e)) { e.harmless = false; go(e, F, 'wait', 'idle'); e.cd = 26; } break;
@@ -229,6 +229,7 @@ function across(e, F) {
 // a man on the floor with his back to the hall's end wall (no gantry or pit to read there): he brings the head down on him
 const walled = (e, F) => F.p.onGround && e.floor - F.p.y < 4 && (F.p.x < 90 || F.p.x > F.G.rw - 90);
 function tramp(e, F, v) { const m = F.walk(e, v); F.anim(e, m ? 'walk' : 'idle'); if (m && e.t % 20 === 0) { F.sfx('step'); F.shake(2); F.spawnFx('spark', e.x - e.face * 112, e.y - 4); } return m; }   // (the sledge trails, and strikes sparks out of the floor)
+const inView = (e, F, m) => e.x > F.G.cam.x + m && e.x < F.G.cam.x + F.G.ww - m;
 function wait(e, F, P2) {
   const p = F.p, dx = F.dx(e), ad = abs(dx), up = p.onGround ? e.floor - p.y : max(0, e.floor - p.y - 40), sp = P2 || ad > 300 ? 1.1 : 0.8;
   if (e.counterArt && !e.counterArt.cancelled && e.counterArt.age < 6) { go(e, F, 'guard'); return; }
@@ -243,7 +244,7 @@ function wait(e, F, P2) {
     if (ad > gap) tramp(e, F, sp); else { F.anim(e, 'idle'); near = true; }
   }
   if (e.backed > 0) e.backed--;
-  if (--e.cd > 0 || busy(e, F)) return;
+  if (--e.cd > 0 || busy(e, F)) return; if (!inView(e, F, 24)) { e.cd = 4; return; }   // (out of sight on a small screen he only comes on)
   let opts;
   if (acr) { if (!stand && ad < 280) return; opts = !stand || !acr.reach ? ['forge'] : ['reach', 'reach', 'forge']; }   // (tramping to the lip he forges only at a man far off)
   else if (up > 150) opts = ['forge'];
