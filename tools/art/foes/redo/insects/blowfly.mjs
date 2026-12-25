@@ -43,7 +43,7 @@ const TABLE = {
   walk: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [2, buzz(i, { pt: 16, bp: -4 })]) },
   // it rears in the air, every leg out before it, and its eyes on him; and comes down on him so
   attack: { tell: [1, 'glint', 24, [9, -16]], sfx: { 0: 'hiss' }, keys: [[4, buzz(1, { pt: -16, lg: 'splay' })], ...[0, 1, 2, 3, 4, 5].map((i) => [4, buzz(i, { h: 14, pt: -38 - (i & 1) * 3, hd: [0, 24], lg: 'fore', bp: -10, wg: i & 1 ? [30, 38] : [80, 88], sw: i & 1 ? 30 : 6 })])] },
-  dive: { loop: true, sfx: {}, hit: { 0: [-4, -19, 22, 18], 1: [-4, -19, 22, 18] }, keys: [0, 1].map((i) => [2, { h: 11, pt: 26, hd: [0, -8], lg: 'lunge', lp: i, bp: -8, wg: i ? [20, 28] : [44, 52], sw: 60 }]) },
+  dive: { loop: true, sfx: {}, hit: { 0: [-4, -19, 16, 23], 1: [-4, -19, 16, 23] }, keys: [0, 1].map((i) => [2, { h: 11, pt: 26, hd: [0, -8], lg: 'lunge', lp: i, bp: -8, wg: i ? [20, 28] : [44, 52], sw: 60 }]) },
   skid: { sfx: {}, keys: [0, 1, 2].map((i) => [5, buzz(i, { h: 13, pt: -30 + i * 10, lg: 'splay' })]) },
   // new: it hangs over him, its belly swelling and its mouth coming down on its stalk, with something on the end of it
   retch: { tell: [1, 'heavy', 36, [6, 0]], sfx: { 0: 'hiss', 1: 'groan', 7: 'squelch' }, ev: { 7: 'gob' }, pt: { 7: [7, 1] }, keys: [[4, DOWN(0, { bl: 1 })], ...[0, 1, 2, 3, 4, 5].map((i) => [6, DOWN(i, { h: 14 + (i & 1), bl: 1.12 + i * 0.05, glob: 0.9 + i * 0.32, hd: [0, 34 + (i & 1) * 5], pt: -14 - i })]), [5, DOWN(1, { h: 15, bl: 0.9, mo: 1, pt: -20, hd: [0, 40] })], [7, DOWN(0, { h: 14, bl: 0.88, mo: 0.6, pt: -6, hd: [0, 20] })]] },
