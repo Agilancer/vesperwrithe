@@ -275,11 +275,11 @@ export const WIND = mk('wind', wind(`
   .UuuvvuUuvVvv....
   ..UUu.Uuuvvu.....`), {});
 export const WIND_BLOW = mk('windblow', wind(`
-  33.3321asmmLLLll.
-  .33.2.1smlLLLLLll
-  ..3.Uuvasm LLLlNM`.replace(' L', 'l') + `
-  ....UuvVvsmlllmV.
-  ..UuuvVvuvVssVv..
+  33.3321asmmLLlll.
+  .33.2.1smlLLLLs..
+  ..3.UuvasmLLLLlll
+  ....UuvVvsmLllsMM
+  ..UuuvVvuvVsmmlll
   .UuuvvuUuvVvv....
   ..UUu.Uuuvvu.....`), {});
 const weather = (top, rise) => ({ rise, px: top + `
@@ -310,20 +310,18 @@ export const STORMHERALD_BARE = mk('stormheraldbare', weather(`
   .23445443332mll..
   .3443433.smmmll..`, 1));
 // a soldier of the air: his own face under a hawk's, the beak of it for a peak
-const hawk = (id, foot) => mk(id, { rise: 3, px: `
-  .....BCDDDCB.....
-  ...BCDEEDDDCB....
-  ..BCDEEDDDDDCB...
-  ..BCDEDDDDTADDCB.
-  .ABCDDDDDDAADDDDC
-  .ABCDDDCCCBBBCDEE
-  .ABCDDCBAsmmmABDE
-  .ABCDDCBsmmmrrrBD
-  .ABCDDCBLmmmweL.C
-  .ABCDDCBsmmmmlLLl
-  ..BCDDCBsmmmmllL.
-  ..BCDDDCBsmsNMm..
-  ...BCDDCCassmml..
-  ....BCCDCBassm...${foot}` });
-export const SKYLANCER = hawk('skylancer', `
-  .......BCCCCB....`);
+export const SKYLANCER = mk('skylancer', { rise: 2, px: `
+  .....BCDDDCB.......
+  ....BCDEEDDDCB.....
+  ...BCDEDDJJDDDTt...
+  ...BCDDDDJKDDTTTTt.
+  ...BCDDCCCBBBtTTTTt
+  ...BCDCBAsmmmA.tTTt
+  ...BCDCBsmmmrrr..Tt
+  ...BCDCBLmmmweL..t.
+  ..CBCDCBsmmmmlLLl..
+  .DCBCDCBsmmmmllL...
+  ..DCBCDCBsmsNMm....
+  .DCBDCBCCassmml....
+  ..CBCDCBCBassm.....
+  ...C.BCBCCCB.......` });

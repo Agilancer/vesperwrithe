@@ -12,7 +12,7 @@ export default own('windwraith', {
   ring: 'dash', fell: 'groan', lands: 'step', wide: 16, guard: { odds: 0.3, r: 62 },
   each(e) { e.liveCycle = true; e.harmless = /^(attack|wind|whirl|spent)$/.test(e.state); },
   hit(e, dmg, a, F) { pays(e, F, dmg, a); if (open(e)) return true; },
-  ev(e, F, v, x, y) { F.shoot(e, { x, y: Math.max(y, floorBy(F, F.p.x) - 49), vx: e.face * 2.8, vy: 0, ghost: true, token: true, r: 10, life: 70, frames: GUST, dur: 3, dmg: Math.max(1, Math.ceil(F.st(e).atk * 0.5)) }); },
+  ev(e, F, v, x, y) { const to = Math.max(y, floorBy(F, F.p.x) - 49); F.shoot(e, { x, y, think: (s) => { s.y += F.clamp((to - s.y) * 0.16, -2, 2); }, vx: e.face * 2.8, vy: 0, ghost: true, token: true, r: 10, life: 70, frames: GUST, dur: 3, dmg: Math.max(1, Math.ceil(F.st(e).atk * 0.5)) }); },
   attack(e, F) {
     slow(e, F, 0.85); const s = e.tm, p = F.p, d = Math.abs(F.dx(e));
     if (s < 24 && d < 190 && Math.abs(F.dy(e)) < 60) { F.face(e); if (d > 18) { drag(F, -e.face * Math.min(1.1, 0.3 + s * 0.05)); if (s % 5 === 0) F.spawnFx('dust', p.x + e.face * 10, p.y); } }
