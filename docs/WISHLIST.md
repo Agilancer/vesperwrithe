@@ -24,7 +24,7 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 ## New areas
 1. **The Drowned Quarter** (DONE: seventeen rooms under the Tanners' Steps; four ways up into the city; no lord lives there): a street with its lamps still lit, flooded. Bells of air, currents, and one tide for the whole of it, that he turns at a wheel. Its prize is the Skimming Irons: the Heel springs off water.
 2. **The Hanging Gardens** (DONE: fifteen rooms, down through the floors of the Rookeries and Dukes' Row; no lord lives there), on chains under the Rookeries: every floor sways with his weight. The platforming area.
-3. **The Whispering Mines**, under the Gallowswood: ore carts, falling roofs, a light he carries that both shows and draws.
+3. **The Whispering Mines** (DONE: seventeen rooms under the Gallowswood's last toll and the city's wall; no lord lives there): tubs on rails, roofs that whisper before they come down, a light he carries that both shows and draws. Its prize is the Breaker Irons: the Heel goes through rotten floors.
 4. **The Carnival of Ash**: a burnt fair outside the walls, where the scenarios live: wagers, races, masks, a wheel to ride.
 5. **The Inverted Keep**, after the ending: the castle's great rooms again from the other side, foes and ways laid anew.
 

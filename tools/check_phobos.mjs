@@ -7,17 +7,20 @@
 // 3. With every relic of the castle his as well (coming back), every vessel and every secret of the city is reached.
 import { ROOMS, T, TILE, flightAt } from '../src/rooms.js';
 import { AREA, NEEDS, ABILITIES, CW, CH } from '../src/castle.js';
+import { onRail } from '../src/raillaw.js';
 import { ginsOf } from '../src/gindefs.js';
 import { DISTRICTS, EXTRAS, LORDS_NEEDED } from '../src/phobos.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
 // what he rides across the open: a barge or a raft is floor to him all along its way (it comes back for him); the Hanging Gardens' beds are floor to him, and he walks one out: as far as it swings, less a tile (tools/check_rides.mjs rides each with his own body)
-const beds = (r) => { if (!(r.gins || []).some((g) => g.k === 'bed' || g.raft) && r.area !== 'sunken') return null; const S = new Set(), run = (a, b, y) => { for (let x = Math.floor(a); x < b; x++) S.add(x + ',' + y); };
+const beds = (r) => { if (!(r.gins || []).some((g) => g.k === 'bed' || g.raft) && r.area !== 'sunken' && r.area !== 'mines') return null; const S = new Set(), run = (a, b, y) => { for (let x = Math.floor(a); x < b; x++) S.add(x + ',' + y); };
   if (r.area === 'sunken') for (const g of r.gins || []) { if (g.k === 'punt') run(g.x, g.x + g.w, g.y0); if (g.k === 'wheel') run(g.x - g.r, g.x + g.r, Math.round(g.y)); if (g.k === 'scale') { run(g.x, g.x + g.w, g.y); run(g.x2, g.x2 + g.w, g.y2); run(g.x2, g.x2 + g.w, g.y2 - 3); run(g.x, g.x + g.w, g.y - 3); } if (g.k === 'dbell' && g.ride) run(g.x0 - 2, g.x1 + 2, Math.round(g.y - 4.5)); if (g.k === 'stream' && g.vy < 0) for (let y = Math.max(1, g.y0); y <= g.y1; y += 3) run(g.x0, g.x1 + 1, y); }   // (what floats, turns and rises in the Drowned Quarter; whether he has the breath for it is tools/check_tide.mjs's)
+  if (r.area === 'mines') for (const g of ginsOf(r)) { if (g.k === 'cart') g.R.forEach((L) => { for (let s = 0; s <= L.len; s += 8) { const o = onRail(L, s); run(o.x / TILE - 1.4, o.x / TILE + 1.4, Math.floor(o.y / TILE)); } }); if (g.k === 'man') for (let y = g.y; y >= g.y - 8 * (g.n - 1); y -= 3) run(g.x, g.x + 2 * g.w + g.gap, y); if (g.k === 'wheel') for (let a = -g.r + 2; a <= g.r - 2; a += 2) { const h = Math.sqrt(g.r * g.r - a * a); run(g.x - h, g.x + h, Math.round(g.y + a)); } if (g.k === 'swing') run(g.x - 8, g.x + 8, Math.round(g.y + g.len) - 1); if (g.k === 'lift' && !g.stops) for (let y = Math.max(g.y, g.y + g.dy); y >= Math.min(g.y, g.y + g.dy); y -= 3) run(g.x, g.x + g.w, Math.round(y)); if (g.k === 'rot') run(g.x, g.x + g.w, g.y); }   // (what he rides in the Whispering Mines; each is ridden with his own body by tools/check_mines.mjs)
   for (const g of r.gins || []) if (g.raft) for (let x = Math.min(g.x, g.x + (g.dx || 0)); x < Math.max(g.x, g.x + (g.dx || 0)) + g.w; x++) S.add(Math.floor(x) + ',' + Math.round(g.y)); for (const g of ginsOf(r)) if (g.k === 'bed') { const [a, b] = [g.lo, g.hi].map((v) => Math.max(0, Math.floor(v / TILE))); for (let x = g.x - a; x < g.x + g.w + b; x++) S.add(Math.floor(x) + ',' + Math.round(g.y)); } return S; };
+// (a way barred with planks is taken as drawn: that he can come to the side it is drawn from is tools/check_mines.mjs's)
 function check(r, from) {
-  const W = r.w, H = r.h, B = beds(r), at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : B && B.has(x + ',' + y) && r.at(x, y) === T.AIR ? T.PLAT : r.at(x, y));
+  const W = r.w, H = r.h, B = beds(r), bars = (r.gins || []).filter((g) => g.k === 'drawbar'), at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : bars.some((g) => g.x === x && y < g.y && y >= g.y - 5) ? T.AIR : B && B.has(x + ',' + y) && r.at(x, y) === T.AIR ? T.PLAT : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
   const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };

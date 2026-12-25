@@ -23,14 +23,14 @@ export function drawOrrery(c, g, cx, cy) {
     if (!pic(c, 'machines', 'world_' + w, x, y)) { R(c, BRASS[0], x, y, g.w * TILE, 6); R(c, BRASS[2], x + 1, y + 1, g.w * TILE - 2, 4); } };
   const L = g.arms.map((_, k) => k); L.filter((k) => g.zs[k] < 0).forEach(arm); pic(c, 'machines', 'post', X, F); L.filter((k) => g.zs[k] >= 0).forEach(arm);
 }
-const HOT = ['#fff0b0', '#ffc23c', '#f0761e', '#c83a0c'], MUST = ['#5a1226', '#8e1c34', '#c23a4e'];
+const HOT = ['#fff0b0', '#ffc23c', '#f0761e', '#c83a0c'], MUST = ['#5a1226', '#8e1c34', '#c23a4e'], BILGE = ['#2a4668', '#5a86ac', '#a8c8dc'], must = () => (G.room && G.room.area === 'mines' ? BILGE : MUST);   // wine in the vaults, water in the mine
 // what the blow throws up (src/gins.js, the tick it lands)
 export function pressLands(g, x, y) {
   const w = g.w * TILE; if (g.look === 'hammer') { g.hot = 70; sfx('anvil'); sfx('slam'); G.shake = max(G.shake, 4); for (const s of [-1, 1]) { spawnFx('spark', x + s * 26, y - 4); debris(x + s * 24, y - 3, 7, HOT); } return true; }
-  if (g.look === 'beam') { sfx('slam'); sfx('splash'); G.shake = max(G.shake, 6); for (const s of [-1, 1]) debris(x + s * (w / 2 - 8), y - 2, 8, MUST); spawnFx('dust', x - w / 2, y + 60, { front: true }); return true; }
+  if (g.look === 'beam') { sfx('slam'); sfx('splash'); G.shake = max(G.shake, 6); for (const s of [-1, 1]) debris(x + s * (w / 2 - 8), y - 2, 8, must()); spawnFx('dust', x - w / 2, y + 60, { front: true }); return true; }
   return false;
 }
-export const toneFor = (g) => (g.look === 'beam' ? MUST : g.look === 'hammer' ? HOT : null);
+export const toneFor = (g) => (g.look === 'beam' ? must() : g.look === 'hammer' ? HOT : null);
 const IRON = ['#8a94b4', '#5a6484', '#3b4664'];
 // u: how far down it is, 0 to 1; quake: a px of trembling before it falls; rope(x0, y0, x1, y1): a line of the gins' own links
 export function drawPress(c, g, u, quake, cx, cy, rope) {
@@ -40,7 +40,7 @@ export function drawPress(c, g, u, quake, cx, cy, rope) {
     if (!pic(c, 'machines', g.hot > 0 ? 'tup_1' : 'tup_0', m, y)) R(c, '#3b4664', m - 32, y - 46, 64, 46); return true;
   }
   const A = ART.atlases.oakbeam, pin = [m + 146, y1 - cy - 80]; if (!A?.frames.beam_0) { R(c, '#653c22', m - 52, y - 40, 104, 40); return true; }   // (tools/art/gins/machines.mjs: the pin stands ARM px off the cage, and this far over it)
-  const [tx, ty] = A.tips[i], ex = pin[0] + tx, ey = pin[1] + ty + quake; pic(c, 'oakbeam', 'platen', m, y);
+  const [tx, ty] = A.tips[i], ex = pin[0] + tx, ey = pin[1] + ty + quake; pic(c, 'oakbeam', must() === BILGE ? 'platen_w' : 'platen', m, y);
   pic(c, 'oakbeam', 'stone', ex, ey - 6); pic(c, 'oakbeam', 'beam_' + i, pin[0], pin[1] + quake); { const by = pin[1] + round((ty * 146) / 252) + quake; for (const s of [-1, 1]) { const x = m + s * 11 - 2; R(c, '#140d1f', x, by - 10, 5, y - 34 - by + 10); R(c, IRON[1], x + 1, by - 9, 3, y - 36 - by + 10); R(c, IRON[0], x + 1, by - 9, 1, y - 36 - by + 10); for (const Y of [by - 6, y - 40]) { R(c, '#140d1f', x - 1, Y - 1, 7, 5); R(c, IRON[0], x, Y, 5, 1); R(c, IRON[2], x, Y + 1, 5, 2); } } }   // the two irons it carries the platen by
   rope(g.haul * TILE - cx, g.vault + 14 - cy, ex, ey - 18); return true;
 }

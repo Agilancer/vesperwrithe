@@ -1,7 +1,7 @@
 // Can he really ride it? Every deck in the game (lift, swing, wheel, scale, slab, pane) and every thing that throws him (bounce) is leapt at with the game's own body
 // (src/player.js, src/gins.js: no browser, no pictures), from the floors about it, at twelve moments of its round, walking and leaping; then he leaves it the same way.
 //   node tools/check_rides.mjs [area | room ...] [-v]
-// (The Hanging Gardens' beds, which go where he makes them go, have a checker of their own: tools/check_beds.mjs.)
+// (The Hanging Gardens' beds, which go where he makes them go, have a checker of their own: tools/check_beds.mjs. So have the Whispering Mines' tubs: tools/check_mines.mjs.)
 // Says, for each: from where he gets on (the share of the moments that serve), and where it lets him off. A fault: nobody gets on, or it leads nowhere he could not stand before.
 // He has no relic here: a ride past his plain jump is a fault, unless its line in the book says so with relic: 'raven' (or another).
 import './_headless.mjs';
@@ -21,7 +21,7 @@ for (const r of all) {
   // one try: from where he stands, `run` ticks of walking that way and then a leap held `hold` ticks (0: none); says what he comes to rest on
   const go = (dir, run, hold, g) => { for (let i = 0; i < (G.sea ? 220 : 110); i++) { press(dir, ...(hold && i >= run && i < run + hold ? ['jump'] : [])); tick(); if (P.state === 'hurt' || P.state === 'flinch') return 'hurt'; if (i > run + 3 && P.onGround) return P.gin ? (P.gin.g === g ? 'on' : 'other') : [Math.floor(P.x / TILE), Math.round(P.y / TILE)]; } return null; };
   for (const g of G.gins) {
-    if (!rides(g.k) || g.k === 'bed' || (g.k === 'dbell' && !g.ride)) continue; n++; const name = `${r.id.padEnd(16)} ${g.k} ${g.i}`, round = g.T || 0, phases = g.stops ? g.stops.length : round ? 12 : 1, on = new Map(), off = new Map();
+    if (!rides(g.k) || g.k === 'bed' || g.k === 'cart' || (g.k === 'dbell' && !g.ride)) continue; n++; const name = `${r.id.padEnd(16)} ${g.k} ${g.i}`, round = g.T || 0, phases = g.stops ? g.stops.length : round ? 12 : 1, on = new Map(), off = new Map();
     const reset = (k) => { makeGins(); const q = G.gins[g.i]; if (q.stops) { liftTo(q, k); stepGins(); return q; } for (let i = 0; i < (round ? Math.round((round * k) / phases) : 0); i++) { G.tick++; stepGins(); } return q; };
     // the floors about its decks at every moment
     const near = new Map(); for (let k = 0; k < phases; k++) { const q = reset(k); for (const d of q.decks) for (const [x, y] of floors) { const fx = x * TILE + 8, gap = Math.max(d.x0 - fx, fx - d.x1, 0) / TILE, up = y - d.y / TILE; if (gap <= 7.5 && up > -9 && up < 5) near.set(x + ',' + y, [x, y, Math.min(gap, (near.get(x + ',' + y) || [0, 0, 99])[2])]); } }
