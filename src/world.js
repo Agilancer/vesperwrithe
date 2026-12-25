@@ -427,6 +427,7 @@ export function camera(snap = false) {
   let bx = tx; if (b && b.camX != null && !b.asleep && !b.dead) bx = clamp(clamp((p.x + b.camX) / 2 - G.ww / 2, p.x + 70 - G.ww, p.x - 70), 0, Math.max(0, G.rw - G.ww));
   // a boss awake: lift the view to take in its crown, as far as he stays in it (a short phone view is the one that needs it)
   if (b && b.tall && !b.asleep && !b.dead && b.state !== 'death') ty = Math.max(Math.min(ty, b.y - b.tall - 16), p.y + 28 - G.wh);
+  if (G.tide && G.tide.u !== G.tide.to && G.sea.y0 * 16 > p.y + 80) ty = Math.max(ty, p.y - 88);   // (he has turned the tide from over it: the view goes down with him in it, to see it go)
   ty = clamp(ty, 0, Math.max(0, G.rh - G.wh));
   if (snap) { G.cam.x = bx; G.cam.y = ty; } else { if (!G.slide) G.cam.x += (bx - G.cam.x) * 0.12;   // (going up or down from room to room the view keeps its line: src/main.js drawSlide)
     if (Math.abs(bx - G.cam.x) < 0.5) G.cam.x = bx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }
@@ -518,6 +519,9 @@ export function drawLayer(ctx, k, cx, cy) {
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const R = G.art.layers[k][i].runs;
     if (R) { for (const [X, Y, w, h, u, v] of R) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im[i], u, v, w, h, x, y, w, h); } continue; }   // a layer kept in cells (tools/bake_rooms.mjs)
     const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  const wet = G.art.img.wet && G.art.img.wet[k], sea = G.sea;   // a room that is painted twice, dry and drowned: drowned from the water's face down (src/tide.js)
+  if (wet && sea && sea.y0 < G.room.h) { const top = Math.max(0, Math.round(sea.y0 * TILE) - Math.round(cy)); if (top < G.wh) { ctx.save(); ctx.beginPath(); ctx.rect(0, top, G.ww, G.wh - top); ctx.clip();
+    G.art.wet[k].forEach((q, i) => { if (!wet[i]) return; if (q.runs) { for (const [X, Y, w, h, u, v] of q.runs) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > top) ctx.drawImage(wet[i], u, v, w, h, x, y, w, h); } } else { const x = Math.round(i * 1024 - cx); if (x < G.ww && x + wet[i].width > 0) ctx.drawImage(wet[i], x, Math.round(-cy)); } }); ctx.restore(); } }
   if (gave) ctx.restore();
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
   if (!alternate) return;

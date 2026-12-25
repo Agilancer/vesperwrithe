@@ -9,6 +9,7 @@ import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from './player.js';
+import { bellFaces } from './tide.js';
 import { deepBack, deepFace } from './deepwater.js';
 import { meltBack, meltFace } from './foundryair.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
@@ -416,7 +417,10 @@ export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
   if (!rise && kind !== 'guard') setState(z, z.state);
   G.enemies.push(z); return z;
 }
+// one that is here only while the tide is in, or only while it is out (opt.tide, 'hi' or 'lo'): it waits for its water, and src/tide.js takes it off with it
+export const atTide = (o) => { if (!o || !o.tide) return true; const u = G.tide ? G.tide.u : G.save.ebb ? 1 : 0; return o.tide === 'hi' ? u < 0.35 : u > 0.65; };
 function fillSlot(s) {
+  if (!atTide(s.opt)) return;
   const earth = s.sp === 'earth', e = spawnAt(s.kind, s.x, s.y, s.lv, { spawned: s.sp, ...(s.opt || {}) }, s.zone, earth); if (!e) { s.armed = false; s.wait = -1e9; return; }
   e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); if (!G.save.kills && !G.msg) teach('strike', label('attack') + ': STRIKE.   ' + label('dash') + ': STEP BACK.'); }
 }
@@ -690,7 +694,7 @@ const woodsWater = (l, cx, cy) => ({ x0: l.x0 * TILE - cx, y0: l.y0 * TILE - cy,
 const STEPS = [[-14, 8, 4], [-6, 6, 12]], overSteps = (l, x0, w, f) => { if (l.steps) for (const [a, n, d] of STEPS) { f(x0 + a, n, d); f(x0 + w - a - n, n, d); } };
 export function drawLiquidsBack(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids || !r.liquids.length) return;
-  for (const l of r.liquids) { if (l.look === 'deep') { deepBack(ctx, l, cx, cy); continue; } if (l.look === 'melt') { meltBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
+  for (const l of r.liquids) { if (l.look === 'deep' || l.look === 'sunk') { deepBack(ctx, l, cx, cy); continue; } if (l.look === 'melt') { meltBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
       veil(ctx, x0, y0 + 2, w, h - 2, '#152850', 10); veil(ctx, x0, y0 + 6, w, h - 6, '#060a1c', 5); } continue; }
     const { x0, y0, w, h } = woodsWater(l, cx, cy), [WW, WS] = inkOf(l), wade = !!l.wade, b1 = wade ? 6 : Math.max(6, Math.round(h * 0.3)), b2 = wade ? 11 : Math.max(b1 + 4, Math.round(h * 0.64));
     ctx.fillStyle = WW[0]; ctx.fillRect(x0, y0 + 2, w, h - 2); overSteps(l, x0, w, (x, n, d) => { ctx.fillStyle = WW[0]; ctx.fillRect(x, y0 + 2, n, d - 2); if (d > b1) { ctx.fillStyle = WW[1]; ctx.fillRect(x, y0 + b1, n, d - b1); } });
@@ -709,7 +713,7 @@ export function drawLiquidsBack(ctx, cx, cy) {
 export function drawLiquids(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids.length) return;
   for (const l of r.liquids) {
-    if (l.look === 'deep') { deepFace(ctx, l, cx, cy); continue; }   // painted at the bake: src/deepwater.js
+    if (l.look === 'deep' || l.look === 'sunk') { deepFace(ctx, l, cx, cy); if (l.bells) bellFaces(ctx, l, cx, cy); continue; }   // painted at the bake: src/deepwater.js
     if (l.look === 'melt') { meltFace(ctx, l, cx, cy); continue; }   // the Foundry's bronze: src/foundryair.js
     if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
       const { x0, y0, w, h } = woodsWater(l, cx, cy), WS = inkOf(l)[1];

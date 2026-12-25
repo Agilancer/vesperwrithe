@@ -404,6 +404,16 @@ leaf('dukesrow', (P, D, H) => { const G = { R: PH.forest, b: 1.9, amp: 3, tex: '
   glyph(P, 10, 34, ['5.......5', '45.....54', '.4455544.', '.4505054.', '..45554..', '..34443..', '.5.343.5.', '.4.....4.', '.34...43.', '..34443..'], br, { z: 4 }); P.slab(quad(1, H - 7, D - 2, 6), BRASS, { z: 2, bev: 1, h: 0.4 });
   for (const y of [9, 40, 62]) { P.slab(quad(1, y - 2, 3, 5), BRASS, { z: 2, bev: 0.8 }); barrel(P, y, 7, BRASS); } P.slab(disc(27, 40, 2.4), BRASS, { box: [23, 36, 30, 44], z: 4, bev: 1.6, h: 1.2 }); P.ink(({ px }) => { px(27, 38, br, 6); px(28, 39, br, 6); }); P.lock = { y: 40, R: br }; });
 
+// the Drowned Quarter's: a flood door. Copper plates gone green over oak, ribbed and riveted, a brass port at his eye, a wheel to draw its bolts
+leaf('sunken', (P, D, H) => { const C = metal(PH.grave, 2.7), C2 = metal(PH.grave, 3.4), CD = metal(PH.grave, 1.7), br = FG.brass; P.slab(quad(0, 0, D, H), CD, { z: -1, bev: 0.6, h: 0 });
+  for (const [y, h] of [[4, 27], [35, 20], [59, H - 64]]) P.slab(quad(4, y, D - 8, h), C, { z: 0.6, bev: 1.4, h: 0.6, t: (x, q) => (vnoise(x / 5, q / 7, 5) - 0.5) * 2 }); stile(P, 0, 0, 4, H, C2, 1.8); stile(P, D - 4, 0, 4, H, C2, 1.8); for (const y of [0, 31, 55, H - 5]) rail(P, 0, y, D, y ? 5 : 4, C2, 1.8);
+  nails(P, [2, 9, 15, 21, 27], [2, 33, 57, H - 3], br, { z: 3 }); nails(P, [2, 27], [12, 22, 44, 65], br, { z: 3 });
+  P.slab(disc(15, 18, 8.4), metal(br, 2.8), { box: [5, 8, 25, 28], z: 2.4, bev: 1.6, h: 1.4 }); P.glow(disc(15, 18, 5.4), [9, 12, 21, 24], E.lampstone, (x, y) => { const d = hypot(x - 16.5, y - 16); return d < 1.6 ? 7 : d < 4 ? 6 : 5; }, 0.4); P.ink(({ px }) => { for (let k = 0; k < 6; k++) { const a = (k / 6) * PI * 2 + 0.3; px(round(14.5 + 7 * cos(a)), round(17.5 + 7 * sin(a)), br, 6); } for (let x = 10; x < 21; x++) px(x, 18, br, 1); });
+  P.slab((x, y) => { const d = hypot(x + 0.5 - 18, y + 0.5 - 45); return d < 7 && d > 4.6; }, metal(br, 3), { box: [10, 37, 26, 53], z: 4, bev: 1.2, h: 1 }); for (const a of [0.4, 1.45, 2.5]) P.timber(18 - cos(a) * 6, 45 - sin(a) * 6, 18 + cos(a) * 6, 45 + sin(a) * 6, 2, metal(br, 2.6), { z: 3.6, wob: 0 }); P.slab(disc(18, 45, 2.2), metal(br, 3.4), { box: [15, 42, 21, 48], z: 4.6, bev: 1, h: 0.4 });
+  barrel(P, 8, 8, BRASS); barrel(P, H - 16, 8, BRASS); P.lock = { y: 45, R: br };
+  // the foot of it has been under longest
+  const WD = [PH.drowned[0], PH.forest[1], PH.grave[3], PH.grave[4], PH.grave[5]]; P.field([0, H - 12, D, H], (x, y) => y > H - 3 - 7 * vnoise(x / 3, 1, 9) && y < H, 2.4, stuff(WD, 1.6, 2, 'straw'), { uv: (x, y) => [y, x] }); for (const [x, y] of [[6, H - 19], [22, H - 13], [11, H - 10]]) glyph(P, x, y, ['.4.', '324', '213'], PH.bone, { z: 3 }); });
+
 // the Hanging Gardens': boards painted garden green under a lattice, a rose grown through it that nobody has had the heart to cut
 leaf('gardens', (P, D, H) => { const V = { R: PH.forest, b: 3.1, amp: 3, tex: 'none', rim: PH.forest[4] }, V2 = { ...V, b: 3.7 }, LF = E.leaf, RS = [PH.blood[1], PH.blood[3], FB.rose ? FB.rose[4] : PH.blood[5], F.cream[3]];
   P.slab(quad(0, 0, D, H), { ...V, b: 0.4 }, { z: -1.4, bev: 0.5, h: 0 }); boards(P, 2, 36, H - 38, [7, 6, 7, 6], { ...V, tex: 'wood' }, { seed: 9, vary: 0.8 });

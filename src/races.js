@@ -27,7 +27,8 @@ export const RACES = {
   wharf: {"x":19,"y":2,"face":1,"secs":46.9,"via":["wharf_4","wharf_5","wharf_2","wharf_6","wharf_8","wharf_c","wharf_h","wharf_e","wharf_d"]},
   tanners: {"x":24,"y":2,"face":1,"secs":26.6,"via":["tanners_1","tanners_2","tanners_4","tanners_5","tanners_3","tanners_c","tanners_e","tanners_d"]},
   magesrise: {"x":1,"y":23,"face":1,"secs":45.8,"via":["magesrise_1","magesrise_2","magesrise_4","magesrise_d","magesrise_e"]},
-  dukesrow: {"x":14,"y":2,"face":1,"secs":32.6,"via":["dukesrow_4","dukesrow_5","dukesrow_6","dukesrow_7","dukesrow_a","dukesrow_b","dukesrow_h"]},
+  dukesrow: {"x":10,"y":23,"face":1,"secs":32.7,"via":["dukesrow_f","dukesrow_2","dukesrow_d","dukesrow_c","dukesrow_b","dukesrow_h"]},
   gardens: {"x":64,"y":3,"face":1,"secs":28.1,"via":["gardens_1","gardens_a","gardens_4","gardens_9"]},
+  sunken: {"x":67,"y":3,"face":1,"secs":81,"via":["sunken_4","sunken_3","sunken_2","sunken_1","sunken_6","sunken_a","sunken_b","sunken_f"]},
   woods: {"x":1,"y":20,"face":1,"secs":164.2,"via":["woods_0","woods_1","woods_2","woods_3","woods_4","woods_5","woods_6","woods_7","woods_8","woods_9","woods_rest","woods_warp","woods_end"]},
 };

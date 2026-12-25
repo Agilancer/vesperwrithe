@@ -107,11 +107,12 @@ export function needRoom(id) {
   const r = wholeOf(id); if (!r || r.ready) return true; if (r.loading || r.again > performance.now()) return false;
   r.loading = true; const got = blank(), jobs = []; let cloth = null;
   for (const k of ['back', 'tiles', 'front']) r.layers[k].forEach((s, i) => { if (s) jobs.push(loadImg(s.src || s).then((im) => { got[k][i] = im; })); });
+  if (r.wet) { got.wet = blank(); for (const k of ['back', 'tiles', 'front']) r.wet[k].forEach((s, i) => { if (s) jobs.push(loadImg(s.src || s).then((im) => { got.wet[k][i] = im; })); }); }   // (the Drowned Quarter's: what stands under its tide, painted drowned)
   if (r.poolSrc) jobs.push(loadImg(r.poolSrc).then((im) => { got.pools = im; }, () => {}));   // (without it its candles only light themselves)
   if (r.cloth) jobs.push(loadImg(r.cloth.src).then((im) => { cloth = im; }, () => {}));   // (without it its flags hang as painted)
   Promise.all(jobs).then(() => { r.loading = false; r.img = got; if (r.cloth) r.cloth.img = cloth; r.ready = true; }, () => { r.loading = false; r.again = performance.now() + 3000; }); return false;
 }
-export function keepRooms(ids) { for (const [id, r] of Object.entries(ART.rooms)) if (r.whole && r.ready && !ids.has(id)) { r.ready = false; for (const im of [...r.img.back, ...r.img.tiles, ...r.img.front, r.img.pools, r.cloth && r.cloth.img]) free(im); r.img = blank(); r.flags = null; if (r.cloth) r.cloth.img = null; } for (const id of ids) needRoom(id); }
+export function keepRooms(ids) { for (const [id, r] of Object.entries(ART.rooms)) if (r.whole && r.ready && !ids.has(id)) { r.ready = false; for (const im of [...r.img.back, ...r.img.tiles, ...r.img.front, ...(r.img.wet ? [...r.img.wet.back, ...r.img.wet.tiles, ...r.img.wet.front] : []), r.img.pools, r.cloth && r.cloth.img]) free(im); r.img = blank(); r.flags = null; if (r.cloth) r.cloth.img = null; } for (const id of ids) needRoom(id); }
 // a far country's pictures (art.json `lazy: true`), fetched as they are wanted: the room he is in asks for its own and for
 // those of the rooms its doors lead to, and what neither names is let go (src/world.js enterRoom)
 const SKIES = {};
