@@ -80,7 +80,8 @@ from the job line, and spend it in this order:
 1. **Posture (1 and up).** Head sunk under the line of the shoulders and pushed forward. Bulk high, waist narrow. Hands low and
    ahead. Knees bent, weight on the front foot. He is about to come, and he is in no hurry.
 2. **Hidden eyes (1 and up).** The brow, brim or visor throws the sockets into near black, with one hard glint of two or three
-   pixels in them. A white eye with a pupil is comic.
+   pixels in them. A white eye with a pupil is comic. (This is for beasts, helms and hoods. A person whose face is seen has Straker's
+   eye under Straker's brow: section 6.)
 3. **Slowness (2 and up).** A long wind-up held dead still, then a cut in three ticks. The stillness is the threat.
 4. **Use (2 and up).** Nicked edges, one stain that has run the way it would run, straps mended, rust under the rivets, never
    on the lit crown. Seeded for each creature; wear spread evenly is noise.
@@ -96,6 +97,8 @@ Never: grins, pop eyes, evenly spaced spikes, horns that curl like a wig, blood 
 - Build in solid forms that sort by depth, one master colour a pixel (`tools/art/foes/panoply/` for armoured men; the forge in
   `tools/art/bosses/_forge.mjs` for lords; the family's own painter for the rest). Do not write a second engine.
 - Heads are painted by hand on the grid and are never covered by their own arm in a swing.
+- **A person's face is built on Lord Straker's own skull, always** (the owner's order, three times over): brow, eye, nose, mouth and jaw in his columns, through
+  `visage()` or `HEADS`, never drawn from nothing. The rule whole is "Faces" in `docs/ART_BIBLE.md`. Beside his at 6x before it is baked.
 - Materials differ by their bands: steel jumps from mid to white, leather climbs slowly and stops low, cloth is broad folds with a
   dark undercut, bone is warm and dull, bronze is orange over green, flesh is the only thing with red in its shadow.
 - Weapons are made of parts: a pommel, a wrapped grip, a guard, a bevelled blade with a fuller, an edge one step brighter.
