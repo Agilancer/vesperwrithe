@@ -45,10 +45,9 @@ const patterns={
  cloister:['Marble vow','Broken halo','Stone litany','front','vigilDown',['#6e4312','#d9a633','#f7d868','#fff6c4'],
   a=>{a.aim(-.4,3.6,0,'return');a.aim(.4,3.6,0,'return')},
   a=>{a.rise(0,0,5);a.rise(-67,16,4);a.rise(67,16,4)},.9],
- // Mother Nettle stoops over her bed and draws the briars round her (unplunge: her rise out of the bed after the spikes, no
- // tell or opening of hers; bloomWind, the old pose, is the seed volley's own tell). The answer weighs .7 of her blow: 40
+ // Mother Nettle draws her skirts up over herself like a bud, the hat on top (src/bosses/conservatory.js poses it). The answer weighs .7 of her blow: 40
  // at the glasshouse, 10 through the 30 a hero of that depth wears, a sixteenth of his life a token.
- conservatory:['Briar shell','Thorn graft','Night bloom','ground','unplunge',leaf,
+ conservatory:['Briar shell','Thorn graft','Night bloom','ground',null,leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
   a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')},.7],
  dukesrow:['Gilt parry','Bad penny','Foreclosure','front',null,gold,
@@ -261,6 +260,7 @@ function canStart(e,F){
  if(e.area==='aqueduct')return !F.p.dead&&abs(F.dx(e))<=318&&/^(cruise|idle)$/.test(e.state)&&!(e.cd<=45)&&!(F.p.y>=e.ws+2&&F.p.x>e.cx0-8&&F.p.x<e.cx1+8)&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
+ if(e.area==='conservatory')return e.state==='idle'&&!e.run&&!(abs(e.tu)<1);   // (she draws her skirts up over herself: src/bosses/conservatory.js)
  if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st))&&!e.pin&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.stuck);
