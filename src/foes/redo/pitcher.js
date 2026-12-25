@@ -5,8 +5,9 @@
 //   guard    its leaves shut up round it: one light blow is lost in them
 import { own, play, rest, begin, set } from './_own.js';
 import { pays, open } from '../_beats.js';
-const GOB = set('pitcher', 'gob', 4), SPLAT = set('pitcher', 'splat', 3), PAST = [40, -40, 0], FOOT = [0, 26];
-const splash = (q, F) => { if (F.seen(q, 20)) F.sfx('squelch'); F.shoot(q.from, { x: q.x, y: q.y - 4, frames: SPLAT, dur: 5, life: 14, r: -99, dmg: 0, ghost: true, token: true }); };
+const GOB = set('pitcher', 'gob', 4), SPLAT = set('pitcher', 'splat', 3), BURST = set('pitcher', 'burst', 3), PAST = [40, -40, 0], FOOT = [0, 26];
+// on the floor it makes a crown; on a man, or a blade, it only bursts and runs
+const splash = (q, F) => { if (F.seen(q, 20)) F.sfx('squelch'); const down = F.solid(q.x, q.y + 7) || F.solid(q.x + (q.vx || 0), q.y + (q.vy || 0) + 5) || q.life <= 0; F.shoot(q.from, { x: q.x, y: q.y - 4, frames: down ? SPLAT : BURST, dur: 5, life: 14, r: -99, dmg: 0, ghost: true, token: true }); };
 const lob = (e, F, x, y, near) => { const n = Math.floor(F.frame(e) / 3) - 1, s = Math.sign(F.dx(e)) || e.face; F.mortar(e, { x, y, time: near ? 36 + n * 8 : 50, off: (near ? FOOT[n] || 0 : PAST[n] || 0) * s, lead: n === 2 ? 0.5 : 0.2, g: 0.16, w: 24, frames: GOB, dur: 4, r: 5, token: true, onEnd: splash }); };
 const spat = (e, F) => { if (F.done(e)) { F.releaseToken(e); play(e, F, 'spent'); } };
 export default own('pitcher', {
