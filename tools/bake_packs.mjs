@@ -22,7 +22,7 @@ import { DESIGN } from './art/foes/_armiger.mjs';
 
 // lords made again whole: finished by their own painters, so no costume piece of the old wardrobe (_relics.mjs) and no
 // relief is laid over them
-const REMADE = new Set(['boss_barbican', 'boss_menagerie', 'boss_menagerie_two', 'boss_alpha', 'boss_alpha_two', 'boss_alpha_end', 'boss_chainmarket', 'boss_spire', 'boss_spire_larger', 'boss_spire_still', 'boss_spire_four', 'boss_spire_all',
+const REMADE = new Set(['boss_barbican', 'boss_mirrors', 'boss_mirrors_long', 'boss_menagerie', 'boss_menagerie_two', 'boss_alpha', 'boss_alpha_two', 'boss_alpha_end', 'boss_chainmarket', 'boss_spire', 'boss_spire_larger', 'boss_spire_still', 'boss_spire_four', 'boss_spire_all',
   'boss_cinder', 'boss_rookeries', 'boss_rookeries_wings', 'boss_boneyards', 'boss_boneyards_bone', 'boss_wharf', 'boss_wharf_loose', 'boss_wharf_bell', 'boss_tanners', 'boss_tanners_blue', 'boss_tanners_loose', 'boss_magesrise', 'boss_magesrise_eye', 'boss_magesrise_loose', 'boss_dukesrow', 'boss_dukesrow_bald', 'boss_dukesrow_loose', 'boss_dukesrow_fall', 'boss_road', 'boss_road_pit', 'boss_road_loose', 'boss_undercroft_two', 'boss_undercroft_loose', 'boss_chapel_hollow', 'boss_chapel_loose', 'boss_stacks_torn', 'boss_stacks_loose', 'boss_lab', 'boss_lab_cracked', 'boss_lab_loose', 'boss_aqueduct', 'boss_aqueduct_body', 'boss_ossuary', 'boss_ossuary_arms', 'boss_conservatory', 'boss_conservatory_arms']);
 
 export async function bakePacks(data, out = 'assets', filter = '') {
