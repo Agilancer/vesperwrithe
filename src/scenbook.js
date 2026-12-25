@@ -24,6 +24,9 @@ export const SCENBOOK = {
   magesrise_6: { type: 'shadow', zone: [0, 38, 118, 48] },
   tanners_7: { type: 'procession', bearers: ['plaguedead'], pool: ['bonewitch', 'plaguedead'], title: 'THE PLAGUE BIER', text: 'THE SICK ARE CARRYING ONE OF THEIR OWN OUT, AND HE IS NOT QUITE DEAD. DO NOT LET THE BIER THROUGH THE FAR DOOR.' },
   dukesrow_a: { type: 'dance', pool: ['redsword', 'bravo', 'watchman'] },
+  gardens_a: { type: 'thief', zone: [1, 26, 78, 48], kinds: ['snatcher'], title: 'THE EGG THIEF', text: 'ONE OF THE ROOF KING\'S MEN HAS HIS CAP FULL OF EGGS, AND THE PRIZE UNDER THEM. CUT HIM OFF, AND SHAKE IT LOOSE BEFORE HE FINDS THE DOOR.' },
+  gardens_3: { type: 'hunt', gins: 1, zone: [48, 2, 117, 23], title: 'THE POACHER', text: 'A POACHER HAS COME FOR HIS GRACE\'S BEASTS, AND NOBODY HAS TOLD HIM WHICH ONES ARE HEDGES. RUN HIM DOWN.', note: 'RUN THE POACHER DOWN', won: 'THE BEASTS ARE SAFE',
+    mark: { kind: 'bravo' }, spots: [[98, 23], [60, 23]], guard: [{ kind: 'snatcher', dx: 48 }, { kind: 'knifeman', dx: -48 }], pool: ['snatcher', 'knifeman'], points: [[52, 23], [66, 23], [82, 23], [104, 23], [112, 23]], max: 3, every: 140 },
   approach_a: { type: 'duel', kinds: ['blackknight'], title: 'THE BLACK KNIGHT', text: 'HE HAS HELD THIS STAIR AGAINST BETTER MEN. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FIVE TIMES.', life: 3.4, touches: 5 },
   // ---- the castle
   cloister_d: { type: 'breath', kind: 'squire', pool: ['knitbones', 'chatterskull'], title: 'THE STONE SQUIRES' },

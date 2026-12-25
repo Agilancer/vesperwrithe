@@ -239,6 +239,16 @@ frame('dukesrow', (P, f, t, J) => { const S = S_(B2.vellum, 3.6), S2 = S_(B2.vel
   // the lamp by the door, lit
   glyph(P, J - 9, t + 24, ['..4..', '.345.', '34555', '3...4', '3...4', '3...4', '23444', '.234.', '..3..'], br, { z: 12 }); P.ink(({ px }) => { for (const [x, y, i] of [[-8, 27, 3], [-7, 27, 4], [-6, 27, 3], [-8, 28, 3], [-7, 28, 5], [-6, 28, 4], [-8, 29, 2], [-7, 29, 4], [-6, 29, 3]]) px(J + x, t + y, E.flame, i, 1); }); });
 
+// the Hanging Gardens': a garden wall's pier under a flat hood, a stone basket of roses over it, ivy down the jamb
+frame('gardens', (P, f, t, J) => { const S = S_(B2.vellum, 3.2), S2 = S_(B2.vellum, 4), LF = E.leaf, R = [PH.blood[0], PH.blood[1], PH.blood[3], PH.blood[4], PH.blood[5] || PH.blood[4]]; way(P, J - 11, B2.vellum);
+  jamb(P, J - 13, 12, S, { ch: [12, 9], step: 3, seed: 5 }); P.slab(quad(J - 15, f - 9, 15, 9), S2, { z: 9, bev: 2, h: 2.4 }); P.slab([[J - 14, t], [J + 1, t], [J - 2, t + 6], [J - 11, t + 6]], S2, { z: 9, bev: 1.6, h: 1.8 });
+  P.slab(quad(0, t - 7, 32, 7), S, { z: 9, bev: 1.4, h: 1.6 }); P.slab(quad(0, t - 10, 35, 3), S2, { z: 12, bev: 1.2, h: 1.2 });
+  // the half of a basket, woven in stone, and what is heaped in it
+  P.field([0, t - 21, 21, t - 10], (x, y) => { const v = (t - 10 - y) / 11; return x + 0.5 < 13 + 7 * v; }, (x) => 5 + 3 * sqrt(max(0, 1 - (x / 21) ** 2)), S2, { t: (x, y) => ((floor(x / 3) + floor((y + 300 - t) / 3)) % 2 ? -0.9 : 0.4) }); P.slab(quad(0, t - 22, 22, 3), S2, { z: 11, bev: 1.2, h: 1 });
+P.field([0, t - 36, 25, t - 18], (x, y) => hypot((x + 0.5) / 23, (y + 0.5 - t + 21) / (12 + 3 * vnoise(x / 3, 2, 5))) < 1 && y < t - 21 + (x > 18 ? 3 : 0), (x, y) => 10 + 3 * vnoise(x / 2.4, y / 2.2, 4), { R: LF, b: 1.9, amp: 3, tex: 'none' }, { t: (x, y) => (hash(x >> 1, y >> 1, 3) - 0.5) * 1.8 });
+  for (const [x, y] of [[1, t - 33], [9, t - 31], [16, t - 27], [5, t - 27], [12, t - 24], [20, t - 23]]) glyph(P, x, y, ['.23.', '2343', '1232', '.11.'], R, { z: 14 });
+  P.ink(({ px }) => { for (const [x0, n, sd] of [[J - 3, 34, 1], [J - 8, 20, 2], [J - 12, 27, 3]]) for (let i = 0; i < n; i++) { const X = round(x0 + sin(i / 4 + sd) * 1.2), y = t - 5 + i; px(X, y, LF, 1); if (i % 3 === 0) { const s = i % 2 ? 1 : -1; px(X + s, y, LF, 2); px(X + s * 2, y, LF, 3); px(X + s, y + 1, LF, 2); } } }); });
+
 // ---------------------------------------------------------------- a lord's
 frame('dread', (P, f, t, J) => { const I = metal(PH.black, 2.6, { tex: 'iron', rim: 5 }), I2 = metal(PH.black, 3.2), Rd = stuff(PH.blood, 1.9, 3.4, 'stone', 4), G = GILT; way(P, J - 12, PH.black);
   // blood marble between iron blades; what looks down from over it has horns

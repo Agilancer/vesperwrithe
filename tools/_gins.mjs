@@ -10,6 +10,7 @@ export function reachOf(g) {
   const out = new Map(), add = (x0, y0, x1, y1) => { for (let y = floor(y0 / P); y <= floor((y1 - 0.01) / P); y++) for (let x = floor(x0 / P); x <= floor((x1 - 0.01) / P); x++) out.set(x + ',' + y, [x, y]); }, t0 = g.t;
   if (rides(g.k)) {
     if (g.k === 'lift' && g.wait) for (let i = 0; i <= 40; i++) { g.go = (g.trav * i) / 40; place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
+    else if (g.k === 'bed') for (let i = -12; i <= 12; i++) { g.s = ((i < 0 ? g.lo : g.hi) * i) / 12; place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
     else if (g.k === 'scale') for (let i = -12; i <= 12; i++) { g.s = (g.drop * P * i) / 12; place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
     else for (let i = 0; i < 160; i++) { g.t = round(((g.T || 1) * i) / 160); place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
     g.t = t0; g.go = 0; g.s = 0; place(g);
@@ -22,8 +23,8 @@ export function reachOf(g) {
   else if (g.k === 'gust') for (let x = g.x0; x < g.x1; x += 4) for (let y = g.y0; y < g.y1; y += 3) out.set(x + ',' + y, [x, y]);
   return [...out.values()];
 }
-const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop']);
+const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'road', 'ramparts', 'observatory']);
+const KNOWN = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop']);
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {
   if (!['lift', 'swing', 'bob'].includes(g.k)) return ['has a mast, and only a lift, a swing or a bob hangs from one'];
@@ -48,6 +49,7 @@ export function ginFaults(r) {
     if (g.k === 'lift') { const D = g.decks[0], ends = [{ ...D }, { x0: D.x0 + g.dx * P, x1: D.x1 + g.dx * P, y: D.y + g.dy * P }]; ends.forEach((d, k) => { if (!g.mid && !footing(d)) say(`its ${k ? 'far' : 'near'} end meets no floor`); }); if (!g.wait && g.T > 460) say(`its round is ${g.T} ticks: he waits too long (460 at most, or wait: 1)`);
       if (!g.raft && !g.rail && g.top === undefined && g.vault.some((v) => v <= 0)) say('hangs from nothing (no vault over it: give it a top under something the picture has there, a rail, or a mast)'); if (g.raft && !(r.liquids || []).some((l) => D.x0 / P >= l.x0 - 1 && D.x1 / P <= l.x1 + 2 && abs(l.y0 - g.y) <= 2)) say('floats on nothing'); if (g.rail) for (const x of [min(g.x, g.x + g.dx), max(g.x, g.x + g.dx) + g.w]) if (!S(floor(x) - 1, g.rail) && !S(floor(x) + 1, g.rail) && vaultOver(r, x * P, g.rail * P) <= 0) say('its rail is fixed to nothing'); }
     if (g.k === 'swing' || g.k === 'bob') { if (!g.mast && !g.beam && !FL(floor(g.x), floor(g.y) - 1)) say('hangs from nothing: its pivot goes on the row under a vault or a bough (or beam: 1, a beam from wall to wall; or a mast)'); if (g.k === 'swing' && !g.mid && !footing(g.decks[0], 8, 5)) say('no floor to step onto it from'); }
+    if (g.k === 'bed') { if (g.top === undefined && g.vault.some((v) => v <= 0)) say('hangs from nothing (no vault over it: give it a top, the row its chains go up out of)'); if (!g.mid && !footing(g.decks[0], 7, 5)) say('no floor to step onto it from (mid: 1 if it is met from another)'); if (g.w < 3) say('is too small to stand on as it swings'); }
     if (g.k === 'wheel' && g.T < 480) say('turns too fast to stand on (480 at least)'); if (g.k === 'scale') { if (g.vault.some((v) => v <= 0)) say('hangs from nothing'); }
     if (g.k === 'slab' || g.k === 'pane') { for (let x = g.x; x < g.x + g.w; x++) if (at(x, g.y) !== T.AIR) { say('lies in the floor: cut the floor away under it (grid)'); break; } if (!footing(g.decks[0]) && !footing(g.decks[g.decks.length - 1])) say('no floor by it'); if (g.k === 'pane' && g.T > 300) say('its round is over 300 ticks'); }
     if (g.k === 'bounce') { if (![1, 2].some((k) => FL(floor(g.x), g.y + k)) && !S(floor(g.x - g.w / 2) - 1, g.y) && !S(floor(g.x + g.w / 2) + 1, g.y)) say('is fixed to nothing (a floor one or two rows under it, or a wall beside it)'); for (let k = 1; k <= 9; k++) if (S(floor(g.x), g.y - k)) { say(`throws him against the stone ${k} rows up`); break; } }

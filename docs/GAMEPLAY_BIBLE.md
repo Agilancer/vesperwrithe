@@ -131,7 +131,8 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 - Decks end level with real floor (a lift's foot flush with the floor it leaves, its head with the gallery it serves), with two free tiles to step off.
 - Never within ten tiles of a way in, never by a font, a wayring, a person or a sealed fight, never in a lord's room.
 - `gust` is out of doors only (there is no wind in the castle).
-- `node tools/check_gins.mjs` must report 0 faults.
+- A **bed** (the Hanging Gardens) goes toward the end he stands at, a tile and a half at most when he only stands, twice that walked out. A leap that needs it walked out says so in the room's `why`, and is never on the road out of a fight.
+- `node tools/check_gins.mjs` must report 0 faults; `node tools/check_beds.mjs` for the beds.
 
 | Area | Its own machine | Area | Its own machine |
 |---|---|---|---|
