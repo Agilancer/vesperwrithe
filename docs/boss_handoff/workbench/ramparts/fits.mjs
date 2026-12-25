@@ -1,0 +1,5 @@
+// how full a sheet would be: node shots/ramparts/fits.mjs <0|1>  (its pictures' area over the sheet's), biggest clips first
+import { clips } from '../../tools/art/bosses/_wyvern_clips.mjs'; import { paintAll } from '../../tools/art/bosses/_figure.mjs';
+const C = clips(+process.argv[2]), ps = [], nm = []; for (const [n, c] of Object.entries(C)) c.p.forEach((p, i) => { ps.push(p); nm.push(n); }); const R = await paintAll(new URL('../../tools/art/bosses/_wyvern.mjs', import.meta.url).href, ps), by = {}; let tot = 0;
+R.forEach((r, i) => { const I = r.layers.body; let a = 0; for (let y0 = 0; y0 < I.h; y0 += 24) { let x0 = 1e9, x1 = -1; for (let y = y0; y < Math.min(I.h, y0 + 24); y++) for (let x = 0; x < I.w; x++) if (I.d[y * I.w + x] >>> 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } if (x1 >= 0) a += (x1 - x0 + 2) * 25; } by[nm[i]] = (by[nm[i]] || 0) + a; tot += a; });
+console.log((tot / 2048 / 2048).toFixed(3), Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([n, a]) => n + ' ' + (a / 41943).toFixed(1) + '%').join(', '));

@@ -6,7 +6,7 @@ import { OUTLINE } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
 const { sin, cos, PI, max, min, abs, ceil, floor, round, hypot } = Math, TAU = PI * 2, N = (c) => (typeof c === 'number' ? c : C(c)), FL = PAL.ENV.flame.map(N), ASH = [PAL.PHOBOS.ash[1], PAL.PHOBOS.ash[2], PAL.PHOBOS.ash[3], PAL.PHOBOS.ash[4]].map(N), TOP = FL.length - 1;
 // a flame standing at (cx, by): w wide, h high, picture k of four; hottest low in the middle, its sway climbing it; lean: how far its tip goes over
-function tongue(I, cx, by, w, h, k, { s = 0, lean = 0, amp = 0.1, top = TOP } = {}) {
+export function tongue(I, cx, by, w, h, k, { s = 0, lean = 0, amp = 0.1, top = TOP } = {}) {
   for (let y = 0; y <= h; y++) { const t = y / h, r = w * min(1, 0.55 + t * 2.6) * (1 - t) ** 0.72 * (1 + 0.16 * sin(t * 9 - (k / 4) * TAU + s)), x0 = cx + sin(t * 4.4 - (k / 4) * TAU + s) * amp * h * t + lean * t * t * h; if (r < 0.45) continue;
     for (let x = ceil(x0 - r); x <= floor(x0 + r); x++) { const d = abs(x - x0) / r, q = (1 - d) * 1.1 + (1 - t) * 0.62 - 0.4 - (t < 0.12 ? 0.25 : 0), i = q > 1.08 ? TOP : q > 0.8 ? TOP - 1 : q > 0.5 ? TOP - 2 : q > 0.2 ? TOP - 3 : 1; I.px(round(x), round(by - y), FL[max(1, min(top, i))]); } }
 }
@@ -19,7 +19,7 @@ function ball(a, k) {
   I.outline(OUTLINE); return I;
 }
 // a puff of black smoke: a knot of it at first, then heaped up and leaning, then coming apart into rags
-function puff(k) {
+export function puff(k) {
   const I = new Img(48, 48), P = [[0, 2, 6.5], [-6, 4, 4.6], [6, 0, 5.4], [-2, -5, 5], [5, -8, 3.8], [-8, -2, 3.2]], g = [0.5, 0.78, 1, 1.14, 1.16, 1.02][k], q = [0, 0, 0, 0.36, 0.62, 0.8][k], sp = [0.6, 0.8, 1, 1.16, 1.36, 1.56][k], D = new Map();
   P.forEach(([x0, y0, r0], j) => { if (k === 0 && j > 2) return; const r = r0 * g * (k > 3 && j % 2 ? 0.7 : 1), cx = 24 + x0 * sp, cy = 28 + y0 * sp; for (let y = floor(cy - r); y <= cy + r; y++) for (let x = floor(cx - r); x <= cx + r; x++) { const d = hypot(x - cx, y - cy); if (d > r || (q && hypot(x - cx + r * 0.35, y - cy - r * 0.5) < r * q)) continue; const l = ((x - cx) * 0.55 - (y - cy) * 0.83) / r; D.set(y * 48 + x, ASH[l > 0.62 ? 3 : l > 0.12 ? 2 : l > -0.5 ? 1 : 0]); } });
   for (const [i, c] of D) I.px(i % 48, floor(i / 48), c); I.outline(OUTLINE); return I;

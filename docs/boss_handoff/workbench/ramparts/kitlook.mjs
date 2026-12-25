@@ -1,0 +1,2 @@
+import { kit } from '../../tools/art/bosses/_wyvern_kit.mjs'; import { Img } from '../../tools/art/px.mjs'; const want = process.argv.slice(2), G = []; kit({ put: (n, I) => { if (want.some((q) => n.startsWith(q))) G.push([n, I]); } });
+const W = G.reduce((a, [, I]) => a + I.w + 6, 6), H = Math.max(...G.map(([, I]) => I.h)) + 12, o = new Img(W, H); o.d.fill(0xff503830); let x = 6; for (const [, I] of G) { o.blit(I, x, H - 6 - I.h); x += I.w + 6; } o.save('shots/ramparts/c3.png'); console.log(W, H, G.map((g) => g[0]).join());

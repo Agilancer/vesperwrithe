@@ -53,7 +53,7 @@ The first request also asked for unique attack and defence patterns, and for clo
 | Ordinary enemies | **Yours** |
 | The blood-red guard (`redsword` `redspear` `redshield` `redhalberd` `redbow` `sergeant` `wallarcher` `watchman`), `tools/art/foes/redo/soldiery/_guard.mjs` | Drawn again on 25 December by the enemy session, at the owner's order (row 37) |
 | All 36 knights, lords or not (listed at the foot of `ENEMY_LIST.md`), `tools/art/foes/panoply/` | Finished, by the knight session. Off limits |
-| Every boss, their rooms, and the seven lords of the Black Procession | Another account, from `docs/BOSS_HANDOFF.md`. Off limits |
+| Every boss, their rooms, and the seven lords of the Black Procession | Another account, from `docs/BOSS_HANDOFF.md`: 23 of the 24 main lords done by 25 December, the Gaoler and those seven left. Off limits |
 | The Capstan Bull | Finished, and locked by the owner |
 | Rooms and scenery | Room-art sessions. A remote branch `<area>-remake` that is not merged means that area is being painted now |
 

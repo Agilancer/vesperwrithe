@@ -55,6 +55,17 @@ export function burstInto(px, X, Y, t, T, face, x0, y0, tk) {
   if (t < T * 0.4) blob(X - x0, Y - y0, 9 * (1 - (t / T) * 1.8), 0, 1.2);
   return flame(px, x0, y0, tk);
 }
+// a sheet of it poured straight down from a mouth at (X, Y) onto stone at row F, widening to `half` either way, where it turns out along the stone and licks up again at its edges. t: ticks since it was let go,
+// v: how fast it falls; off: ticks since the mouth shut (its top end follows the rest down), or 0. The heart of it is hottest, its two edges are torn into tongues that run outward as they fall
+export function fallInto(px, X, Y, F, half, t, v, off, x0, y0, tk) {
+  clean(); const tall = F - Y, head = t * v + 14, tail = off * v, land = max(0, (head - tall) / v), wd = (q) => 3.4 + (half * 0.9 - 3.4) * q ** 1.2;
+  const Y0 = max(1, floor(Y + tail - y0)), Y1 = min(H - 2, ceil(min(Y + head, F) - y0));
+  if (Y1 > Y0) { const m = ceil(half * 1.35); bx = max(1, floor(X - x0 - m)); ex = min(W - 2, ceil(X - x0 + m)); by = Y0; ey = Y1; }
+  for (let y = Y0; y <= Y1; y++) { const r = y + y0 - Y, q = max(0, min(1, r / tall)), w = wd(q), tip = min(1, (head - r) / 16), top = off ? min(1, (r - tail) / 12) : 1; for (let x = bx; x <= ex; x++) {
+    const d = x + x0 - X, s = d < 0 ? -1 : 1, u = abs(d) / w; if (u > 1.5) continue; const lick = grain(r * 0.085 - tk * 0.42 + s * 9, s * 4 + abs(d) * 0.05) * 0.62 * (0.35 + q), g = 1.2 - u * (1.02 - lick * 0.55) - q * 0.16 - (1 - tip) * 0.6 * (0.6 + u) - (1 - top) * 0.7, k = y * W + x; if (g > 0) { depth[k] = g; old[k] = min(1, 0.05 + u * 0.36 + q * 0.12 + (1 - tip) * 0.4 + (1 - top) * 0.5); } } }
+  if (land > 0) for (let j = 0; j < 9; j++) { const s = j & 1 ? 1 : -1, a = (j + 1) / 9, c = min(1, land / 7), out = min(half * (0.3 + 0.74 * a), half * 0.4 + land * 3.4), hh = (5 + 7 * hash(j, 5)) * (0.75 + 0.25 * sin(tk * 0.5 + j * 2.4)) * c * (off > tall / v ? max(0, 1 - (off - tall / v) / 9) : 1); if (hh > 1.4) blob(X + s * out - x0, F - 2 - hh * 0.5 - y0, hh, 0.12 + a * 0.4, 1.5 + hash(j, 2) * 0.7, s * -0.35); }
+  return flame(px, x0, y0, tk);
+}
 let sheet = null, data = null, words = null;
 const ready = () => { if (!sheet) { const c = document.createElement('canvas'); c.width = W; c.height = H; sheet = c.getContext('2d'); data = sheet.createImageData(W, H); words = new Uint32Array(data.data.buffer); } return words; };
 function lay(ctx, b, x, y) { if (!b) return; sheet.clearRect(0, 0, W, H); sheet.putImageData(data, 0, 0, b[0], b[1], b[2], b[3]); ctx.drawImage(sheet.canvas, b[0], b[1], b[2], b[3], round(x) + b[0], round(y) + b[1], b[2], b[3]); }
@@ -64,3 +75,5 @@ export function drawJet(ctx, gouts, reach, cx, cy, ox, oy, face, tk) { if (!gout
 export function drawCrest(ctx, pts, big, ln, face, cx, cy, tk) { const x0 = round(pts[0][0]) - 144, y0 = round(pts[0][1]) - 120; lay(ctx, crestInto(ready(), pts, big, ln, face, x0, y0, tk), x0 - cx, y0 - cy); }
 // and the burst
 export function drawBurst(ctx, X, Y, t, T, face, cx, cy, tk) { const x0 = round(X) - 144, y0 = round(Y) - 200; lay(ctx, burstInto(ready(), X, Y, t, T, face, x0, y0, tk), x0 - cx, y0 - cy); }
+// and the sheet that falls
+export function drawFall(ctx, X, Y, F, half, t, v, off, cx, cy, tk) { const x0 = round(X) - 144, y0 = round(F) - 330; lay(ctx, fallInto(ready(), X, Y, F, half, t, v, off, x0, y0, tk), x0 - cx, y0 - cy); }

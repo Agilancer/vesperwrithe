@@ -121,7 +121,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `tools/art/heraldry_horned.mjs`): so far only the title screen bears it, and the rest are to be changed an area at a time, when
   the owner asks, by `docs/VELSCOUR_V_HANDOFF.md` (examples, sizes, what to bake); `node tools/v_marks.mjs` lists every one left.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
-  lord's own mechanic; the Marble Warden is the worked example). A boss painter builds its figure with the forge
+  lord's own mechanic; the Marble Warden is the worked example). **The lords who are not knights were made again from 22 December 2026**
+  (`docs/BOSS_HANDOFF.md`: who is done, who is left (the Gaoler and the seven lesser lords), how, and what they still owe): solid figures on `tools/art/bosses/_solid.mjs` and `_figure.mjs`, one to three atlases a lord,
+  his bones, keys and loose pieces in `_<name>.mjs`, `_<name>_clips.mjs`, `_<name>_kit.mjs` (the Wyvern's are the newest example); bake one sheet, film a move with its boxes and play the bots with `docs/boss_handoff/workbench/`
+  (copy it into `shots/`, read its README). An older boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
   piece by piece, the crescent smear, the moon rim), or, for the seven lords who are knights (`barracks`, `approach`, `clock`,
   `hall`, `armoury`, `cloister`, `keep`), on the knights' own rig through `tools/art/bosses/_panoply.mjs`, and is judged from `node tools/boss_sheets.mjs <out dir> <area>

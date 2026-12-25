@@ -1,0 +1,6 @@
+// the old Rampart Wyvern (served from the old checkout): his moves, asked for by name
+const RE = `e.loreWake = true; (G.foeShots || []).forEach((s) => { if (s.from === e) s.dead = true; }); G.graceT = 0; e.y = m.gy ? e.fl : e.fl - 60; e.vx = e.vy = 0; e.harmless = false; e.marks = []; e.waves = []; e.fires = []; e.fx = []; e.ph = m.ph === 2 ? 2 : 1; e.st = 'drift'; e.tm = 0; e.dur = 9999; e.n = 0; e.wing = 'beat'; e.last = ''; window.__ax = null;`;
+const hold = 'window.__ax = null; window.__each = (e, p) => { if (window.__ax == null) window.__ax = p.x; p.x = window.__ax; p.inv = 9; };', f = (n) => `e.st = '${n}'; e.tm = 0; e.last = '${n}';` + hold;
+export default { x: 760, into: 700, w: 640, h: 360, reset: RE, moves: [
+  { name: 'idle', dx: 150, n: 8, ev: 9, js: hold }, { name: 'idleL', dx: -150, n: 4, ev: 9, js: hold }, { name: 'swoop', dx: 170, n: 28, ev: 6, js: f('swoop') }, { name: 'breath', dx: 170, n: 28, ev: 6, js: f('breath') }, { name: 'stamp', dx: 170, n: 28, ev: 6, js: f('stamp') },
+  { name: 'rain', dx: 170, n: 28, ev: 7, js: f('rain') }, { name: 'strafe', dx: 170, n: 32, ev: 7, js: f('strafe') }, { name: 'grounded', dx: 120, n: 20, ev: 7, js: f('grounded') }, { name: 'death', dx: 150, n: 24, ev: 7, js: "e.hp = 1; window.__hit(e, { cls: 'slash', kind: 'sword', dmg: 9999, id: null }, p, () => {});" } ] };
