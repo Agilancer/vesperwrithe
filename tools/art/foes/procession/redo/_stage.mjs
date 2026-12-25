@@ -32,7 +32,7 @@ export function key(keys, t) {
 
 export function stage(k, f, o = {}) {
   const large = k.elite, w = o.w ?? (large ? 492 : 320), h = o.h ?? (large ? 320 : 224);
-  const frame = new Frame(w, h, o.ox ?? (large ? 222 : 140), h - 16), P = (q) => frame.P(q), boxes = [];
+  const frame = new Frame(w, h, o.ox ?? (large ? 222 : 140), o.oy ?? h - 16), P = (q) => frame.P(q), boxes = [];
   let tip = [0, -k.h * 0.62];
   // a face laid on a layer (its picture says it is one, ../../redo/_visage.mjs) is remembered, for done
   const see = (L) => { const b = L.blit.bind(L); L.blit = (g, x, y, q = {}) => { if (g.face) st.face = { g, x: R(x), y: R(y), flip: !!q.flip }; return b(g, x, y, q); }; return L; };

@@ -4,7 +4,7 @@
 export default {
   mirrors_5o: { why: 'cross: the bridge goes from under him as he runs, and that is all there is to beat here', calm: 1, foes: [] },
   mirrors_5p: { why: 'rest: the mourners\' font', calm: 1, foes: [] },
-  mirrors_5r: { why: 'ride: the first panes. From the foil loft two plates of light, by turns, to the plate-hanger\'s shelf; a miss is only the floor again. One footman carries under the loft, one keeps its head', foes: [['footman', 38, 23], ['footman', 46, 14]],
+  mirrors_5r: { why: 'ride: the first panes. From the foil loft two plates of light, by turns, to the plate-hanger\'s shelf; a miss is only the floor again. One footman carries under the loft, one keeps its head; and the first Glazier is at his own bench past them, with more of them on his back', foes: [['footman', 36, 23], ['footman', 46, 14], ['glazier', 44, 23]],
     grid: (r, K) => { K.plat(65, 71, 13, 'timber'); for (const e of r.ents) if (e.type === 'chest') { e.x = 69 * 16 + 8; e.y = 13 * 16; e.far = true; } },
     gins: [{ k: 'pane', x: 55, y: 14, w: 3 }, { k: 'pane', x: 60, y: 13, w: 3, ph: 0.5 }] },
   mirrors_5q: { why: 'hunt: something fences with its own reflection among the partitions; the shades hang over the cells he has to hop into; and the glass by the first of them has a chair in it that is not in the room', foes: [['shade', 38, 9], ['chair', 34, 23, { opt: { veil: 1 } }], ['chair', 67, 15], ['shade', 66, 8]] },

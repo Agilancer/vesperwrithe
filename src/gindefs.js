@@ -65,8 +65,8 @@ export function flock(g) {
 // a bell to strike, a common one and a great one: half its width at the lip, its height (px)
 export const BELL = [[15, 27], [23, 42]];
 const ease = (u) => u * u * (3 - 2 * u);
-// how far along its way a lift is, 0 to 1 (its clock, or, where it waits for him, how far it has been let go)
-export const along = (g) => { if (g.stops) return clamp(g.go / g.trav, 0, 1); if (g.wait) return ease(clamp(g.go / g.trav, 0, 1)); const t = g.t % g.T; return t < g.hold ? 0 : t < g.hold + g.trav ? ease((t - g.hold) / g.trav) : t < 2 * g.hold + g.trav ? 1 : 1 - ease((t - 2 * g.hold - g.trav) / g.trav); };
+// how far along its way a lift is, 0 to 1 (its clock, or, where it waits for him, how far it has been let go; or where its ferryman has her: src/foes/redo/ferryman.js)
+export const along = (g) => { if (g.helm !== undefined) return g.helm; if (g.stops) return clamp(g.go / g.trav, 0, 1); if (g.wait) return ease(clamp(g.go / g.trav, 0, 1)); const t = g.t % g.T; return t < g.hold ? 0 : t < g.hold + g.trav ? ease((t - g.hold) / g.trav) : t < 2 * g.hold + g.trav ? 1 : 1 - ease((t - 2 * g.hold - g.trav) / g.trav); };
 // Where in its round a gin that comes and goes stands: ['off' | 'tell' | 'on', ticks into it]
 export function turnOf(g) { const t = g.t % g.T; return t < g.off ? ['off', t] : t < g.off + g.tell ? ['tell', t - g.off] : ['on', t - g.off - g.tell]; }
 // and a press: ['rest' | 'tell' | 'fall' | 'hold' | 'up', ticks into it], and how far down its foot is, 0 to 1
@@ -84,6 +84,7 @@ export function place(g, first) {
   else if (g.k === 'slab') D = g.st.map((q, k) => put((g.x + k) * TILE, g.y * TILE, 1, !q.down));
   else if (g.k === 'bounce') D = [put((g.x - g.w / 2) * TILE, g.y * TILE, g.w)];
   else if (g.k === 'pane') D = [put(g.x * TILE, g.y * TILE, g.w, paneOf(g)[0] !== 'gone')];
+  else if (g.k === 'back') D = [g.at(put)];   // a thing that is a stair while it lies still (src/foes/redo/livingstair.js)
   if (g.k === 'bob') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; g.bx = g.x * TILE + L * sin(a); g.by = g.y * TILE + L * cos(a); }
   if (g.k === 'flier') flock(g);
   for (let k = 0; k < D.length; k++) { const o = was[k]; D[k].dx = first || !o ? 0 : D[k].x0 - o.x0; D[k].dy = first || !o ? 0 : D[k].y - o.y; D[k].g = g; D[k].k = k; }

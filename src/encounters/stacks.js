@@ -17,7 +17,7 @@ export default {
     gins: [{ k: 'lift', x: 87, y: 12.4, w: 3, dx: -10, dy: 0, rail: 8 }, { k: 'lift', x: 60.5, y: 13.4, w: 3, dx: -12.5, dy: 0, rail: 9, sp: 1.2, ph: 0.3 }] },
   stacks_1v: { why: 'hunt: the first scribe, at his desk on the sewing floor with the room\'s length to throw across; a blot from the glue pots keeps him from being rushed', foes: [['inkblot', 37, 23], ['folio', 45, 11], ['scribe', 56, 21]] },
   stacks_1w: { why: 'hold: the porter\'s page, a candle at arm\'s length, alone past the foot of the stair', foes: [['candlepage', 28, 23]] },
-  stacks_1z: { why: 'hold: under the painted stars, a wardrobe that is not one', foes: [['armoire', 29, 23]] },
+  stacks_1z: { why: 'hold: under the painted stars, a wardrobe that is not one; and at the lamp by the glass the first Copyist, whose ink does what he did, to the wardrobe as well', foes: [['copyist', 13, 23], ['armoire', 29, 23]] },
   stacks_1x: { why: 'climb: the iron spiral, a page on its landing and a lamplighter\'s ghost that comes at him through the treads; a plague beak drifts off the upper cases', foes: [['candlepage', 15, 36], ['lanternghost', 32, 34], ['plaguebeak', 14, 15]] },
   stacks_1y: { why: 'dodge: the phantom scribe, alone in the corner over the map table, spoiling the floor with ink', foes: [['inkshade', 30, 13]] },
   stacks_20: { why: 'choose: the reading lamp over the hearth side is made fast at the stair\'s head: cut it on the page who stands under it, or go down to him; a scribe has the landing, a ghost the glass, and the walk before it is broken twice',

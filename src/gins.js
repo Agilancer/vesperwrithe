@@ -88,6 +88,7 @@ export function stepGins() {
     else if (g.k === 'lift' && g.wait) { const go = ridden ? 1 : g.go > 0 && (g.idle = (g.idle || 0) + 1) > 70 ? -1 : 0; if (ridden) g.idle = 0; if (go && !(go > 0 && g.go >= g.trav) && g.go % 40 === 0) sfx('chainrun'); g.go = clamp(g.go + go, 0, g.trav); }
     if (g.k === 'scale') { const want = ridden ? (on.k === 0 ? 1 : -1) * g.drop * TILE : 0, d = want - g.s, v = ridden ? 1.1 : 0.45; if (abs(d) > 0.01) { g.s += clamp(d, -v, v); if (ridden && G.tick % 34 === 0) sfx('chainrun'); } }
     if (g.k === 'bed') swayBed(g, ridden, p);
+    if (g.k === 'back' && g.kick) { g.kick = 0; const d = g.decks[0]; if (!p.dead && d && d.on && (ridden || (!p.onGround && p.x > d.x0 && p.x < d.x1 && p.y > d.y - 96 && p.y < d.y + 6))) throwOff(g, p, !ridden); }
     if (g.k === 'slab') for (let k = 0; k < g.w; k++) { const q = g.st[k];
       if (q.down) { q.vy = min(6, q.vy + GRAV); q.y += q.vy; if (++q.down > g.back && !overlap(hbox(p), [(g.x + k) * TILE - 4, g.y * TILE - 8, 24, 26])) Object.assign(q, { down: 0, t: 0, y: 0, vy: 0, born: 16 }); continue; }
       if (q.born) q.born--;
@@ -100,6 +101,11 @@ export function stepGins() {
   const nx = p.x + d.dx; if (!solid(nx - 6, p.y - 8) && !solid(nx + 6, p.y - 8) && !solid(nx - 6, p.y - 40) && !solid(nx + 6, p.y - 40)) p.x = nx;
   if (d.dy < 0 && (solid(p.x - 5, d.y - 54) || solid(p.x + 5, d.y - 54))) { p.gin = null; p.dropT = 12; p.onGround = false; return; }   // no room for him over it: he is let down through it, never crushed
   p.y = d.y; p.gin = d;
+}
+// The Living Stair kicks: if he has leapt it catches him under the boots and up he goes, higher than he could leap; if he stood there it has him off, down the way he came
+function throwOff(g, p, up) {
+  p.gin = null; p.onGround = false; p.coyote = 0; if (up) { p.vy = -8.7; p.leapUp = true; p.airJumps = 0; p.landT = 0; if (!p.atk) p.state = 'jump'; sfx('dash'); spawnFx('dust', p.x, p.y); return; }
+  hurtPlayer(0, p.x - g.way * 20, { share: 0.09 }); p.vy = -5; p.vx = g.way * 3; p.dropT = 14;
 }
 // A hanging bed: a weight on long chains. It is drawn toward the end he stands at, and swings about that; empty it comes to rest under its hooks.
 // Where the swing would pass its cap it is held there, and loses its way. (g.s: px off its place, g.v: px a tick)
@@ -290,7 +296,7 @@ function pulley(c, g, x, y, turn = 0) { if (put(c, `pulley_${g.skin}_${((round(t
 export function drawGins(c, cx, cy) {
   const L = G.gins; if (!L || !L.length) return; for (const n of L.packs || ['gins']) need(n); cx = round(cx); cy = round(cy);
   for (const g of L) {
-    const D = g.decks.map((d) => [round(d.x0) - cx, round(d.y) - cy, round(((d.x1 - d.x0) / TILE) * 2) / 2, d]);   // (a width is whole or a half: a deck's x is not)
+    if (g.hid) continue; const D = g.decks.map((d) => [round(d.x0) - cx, round(d.y) - cy, round(((d.x1 - d.x0) / TILE) * 2) / 2, d]);   // (a width is whole or a half: a deck's x is not)
     switch (g.k) {
       case 'lift': { const [x, y, w] = D[0], W = w * TILE; if (g.stops) drawCalls(c, g, cx, cy); if (!vis(x - 40, 0, W + 80, G.wh)) break;
         if (g.mast) derrick(c, g, cx, cy, g.y * TILE - D[0][3].y); if (g.rail) { const ry = g.rail * TILE - cy; railway(c, g, cx, cy); for (const X of w > 1 ? [x + 6, x + W - 6] : [x + W / 2]) { chain(c, g, X, ry + 12, X, y - 1); if (!put(c, 'trolley_' + g.skin, X, ry)) pulley(c, g, X, ry + 2, x); } }

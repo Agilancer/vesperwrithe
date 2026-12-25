@@ -20,7 +20,7 @@ import { gift, stat, grant, teach, found, draughtFound, loot, onKill, reserve, i
 import { ALL_IDS, ITEM } from './gear.js';
 import { standIn, chartWorth } from './charts.js';
 import { clearFlames } from './flames.js';
-import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
+import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts, famOf } from './foes.js';
 import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
@@ -149,13 +149,15 @@ export function heelHit(p) {
     const b = z.fam ? fbox(z) : [z.x - (z.hw || 8), z.y - (z.h || 40), (z.hw || 8) * 2, z.h || 40]; if (x1 < b[0] || x0 > b[0] + b[2] || y1 < b[1] || y0 > b[1] + b[3]) continue;
     if (!hit || Math.abs(z.x - p.x) < Math.abs(hit.x - p.x)) hit = z;
   }
+  // a thing stretched between two of them (src/foes/redo/_links.js): it goes down under his heel, and throws him all the same
+  for (const z of foes()) { const fam = z.fam && !z.dead && !z.dying && famOf(z); if (fam && fam.heelBox && fam.heelBox(z, F, x0, x1, y0, y1)) { fam.heeled(z, F); spawnFx('spark', p.x + p.face * 8, p.y); sfx('clang'); return true; } }
   if (!hit) return false;
   if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
   hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
   G.byHeel = true; try { smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); } finally { G.byHeel = false; } return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
-dropWith(drop);
+dropWith(drop, smite);
 
 function chestDrop(e) {
   const lv = roomLv(G.room);
@@ -365,8 +367,9 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
-  for (const [i, s0] of (r.spawns || []).entries()) { const s = G.night ? G.night.at(r, i, s0) : s0; if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+  for (const [i, s0] of (r.spawns || []).entries()) { const s = G.night ? G.night.at(r, i, s0) : s0; if (s.after && !G.save.bosses[s.after]) continue; if (s.again && !(G.save.been || {})[r.id]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
  sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, near: s.near, e: null, wait: 0, armed: true }); }
+  if ((r.spawns || []).some((s) => s.again)) (G.save.been = G.save.been || {})[r.id] = 1;   // what was not there last time (again: 1) is there the next
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).

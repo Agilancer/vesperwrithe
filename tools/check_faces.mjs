@@ -7,9 +7,9 @@ import fs from 'node:fs'; import { readPng } from './art/arealib/png.mjs'; impor
 const list = (s) => s.trim().split(/\s+/);
 const FACE = list(`convict turnkey flagellant brute boltwarden butler maid valet herald seamstress candlepage witch rimescholar stormcaller haemomancer apprentice footpad hedgeknife
   waylayer knifeman bravo chainman bruiser wardweaver stormmagus rimemagus blinker bonewitch bloodacolyte temptress astronomer harpy mothnun jackofclubs yokewife glacierabbot windwraith stormherald skylancer
-  redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer watchman pillory procession_05`);
+  redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer longlink shortlink copyist glazier ferryman watchman pillory procession_05`);
 const COVERED = list('garrotter dockhook snatcher');
-const NONE = list(`bonelobber knitbones bonespear bonearcher boneshield bonegiant bonecrawler bonecantor bonesabre bonehound bonepillar boneserpent shade banshee wraith hollowplate lanternghost headless chorister
+const NONE = list(`livingstair bonelobber knitbones bonespear bonearcher boneshield bonegiant bonecrawler bonecantor bonesabre bonehound bonepillar boneserpent shade banshee wraith hollowplate lanternghost headless chorister
   fettered waltzer shroud inkshade corpsecandle gorgon emberskull wailmask bellhead spithead chatterskull plaguebeak janus gazehead putto crownhead rollingbust headsman brander ironwidow hangman
   inquisitor starveling sumpglutton axeknight shieldknight halberdier lancer crossbowman squire javelineer greatknight flailknight hollowchamp executioner bannerknight bellwarden hammerknight
   knellwarden vesperguard vowblade twinregent pestwarden rimeglaive pyrebrand cestusknight censerknight barrowknight greatbow jester footman doll marionette ballerina dressform puppethand jackbox
