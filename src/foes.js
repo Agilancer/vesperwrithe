@@ -914,6 +914,7 @@ function kill(e, dir, onDown, struck, fluid) {
   // The detached body is a visual replacement. Still run family death hooks
   // (stolen coins, summons, lingering hazards and the boss's own timeline).
   e.severed = dismember(e,dir,fluid);
+  e.tg = null;   // (a tell he never got to: the dying are not wound on, and it would hang there lit to the end)
   if (fam && fam.die && fam.die(e, deathKit(fluid))) { e.dying = true; e.state = 'death'; return; }
   if (st.flame) burstFoe(e, st, F);
   e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']);
