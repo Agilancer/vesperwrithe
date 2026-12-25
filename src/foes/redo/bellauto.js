@@ -10,7 +10,7 @@ const WAVE = set('bellauto', 'wave', 4);
 function run(s, F) { const f = F.floorAt(s.x + Math.sign(s.vx) * 4, s.y - 10, s.y + 14); if (f === null || F.solid(s.x + Math.sign(s.vx) * 8, s.y - 12)) s.life = 0; else s.y = f; }
 const wave = (e, F, d, x = 14, life = 54) => F.shoot(e, { x: e.x + d * x, y: e.y, vx: d * 3, r: 9, ghost: true, frames: WAVE, dur: 4, flip: d < 0, life, think: run, dmg: Math.ceil(F.st(e).atk * 0.8) });
 export default own('bellauto', {
-  ring: 'toll', fell: 'clang', lands: 'slam', wide: 20, guard: { odds: 0.3, r: 66 }, poise: 0.3,
+  knell: 'toll', fell: 'clang', lands: 'slam', wide: 20, guard: { odds: 0.3, r: 66 }, poise: 0.3,
   hit(e, dmg, a, F) { pays(e, F, dmg, a); if (open(e)) return true; },
   each(e) { e.liveCycle = true; e.harmless = e.state === 'toll' || e.state === 'spent'; },
   ev(e, F, v, x) {

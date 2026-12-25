@@ -9,11 +9,11 @@ import { ROOMS, TILE } from './rooms.js';
 import { AREA, roomLv } from './castle.js';
 import { BOSSES } from './bosses/index.js';
 import { RACES } from './races.js';
-import { figureOf, drawShade, atkPower } from './player.js';
+import { figureOf, drawShade, dropShades, atkPower } from './player.js';
 import { tierAt } from './magic.js';
-import { pressed, taps, clearInput } from './input.js';
+import { pressed, taps, clearInput, touchUI, touchActive } from './input.js';
 import { sfx } from './audio.js';
-import { text, title } from './font.js';
+import { text, textW, title } from './font.js';
 import { R, INK, GOLD, RED, MOON, PALE, DIM, FAINT, PURPLE, panel, grid, GP } from './ui.js';
 import { placeName } from './hunt.js';
 
@@ -44,7 +44,7 @@ let go = null;   // src/main.js goRoom
 export function beginTrial(id, sv, slot, goRoom) {
   go = goRoom; G.practice = true; G.noFilm = true; const [kind, area] = id.split(':'), base = JSON.parse(JSON.stringify(sv)); G.trial = { id, kind, area, slot, base, book: readBook(slot) }; again();
 }
-function again() {
+function again() { dropShades();
   const Q = G.trial, s = (G.save = JSON.parse(JSON.stringify(Q.base))); clearInput(); G.player = null; G.scen = null; G.msg = null; G.gets = []; G.get = null; G.menu = null; s.hp = s.hpMax; s.mp = s.mpMax; s.vials = Math.min(s.vials || 0, 5); s.loreSeen = s.loreSeen || {};
   Object.assign(Q, { t: 0, on: false, board: null, sel: 0, hot: [], over: 0, best: false });
   if (Q.kind === 'rush') { Q.L = Q.L || rushOf(Q.base, Q.area); s.gate = s.gate || 1; s.keep = s.keep || 1; Q.i = 0; Q.splits = []; for (const a of Q.L) delete s.bosses[a]; meet(); }
@@ -62,7 +62,7 @@ function match(lv) {
   G.save = ref; const his = [atkPower(), ref.hpMax]; G.save = s; Q.life = clamp(mine[0] / Math.max(1, his[0]), 1, 6); G.trialBite = clamp(mine[1] / his[1], 1, 5);
 }
 
-// ---- the ghost: each stop of it six bytes (x, y, the clip, its frame and which way he looks), its rooms and clips named once
+// ---- the ghost: each stop of it seven bytes (x, y, the room, the clip, its frame and which way he looks), its rooms and clips named once
 const B64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 4096) s += String.fromCharCode(...u.subarray(i, i + 4096)); return btoa(s); };
 function pack(Q) { const n = Q.rec.length, u = new Uint8Array(n * 7), v = new DataView(u.buffer); Q.rec.forEach(([x, y, c, f, r], i) => { v.setInt16(i * 7, x); v.setInt16(i * 7 + 2, y); u[i * 7 + 4] = c; u[i * 7 + 5] = f; u[i * 7 + 6] = r; }); return { names: Q.names, rooms: Q.rooms, d: B64(u) }; }
 function unpack(g) { try { const s = atob(g.d), u = Uint8Array.from(s, (c) => c.charCodeAt(0)), v = new DataView(u.buffer), L = []; for (let i = 0; i + 7 <= u.length; i += 7) L.push([v.getInt16(i), v.getInt16(i + 2), u[i + 4], u[i + 5], u[i + 6]]); return { names: g.names, rooms: g.rooms, L }; } catch (e) { return null; } }
@@ -82,7 +82,7 @@ function tickRush(Q, p) {
   if (b && !b.asleep) Q.on = true; if (Q.on) Q.t++; if (s.bosses[id]) { Q.won = G.tick; Q.on = false; Q.splits.push([id, Q.t]); }
 }
 function tickRace(Q, p) {
-  if (!Q.on) { if (!G.cut && ['left', 'right', 'jump', 'attack', 'dash'].some((k) => pressed[k])) Q.on = true; else return; }
+  if (!Q.on) { if (G.msg && G.msg.clock) G.msg.t = Math.min(G.msg.t, 20); else G.msg = { text: 'THE CLOCK STARTS WHEN YOU DO.', t: 0, x: p.x, y: p.y, clock: true }; if (!G.cut && ['left', 'right', 'jump', 'attack', 'dash'].some((k) => pressed[k])) { Q.on = true; G.msg = null; } else return; }
   const id = G.roomId; if (Q.at[id] === undefined) { Q.at[id] = Q.t; Q.gap = Q.old && Q.old.at && Q.old.at[id] !== undefined && Q.t ? [Q.t - Q.old.at[id], G.tick] : null; }
   { const k = Q.via.indexOf(id); if (k > Q.k) Q.k = k; }
   if (Q.t % STEP === 0 && Q.rec && Q.t < LONG) { const [n, i] = figureOf(p); Q.rec.push([Math.round(p.x), Math.round(p.y), idx(Q.names, n), (i & 127) | (p.face < 0 ? 128 : 0), idx(Q.rooms, id)]); } if (Q.t >= LONG) Q.rec = null; Q.t++;
@@ -121,11 +121,11 @@ const ARROW = ['oo......', 'o4oo....', 'o444oo..', 'o55444o.', 'o333333o', 'o333
 
 // ---- on the screen: the clock under the corner map, and the board
 export function drawTrialHud(ctx) {
-  const Q = G.trial; if (!Q) return; const sf = G.safe || { l: 0, r: 0, t: 0, b: 0 }, x = G.vw - 5 - sf.r, y0 = 34 + sf.t, c = clockOf(Q.t);
-  text(ctx, c, x, y0, Q.on ? MOON : DIM, { align: 1 });
-  if (Q.kind === 'rush') text(ctx, 'LORD ' + Math.min(Q.i + 1, Q.L.length) + ' OF ' + Q.L.length, x, y0 + 10, GOLD[4], { align: 1 });
-  else { if (Q.gap && G.tick - Q.gap[1] < 180) { const g = Q.gap[0]; text(ctx, (g > 0 ? '+' : '-') + (Math.abs(g) / 60).toFixed(1), x, y0 + 10, g > 0 ? RED[5] : GOLD[4], { align: 1 }); } else if (Q.old) text(ctx, 'BEST ' + clockOf(Q.old.t), x, y0 + 10, FAINT, { align: 1 });
-    if (!Q.on && !Q.board) { const s = 'THE CLOCK STARTS WHEN YOU DO'; text(ctx, s, G.vw >> 1, Math.round(G.vh * 0.4), (G.tick >> 5) & 1 ? GOLD[4] : PALE, { align: 0.5 }); } }
+  const Q = G.trial; if (!Q) return; const sf = G.safe || { l: 0, r: 0, t: 0, b: 0 }, gap = Q.gap && G.tick - Q.gap[1] < 180 ? Q.gap[0] : null;
+  const two = Q.kind === 'rush' ? ['LORD ' + Math.min(Q.i + 1, Q.L.length) + ' OF ' + Q.L.length, GOLD[4]] : gap !== null ? [(gap > 0 ? '+' : '-') + (Math.abs(gap) / 60).toFixed(1), gap > 0 ? RED[5] : GOLD[4]] : Q.old ? ['BEST ' + clockOf(Q.old.t), DIM] : null;
+  // on a plate of its own under the corner map, clear of a phone's menu key
+  const c = clockOf(Q.t), w = Math.max(textW(c), two ? textW(two[0]) : 0) + 8, h = two ? 22 : 12, Y0 = 32 + sf.t, m = touchActive() && touchUI.btn.menu; let X1 = G.vw - 4 - sf.r; if (m && m.x < X1 && m.x + m.w > X1 - w && m.y < Y0 + h && m.y + m.h > Y0) X1 = Math.floor(m.x) - 3;
+  R(ctx, INK, X1 - w, Y0, w, h); R(ctx, GOLD[1], X1 - w, Y0 + h - 1, w, 1); text(ctx, c, X1 - 4, Y0 + 2, Q.on ? MOON : PALE, { align: 1 }); if (two) text(ctx, two[0], X1 - 4, Y0 + 12, two[1], { align: 1 });
   if (!Q.board || Q.board === 'leaving') return;
   const L = CHOICES[Q.board], W = Math.min(250, G.vw - 20), H = (Q.kind === 'rush' && Q.board !== 'rest' ? 82 : 74) + L.length * 15, X = (G.vw - W) >> 1, Y = Math.max(8, (G.vh - H) >> 1), nm = Q.kind === 'rush' ? RUSHES[Q.area][0] : placeName(Q.area).toLowerCase().replace(/(^|[ '-])([a-z])/g, (m, a, b) => (a === "'" ? m : a + b.toUpperCase())).replace(/'S\b/g, "'s"), line = (s, y, col) => text(ctx, s, X + (W >> 1), y, col, { align: 0.5 });
   R(ctx, INK, X - 2, Y - 2, W + 4, H + 4); R(ctx, GOLD[2], X - 1, Y - 1, W + 2, H + 2); panel(ctx, X, Y, W, H); title(ctx, nm, X + (W >> 1), Y + 9, GOLD[4], { align: 0.5 }); R(ctx, GOLD[1], X + 20, Y + 25, W - 40, 1);

@@ -575,7 +575,7 @@ function tone(c, stage, pal = GHOST) {
 }
 // a man of gold light where another run went (src/trials.js): figureOf says how he stands (the clip, its frame), drawShade draws him so. Twenty-four poses are kept
 export const figureOf = (p) => [shownName(p), curIndex(p)];
-const SHADE = [['#f7d868', '#6e4312', 0, 0], ['#d9a633', '#6e4312', 8, 0]], shades = new Map();
+const SHADE = [['#f7d868', '#d9a633', 0, 0], ['#f7d868', '#d9a633', 8, 0]], shades = new Map();
 export function drawShade(ctx, x, y, face, name, i) {
   const an = ART.atlases.hero.anims[name]; if (!an || !an.frames || !an.frames[i]) return; const k = name + '|' + i + '|' + face; let c = shades.get(k);
   if (!c) { const sh = sheetOf(an.frames[i]); if (!ART.atlases[sh] || !ART.atlases[sh].img) return; mask = mask || canvasOf(GW, GH); if (shades.size >= 24) { const q = shades.keys().next().value; c = shades.get(q); shades.delete(q); } else c = canvasOf(GW, GH); c.in = null; const z = c.getContext('2d'); z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, GW, GH); draw(z, sh, an.frames[i], GOX, GOY, face < 0); tone(c, 0, SHADE); tone(c, 1, SHADE); c.in = null; shades.set(k, c); }

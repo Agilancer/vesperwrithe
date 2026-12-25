@@ -11,7 +11,7 @@ export const post = (lit) => make(34, 40, 17, 38, (K) => { const x = 17, f = 38;
   // the wings: three feathers a side, laid by hand
   after(K, (I) => { const [a, b, c, o] = lit ? [E.gold[5] || E.gold[4], E.gold[4], E.gold[2], INK] : [E.gold[3], E.gold[2], E.gold[1], INK], P = { a, b, c, o };
     for (const s of [0, 1]) WING.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (P[r[i]]) I.px(s ? x + 4 + i : x - 4 - i, f - 36 + j, P[r[i]]); });
-HEAD.forEach((r, j) => { for (let i = 0; i < 9; i++) if (P[r[i]]) I.px(x - 4 + i, f - 33 + j, P[r[i]]); });
+HEAD.forEach((r, j) => { for (let i = 0; i < 9; i++) if (P[r[8 - i]]) I.px(x - 4 + i, f - 33 + j, P[r[8 - i]]); });
     for (const d of [-4, -3, 3, 4]) I.px(x + d, f - 29, b); for (const d of [-1, 0, 1]) I.px(x + d, f - 22, c); });
 }, { sd: 7 });
 export function bakePack() { const A = new Atlas(256); for (const [n, f] of [['post_0', post(0)], ['post_1', post(1)]]) { const b = f.img.bounds(); A.add(n, f.img.crop(b.x, b.y, b.w, b.h), { ox: f.ox - b.x, oy: f.oy - b.y }); } return [{ name: 'posts', atlas: A, meta: {}, lazy: true }]; }
