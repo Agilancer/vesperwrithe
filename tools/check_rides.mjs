@@ -7,7 +7,7 @@
 import './_headless.mjs';
 import { readFileSync } from 'node:fs';
 const { G, newSave } = await import('../src/state.js'), { ROOMS, TILE, T } = await import('../src/rooms.js'); await import('../src/castle.js'); await import('../src/phobos.js'); await import('../src/woods.js'); await import('../src/town.js');
-const { makePlayer, updatePlayer } = await import('../src/player.js'), { makeGins, stepGins, updateGins } = await import('../src/gins.js'), IN = await import('../src/input.js'), { rides } = await import('../src/gindefs.js'), { standIn, areaOf } = await import('./_rooms.mjs');
+const { makePlayer, updatePlayer } = await import('../src/player.js'), { makeGins, stepGins, updateGins } = await import('../src/gins.js'), { liftTo } = await import('../src/lever.js'), IN = await import('../src/input.js'), { rides } = await import('../src/gindefs.js'), { standIn, areaOf } = await import('./_rooms.mjs');
 const { ART } = await import('../src/assets.js'); ART.atlases = JSON.parse(readFileSync(new URL('../assets/art.json', import.meta.url))).atlases; for (const a of Object.values(ART.atlases)) a.img = { width: 2048, height: 2048 };
 const args = process.argv.slice(2), V = args.includes('-v'), want = args.filter((a) => a[0] !== '-'), keys = {}; IN.force(new Proxy({}, { get: (_, k) => !!keys[k] }));
 const all = Object.values(ROOMS); let faults = 0, n = 0;
@@ -21,8 +21,8 @@ for (const r of all) {
   // one try: from where he stands, `run` ticks of walking that way and then a leap held `hold` ticks (0: none); says what he comes to rest on
   const go = (dir, run, hold, g) => { for (let i = 0; i < 110; i++) { press(dir, ...(hold && i >= run && i < run + hold ? ['jump'] : [])); tick(); if (P.state === 'hurt' || P.state === 'flinch') return 'hurt'; if (i > run + 3 && P.onGround) return P.gin ? (P.gin.g === g ? 'on' : 'other') : [Math.floor(P.x / TILE), Math.round(P.y / TILE)]; } return null; };
   for (const g of G.gins) {
-    if (!rides(g.k) || g.k === 'bed') continue; n++; const name = `${r.id.padEnd(16)} ${g.k} ${g.i}`, round = g.T || 0, phases = round ? 12 : 1, on = new Map(), off = new Map();
-    const reset = (k) => { makeGins(); const q = G.gins[g.i]; for (let i = 0; i < (round ? Math.round((round * k) / phases) : 0); i++) { G.tick++; stepGins(); } return q; };
+    if (!rides(g.k) || g.k === 'bed') continue; n++; const name = `${r.id.padEnd(16)} ${g.k} ${g.i}`, round = g.T || 0, phases = g.stops ? g.stops.length : round ? 12 : 1, on = new Map(), off = new Map();
+    const reset = (k) => { makeGins(); const q = G.gins[g.i]; if (q.stops) { liftTo(q, k); stepGins(); return q; } for (let i = 0; i < (round ? Math.round((round * k) / phases) : 0); i++) { G.tick++; stepGins(); } return q; };
     // the floors about its decks at every moment
     const near = new Map(); for (let k = 0; k < phases; k++) { const q = reset(k); for (const d of q.decks) for (const [x, y] of floors) { const fx = x * TILE + 8, gap = Math.max(d.x0 - fx, fx - d.x1, 0) / TILE, up = y - d.y / TILE; if (gap <= 7.5 && up > -9 && up < 5) near.set(x + ',' + y, [x, y, Math.min(gap, (near.get(x + ',' + y) || [0, 0, 99])[2])]); } }
     // of each run of floor only its nearest three columns
@@ -36,7 +36,7 @@ for (const r of all) {
       if (ok) on.set('ride ' + h.i, ok / N); }
     // off it: from each deck, both ways, at every moment (a lift he waits for is ridden to its far end first)
     if (g.k !== 'bounce' && on.size) for (let ph = 0; ph < phases; ph++) for (const [dir, hold] of [['right', 0], ['left', 0], ['right', 30], ['left', 30]]) for (let d = 0; d < Math.min(4, g.decks.length); d++) {
-      const q = reset(ph), D = q.decks[d]; if (!D || D.gone) continue; set((D.x0 + D.x1) / 2, D.y - 2); P.onGround = false; P.vy = 1; let t = 0; for (; t < (g.k === 'lift' ? (g.wait ? (g.trav || 200) + 60 : 20) : 6); t++) { press(); tick(); } if (!P.gin && g.k !== 'slab') continue;
+      const q = reset(ph), D = q.decks[d]; if (!D || D.gone) continue; set((D.x0 + D.x1) / 2, D.y - 2); P.onGround = false; P.vy = 1; let t = 0; for (; t < (g.k === 'lift' ? (g.stops ? 20 : g.wait ? (g.trav || 200) + 60 : 20) : 6); t++) { press(); tick(); } if (!P.gin && g.k !== 'slab') continue;
       const s = go(dir, 14, hold, q); if (Array.isArray(s)) { let [a, y] = s; while (stand(a - 1, y)) a--; off.set(a + ',' + y, (off.get(a + ',' + y) || 0) + 1); }
     }
     const best = [...on.entries()].sort((a, b) => b[1] - a[1])[0], news = [...off.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k), other = news.filter((k) => !best || k !== best[0]), get = [...on.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join('  ');

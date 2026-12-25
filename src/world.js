@@ -418,10 +418,11 @@ export function camera(snap = false) {
   const p = G.player, b = G.boss, c = G.cam;
   if (snap || c.dir === undefined) { c.dir = p.face; c.turnX = null; c.peek = 0; }
   if (p.face === c.dir) c.turnX = null; else { if (c.turnX === null) c.turnX = p.x; if ((p.x - c.turnX) * p.face >= LOOK_DEAD) { c.dir = p.face; c.turnX = null; } }
-  const tx = clamp(p.x + c.dir * 26 - G.ww / 2, 0, Math.max(0, G.rw - G.ww));
+  const at = p.sight;   // (at an engine's crank the view looks where he lays it, and goes after the bolt: src/engines.js)
+  const tx = clamp(p.x + (at ? at[0] : c.dir * 26) - G.ww / 2, 0, Math.max(0, G.rw - G.ww));
   // held on one knee for a moment, the view eases down to show what is under him (p.peekT, src/player.js), and back when he rises
   c.peek += ((p.peekT > PEEK_AFTER ? PEEK : 0) - c.peek) * 0.09; if (Math.abs(c.peek) < 0.3 && p.peekT <= PEEK_AFTER) c.peek = 0;
-  let ty = p.y - G.wh * 0.66 + (snap ? 0 : Math.round(c.peek));
+  let ty = p.y - G.wh * (!p.onGround && G.tick - (p.springT || -999) < 90 ? 0.45 : 0.66) + (snap ? 0 : Math.round(c.peek)) + (at ? at[1] : 0);
   // core: a boss may ask the view to hold a point of his with the hero (b.camX, world px: the Capstan Bull while he paws), as far as the hero stays 70 px inside it
   let bx = tx; if (b && b.camX != null && !b.asleep && !b.dead) bx = clamp(clamp((p.x + b.camX) / 2 - G.ww / 2, p.x + 70 - G.ww, p.x - 70), 0, Math.max(0, G.rw - G.ww));
   // a boss awake: lift the view to take in its crown, as far as he stays in it (a short phone view is the one that needs it)

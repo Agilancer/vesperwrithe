@@ -3,12 +3,12 @@
 Ideas from the gameplay overhaul (December 2026), for the owner to choose from. **25 December 2026: the owner chose all of it ("Do it all!")**; what is built says so at its line. Each has its reason: what it would give the play.
 
 ## What the rooms themselves asked for (small to middling; mostly new painting for places that exist)
-1. **City fliers to kick across**: a slow lantern-kite or a fat carrion bird that crosses a gap on a fixed line, so that the Heel is a way over as well as a blow.
-2. **Barges that move** on the wharf: the painted ones, live, to ride from quay to quay as they load and settle.
+1. **City fliers to kick across** (DONE: rooks, gulls and sky lanterns in six rooms of the city): a slow lantern-kite or a fat carrion bird that crosses a gap on a fixed line, so that the Heel is a way over as well as a blow.
+2. **Barges that move** (DONE, the Barge Basin) on the wharf: the painted ones, live, to ride from quay to quay as they load and settle.
 3. **A bell he can strike** (DONE, the Foundry, the Clock): its note stuns what stands under it and shakes loose what hangs.
-4. **A ballista he can loose** (the Ramparts): turn it, let it go, and it opens a wall or nails a flier.
-5. **A mirror that shows a foe before he is there** (the Mirrors): the room is read in the glass.
-6. **Lifts that stop at stages**, with a lever he pulls: a shaft becomes a choice of floors.
+4. **A ballista he can loose** (DONE, the Ramparts and the Barbican): turn it, let it go, and it opens a wall or nails a flier.
+5. **A mirror that shows a foe before he is there** (DONE, three rooms of the Mirrors): the room is read in the glass.
+6. **Lifts that stop at stages** (DONE: the Barbican's gate tower, the water-gate tower, the Gardens' shaft, the tun shaft), with a lever he pulls: a shaft becomes a choice of floors.
 7. **Climbable goods**: trunks, coaches, tombs and casks painted to be stood on.
 8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery.
 

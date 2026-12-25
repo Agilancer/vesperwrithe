@@ -29,7 +29,7 @@ import { drawCitySky, drawCityFar, drawCityAir } from './cityair.js';
 import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoot, drawFore, decoReady, repaintAll } from './world.js';
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox, attackBox } from './player.js';
-import { drawFoesFront } from './foes.js';
+import { drawFoesFront, drawLikeness, likenessOf } from './foes.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -367,7 +367,7 @@ function paint(bare) {
   drawPools(w, 'back', cx, cy);    // each standing candle's light on the masonry (gone when the candle is broken)
   drawWorks(w, cx, cy);            // the Clockwork Tower's wheels, weights and pendulums, on its back walls (src/clockair.js)
   drawFoundry(w, cx, cy);          // the Foundry's wheel, bellows, hammers, mill and crane (src/foundryair.js)
-  drawGlass(w, cx, cy, drawPlayer);   // the Gallery of Mirrors' glasses, and who is in them (src/glassair.js)
+  drawGlass(w, cx, cy, drawPlayer, drawLikeness, likenessOf);   // the Gallery of Mirrors' glasses, and who is in them (src/glassair.js)
   drawBeasts(w, cx, cy);           // the Menagerie's beasts, behind their bars (src/beastair.js)
   drawFlora(w, cx, cy);            // the Conservatory's flowers, its engine, and what flies about in it (src/leafair.js)
   drawArms(w, cx, cy);             // the light on the Armoury's blades as he goes by them (src/armsair.js)

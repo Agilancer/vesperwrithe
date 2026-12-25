@@ -25,7 +25,7 @@ export default {
   magesrise_a: { why: 'choose: the wardwrights\' yard: along the flags past the weaver in the lodge and the adept at the crane\'s foot, up to the warden on the great stack; or off the door\'s own terrace onto the lodge roof, and by a last light out to the block that hangs from the crane, and what a mason left on it, over a warden\'s head',
     foes: [['wardweaver', 31, 23], ['emberadept', 51, 23], ['risewarden', 75, 14], ['risewarden', 43, 23]],
     grid: (r, K) => { K.plat(20, 33, 11, 'own').plat(41, 45, 12, 'boards'); thing(r, 'vessel', 44, 12, 1); },
-    gins: [{ k: 'pane', x: 17, y: 14, w: 3 }, { k: 'pane', x: 36, y: 11, w: 3, ph: 0.7 }] },
+    gins: [{ k: 'pane', x: 17, y: 14, w: 3 }, { k: 'pane', x: 36, y: 11, w: 3, ph: 0.7 }, { k: 'flier', x: 47, y: 10, dx: 14, dy: 1, n: 3, from: [44, 12], to: [69, 14] }] },
   magesrise_c: { why: 'dodge: the High Bridge: a warden and a listening augur hold this side of the breach; the first storm magus stands seven paces back from the far lip and throws over the held stones, with a warden at his shoulder and a blinker behind to finish it', foes: [['risewarden', 30, 15], ['stormmagus', 83, 15], ['blinker', 101, 15], ['blindaugur', 36, 15], ['risewarden', 91, 15]] },
   magesrise_d: { why: 'the calm before the lord', calm: 1, foes: [] },
   magesrise_h: { why: 'rest: the font in the rock', calm: 1, foes: [] },

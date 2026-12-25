@@ -28,7 +28,7 @@ import { sfx } from './audio.js';
 import { stat, gift, defence, loose, cast, boomOut, flaskOut, thorns, packOf, inHand, wornIn, teach } from './magic.js';
 import { plungeLand, heelHit } from './enemies.js';
 import { wardBroke } from './familiars.js';
-import { deckAt, landOn, onSpikes, heelBell } from './gins.js';   // what he rides
+import { deckAt, landOn, onSpikes, heelBell, heelFlier } from './gins.js';   // what he rides
 import { CANCEL, TYPE_CANCEL, armAtk, strPart } from './heft.js';
 import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
 
@@ -420,7 +420,7 @@ export function updatePlayer() {
     if (!p.onGround && !p.atk && p.state !== 'hurt' && !p.dead && p.state !== 'dive' && p.state !== 'heel' && p.state !== 'grapple' && p.state !== 'slide') p.state = p.vy < 0 ? 'jump' : 'fall';
   }
   // the heel has struck something: up off it, higher with jump held, as free in the air as from a fresh leap
-  if (p.state === 'heel' && p.heelT > 4 && (heelHit(p) || heelBell(p))) {
+  if (p.state === 'heel' && p.heelT > 4 && (heelHit(p) || heelBell(p) || heelFlier(p))) {
     p.y -= 2; p.vy = -JUMP * (held.jump ? (s.abil.ph_spring ? 1.22 : 1) : 0.8); p.vx = p.face * RUN * 0.6; p.state = 'jump'; p.airJumps = 0; p.leapUp = true; p.springT = G.tick; p.flightMove = s.abil.raven ? 'doubleJump' : null; p.flightStart = G.tick; p.inv = Math.max(p.inv, 6); setAnim(p, 'jump'); p.at = 0; kick(p, 0, -1.4);
   }
   if (p.onGround && tile(p.x, p.y + 2) === T.SOLID && !p.dead && !(G.room.bm && G.room.bm[Math.floor((p.y + 2) / TILE) * G.room.w + Math.floor(p.x / TILE)] === 3) && !liquidAt(p.x, p.y - 4) && !p.gin && !onSpikes(p.x, p.y)) p.safe = [p.x, p.y];
