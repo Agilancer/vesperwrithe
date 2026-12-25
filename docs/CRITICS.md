@@ -51,6 +51,9 @@ The rules the designer built up over the areas (apply them before review; it che
 - wrong turns pay (chests); a save near the entrance, mid-way and before the boss; a calm boss approach;
 - no room copies another area's room form line for line.
 
+Both critics hold every person to the face rule ("Faces" in `docs/ART_BIBLE.md`): built on Straker's skull, brow, eye, nose, mouth and jaw where his are. A person whose
+face is not is sent back, whatever else is good about them.
+
 ## How to run a round
 
 1. Render the material into the scratchpad (it is lost between sessions; regenerate it):

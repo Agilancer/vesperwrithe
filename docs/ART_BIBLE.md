@@ -110,7 +110,9 @@ first thing to do when a person is painted and the first thing to look at before
 - An old brow is grey, never white: a white brow over a white eye is no eye at all. A mask or a scarf over the mouth leaves the brow, the eye and the bridge of the nose where they are.
 - `keep` in a painter's `finish` has to spare the eye's two pixels: `keep: (c) => eyes(c) || ...` (`eyes` from `_visage.mjs`).
 - **Put the head beside his at 6x before it is baked**, level, nodding, thrown back and struck. If it would not pass for his cousin, it is not done.
+- A giant has the same face at his own size (`court.mjs` in `tools/art/foes/portents/`): in profile, a brow over an eye two pixels wide, the nose proud, never a round face looking out of the picture.
 - Left out of it: beasts, bones, the rotten dead, machines, helms and masks, and faces lost in a hood.
+- `node tools/check_faces.mjs` looks for the face in the baked pictures and must report 0 faults. A new kind of foe goes in one of its three lists: a face, a covered face, or none to build.
 
 ## Sources
 
