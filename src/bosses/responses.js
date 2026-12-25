@@ -102,11 +102,11 @@ const patterns={
  armoury:['Locked shields','Spear hedge','Scissor blades','front',null,iron,
   a=>{a.rise(0,0,5);a.rise(75,14,5)},
   a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)},.8],
- // The Reflection sets its feet (`land`: no tell and no opening of its own uses it) only while it mirrors him at rest
- // and he stands off a sword's length, never while it gives a blow back or a shard or an echo of its own flies, nor soon
- // after it was caught (src/bosses/mirrors.js). The answer weighs .55 of its blow: 40 at the gallery, 13 through the 27 a
+ // The Reflection stands his blade up before him with his open hand behind it (a clip of his own, in both his bodies)
+ // only while he mirrors Straker or stalks him, who stands off a sword's length; never while he gives a blow back, while
+ // the late glass walks or a shard of his flies, nor soon after he was open (src/bosses/mirrors.js). The answer weighs .55 of its blow: 40 at the gallery, 13 through the 27 a
  // hero there wears.
- mirrors:['Silver backing','False reflection','Glass echo','ranged','land',violet,
+ mirrors:['Silver backing','False reflection','Glass echo','ranged','guard',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
   a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')},.55],
  observatory:['Celestial veil','Retrograde','Syzygy','air',null,violet,
@@ -268,7 +268,7 @@ function canStart(e,F){
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
  if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
- if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
+ if(e.area==='mirrors')return /^(echo|stalk|idle)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&!e.leaving&&!e.late&&abs(F.dx(e))>(e.phase===2?96:72)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  if(e.area==='lab')return /^(idle|walk)$/.test(e.state)&&!e.harmless&&!e.score&&F.dx(e)*e.face>0;   // (its curtain: `curtain` in src/bosses/lab.js)
