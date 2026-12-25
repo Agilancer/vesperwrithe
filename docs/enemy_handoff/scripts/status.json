@@ -85,7 +85,9 @@
   "procession_09",
   "procession_10"
  ],
- "done": ["bloodacolyte", "bonewitch", 
+ "done": [
+  "bloodacolyte",
+  "bonewitch",
   "blinker",
   "emberadept",
   "procession_01",
@@ -110,10 +112,22 @@
   "procession_32",
   "procession_33",
   "procession_35",
-  "procession_36"
+  "procession_36",
+  "procession_26",
+  "procession_29",
+  "procession_34",
+  "yokewife",
+  "glacierabbot",
+  "mothnun",
+  "jackofclubs",
+  "astronomer"
  ],
  "notes": {
-  "procession_26": "start afresh from the original: section 3 of the hand-off"
+  "tidepriest": "its picture is no longer the original's: leave it",
+  "lich": "its picture is no longer the original's: leave it",
+  "bosun": "its picture is no longer the original's: leave it",
+  "frostarcher": "its picture is no longer the original's: leave it",
+  "rootmaw": "the owner's favourite: never touched"
  },
  "ask": [
   "ironhalberd",
