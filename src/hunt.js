@@ -1,8 +1,8 @@
 // The Hunter's Book (the owner's list, 24 December 2026): a page for every kind of foe in the game (src/huntbook.js, made by tools/bake_hunt.mjs), under the place it is
 // met most. Three bounties a page, and a page filled pays; every tenth page is a rank, and makes him a little more than he was.
 //   count    so many of them felled (two of the great, six of the small)
-//   unhurt   one felled with not a blow taken from the moment it had him in its sight
-//   third    by what it is: `break` felled while it reels (src/stagger.js), `heel` by the Heel, `sore` with a blow it cannot bear, `slip` within four seconds of a blow slipped at the last moment
+//   unhurt   one felled with not a blow taken, from anything, since the moment it had him in its sight
+//   third    by what it is: `break` felled while it reels (src/stagger.js) or by one blow that takes seven tenths of its life, `heel` by the Heel, `sore` with a blow it cannot bear, `slip` within four seconds of a blow slipped at the last moment
 // save.hunt = { kind: [felled, bits] }: 1, 2, 4 the bounties in that order, 8 the page paid.
 import { G, ZOMBIES } from './state.js';
 import { HUNTBOOK } from './huntbook.js';
@@ -23,7 +23,8 @@ export const pagesFilled = (s = G.save) => Object.values((s && s.hunt) || {}).fi
 export const PAGES_ALL = Object.keys(WHERE).length;
 const SORE = { fire: 'FIRE', ice: 'FROST', storm: 'LIGHTNING', holy: 'HOLY LIGHT', dark: 'THE DARK', earth: 'STONE', wind: 'WIND', slash: 'A CUTTING EDGE', crush: 'A HEAVY HEAD', stab: 'A POINT', thrust: 'A THRUST', heavy: 'A HEAVY BLOW', throw: 'A THING THROWN', shoot: 'A SHOT' };
 export const soreWords = (k) => { const w = [...new Set((statsOf(k).weak || []).map((q) => SORE[q]).filter(Boolean))]; return w.length > 1 ? w.slice(0, -1).join(', ') + ' OR ' + w[w.length - 1] : w[0] || ''; };
-export const bounties = (k) => { const [third, n] = pageOf(k); return ['FELL ' + n + ' OF THEM', 'FELL ONE BEFORE IT CAN HURT YOU', third === 'break' ? 'BREAK ITS GUARD, AND FELL IT AS IT REELS' : third === 'heel' ? 'FELL ONE WITH THE HEEL' : third === 'slip' ? 'SLIP A BLOW, AND FELL IT RIGHT AFTER' : 'FELL ONE WITH WHAT IT CANNOT BEAR']; };
+export const bounties = (k) => { const [third, n] = pageOf(k); return ['FELL ' + n + ' OF THEM', 'FELL ONE WITHOUT TAKING A BLOW', third === 'break' ? 'FILL ITS GOLD BAR, AND FELL IT AS IT STAGGERS' : third === 'heel' ? 'FELL ONE WITH THE HEEL' : third === 'slip' ? 'SLIP A BLOW, AND FELL IT RIGHT AFTER' : 'FELL ONE WITH WHAT IT CANNOT BEAR']; };
+export const pays = (k) => 20 + 6 * statsOf(k).xp;
 const WORD = { break: 'BROKEN', heel: 'BY THE HEEL', slip: 'SLIPPED AND FELLED', sore: 'WHERE IT HURTS' };
 
 // each tick: which foes have him in their sight, and since when
@@ -37,7 +38,7 @@ export function fell(e, how = 0) {
   if (!(was & THIRD) && (third === 'break' ? how & 2 : third === 'heel' ? how & 4 : third === 'slip' ? G.tick - (p.slipAt ?? -999) < 240 : how & 1)) { q[1] |= THIRD; said.push(WORD[third]); }
   said.forEach((w, i) => number(e.x, e.y - 52 - i * 12, w, '#ffd84a'));
   if ((q[1] & 7) !== 7) { if (said.length) sfx('tick'); return; }
-  q[1] |= PAID; const st = statsOf(k), gold = 20 + 6 * st.xp; s.gold += gold; gainXp(st.xp * 3); number(e.x, e.y - 40, '+' + gold + ' GOLD', '#f7d868'); (G.gets = G.gets || []).push({ note: ['Hunt page filled:', st.name.replace(/^The /, ''), 'hunt'], t: 0 });
+  q[1] |= PAID; const st = statsOf(k), gold = pays(k); s.gold += gold; gainXp(st.xp * 3); number(e.x, e.y - 40, '+' + gold + ' GOLD', '#f7d868'); (G.gets = G.gets || []).push({ note: ['Hunt page filled:', st.name.replace(/^The /, ''), 'hunt'], t: 0 });
   const f = pagesFilled(s); if (f % 10 === 0) { const g = (f / 10) % 2 ? ['str', 'con'] : ['int', 'lck']; for (const w of g) s[w]++; G.gets.push({ note: ["Hunter's rank " + f / 10 + ':', g.map((w) => w.toUpperCase() + ' +1').join(', '), 'hunt'], t: 0 }); }
 }
 G.deeds = fell;   // (src/foes.js and src/enemies.js say what has gone down through this: they are read by tools that build no castle)

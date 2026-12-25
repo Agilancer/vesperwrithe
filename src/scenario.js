@@ -97,7 +97,7 @@ export function scenOf(r) {
 export function armScenario() {
   dropScenario(); G.sobj = null;
   const r = G.room, def = scenOf(r), p = G.player; G.scenIn = p ? { x: p.x, y: p.y } : null;   // where he came in: nothing comes out near it
-  if (!def) return;
+  if (!def || G.trial) return;   // (nothing is sprung on him in a trial: src/trials.js)
   const s = G.save; s.scen = s.scen || {}; const rec = s.scen[r.id], won = rec === 1 || rec === true, kept = def.type === 'ward';   // (the thing kept waits to be lit again: rest)
   const again = !kept && rec === 2 && ((s.scenT || {})[r.id] || 0) < TRIES;   // lost before it was won: its prize still waits, and it comes at him again
   const live = !G.boss && (!rec || again || ((won || !kept) && Math.random() < SCEN_ODDS) || !!G.forceScen);

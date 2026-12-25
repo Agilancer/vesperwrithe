@@ -73,16 +73,18 @@ const TYPED = new Set(KEYROWS.slice(0, -1).flat());
 const SIGHT = { approach: ['h', 63, 18], aqueduct: ['be', 45, 18], armoury: ['4b', 63, 24], barbican: ['g', 4, 26], barracks: ['i', 15, 18], bellmourn: ['market', 45, 48], boneyards: ['h', 63, 2], chainmarket: ['g', 18, 6], chapel: ['aw', 57, 42], cinder: ['j', 6, 58], clock: ['cn', 0, 20], cloister: ['ai', 39, 4], conservatory: ['bx', 0, 18], dukesrow: ['l', 60, 6], foundry: ['ci', 0, 16], gardens: ['c', 57, 20], keep: ['dh', 30, 42], lab: ['b8', 63, 58], magesrise: ['i', 63, 28], menagerie: ['c3', 0, 10], mirrors: ['cc', 3, 14], observatory: ['cu', 63, 38], ossuary: ['bm', 36, 4], oubliette: ['d9', 0, 40], ramparts: ['d2', 0, 58], rookeries: ['e', 57, 20], spire: ['do', 30, 42], stacks: ['b4', 63, 12], tanners: ['f', 63, 28], undercroft: ['ar', 0, 24], wharf: ['f', 63, 58], woods: ['warp', 27, 2] };
 const sight = (room) => { const a = room === 'road' ? 'approach' : String(room).split('_')[0], q = SIGHT[a], im = q && card(a + '_' + q[0]); return im ? [im, q[1], q[2]] : null; };
 const where = (sv) => (ROOMS[sv.room] ? ROOMS[sv.room].name : '').toUpperCase();
-export function makeTitle(onStart) {
+export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a journey may take from its page (src/trials.js)
+  const tried = () => trialsOf(T.saves[T.slot], T.slot);
   const T = { t: 0, load: 0, ready: false, saves: [null, null, null], mode: 'press', turn: 0, pan: 0, rise: 0, riseTo: 0, w: 0, snap: 0, gone0: 0, at: 0, any: false, padWas: true, sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
   const him = makeGlower();
-  const menu = () => (T.mode === 'slot' ? ['Return to the Castle', 'Erase this Journey', 'Back'] : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
-  const leave = (fresh) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER']; T.leave = 1; sfx('ok'); };
-  const back = () => { if (T.mode === 'erase') { T.mode = 'slot'; T.sel = 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
+  const menu = () => (T.mode === 'slot' ? ['Return to the Castle', ...(tried().length ? ['The Trials'] : []), 'Erase this Journey', 'Back'] : T.mode === 'trials' ? T.L : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
+  const leave = (fresh, trial = null) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER', trial]; T.leave = 1; sfx('ok'); };
+  const back = () => { if (T.mode === 'trials') { T.mode = 'slot'; T.sel = 1; } else if (T.mode === 'erase') { T.mode = 'slot'; T.sel = tried().length ? 2 : 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
   const choose = (i) => {
     if (T.leave) return;
     if (T.mode === 'slots') { T.slot = i; if (T.saves[i]) { T.mode = 'slot'; T.sel = 0; } else { T.mode = 'name'; T.name = ''; T.kx = 0; T.ky = 0; } sfx('tick'); return; }
-    if (T.mode === 'slot') { if (i === 0) leave(false); else if (i === 1) { T.mode = 'erase'; T.sel = 1; sfx('deny'); } else back(); return; }
+    if (T.mode === 'slot') { const m = menu()[i]; if (i === 0) leave(false); else if (m === 'The Trials') { T.mode = 'trials'; T.sel = 0; T.top = 0; T.L = tried(); sfx('tick'); } else if (m !== 'Back') { T.mode = 'erase'; T.sel = 1; sfx('deny'); } else back(); return; }
+    if (T.mode === 'trials') { leave(false, T.L[i][0]); return; }
     if (T.mode === 'erase') { if (i === 0) { wipeSave(T.slot); T.saves[T.slot] = null; T.mode = 'slots'; T.sel = T.slot; sfx('door'); } else back(); }
   };
   // one key of the name: a letter, DEL (or back out when there is nothing to delete), DONE
@@ -137,14 +139,14 @@ export function makeTitle(onStart) {
     // has no logo at all: the letters to tap need the room). Each says where its logo stands; what is behind the name
     // hangs from the bell, and rides from one page's place to the other's while the page turns.
     const room = vw - 12 - safe.l - safe.r;
-    const page = (press) => { const bare = !press && T.mode === 'name' && touchy, big = press && PIC.logo && PIC.logo.width <= room && PIC.logo.height + 46 <= vh - safe.t - safe.b, lg = bare ? null : big ? PIC.logo : PIC.logo_s;
+    const page = (press) => { const bare = !press && ((T.mode === 'name' && touchy) || (T.mode === 'trials' && vh < 250)), big = press && PIC.logo && PIC.logo.width <= room && PIC.logo.height + 46 <= vh - safe.t - safe.b, lg = bare ? null : big ? PIC.logo : PIC.logo_s;
       const lw = lg ? lg.width : 233, lh = bare ? 0 : lg ? lg.height : 96, ly = press ? Math.max(safe.t + 4, Math.round((vh - safe.b + safe.t) * 0.315) - (lh >> 1)) : safe.t + (vh >= 250 ? 8 : 3);
       return { bare, big, lg, lit: big ? PIC.logo_lit : PIC.logo_s_lit, lw, lh, lx: cx - (lw >> 1), ly, by: bare ? safe.t + 30 : ly + Math.round(lh * 0.268) }; };
     const press = T.mode === 'press' || T.turn > HALF, A = page(true), B = page(false), P = press ? A : B, { lg, lit, lw, lh, lx } = P, k = T.pan > 0.995 ? 1 : T.pan;
     const by = Math.round(A.by + (B.by - A.by) * k), ly = P.ly + (press ? by - A.by : by - B.by);
     const p = T.mode === 'press' ? -1 : TURN - T.turn, calm = still && still.matches, open = p < SNAP ? 0 : Math.min(16, (p - SNAP + 1) * 5);
     // the menu's one panel: how high it is on this page, where it stands, and how far he must draw himself up to look over it
-    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : 92, foot = vh - 20 - safe.b;
+    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : T.mode === 'trials' ? (B.bare ? 149 : 136) : T.mode === 'slot' && tried().length && vh >= 250 ? 104 : 92, foot = vh - 20 - safe.b;
     const tight = !B.bare && foot - ph < ry + 1, py0 = B.bare ? Math.max(safe.t + 2, ((foot + safe.t - ph) >> 1)) : tight ? Math.max(ry + 1, Math.min(foot - ph + 15, vh - safe.b - ph - 2)) : foot - ph;
     T.riseTo = T.mode === 'press' ? 0 : Math.max(0, B.by + EYES_Y - (py0 - (snug ? 7 : 11)));   // (snug: a low screen's page for a name is drawn closer, so that his eyes clear the gold rule)
     const leave = T.leave, S = { t, w: T.w, vw, vh, safe, x: cx, y: by, foot: Math.min(vh - 24, A.by + 180), pan: k, rise: T.rise, room: (vw - pw >> 1) - Math.max(safe.l, safe.r), open, snap: T.snap, gone: T.gone0, dawn: Math.max(0, leave - 8) * 8, named: press ? p < SNAP - 6 : T.turn < HALF - 8, calm: !press && T.turn < HALF && leave < 12, roof: press && p < SNAP - 6 ? ly + lh - 2 : 0, pose: him.pose, jaw: him.jaw, talk: him.talk };
@@ -215,8 +217,12 @@ export function makeTitle(onStart) {
           text(ctx, c === ' ' ? 'SP' : c, x + (w >> 1), ty, on ? GOLD[5] : last ? MOON : PALE, { align: 0.5 });
           T.hot.push({ x, y: y - 1, w, h: ch, fn: () => { T.ky = r; T.kx = i; key(c); } });
         }));
+      } else if (T.mode === 'trials') {   // what it may be tried at: the lords one after another, and a race through each place he has come to the end of
+        const L = T.L, rows = Math.floor((ph - 18) / 13), W0 = fw - 28, x0 = px + 10; T.top = Math.max(0, Math.min(T.sel, Math.max(T.top || 0, T.sel - rows + 1), L.length - rows)); text(ctx, 'THE TRIALS' + DOT + 'NOTHING IN THEM TOUCHES THE JOURNEY', cx, y0, PALE, { align: 0.5 });
+        for (let r = 0; r < rows && T.top + r < L.length; r++) { const i = T.top + r, [, nm, of, best] = L[i], y = y0 + 13 + r * 13, on = i === T.sel, race = L[i][0][1] === 'a'; if (on) box(x0, y - 2, W0, 13, true); text(ctx, race ? 'RACE' : 'FIGHT', x0 + 5, y, on ? GOLD[3] : DIM); text(ctx, nm.toUpperCase(), x0 + 38, y, on ? GOLD[4] : PALE); if (W0 > 270) text(ctx, of, x0 + W0 - 52, y, DIM, { align: 1 }); text(ctx, best, x0 + W0 - 6, y, best === '-' ? DIM : on ? GOLD[5] : GOLD[4], { align: 1 }); T.hot.push({ x: px, y: y - 2, w: fw, h: 13, fn: () => { T.sel = i; choose(i); } }); }
+        if (T.top > 0) { text(ctx, '↑', px + fw - 9, y0 + 13, GOLD[4], { align: 0.5 }); T.hot.push({ x: px + fw - 18, y: y0 - 6, w: 36, h: 20, fn: () => { T.sel = Math.max(0, T.top - 1); } }); } if (T.top + rows < L.length) { text(ctx, '↓', px + fw - 9, y0 + rows * 13, GOLD[4], { align: 0.5 }); T.hot.push({ x: px + fw - 18, y: y0 + rows * 13 - 6, w: 36, h: 24, fn: () => { T.sel = Math.min(L.length - 1, T.top + rows); } }); }
       } else {
-        slotRow(T.slot, y0, false, false); R(GOLD[1], px + 16, y0 + 27, fw - 32); const warns = T.mode === 'erase', L = menu(), y1 = y0 + (warns ? 47 : 31), dy = warns ? 17 : 16;
+        slotRow(T.slot, y0, false, false); R(GOLD[1], px + 16, y0 + 27, fw - 32); const warns = T.mode === 'erase', L = menu(), low = L.length > 3 && vh < 250, y1 = y0 + (warns ? 47 : low ? 30 : 31), dy = warns ? 17 : low ? 13 : 16;
         if (warns) text(ctx, 'THIS CANNOT BE UNDONE', cx, y0 + 33, PALE, { align: 0.5 });
         L.forEach((s, i) => { const y = y1 + i * dy, w = titleW(s), on = i === T.sel, red = warns && i === 0;
           title(ctx, s, cx, y, on ? (red ? RED : GOLD[4]) : DIM, { align: 0.5 });

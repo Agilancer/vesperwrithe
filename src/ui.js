@@ -3,9 +3,9 @@
 // Everything here is pixel art drawn at runtime onto small cached canvases from the master palette: no image files,
 // no alpha blends (things appear and leave as ordered-dither wipes; the touch controls alone are see-through, as far
 // as the player asks), nothing scaled.
-import { PLACES as HUNT_PLACES, placeName, pageOf, statsOf, bounties, soreWords, huntPic, dropHunt, pagesFilled, PAGES_ALL, PAID } from './hunt.js';
+import { PLACES as HUNT_PLACES, placeName, pageOf, statsOf, bounties, soreWords, huntPic, dropHunt, pagesFilled, PAGES_ALL, PAID, pays } from './hunt.js';
 import { HUNTBOOK } from './huntbook.js';
-import { cornerState, cornersOf, cornerCount, hasPosts, ALOFT, CLEAN } from './feats.js';
+import { cornerState, stillUnder, cornersOf, cornerCount, hasPosts, ALOFT, CLEAN } from './feats.js';
 import { atkOf } from './heft.js';
 import { ART, draw, canvasOf, screen, veil, need, swept } from './assets.js';
 import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
@@ -40,7 +40,7 @@ import { charted, CHARTS, CHART_IDS, areaOf, chartCount } from './charts.js';
 export const INK = '#140d1f', NIGHT = '#04030c';
 const IRON = ['#090a14', '#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
 export const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
-const RED = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'];
+export const RED = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'];
 export const BLUE = ['#0c1030', '#16215a', '#24408c', '#3d6cc0', '#74a8e8', '#c2e2ff'];
 export const PURPLE = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
 export const DEEP = ['#0a0814', '#110e20', '#1a1730', '#252342', '#333358', '#45486e'];
@@ -369,7 +369,6 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null, own = null) 
       if (i > 0 && !has(i - 1, j)) for (let k = 0; k <= h; k += 2) R(ctx, W, x, y + k); if (i < r.mapW - 1 && !has(i + 1, j)) for (let k = 0; k <= h; k += 2) R(ctx, W, x + w, y + k);
       if (j > 0 && !has(i, j - 1)) for (let k = 0; k <= w; k += 2) R(ctx, W, x + k, y); if (j < r.mapH - 1 && !has(i, j + 1)) for (let k = 0; k <= w; k += 2) R(ctx, W, x + k, y + h);
     }
-    { const c = cornersOf(r.id), open = K === CHART && !hot && hasPosts(r.id) && !(c & ALOFT); if (c & CLEAN && was(0, 0)) gilt(ctx, ox + r.mapX * w, oy + r.mapY * h, 1, true); if ((c & ALOFT || open) && was(r.mapW - 1, 0)) gilt(ctx, ox + (r.mapX + r.mapW) * w, oy + r.mapY * h, -1, !open); }   // the gold corners (src/feats.js)
     const floorOf = (i, j) => (!was(i, j) ? K.ghost : lit ? K.hot : K.fill);
     if (r.gen) {   // doorways and hatches from the plan (a room's tiles are only laid out once he walks into it)
       for (const l of r.links) { if (!has(l.i, l.j)) continue; const x = ox + (r.mapX + l.i) * w, y = oy + (r.mapY + l.j) * h;
@@ -383,11 +382,17 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null, own = null) 
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
       const x = ox + (r.mapX + (left ? 0 : r.mapW)) * w, y = oy + (r.mapY + j) * h + (h >> 1) - s; R(ctx, floorOf(i, j), left ? x : x + 1 - t, y + 1, t, 2 * s - 1); }
   }
+  // the gold corners (src/feats.js), over the pins: won, or in iron on the book's map where a room's posts are still open
+  for (const r of Object.values(ROOMS)) { if (!r.mapW || (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1]))) continue; const c = cornersOf(r.id), open = K === CHART && !hot && hasPosts(r.id) && !(c & ALOFT); if (!c && !open) continue; const was = (i) => seen[r.mapX + i + ',' + r.mapY], y = oy + r.mapY * h;
+    if (c & CLEAN && was(0)) gilt(ctx, ox + r.mapX * w, y, 1, true, s < 3 && K === MINI); if ((c & ALOFT || open) && was(r.mapW - 1)) gilt(ctx, ox + (r.mapX + r.mapW) * w, y, -1, !open, s < 3 && K === MINI); }
   // the ways he could not pass (src/barred.js), over everything: a shut lock, or an open one in gold once he has what it wants (the Wayrings' map shows only those: where it is worth going back to)
   for (const q of barredList()) if ((!hot || q.open) && (!view || (q.x >= view[0] && q.x <= view[2] && q.y >= view[1] && q.y <= view[3]))) { const x = ox + q.x * w + (w >> 1) - 2, y = oy + q.y * h + (h >> 1) - 3, k = G.inkLock && G.inkLock.id === q.r.id ? G.tick - G.inkLock.t : 99; if (k > 40 || (k >> 2) & 1) lock(ctx, x, y, q.open); }
 }
 // a corner of a room's square turned gold: the left one for a room gone through without a scratch, the right for one crossed off its floor (dull: it could be)
-function gilt(ctx, x, y, d, won) { const X = (n, k) => (d > 0 ? x + n : x - n - k + 1), a = won ? GOLD[4] : HALL[6], b = won ? GOLD[5] : HALL[6]; R(ctx, INK, X(0, 5), y, 5, 1); R(ctx, INK, X(0, 1), y, 1, 5); R(ctx, a, X(1, 4), y + 1, 4, 1); R(ctx, a, X(1, 1), y + 1, 1, 4); if (won) { R(ctx, b, X(1, 2), y + 1, 2, 1); R(ctx, a, X(2, 1), y + 2, 1, 1); } }
+function gilt(ctx, x, y, d, won, bare = false) {   // bare: on the wall's own line, for the small map
+  const X = (n, k) => (d > 0 ? x + n : x - n - k + 1), a = won ? GOLD[4] : IRON[5]; if (bare) { R(ctx, a, X(0, 5), y, 5, 1); R(ctx, a, X(0, 1), y, 1, 5); return; }
+  R(ctx, INK, X(0, 5), y, 5, 1); R(ctx, INK, X(0, 1), y, 1, 5); R(ctx, a, X(1, 4), y + 1, 4, 1); R(ctx, a, X(1, 1), y + 1, 1, 4); if (won) { R(ctx, GOLD[5], X(1, 2), y + 1, 2, 1); R(ctx, a, X(2, 1), y + 2, 1, 1); }
+}
 // a lock, 7 x 7 with its ink: shut and iron, or sprung and gold (it catches the light now and then)
 const LOCK = ['.ooooo.', '.oaaao.', '.oaoao.', 'obbbbbo', 'obbkbbo', 'obbbbbo', 'ooooooo'], SPRUNG = ['ooooo..', 'oaaao..', 'oaooooo', 'obbbbbo', 'obbkbbo', 'obbbbbo', 'ooooooo'];
 export function lock(ctx, x, y, open) { const lit = open && ((G.tick >> 3) & 7) === 0; grid(ctx, x - 1, y, open ? SPRUNG : LOCK, open ? { o: INK, a: lit ? MOON : GOLD[5], b: lit ? MOON : GOLD[4], k: INK } : { o: INK, a: IRON[5], b: '#c8d2dc', k: INK }); }
@@ -408,9 +413,10 @@ function miniMap(ctx, right, top) {
   ctx.save(); ctx.beginPath(); ctx.rect(x + 3, y + 3, w - 6, h - 6); ctx.clip();
   drawMap(ctx, x + 4 - vx * CW, y + 4 - vy * CH, 1, MINI, [vx - 1, vy - 1, vx + NW + 1, vy + NH + 1]);
   ctx.restore();
+  for (const [i, j] of stillUnder()) { const X = x + 4 + Math.round((i - vx) * CW), Y = y + 4 + Math.round((j - vy) * CH); if (X > x + 4 && X < x + w - 6 && Y > y + 4 && Y < y + h - 6) { R(ctx, INK, X - 1, Y - 1, 4, 4); R(ctx, (G.tick >> 4) & 1 ? IRON[5] : STONE[7], X, Y, 2, 2); } }   // a foe still under the earth, in a room he has not been touched in
   marker(ctx, x + 4 + 2 * CW + 4, y + 4 + CH + 3, false);
   // what this room may still win him, at the head of the plate: the left corner while he is unhurt and its foes stand, the right in a room with posts; red as it is lost, bright once won
-  cornerState().forEach((k, i) => { if (!k || (k === 2 && (G.tick >> 2) & 1)) return; const X = (n, l) => (i ? x + w - n - l : x + n), c = k === 3 ? GOLD[5] : k === 2 ? RED[4] : GOLD[2], e = k === 3 ? GOLD[4] : k === 2 ? RED[3] : GOLD[1]; R(ctx, INK, X(0, 9), y, 9, 4); R(ctx, INK, X(0, 4), y, 4, 9); R(ctx, c, X(1, 7), y + 1, 7, 1); R(ctx, e, X(1, 7), y + 2, 7, 1); R(ctx, c, X(1, 1), y + 1, 1, 7); R(ctx, e, X(2, 1), y + 2, 1, 6); });
+  cornerState().forEach((k, i) => { if (!k || (k === 2 && (G.tick >> 2) & 1)) return; const X = (n, l) => (i ? x + w - n - l : x + n), c = k === 3 ? GOLD[5] : k === 2 ? RED[4] : IRON[5], e = k === 3 ? GOLD[4] : k === 2 ? RED[3] : IRON[3]; R(ctx, INK, X(0, 9), y, 9, 4); R(ctx, INK, X(0, 4), y, 4, 9); R(ctx, c, X(1, 7), y + 1, 7, 1); R(ctx, e, X(1, 7), y + 2, 7, 1); R(ctx, c, X(1, 1), y + 1, 1, 7); R(ctx, e, X(2, 1), y + 2, 1, 6); });
 }
 
 // ---- the pause book
@@ -593,7 +599,7 @@ const bookArt = (W, H) => cached('book' + W + 'x' + H, W, H, (c) => {
   for (const [x, y] of [[W >> 1, H - 5], [4, H >> 1], [W - 5, H >> 1]]) grid(c, x - 3, y - 3, ['..ooo..', '.o454o.', 'o45p32o', 'o4ppp2o', 'o3pp21o', '.o221o.', '..ooo..'], GP);
 });
 // a sunk panel on the page
-function panel(ctx, x, y, w, h) {
+export function panel(ctx, x, y, w, h) {
   ctx.drawImage(cached('panel' + w + 'x' + h, w, h, (c) => {
     R(c, DEEP[3], 1, 0, w - 2, h); R(c, DEEP[3], 0, 1, w, h - 2); R(c, DEEP[0], 1, 1, w - 2, h - 2); R(c, INK, 1, 1, w - 2, 1); R(c, INK, 1, 1, 1, h - 2); R(c, DEEP[4], 2, h - 1, w - 4, 1); R(c, DEEP[4], w - 1, 2, 1, h - 4);
     for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) grid(c, fx ? w - 4 : 0, fy ? h - 4 : 0, ['.ggg', 'gg..', 'g...', 'g...'], { g: GOLD[1] }, !!fx, !!fy);
@@ -861,7 +867,7 @@ export function drawMenu(ctx) {
     { let lx = X + 38 + textW('YOU') + 9; if ((s.charts || []).length) { R(ctx, CHART.gwall, lx - 1, Y + Hc - 15, 8, 7); R(ctx, CHART.ghost, lx, Y + Hc - 14, 6, 5); R(ctx, CHART.glit, lx, Y + Hc - 14, 6, 1); text(ctx, 'UNEXPLORED', lx + 10, Y + Hc - 14, HALL[3], { shadow: null }); lx += 10 + textW('UNEXPLORED') + 9; }
       const B = barredCount(s, (r) => landOf(r) === land);   // the ways he could not pass in this land, and those he could now
       for (const [n, open, nm] of [[B.open, true, 'CAN OPEN '], [B.shut, false, 'BARRED ']]) if (n) { lock(ctx, lx + 1, Y + Hc - 15, open); text(ctx, nm + n, lx + 10, Y + Hc - 14, open ? INK : HALL[3], { shadow: null }); lx += 10 + textW(nm + n) + 9; }
-      { const n = cornerCount(s); if (n) { gilt(ctx, lx, Y + Hc - 15, 1, true); text(ctx, 'GOLD CORNERS ' + n, lx + 8, Y + Hc - 14, INK, { shadow: null }); lx += 8 + textW('GOLD CORNERS ' + n) + 9; } }
+      { const n = cornerCount(s); if (n) { gilt(ctx, lx, Y + Hc - 15, 1, true); text(ctx, 'CORNERS ' + n, lx + 8, Y + Hc - 14, INK, { shadow: null }); lx += 8 + textW('CORNERS ' + n) + 9; } }
       for (const [k, label] of [['save', 'REST'], ['warp', 'WAYRING'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
 }
@@ -1033,7 +1039,7 @@ function drawHunt(ctx, m, s, X, Y, Wc, Hc) {
   huntAt(m); const a = HUNT_PLACES[m.hx], L = huntOf(m.hx), n = L.length, H = s.hunt || {}, paid = (k) => !!(H[k] && H[k][1] & PAID), done = L.filter(paid).length;
   // the place, between its two arrows, and how the whole book stands
   { const nm = placeName(a), num = done + '/' + n, w = textW(nm) + 6 + textW(num), x = X + 14; if (m.hx > 0) { grid(ctx, X + 3, Y + 3, ['...4', '..44', '.444', '..44', '...4'], GP); m.hot.push({ x: X - 4, y: Y - 4, w: 18, h: 20, hplace: -1 }); } if (m.hx < HUNT_PLACES.length - 1) { grid(ctx, x + w + 6, Y + 3, ['4...', '44..', '444.', '44..', '4...'], GP); m.hot.push({ x: x + w, y: Y - 4, w: 20, h: 20, hplace: 1 }); }
-    text(ctx, nm, x, Y + 3, GOLD[4]); text(ctx, num, x + textW(nm) + 6, Y + 3, done === n ? GOLD[4] : PURPLE[4]); const all = pagesFilled(s); text(ctx, 'PAGES FILLED ' + all + '/' + PAGES_ALL + (Wc > 330 ? '   RANK ' + Math.floor(all / 10) : ''), X + Wc - 4, Y + 3, DIM, { align: 1 }); }
+    text(ctx, nm, x, Y + 3, GOLD[4]); text(ctx, num, x + textW(nm) + 6, Y + 3, done === n ? GOLD[4] : PURPLE[4]); const all = pagesFilled(s); text(ctx, (Wc > 330 ? 'PAGES ' : '') + all + '/' + PAGES_ALL + '   RANK ' + Math.floor(all / 10) + (Wc > 330 ? ', THE NEXT AT ' + (Math.floor(all / 10) + 1) * 10 : ''), X + Wc - 4, Y + 3, DIM, { align: 1 }); }
   const top = Y + 14, h = Hc - 14, lw = clamp(Math.floor(Wc * 0.38), 118, 160), rows = Math.max(3, Math.floor((h - 8) / 11)), sel = m.hsel; m.hrows = rows; m.htop = clamp(m.htop ?? 0, Math.max(0, sel - rows + 1), Math.min(sel, Math.max(0, n - rows))); panel(ctx, X, top, lw, h);
   const cut = (t, w) => { if (readW(t) <= w) return t; while (t.length > 3 && readW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
   for (let r = 0; r < rows && m.htop + r < n; r++) { const i = m.htop + r, k = L[i], v = H[k] || [0, 0], y = top + 4 + r * 11, on = i === sel; if (on) { R(ctx, PURPLE[1], X + 3, y - 1, lw - 6, 11); R(ctx, GOLD[3], X + 3, y - 1, 1, 11); }
@@ -1045,8 +1051,8 @@ function drawHunt(ctx, m, s, X, Y, Wc, Hc) {
   const lines = B.map((t, i) => wrap(sentence(t) + (i === 0 && !(v[1] & 1) ? ' (' + Math.min(v[0], q[1]) + ')' : ''), dw - 32, readW).slice(0, 2)), low = lines.reduce((t, l) => t + l.length * 10 + 2, 0) + 5, ph = Math.max(40, h - low - 8), pw = Math.min(100, dw >> 1), px = dx + 5, py = top + 5, im = huntPic(a);
   R(ctx, INK, px, py, pw, ph); R(ctx, DEEP[4], px + 1, py + 1, pw - 2, ph - 2); R(ctx, DEEP[3], px + 2, py + 2, pw - 4, ph - 4); R(ctx, DEEP[2], px + 2, py + ph - 9, pw - 4, 7); R(ctx, DEEP[4], px + 2, py + ph - 9, pw - 4, 1);   // the plate it is drawn on
   if (im) { const w = Math.min(q[4], pw - 4), hh = Math.min(q[5], ph - 7), sx = q[2] + ((q[4] - w) >> 1), x = px + ((pw - w) >> 1), y = py + (st.fly || hh > ph - 14 ? Math.max(3, (ph - hh) >> 1) : ph - 5 - hh); if (met) ctx.drawImage(im, sx, q[3], w, hh, x, y, w, hh); else ctx.drawImage(shapeOf(im, k, q), (q[4] - w) >> 1, 0, w, hh, x, y, w, hh); }
-  let ty = py + 1; const tx = px + pw + 7, tw = dx + dw - 7 - tx; for (const l of wrap(met ? st.name : '? ? ?', tw, readW).slice(0, 2)) { read(ctx, l, tx, ty, met ? GOLD[4] : FAINT); ty += 11; } R(ctx, DEEP[4], tx, ty + 1, tw, 1); ty += 6;
-  if (met) { text(ctx, 'FELLED ' + v[0], tx, ty, PALE); ty += 10; const w = soreWords(k); if (w && ty + 20 < py + ph) { text(ctx, 'CANNOT BEAR', tx, ty, DIM); ty += 9; for (const l of wrap(sentence(w), tw, readW)) { if (ty + 9 > py + ph) break; read(ctx, l, tx, ty, PURPLE[4]); ty += 10; } } } else for (const l of wrap('Not yet felled.', tw, readW)) { read(ctx, l, tx, ty, FAINT); ty += 10; }
+  let ty = py + 1; const tx = px + pw + 7, tw = dx + dw - 7 - tx; if (met && titleW(st.name) <= tw) { title(ctx, st.name, tx, ty - 2, GOLD[4]); ty += 13; } else for (const l of wrap(met ? st.name : '? ? ?', tw, readW).slice(0, 2)) { read(ctx, l, tx, ty, met ? GOLD[4] : FAINT); ty += 11; } R(ctx, DEEP[4], tx, ty + 1, tw, 1); ty += 6;
+  if (met) { text(ctx, 'FELLED ' + v[0], tx, ty, PALE); ty += 10; if (!(v[1] & PAID)) { text(ctx, 'PAYS ' + pays(k) + ' GOLD', tx, ty, GOLD[3]); ty += 10; } const w = soreWords(k); if (w && ty + 20 < py + ph) { text(ctx, 'CANNOT BEAR', tx, ty, DIM); ty += 9; for (const l of wrap(sentence(w), tw, readW)) { if (ty + 9 > py + ph) break; read(ctx, l, tx, ty, PURPLE[4]); ty += 10; } } } else for (const l of wrap('Not yet felled.', tw, readW)) { read(ctx, l, tx, ty, FAINT); ty += 10; }
   let y = top + h - low; lines.forEach((l, i) => { const on = v[1] & (1 << i); R(ctx, INK, px, y, 11, 11); R(ctx, on ? GOLD[3] : DEEP[4], px + 1, y + 1, 9, 9); R(ctx, DEEP[0], px + 2, y + 2, 7, 7); if (on) grid(ctx, px + 2, y + 1, TICK, { o: GOLD[1], a: GOLD[5] }); l.forEach((t, j) => read(ctx, t, px + 16, y + 1 + j * 10, on ? GOLD[4] : PALE)); y += l.length * 10 + 2; });
 }
 

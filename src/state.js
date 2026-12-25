@@ -127,4 +127,4 @@ export function storeSave() {
   s.saved = Date.now();
   try { localStorage.setItem(KEYS[slot], JSON.stringify(s)); return true; } catch (e) { return false; /* private mode, or storage is full */ }
 }
-export const wipeSave = (i = slot) => { try { localStorage.removeItem(KEYS[i]); } catch (e) { /* */ } };
+export const wipeSave = (i = slot) => { try { localStorage.removeItem(KEYS[i]); localStorage.removeItem('vesperwrithe.2d.trials' + i); } catch (e) { /* */ } };

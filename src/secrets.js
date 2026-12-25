@@ -8,7 +8,7 @@
 //        the level the souls and the dead on the way would have made him. But no lord has fallen: every one of them is
 //        alive and waiting, Velscour too.
 import { CHART_IDS } from './charts.js';
-import { WEAPONS, raise, roadLevel, VESSEL } from './state.js';
+import { WEAPONS, raise, roadLevel, VESSEL, xpFor } from './state.js';
 import { ROOMS } from './rooms.js';
 import { AREA, ABILITIES, roomLv } from './castle.js';
 import { BOSSES } from './bosses/index.js';

@@ -348,6 +348,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/bake_hunt.mjs`: run it again when a kind is added, repainted, renamed or moved to another area (`--check` must report 0 faults). Every kill goes through `G.deeds` (`src/foes.js`, `src/enemies.js`). A corner is CLEAN (every foe of the
   room down, not a blow taken) or ALOFT (from one winged post to the other, never a foot on the floor): where the posts stand is `src/featrooms.js`, laid by `node tools/check_feats.mjs --write` for the rooms in its `ROOMS_ALOFT`;
   after a change to one of those rooms' grids `node tools/check_feats.mjs` must report 0 faults.
+- **The Trials** (`src/trials.js`, its head has the rules; on a journey's own page on the title once he has felled two lords or come to the end of a place): the lords again, one after another on one life, each grown as he has (`match`), and a race
+  through each place against the ghost of his own best run. Played on a COPY of the journey (`G.practice`, `G.trial`): nothing in one may write to the save, and nothing that talks or springs (scenarios, films, the ending) may start in one.
+  The races' roads are `src/races.js`, made by `node tools/bake_races.mjs` (`--check` must report 0 faults; run it again after a change to the rooms of a main way).
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord
