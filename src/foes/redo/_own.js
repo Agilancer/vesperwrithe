@@ -25,6 +25,8 @@ export const ahead = (e, F) => sgn(F.dx(e)) === e.face;
 export const slow = (e, F, k = 0.8) => { e.vx *= k; e.vy *= k; };   // it stops where it is
 // hover at a point beside him (dx off on the side it is on, up above his feet), bobbing
 export function hover(e, F, dx, up, a = 0.05, m = 1.2, face = true) { const p = F.p, s = sgn(e.x - p.x); F.fly(e, p.x + s * dx, p.y - up + Math.sin(e.t * 0.05) * 4, a, m); const w = Math.abs(e.vx) > 0.6 ? 'walk' : 'idle'; if (e.anim !== w) F.anim(e, w); if (face) F.face(e); }
+// how far off him, up to R, a ghost may stand on side s without a wall or a shut gate between them: it goes through them, his blade does not
+export const reach = (F, s, R, up = 20) => { let r = 16; while (r < R && !F.solid(F.p.x + s * (r + 10), F.p.y - up)) r += 6; return Math.min(r, R); };
 export const puff = (e, F, frames, x, y, o = {}) => F.shoot(e, { x, y, r: -99, dmg: 0, ghost: true, pierce: true, frames, dur: 4, life: frames.length * (o.dur || 4) - 1, ...o });
 function run(e, F, B) {
   const an = F.an(e); if (!an) return; const i = F.frame(e), n = an.frames.length;

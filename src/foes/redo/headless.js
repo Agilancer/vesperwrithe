@@ -2,7 +2,7 @@
 // his arms. Till then he is blind: he stops, listens, and blunders at the place where he heard him last. Keep moving and he finds nobody. New:
 //   bow      he lets the head down by its queue, swings it, and makes his bow, and round it comes over his arm at the height of a man's face. Down
 //   guard    the head held out before him in both hands: one light blow is caught in its teeth
-import { own, play, rest, begin, set, slow, sgn } from './_own.js';
+import { own, play, rest, begin, set, slow, sgn, reach } from './_own.js';
 import { bonus } from '../_beats.js';
 const HEAD = set('headless', 'head', 6), out = (e) => e.ball && !e.ball.dead, GROPE = [-4, -46, 34, 40];
 // it rolls (falls off ledges, turns at walls), slows, and rolls back to the arms that bowled it; its owner killed, it comes to rest by his coat
@@ -38,7 +38,7 @@ export default own('headless', {
   die(e, F) { if (out(e)) play(e, F, 'fallen', 'death'); },
   free(e, F) {
     if (out(e)) { lost(e, F); return; }   // knocked out of it with his head still abroad
-    const p = F.p, s = Math.sign(e.x - p.x) || 1, d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)), nigh = e.ncd <= 0 && e.cd < 30; F.fly(e, p.x + s * (nigh ? 46 : 90), p.y, 0.05, 1);
+    const p = F.p, s = Math.sign(e.x - p.x) || 1, d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)), nigh = e.ncd <= 0 && e.cd < 30; F.fly(e, p.x + s * reach(F, s, nigh ? 46 : 90), p.y, 0.05, 1);
     const w = Math.abs(e.vx) > 0.5 ? 'walk' : 'idle'; if (e.anim !== w) F.anim(e, w); F.face(e); if (e.cd > 0) return;
     if (e.ncd <= 0 && d < 58 && dy < 12 && begin(e, F, 'bow', 'melee', 200, F.irnd(420, 640))) return;
     if (d < 160 && dy < 66 && F.seen(e, 4)) begin(e, F, 'bowl', 'ranged');
