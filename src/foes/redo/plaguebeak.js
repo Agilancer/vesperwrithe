@@ -3,7 +3,7 @@
 //   doff    it takes its hat off to him: it spins over its head, and is thrown, level, at the height of his; it goes by, and comes back the way it went. Duck, twice; or strike it down, and the
 //           mask is bald and does not know where to look
 //   guard   the hat pulled down over its eyes: one light blow stops on the brim
-import { own, play, rest, begin, set, hover, slow } from './_own.js';
+import { own, play, rest, begin, set, hover, slow, sgn } from './_own.js';
 import { pays, open } from '../_beats.js';
 const HAT = set('plaguebeak', 'hat', 4), LV = [-66, -44, -22, 0, 22, 44, 66], T = 72;
 const level = (e) => { const a = Math.atan2(Math.sin(e.th), Math.abs(Math.cos(e.th))) * 57.3; let b = 0; for (let i = 1; i < 7; i++) if (Math.abs(LV[i] - a) < Math.abs(LV[b] - a)) b = i; return b; };
@@ -18,7 +18,7 @@ export default own('plaguebeak', {
     if (e.tm > 26) { play(e, F, 'dive' + level(e), 'dive'); e.vx = Math.cos(e.th) * 4.4; e.vy = Math.sin(e.th) * 4.4; F.sfx('dash'); F.trail(e, 18); }
   },
   dive(e, F) {
-    if (F.solid(e.x + Math.cos(e.th) * 16, e.y - 14 + Math.sin(e.th) * 16)) { play(e, F, 'stuck' + level(e), 'stuck'); e.vx = e.vy = 0; F.sfx('thud'); F.shake(2); F.debris(e.x + Math.cos(e.th) * 16, e.y - 14 + Math.sin(e.th) * 16, 4, ['#574848', '#7c6e5c']); e.x -= Math.cos(e.th) * 5; e.y -= Math.sin(e.th) * 5; return; }
+    if (F.solid(e.x + Math.cos(e.th) * 16, e.y - 14 + Math.sin(e.th) * 16)) { play(e, F, 'stuck' + level(e), 'stuck'); e.vx = e.vy = 0; F.sfx('thud'); F.shake(2); F.debris(e.x + Math.cos(e.th) * 16, e.y - 14 + Math.sin(e.th) * 16, 4, ['#574848', '#7c6e5c']); { const a = LV[level(e)] / 57.3, cx = Math.cos(a) * sgn(Math.cos(e.th)), cy = Math.sin(a); for (let i = 0; i < 14 && F.solid(e.x + cx * 15, e.y - 14 + cy * 15); i++) { e.x -= cx; e.y -= cy; } } return; }   // as deep as the beak is drawn gone
     e.x += e.vx; e.y += e.vy; if (e.tm > 60) rest(e, F, F.irnd(50, 90));
   },
   stuck(e, F) { if (e.tm > 48) { rest(e, F, F.irnd(60, 100)); e.vx = -Math.cos(e.th) * 1.5; e.vy = -Math.sin(e.th) * 1.5; } },
