@@ -4,14 +4,14 @@
 // sheets below, the choir wherever there is a gallery; the toll husk and the rimehowl last, on the two roads to her walk.
 const put = (r, type, x, y, far) => { const e = r.ents.find((q) => q.type === type || q.kind === type); if (e) { e.x = x * 16 + 8; e.y = y * 16; if (far) e.far = true; } };   // a thing of the room's set in another place; far: only a ride comes there
 export default {
-  chapel_15: { why: 'hunt: over the chancel wall by the raven\'s step, and the first penitent on the far side of it; a second kneels out past the founder\'s tomb, near enough to hear',
-    foes: [['flagellant', 50, 23, { after: 'procession_18' }], ['flagellant', 63, 23, { after: 'procession_18' }]] },
+  chapel_15: { why: 'hunt: a tall vicar of wax this side of the chancel wall, his three candles seen from the door; over it by the raven\'s step, and the first penitent on the far side; a second kneels out past the founder\'s tomb, near enough to hear',
+    foes: [['waxvicar', 30, 23, { after: 'procession_18' }], ['flagellant', 50, 23, { after: 'procession_18' }], ['flagellant', 63, 23, { after: 'procession_18' }]] },
   chapel_16: { why: 'hold: the first candelabrum to walk, alone by the font: three flames thrown, and they burn where they land', foes: [['candelabrum', 27, 23]] },
   chapel_17: { why: 'dodge: the great censer swings across the chantry step, and the step is broken under it: leap the break between two of its swings, and the hole in the aisle past it, under a winding sheet',
     foes: [['flagellant', 35, 21], ['shroud', 52, 2]],
     grid: (r, K) => { K.air(46, 21, 48, 22).air(54, 23, 56, 24); }, gins: [{ k: 'bob', stuff: 'censer', x: 45, y: 2, len: 16.4, arc: 15 }] },
-  chapel_18: { why: 'climb: the ringers\' stair with a penitent on its landing, and flitters out of the ropes in the well behind him',
-    foes: [['flagellant', 17, 36], ['flitter', 14, 31], ['flitter', 29, 31]] },
+  chapel_18: { why: 'climb: the ringers\' stair with the wax vicar at its foot with his candles lit, a penitent on the landing, and flitters out of the ropes in the well behind him',
+    foes: [['waxvicar', 18, 23], ['flagellant', 17, 36], ['flitter', 14, 31], ['flitter', 29, 31]] },
   chapel_19: { why: 'ride: down four flights past the skulls and the pillar of bones; or off the first landing by the crypt\'s own lamp, over the pillar\'s head, to the shelf where the plate was put',
     foes: [['chatterskull', 14, 23], ['chatterskull', 18, 48], ['shroud', 15, 50], ['chatterskull', 33, 73]],
     grid: (r, K) => { K.plat(1, 10, 36, 'stone'); put(r, 'chest', 4, 36, 1); }, gins: [{ k: 'swing', skin: 'iron', x: 21, y: 25, len: 12, w: 3, arc: 38, mid: 1 }] },

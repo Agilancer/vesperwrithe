@@ -24,7 +24,7 @@ const turns={
   pallchoir:{far:['rush'],near:['held','twice']},
   brineclaw:{far:['charge','rush'],near:['low','guard']},
   glasslung:{far:['rush'],near:['held','feint']},
-  rednotary:{far:['rush','leap'],near:['feint','behind']},
+  rednotary:{far:['rush'],near:['feint','behind']},
   rackwalker:{far:['leap'],near:['low','twice']}
 };
 export const wakeIds = roster.map(row => row[0]);
