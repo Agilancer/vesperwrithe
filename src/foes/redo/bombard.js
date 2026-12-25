@@ -2,7 +2,7 @@
 // rolls one along the floor at him instead; under its muzzle he gets the flash of it, and should be behind it; and it trots off if he will not leave it alone. New:
 //   stoop   its muzzle goes down between its own feet and the match burns; and up it goes on its own shot, and comes down where he stood (the floor there is marked). It lies there with
 //           its legs out and smokes
-//   guard   the belly down on the stones, its legs folded up beside it and its legs drawn in: one light blow rings on the breech
+//   guard   the belly down on the stones, its legs folded up beside it: one light blow rings on the breech
 import { own, play, rest, begin, set } from './_own.js';
 import { pays, open } from '../_beats.js';
 const BALL = set('bombard', 'ball', 4), JET = set('bombard', 'jet', 3);
