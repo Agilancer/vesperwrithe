@@ -78,7 +78,7 @@ const ROOM = {
   mines_5(r, K) {
     dig(K, 73, [[1, 8, 14], [9, 22, 7], [23, 60, 3], [61, 90, 2], [91, 118, 4]]);
     slab(K, 23, 98, 118); slab(K, 48, 78, 118); well(K, 48, 84, 90); flight(K, 67, 72, 25, 1);
-    K.plat(43, 57, 31).plat(17, 33, 19).plat(74, 82, 20); K.solid(1, 40, 10, 72).solid(24, 24, 27, 72).solid(23, 60, 29, 72); barred(r, K, 114, 73, 50);
+    K.plat(43, 60, 31).plat(17, 33, 19).plat(74, 82, 20); K.solid(1, 40, 10, 72).solid(24, 24, 27, 72).solid(23, 60, 29, 72); barred(r, K, 114, 73, 50);
     K.candles(23, 104, 116); K.candles(48, 98, 114); K.candles(73, 21, 40, 98); K.candles(31, 48); K.candles(19, 23);
     arms(r, K, 30, 19); gold(r, K, 5, 40); gold(r, K, 60, 73);
   },

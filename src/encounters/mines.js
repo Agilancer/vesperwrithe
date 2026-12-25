@@ -21,7 +21,7 @@ export default {
     foes: [['moth', 34, 15], ['mole', 46, 23], ['claygolem', 76, 21], ['moth', 82, 13], ['centipede', 118, 23], ['claygolem', 130, 23], ['mole', 138, 23]],
     gins: [{ k: 'wick', x: 40, y: 19, fl: 23 }, { k: 'wick', x: 81, y: 17, fl: 21 }, { k: 'roof', x: 78, y: 9, w: 6, fl: 21, prop: 85 }, { k: 'rot', x: 100, y: 23, w: 6, lip: 1 }, { k: 'roof', x: 107, y: 10, w: 5, fl: 23 }, { k: 'wick', x: 122, y: 19, fl: 23 }] },
   mines_7: { why: 'climb: the man-engine: a step up, a step across, and on, with the engine-house spiders on the walls of it and steam blowing off at the foot; the smith\'s irons at the head of it, and the great beam nodding over the way out',
-    foes: [['gearspider', 30, 23], ['lashtoad', 58, 48], ['gearspider', 56, 23], ['bombardier', 80, 48], ['duskbat', 66, 8], ['roller', 98, 48]],
+    foes: [['gearspider', 16, 23], ['lashtoad', 58, 48], ['gearspider', 64, 23], ['bombardier', 80, 48], ['duskbat', 66, 8], ['roller', 98, 48]],
     gins: [{ k: 'man', x: 42, y: 47, n: 4 }, { k: 'press', x: 86, w: 7, y0: 40.5, y1: 48, look: 'beam', haul: 80, rest: 110, tell: 36, hold: 40, up: 84 }, { k: 'jet', x: 68, y: 48, len: 5, stuff: 'steam' }, { k: 'jet', x: 74, y: 48, len: 5, stuff: 'steam', ph: 0.5 }, { k: 'drawbar', x: 114, y: 48, side: -1 }] },
   mines_8: { why: 'ride: the runaway: three gaps in the line, two low timbers, a fall to strike through, and a set of points that wants throwing on the way past, for whoever wants what is up the other branch; or the long walk under it, with the hounds',
     foes: [['hound', 40, 48], ['roller', 76, 48], ['duskbat', 64, 17], ['claygolem', 112, 48], ['duskbat', 118, 24], ['bear', 150, 48], ['spider', 168, 35], ['duskbat', 32, 14], ['hound', 172, 48]],
