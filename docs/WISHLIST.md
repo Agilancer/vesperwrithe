@@ -1,6 +1,6 @@
 # What the game does not have yet, and could
 
-Ideas from the gameplay overhaul (December 2026), for the owner to choose from. Nothing here is begun. Each has its reason: what it would give the play.
+Ideas from the gameplay overhaul (December 2026), for the owner to choose from. **25 December 2026: the owner chose all of it ("Do it all!")**; what is built says so at its line. Each has its reason: what it would give the play.
 
 ## What the rooms themselves asked for (small to middling; mostly new painting for places that exist)
 1. **City fliers to kick across**: a slow lantern-kite or a fat carrion bird that crosses a gap on a fixed line, so that the Heel is a way over as well as a blow.
@@ -19,7 +19,7 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 4. **The Glazier**: sets panes of glass in the air that stop your blows and carry your weight.
 5. **The Copyist**: does what you did three seconds ago. Trick him into his own trap.
 6. **The Mimic stair**: a flight that was not there the last time.
-7. **The Kite-knight**: a knight on a tether of wind out on the walls, brought down only by the Heel.
+7. **The Kite-knight** (DONE, Outer Ramparts): a knight on a tether of wind out on the walls, brought down only by the Heel.
 
 ## New areas
 1. **The Drowned Quarter**, under the wharf: streets he knows, flooded. Air bells, currents, and a tide he sets by a sluice that opens and shuts ways.

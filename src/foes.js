@@ -66,7 +66,8 @@ import { spawnFx, number, impact, debris, blood, scatter, dismember, prepareDeat
 import { fluidOf } from './blood.js';
 import { alternate } from './bosses/selection.js';
 import { sfx } from './audio.js';
-import { stat, gift, loot, onKill } from './magic.js';
+import { stat, gift, loot, onKill, teach } from './magic.js';
+import { label } from './input.js';
 import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
 import { slabCatch } from './spellfx.js';
@@ -93,6 +94,7 @@ export const box = (e) => e.box || statBox(e);
 // ---------------------------------------------------------------- the helpers a family works with
 export const F = {
   lordFalls: (e) => bossFalls(e),   // a lord's last words (src/lore.js BOSS_LINES: fall), said from his module's die
+  teach, label,   // told once a journey, with the button's own name (src/magic.js, src/input.js)
   G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
   scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
