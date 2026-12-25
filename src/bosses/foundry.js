@@ -181,7 +181,7 @@ export default {
     if (is(F, e, 'knees')) { F.shake(12); F.sfx('thud'); F.spawnFx('dust', e.x - 30, e.y - 4); F.spawnFx('dust', e.x + 30, e.y - 4); }
     if (e.at > at(F, e, 'knees') && e.at < at(F, e, 'cold') && e.at % 9 === 0) F.spawnFx('dust', gx + F.rnd(-8, 8), gy - 8);   // (steam)
     if (is(F, e, 'out')) F.sfx('groan'); if (is(F, e, 'cold')) F.sfx('clank'); if (is(F, e, 'rest')) F.sfx('toll');
-    if (F.done(e)) { e.at = 99999; if (e.dt > 250) { e.box = [e.x, -999, 1, 1]; e.remains = e.noBar = true; if (e.sledge) e.sledge.t = 999; F.gone(e); } }
+    if (F.done(e)) { e.at = 99999; if (e.dt > 250) { e.box = [e.x, -999, 1, 1]; e.remains = e.noBar = true; if (e.sledge) e.sledge.t = 999; } }   // (never gone: he lies there from now on)
   },
 };
 
