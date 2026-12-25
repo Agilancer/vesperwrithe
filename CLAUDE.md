@@ -351,6 +351,9 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The Trials** (`src/trials.js`, its head has the rules; on a journey's own page on the title once he has felled two lords or come to the end of a place): the lords again, one after another on one life, each grown as he has (`src/match.js`), and a race
   through each place against the ghost of his own best run. Played on a COPY of the journey (`G.practice`, `G.trial`): nothing in one may write to the save, and nothing that talks or springs (scenarios, films, the ending) may start in one.
   The races' roads are `src/races.js`, made by `node tools/bake_races.mjs` (`--check` must report 0 faults; run it again after a change to the rooms of a main way).
+- **The Second Night** (`src/night.js`, its head has the rules and the numbers; begun on a finished journey's own page on the title, into an empty one, and again after that): he keeps what he is and carries, loses the relics, and everyone is as strong
+  against him as the first time and a little over (`save.night`, `G.night`; null in a trial). Who stands where is `src/nightcast.js`, made from the encounter book by `node tools/bake_night.mjs` (`--check` must report 0 faults; run it again after a change to a room's foes or a new kind);
+  one of a company may be SWORN (flames over its head: two gold, one blue, three red). The lords' new words are its `LINES`, the opening film `again()` in `src/prologue.js`. Try it: `?play=new&name=666&night`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

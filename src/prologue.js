@@ -115,11 +115,16 @@ function world(w, cx, cy) { if (!W || !need('prologue')) return; const A = meta(
 const lie = (c) => { W.c = c; W.t = 0; };
 
 // ---------------------------------------------------------------- the tale
-function script() {
+// the words' own hands: who says what, and how
+function hands() {
   const M = (text, c, o = {}) => ['say', 'M', text, { ...o, on: () => { if (o.to !== undefined) goTo(Q.man, spot(o.to), c || 'talk', o.flip ?? false); else as(Q.man, c || 'talk', o.flip ?? Q.man.look); if (o.on2) o.on2(); }, off: () => { if (Q && Q.man) { if (Q.man.to !== null) Q.man.then = o.then || 'idle'; else as(Q.man, o.then || 'idle'); } } }];
   const V = (text, mood = 'calm', o = {}) => ['say', 'V', text, { ...o, on: () => { Q.mood = mood; if (o.loud) ring(Q, o.loud); if (o.on2) o.on2(); } }];
   const g = (text, o) => ['say', 'G', text, o], S = (text, o) => ['say', 'S', text, o], wait = (n, still) => ['wait', n, still], drop = (dx) => run(() => { W.boots.push({ x: BED[0] + dx, y: BED[1] - 150, v: 1, a: 0, dx: 0, still: false }); }), run = (fn) => ['do', fn], pic_ = (id, v) => run(() => slide(id, v)), set = (o) => run(() => Object.assign(L.v, o)), knock = run(() => { sfx('knock'); L.v.knock = 8; });
   const there = ['till', () => !Q.man || Q.man.to === null, 260];
+  return { M, V, g, S, wait, drop, run, pic_, set, knock, there };
+}
+function script() {
+  const { M, V, g, S, wait, drop, run, pic_, set, knock, there } = hands();
   return [
     ['till', () => { need('velscour_man'); need('gatescene'); return need('prologue') && need('velscour_man'); }, 900], wait(30),
     // out of the left of the dark
@@ -195,7 +200,7 @@ const NIGHT = 46;   // from one of the nine nights' candles to the next: long en
 const MARKS = ['', 'tale', 'nine', 'home', 'dead', 'books', 'road', 'town', 'head', 'boot', 'wake'];
 export function prologue(from = '', done) {
   const p = G.player, sign = G.banner; if (!p) return; Q = Object.assign(sending(), { clear: true }); L = { seen: 0, on: false, lit: 0, id: '', v: {}, t: 0, ch: 99, hit: 0, had: false }; B = W = null; p.gone = true; G.fade = 0; for (const n of ['prologue', 'velscour_man', 'gatescene']) need(n);
-  const at = (x, y) => [G.cam.x + x, G.cam.y + y], C = film(script(), {
+  const at = (x, y) => [G.cam.x + x, G.cam.y + y], C = film(from === 'again' ? again() : script(), {
     long: true, duck: 0.06, tick, world, camera: () => [p.x, p.y + 30],
     cast: { S: { ...STRAKER, at: () => { if (W || !L) return W && W.c !== 'bed_edge' ? [BED[0] + 52, BED[1] - 72] : [p.x, p.y - 62]; const A = lay(); return at(A.px + 108, A.py + 76); }, head: () => (W ? [BED[0] + 40, BED[1] - 72, 26, 26] : null) },
       M: manCast(() => { const A = lay(); return at(clamp(Q && Q.man ? Q.man.x : 160, 100, G.ww - 60), A.fy + 5); }, null, { side: 'down', lean: 0.12, max: 290, pace: 0.68 }),
@@ -203,4 +208,23 @@ export function prologue(from = '', done) {
       G: { ...GRIBB, side: 'right', max: 220, at: () => { const A = lay(); return Q && Q.head > 0 ? at(mouthOf(A.hx, A.hy, true)[0] + 6, A.my - 12) : at(A.mx + 38, A.my - 34); } } },   // (never over the great face)
     end: () => { Q = L = B = W = null; clean(); p.gone = false; p.face = 1; G.fade = 0; if (sign) { G.banner = sign; sign.t = 0; } if (done) done(); } });
   C.stage = stage; const n = MARKS.indexOf(from); if (n > 0) { let k = 0; C.from = n; while (C.i < C.steps.length && k < n) { const s = C.steps[C.i++]; if (s && s[0] === 'mark') k++; } if (n >= 1) { L.on = true; L.lit = L.seen = 1; Q.man = Object.assign(man('idle'), { x: spot(0.5) }); } if (n >= 9) { Q.man = null; Q.head = Q.lum = 1; } C.t = 0; }
+}
+
+// ---- THE SECOND NIGHT (src/night.js): the same lantern, the same man, and a story he would rather not tell. Then the bed again.
+function again() {
+  const { M, g, S, wait, drop, run } = hands(), n = (G.save.weapons || []).length, nth = (G.save.night && G.save.night.n) || 1, to = (k) => [run(() => goTo(Q.man, spot(k), 'idle', false)), ['till', () => !Q.man || Q.man.to === null, 260]];
+  return [
+    ['till', () => { need('velscour_man'); need('gatescene'); return need('prologue') && need('velscour_man'); }, 900], wait(30),
+    run(() => { Q.man = Object.assign(man('idle'), { x: -34, heel: () => { voice.noise(0.03, 0.16, 900, 300, 2, 'bandpass'); crackle(1); } }); goTo(Q.man, spot(0.42), 'idle', false); }), ['till', () => Q.man.to === null, 420], wait(24),
+    M('A LONG, LONG TIME AGO…', 'proud'), g(nth > 1 ? 'IT WAS LAST NIGHT AGAIN, MY LORD.' : 'IT WAS LAST NIGHT, MY LORD.'), run(() => as(Q.man, 'idle', true)), wait(20), M('WHAT WAS?', 'aside', { flip: true }), g('WHEN HE KILLED YOU.'), wait(44),
+    M('HE DID NOT KILL ME.', 'talk', { flip: true }), g('HE KILLED YOU FIVE TIMES, MY LORD. I COUNTED THEM IN.'), wait(40), M('…THE BELL HAS STRUCK MIDNIGHT AGAIN, GRIBB. SO NONE OF IT EVER HAPPENED!', 'grand', { flip: false, loud: 1, then: 'grand', hold: 36 }),
+    wait(20), g('THEN WHY HAVE WE MOVED ALL THE FURNITURE?'), M('NOT THE FURNITURE! THE MEN! HE KNOWS WHERE EVERY ONE OF THEM WAS STANDING! SO NOW THEY\'RE STANDING SOMEWHERE ELSE!', 'tell', { to: 0.75 }), wait(10), M('AND THEY\'RE STRONGER! AND THEY\'RE ANGRIER! AND I HAVE TAKEN BACK ALL OF HIS TOYS!', 'talk'),
+    wait(16), g('HE KEPT THE SWORDS, MY LORD.'), run(() => as(Q.man, 'idle', true)), wait(36), M('…HOW MANY SWORDS?', 'aside', { flip: true, small: true }), g(n > 1 ? 'WE STOPPED COUNTING AT ' + n + '.' : 'ONE. IT\'S A GOOD ONE, THOUGH.'), wait(64),
+    ...to(0.1), M('LOCK MY DOOR, GRIBB.', 'aside', { flip: true, small: true }), wait(30),
+    ['mark'], run((C) => { C.noSkip = false; Q.man = null; Q.head = 0; Q = null; L = null; B = null; clean(); C.stage = null; C.dark = 1; W = { c: 'bed_sleep', t: 0, boots: [] }; G.fade = 0; }), wait(16), run(() => { sfx('toll'); duck(0.75, 4); }), ['till', (C, t) => { C.dark = clamp(1 - (t - 16) / 70, 0, 1); return t >= 100; }], run((C) => { C.dark = 0; }),
+    run(() => lie('bed_wake')), wait(56), run(() => lie('bed_up')), wait(40), run(() => lie('bed_sit')), S('…NO.'), wait(40), S('I ONLY JUST GOT THAT MORNING.'), wait(20),
+    drop(104), ['till', () => !W.boots[0] || W.boots[0].still, 160], wait(16), run(() => lie('bed_look')), wait(40), drop(84), ['till', () => !W.boots[1] || W.boots[1].still, 160], wait(50), run(() => lie('bed_sit')), wait(20),
+    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boots = []; sfx('step'); } return t >= 24; }], wait(16), run(() => { W = null; G.player.gone = false; G.player.face = 1; sfx('land'); }), wait(24), S('FINE. I\'LL GO AND FETCH ANOTHER ONE.'),
+    ['mark'], wait(10),
+  ];
 }
