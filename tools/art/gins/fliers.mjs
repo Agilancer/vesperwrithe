@@ -1,0 +1,67 @@
+// What goes by over the city and will bear one kick (`flier` in src/gins.js): a fat old rook, a gull as fat, and the paper lanterns Phobos lets up at
+// night. All three are clay (../foes/redo/_clay.mjs), every beat of a wing and every sway of a lantern modelled where it stands, no turned bitmap.
+// Origin: the middle of its back (a lantern's: the crown of its paper), where his boot comes down.
+import { ball, egg, bar, join, slab, lathe3, clay, STUFF, PAL, INK, S, TAU, lerp, clamp, frame3, turn3, go, mul, stage } from '../foes/redo/small/_small.mjs';
+const { FOES_BEASTS: B, ENV: E, PHOBOS: P0, GORE: GR } = PAL, C = Math.cos;
+const GW = [P0.grey[1], P0.grey[2], P0.grey[4], P0.grey[5], P0.bone[4], P0.bone[5]];   // white by moonlight: grey in its shade, bone where the light is on it
+const LOOK = {
+  // a rook: black with the night's blue on it, a bare bone-grey face; and a gull: white, a slate mantle, black at the fingers, a yellow bill with the red spot on it
+  rook: { body: [...B.crow, B.feather[5]], belly: B.crow, wing: B.crow, cov: [...B.crow, B.feather[5]], tip: B.crow, tipAt: 99, face: B.quill, bill: B.quill, leg: B.claw, eye: B.ember[5], lead: B.feather[4], tail: B.crow },
+  gull: { body: GW, belly: GW, wing: P0.grey, cov: P0.grey, tip: B.crow, tipAt: 23.5, face: null, bill: E.gold, leg: E.gold, eye: E.gold[5], lead: P0.bone[5], tail: GW },
+};
+const feather = (x, y, deg, len, w) => { const a = deg / 57.3, u = [C(a), S(a)], n = [-u[1], u[0]], q = (t, k) => [x + u[0] * t + n[0] * k, y + u[1] * t + n[1] * k]; return slab([q(0, -w * 0.6), q(len * 0.7, -w), q(len, -w * 0.25), q(len * 0.97, w * 0.4), q(len * 0.66, w), q(0, w * 0.7)], 0.34, 0.2); };
+// a wing in its own plane: u out along the arm, v back to the tail; open 0..1
+const plan = (open) => { const P = [], w = 11 * (0.55 + 0.45 * open); for (let i = 0; i < 4; i++) P.push([w * (0.1 + i * 0.26), 1, lerp(116, 92 - i * 5, open), 10.4 + i * 0.7, 1.9]); for (let i = 0; i < 6; i++) P.push([w + 1 - i * 0.3, 0.3 + i * 0.4, lerp(92, 0 + i * 16, open), 18.4 - i * 1.3 - (i === 0 ? 1 : 0), 1.7]); return P; };
+const cache = {}, made = (open) => { const k = Math.round(open * 20); if (cache[k]) return cache[k]; const F = plan(k / 20).map((q) => feather(...q)), w = 11 * (0.55 + 0.45 * open); return (cache[k] = { F, all: join(0, ...F), cov: slab([[-1.8, -1.6], [w, -1.7], [w + 3, -0.5], [w + 1, 3.8], [w * 0.4, 5.4], [-1.6, 5]], 0.9, 0.4) }); };
+// after the clay is turned and before its line is drawn: a pixel unlike all four of its neighbours goes over to them, eye and bill spared
+function tidy(L, spare) { for (let n = 0; n < 2; n++) { const src = L.d.slice(), W = L.w; for (let y = 1; y < L.h - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x, c = src[k]; if (!c || spare.has(c)) continue; const N = [src[k - 1], src[k + 1], src[k - W], src[k + W]]; if (N.includes(c)) continue; const m = N.filter((q) => q && !spare.has(q)).sort((a, b) => N.filter((q) => q === b).length - N.filter((q) => q === a).length)[0]; if (m) L.d[k] = m; } } }
+// the moon along the top of it: one line, a pixel thick, wherever its upper edge runs on without a break (never the tips of the feathers, one by one)
+function rim(L, col, spare) { const T = []; for (let x = 0; x < L.w; x++) { let y = 0; while (y < L.h && !L.a(x, y)) y++; T.push(y < L.h ? y : null); } T.forEach((y, x) => { const near = y !== null && [T[x - 1], T[x + 1]].filter((q) => q !== null && q !== undefined && Math.abs(q - y) < 3).length === 2; if (near && !spare.has(L.get(x, y))) L.px(x, y, col); }); }
+// a side that steps out a pixel for a row or three and in again is laid smooth
+function smooth(L) { for (const s of [1, -1]) { const E = []; for (let y = 0; y < L.h; y++) { let x = s > 0 ? 0 : L.w - 1; while (x >= 0 && x < L.w && !L.a(x, y)) x += s; E.push(x >= 0 && x < L.w ? x * s : null); } for (let y = 1; y < L.h - 1; y++) for (let n = 1; n < 5; n++) { const a = E[y - 1], b = E[y + n]; if (a === null || b === null || b === undefined) continue; if (E.slice(y, y + n).every((v) => v !== null && v === Math.min(a, b) - 1)) { for (let k = 0; k < n; k++) { L.px(E[y + k] * s, y + k, 0); E[y + k]++; } } } } }
+const shot = (w, h, paint, then) => { const s = stage({ w, h, n: 1 }, { name: 'flier', j: 0 }); const c = clay(s); paint(c); c.bake(); const L = s.frame.img; if (then) then(L, s.frame); L.outline(INK); if (then && then.last) then.last(L, s.frame); return { img: L, ox: s.frame.ox, oy: s.frame.oy }; };
+// p: pt the pitch (nose down over 0), wg [near, far] each wing's lift in degrees, op how open, sw swept back, hang, hd the nod, bk the gape, sq squashed flat, ey, fan
+export const bird = (kind, p) => shot(40, 52, (c) => {
+  const Q = LOOK[kind], yaw = 22, q = p.sq || 0, T = frame3([0, -20 + q * 2.4, 0], [yaw, p.pt ?? -4, 0]), RM = [Q.body, Q.wing, Q.bill, Q.belly], up = 1, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const wing = (s, lift, id) => { const a = lift / 57.3, sw = ((s < 0 ? p.sf : undefined) ?? p.sw ?? 0) / 57.3, u0 = [0, -S(a), s * C(a)], v0 = [-1, 0, 0], u = u0.map((k, i) => k * C(sw) + v0[i] * S(sw)), v1 = v0.map((k, i) => k * C(sw) - u0[i] * S(sw)), n1 = cross(u, v1), tw = (p.hang ?? 12) / 57.3, g = n1[1] < 0 ? -1 : 1, v = v1.map((k, i) => k * C(tw) + n1[i] * g * S(tw)), n = cross(u, v), M = mul(T.M, [0, 1, 2].map((i) => [u[i], v[i], n[i]])), at = T.p([3, -3.4, s * 4]), W = made(p.op ?? 1), far = s < 0;
+    c.body({ f: W.all, at, M, mid: [13, 4, 0], r: 23, R: Q.wing, d: far ? 0 : up, lo: far ? 0 : 1, th: STUFF.matte, id, ramps: RM, tone: ({ x, y, z }) => { let a1 = 9, a2 = 9; for (const h of W.F) { const d = h(x, y, z); if (d < a1) { a2 = a1; a1 = d; } else if (d < a2) a2 = d; } const R = Math.hypot(x, y) > Q.tipAt ? Q.tip : Q.wing; return a2 - a1 < 0.6 ? { R, d: -2 - (far ? 0 : up) } : y < -0.2 && !far ? { c: Math.hypot(x, y) > Q.tipAt ? Q.tip[3] : Q.lead } : R !== Q.wing ? { R, d: 0 } : 0; } });
+    c.body({ f: W.cov, at, M, mid: [6, 1.8, 0], r: 11, R: Q.cov, d: far ? 0 : 1 + up, lo: far ? 0 : 2, th: STUFF.matte, id, ramps: RM, tone: ({ x, y }) => (((y * 1.1 + S(x * 1.3) * 0.8 + 20) % 2.8) < 0.7 ? -1 : 0) }); };
+  { const t = T.on([0, p.tt ?? 0, 0], [-8, -0.6, 0]), k = p.fan ?? 0.4, F = [-2, -1, 0, 1, 2].map((i) => { const m = turn3([i * 17 * k, 0, 0]); return (x, y, z) => { const v = go(m, [x, y, z]); return Math.max(Math.abs(v[1] - Math.abs(i) * 0.26) - 0.6, Math.abs(v[2]) - 1.2 - 0.1 * -v[0], v[0] - 1, -v[0] - 10 + Math.abs(i) * 0.6); }; }); c.body({ f: join(0, ...F), at: t.at, M: t.M, mid: [-5, 0.4, 0], r: 9, R: Q.tail, lo: 1, d: -1, th: STUFF.matte, id: 2, ramps: RM, tone: ({ x, z }) => ((Math.abs(z) * 1.1 + 40) % 2.4 < 0.5 ? -1 : x < -8 && kind === 'gull' ? { R: GW, d: 1 } : 0) }); }
+  wing(-1, p.wg[1], 1);
+  // the feet, drawn up under it, and thrown out when it is trodden on
+  for (const s of [-1, 1]) { const f = p.ft ?? 0, a = T.p([-2, 6, s * 2.4]), b = [a[0] + lerp(-4, 2.4, f), a[1] + lerp(2.6, 5.4, f), a[2]]; c.body({ f: join(0.3, bar(a, b, 1.1, 0.9), ...[-1, 0, 1].map((z) => bar(b, [b[0] + lerp(-3, 2.4, f), b[1] + lerp(0.6, 1.4, f) + z * 0.4, b[2] + z * 1.8], 0.8, 0.5))), at: [0, 0, 0], mid: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]], r: 7, R: Q.leg, lo: 1, th: STUFF.wet, id: 3 + s, ramps: RM }); }
+  // a great round bird: more dinner than wing. Rows of soft feather under it
+  c.body({ f: join(2, egg([0, 0, 0], [9.6 + q * 1.4, 6.8 - q * 1.7, 7 + q]), egg([4, 0.6, 0], [6.4, 6.2 - q * 1.2, 6.2])), at: T.at, M: T.M, mid: [1, 0, 0], r: 13, R: Q.body, lo: 1, th: STUFF.matte, id: 5, ramps: RM, tone: ({ x, y }) => (kind === 'gull' && y < -2.4 && x < 3 ? { R: P0.grey, d: 1 } : ((x * 0.8 + y * 1.5 + S(x * 1.1) * 1.1 + 40) % 3.4) < 0.7 ? -1 : 0) });
+  // the head, sunk in its neck: a bill, a round indignant eye
+  const H = frame3(T.p([9 - q * 0.6, -4.2 + q * 1.4, 0]), [yaw, (p.pt ?? -4) + (p.hd ?? 4), 0]), g = p.bk || 0;
+  for (const up of [0, 1]) { const k = H.on([0, up ? -g * 14 : g * 18, 0]), P = kind === 'gull' ? (up ? [[2, -1.4], [6.4, -1.4], [8.6, 0], [8.8, 1.8], [7.4, 1], [2, 0.9]] : [[2, 0.5], [7, 0.8], [7.4, 1.8], [5.4, 2.4], [2, 2]]) : up ? [[2, -1.8], [6, -1.2], [9.4, 0.9], [9.6, 1.6], [2, 0.9]] : [[2, 0.5], [8, 1.2], [5, 2.1], [2, 2]]; c.body({ f: slab(P, 1.2, 0.5), at: k.at, M: k.M, mid: [5, 0.4, 0], r: 6, R: Q.bill, lo: 1, d: up ? 1 : 0, th: STUFF.wet, id: 10, ramps: RM, tone: ({ x, y }) => (kind === 'gull' && !up && x > 5.4 && y > 1 ? { c: E.blood[4] } : 0) }); }
+  if (g > 0.2) c.body({ f: egg([3.4, 0.9, 0], [2.6, 0.6 + g * 0.8, 0.9]), at: H.at, M: H.M, mid: [3.4, 1, 0], r: 3.4, R: GR.blood, d: 0, ghost: 1, id: 11 });
+  const hb = c.body({ f: join(1, ball([0, -0.4, 0], 4.5), egg([-2, 2, 0], [4.4, 4, 4.4])), at: H.at, M: H.M, mid: [-1, 0.6, 0], r: 7.4, R: Q.body, lo: 1, d: kind === 'gull' ? 1 : 0, th: STUFF.matte, id: 8, ramps: RM, tone: ({ x, y }) => (Q.face && x > 1.7 && y < 2.2 && y > -2.6 ? { R: Q.face, d: 1 } : 0) });
+  c.dot(hb, [1.5, -1.3, 3], p.ey === 0 ? [[-1, 0, INK], [0, 0, INK], [1, 0, INK]] : [[0, 0, INK], [1, 0, INK], [0, -1, INK], [1, -1, Q.eye], ...(p.ey === 2 ? [[-1, -2, INK], [0, -2, INK], [-1, 0, Q.eye], [-1, -1, Q.eye]] : [[-1, -1, INK]])], 6, [8]);
+  wing(1, p.wg[0], 20);
+}, (L) => { const spare = new Set([...LOOK[kind].bill, LOOK[kind].eye, INK, ...GR.blood, ...(LOOK[kind].face || [])]); tidy(L, spare); if (kind === 'rook') rim(L, B.feather[5], spare); });
+// a beat of the wings in six, and the two it makes when his boot is in its back
+export const BEATS = 6;
+// [near lift, far lift, sweep, far sweep, open, hang, pitch]: up; coming down; level, its upper side to us; right down; drawn in and rising; opening again
+const WB = [[56, 66, 4, 4, 1, 14, -5], [32, 44, 6, 6, 1, 18, -3], [2, -2, 10, 24, 1, 36, -4], [-54, -34, 8, 46, 1, 10, -7], [4, 14, 34, 34, 0.7, 14, -7], [36, 46, 18, 18, 0.86, 14, -6]];
+export const beat = (i) => { const [n, f, sw, sf, op, hang, pt] = WB[i % 6]; return { wg: [n, f], sw, sf, op, hang, pt, fan: 0.4 + (i === 3 ? 0.2 : 0), hd: 4 - (pt + 5) }; };
+export const KICKED = [{ pt: 12, wg: [50, 62], sw: 30, sf: -34, op: 1, hang: 8, fan: 1, tt: -16, hd: -14, bk: 1.2, sq: 1, ey: 2, ft: 1 }, { pt: 4, wg: [34, 50], sw: 24, sf: -20, op: 1, hang: 12, fan: 0.8, tt: -6, hd: -6, bk: 0.8, sq: 0.4, ey: 2, ft: 0.6 }];
+// a paper lantern: a bag of oiled paper on its ribs, a crown and a hem of red, a hoop of cane at its mouth, a rag burning on a wire across that.
+// a: how it leans; q: pressed down; f: the flame's shape (0..3); g: how bright (0 guttering, 1)
+const LT = E.lampstone, FL = E.flame, BR = E.bark, RD = E.blood;
+export const lantern = (a, q, f, g = 1) => {
+  const h = 26 - q * 8, w = 11.4 + q * 2.6, T = frame3([-S(a / 57.3) * 13, -46 + q * 5, 0], [15, a, 0]), PR = [[0, 0.7], [1.4, w * 0.62], [h * 0.2, w * 0.9], [h * 0.42, w], [h * 0.7, w * 0.92], [h * 0.92, w * 0.66], [h, w * 0.6]], bag = lathe3(PR), wick = T.p([0, h + 1, 0]);
+  const lean = [0, 0.9, -0.9, 0.3][f & 3], tall = ([8, 9.4, 8.6, 10][f & 3]) * (0.55 + 0.45 * g), wide = 2.9 * (0.7 + 0.3 * g), foot = h * 0.95;   // the flame as the paper shows it: a drop, its point up, standing over the hoop
+  const paint = (c) => {
+    c.body({ f: bag, at: T.at, M: T.M, mid: [0, h / 2, 0], r: h / 2 + 5, R: LT, id: 1, ao: 0, shade: 0, ramps: [LT, BR, RD, FL], tone: ({ x, y, z, nx, v }) => { const u = y / h, an = Math.atan2(z, x), r = Math.hypot(x, z), seg = Math.abs((((an / TAU) * 8 + 80) % 1) - 0.5), rib = seg * (TAU / 8) * r < 0.55, side = Math.abs(nx);
+      const m = (foot - y) / tall, sx = x * C(0.26) - z * S(0.26) - lean * m * m * 1.6, half = m < 0 || m > 1 ? 0 : wide * (m < 0.34 ? Math.sqrt(m / 0.34) : (1 - (m - 0.34) / 0.66) ** 0.8), d = Math.abs(sx) - half; if (z > 0 && m > 0 && m < 1 && d < 0) return { c: FL[Math.abs(sx) < half - 1.1 && m < 0.62 && g > 0.6 ? 5 : g > 0.6 ? 4 : 3] };
+      const glow = Math.hypot(sx / 1.15, (y - foot + tall * 0.42) / 1.5), k = 7.6 - Math.max(0, glow - 3.6) * 0.3 - side * side * 1.8 - Math.max(0, 0.4 - u) * 3 + (v - 0.5) * 1.4 - (1 - g) * 2.6, line = lerp(0.12, 0.5, (u - 0.17) / 0.13), red = u < 0.17 || (u < 0.3 && seg > line);
+      if (red) return { c: RD[clamp(Math.round((rib ? k - 2.6 : k - 2) + (u > 0.17 && seg - line < 0.13 ? 1 : 0)) - 2, 1, RD.length - 1)] }; return { c: LT[clamp(Math.round(rib && glow > 4.4 ? k - 1.5 : k), 2, 7)] }; } });
+    c.body({ f: (x, y, z) => Math.hypot(Math.hypot(x, z) - w * 0.62, y - h) - 1.1, at: T.at, M: T.M, mid: [0, h, 0], r: w * 0.62 + 2, R: BR, lo: 1, d: 1, id: 3, ramps: [LT, BR] });
+  }, then = (L) => smooth(L);
+  then.last = (L, F) => { const x = Math.round(F.ox + wick[0]), y = Math.round(F.oy + wick[1]); for (const [i, j, c] of [[-1, 0, FL[2]], [0, 0, FL[3 + (f & 1)]], [1, 0, FL[2]], [0, 1, FL[1 + (g > 0.6 ? 1 : 0)]]]) L.px(x + i, y + j, c); };   // the rag itself, an ember on its wire
+  return shot(26, 58, paint, then);
+};
+// how many ways a lantern is painted: five leans, each with its flame another way; then pressed under his boot, and springing back
+export const SWAYS = [[-7, 0], [-4, 1], [0, 2], [4, 3], [7, 0], [4, 1], [0, 3], [-4, 2]];
+export const frames = () => { const L = []; for (const k of ['rook', 'gull']) { for (let i = 0; i < BEATS; i++) L.push([`${k}_${i}`, bird(k, beat(i))]); KICKED.forEach((p, i) => L.push([`${k}_k${i}`, bird(k, p)])); } SWAYS.forEach(([a, f], i) => L.push([`lantern_${i}`, lantern(a, 0, f)])); L.push(['lantern_k0', lantern(6, 1, 1, 0.2)], ['lantern_k1', lantern(-4, 0.4, 2, 0.5)]); return L; };

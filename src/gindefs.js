@@ -1,7 +1,7 @@
 // The gins as pure data (src/gins.js: the machines he rides and dodges): what each kind is where a room leaves it unsaid, and where
 // its decks, its weight and its foot stand at a tick. Node reads it too: tools/check_gins.mjs, tools/room_map.mjs.
 import { TILE, T } from './rooms.js';
-const { sin, cos, round, floor, min, max, abs, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
+const { sin, cos, round, floor, min, max, abs, sign, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
 // what an area's gins are made of
 export const SKIN = {
   woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone', gardens: 'iron',
@@ -25,6 +25,7 @@ export function ginsOf(r) {
   const room = r;
   return (r.gins || []).map((d, i) => {
     const g = { ...d, i, t: 0, s: 0, dip: 0, dv: 0, skin: d.skin || SKIN[r.theme] || SKIN[r.area] || 'iron', decks: [], ph: d.ph || 0 };
+    if (g.k === 'lift' && g.stops) { g.y = g.stops[0]; g.dy = g.stops[g.stops.length - 1] - g.y; g.dx = 0; g.wait = 1; g.at = 0; g.call = g.stops.map((_, k) => (Array.isArray(g.call) ? g.call[k] : g.call)); }
     if (g.k === 'lift') { g.sp ??= 1; g.hold ??= 40; g.dx ??= 0; g.dy ??= 0; g.go = 0; const D = Math.hypot(g.dx, g.dy) * TILE; g.trav = max(1, round(D / g.sp)); g.T = 2 * (g.trav + g.hold); if (g.top === undefined && !g.raft && !g.rail) g.vault = [0, 1].map((k) => vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, min(g.y, g.y + g.dy) * TILE)); }
     if (g.k === 'swing' || g.k === 'bob') { g.arc ??= g.k === 'swing' ? 32 : 38; g.w ??= 3; g.r = g.r ?? 13; g.T = g.T || round(swingT(g.len)); }
     if (g.k === 'wheel') { g.r ??= 5; g.n ??= 4; g.w ??= 3; g.T ??= 720; g.dir ??= 1; }
@@ -44,15 +45,27 @@ export function ginsOf(r) {
     if (g.k === 'gust') { g.v ??= 0.8; g.off ??= 170; g.tell ??= 40; g.on ??= 70; g.T = g.off + g.tell + g.on; }
     if (g.k === 'drop') { g.w ??= 5; g.st = 'hung'; g.oy = 0; g.vy = 0; g.vault = vaultOver(r, g.x * TILE, g.y * TILE - 24); }
     if (g.k === 'bell') { const [r, h] = BELL[g.big ? 1 : 0]; g.r = r; g.h = h; g.R ??= g.big ? 250 : 190; g.rest ??= g.big ? 540 : 420; g.k0 = -9999; g.away = 1; g.pin = g.y * TILE - h - (g.big ? 5 : 4); g.vault = vaultOver(room, g.x * TILE, g.pin - 10); }
+    if (g.k === 'flier') { g.look ??= FLOCK[r.area] || 'rook'; g.dx ??= 8; g.dy ??= 0; g.n ??= 1; g.up ??= 3; g.sp ??= g.look === 'lantern' ? 0.4 : 0.8; g.trav = max(1, round((Math.hypot(g.dx, g.dy) * TILE) / g.sp)); g.T = g.look === 'lantern' ? g.trav : 2 * g.trav; g.birds = Array.from({ length: g.n }, () => ({ x: 0, y: 0, face: 1, sink: 0, v: 0, k0: -999, on: 1 })); }
+    if (g.k === 'engine') { g.dir ??= 1; g.aim ??= 2; g.lo ??= 0; g.hi ??= 10; g.load ??= 100; g.st = 'set'; g.w = 0; g.turn = 0; g.man = 0; g.lay = 0; g.fly = []; g.was = {}; }
+    if (g.k === 'breach') { g.w ??= 2; g.h ??= 4; }
     if (g.T && g.ph) g.t = round(g.ph * g.T);
     place(g, true); return g;
+  });
+}
+// what flies over each district, where a room leaves it unsaid; and how a flier stands off its line: a bird rises and falls with its wings, a lantern slowly
+const FLOCK = { wharf: 'gull', dukesrow: 'lantern', magesrise: 'lantern', tanners: 'lantern', chainmarket: 'lantern' };
+// where each of a flier's birds is this tick: birds out along its line and home again higher up, wheeling at the ends; lanterns along it and gone, the next already on its way
+export function flock(g) {
+  g.birds.forEach((b, i) => {
+    const t = ((g.t + (i * g.T) / g.n) % g.T + g.T) % g.T, one = g.look === 'lantern', out = one || t < g.trav, u = out ? t / g.trav : 2 - t / g.trav, w = one ? u : 0.5 - 0.5 * cos(PI * u) * (0.45 + 0.55 * abs(cos(PI * u))), way = sign(g.dx) || 1;
+    b.x = (g.x + g.dx * w) * TILE; b.y = (g.y + g.dy * w) * TILE + sin(g.t * (one ? 0.03 : 0.06) + i * 2.1 + g.i) * (one ? 2.4 : 2) - (out ? 0 : g.up * TILE * min(1, sin(PI * u) * 1.6)) + b.sink; b.face = out ? way : -way; b.on = one ? clamp(min(t, g.T - t) / 44, 0, 1) : 1;
   });
 }
 // a bell to strike, a common one and a great one: half its width at the lip, its height (px)
 export const BELL = [[15, 27], [23, 42]];
 const ease = (u) => u * u * (3 - 2 * u);
 // how far along its way a lift is, 0 to 1 (its clock, or, where it waits for him, how far it has been let go)
-export const along = (g) => { if (g.wait) return ease(clamp(g.go / g.trav, 0, 1)); const t = g.t % g.T; return t < g.hold ? 0 : t < g.hold + g.trav ? ease((t - g.hold) / g.trav) : t < 2 * g.hold + g.trav ? 1 : 1 - ease((t - 2 * g.hold - g.trav) / g.trav); };
+export const along = (g) => { if (g.stops) return clamp(g.go / g.trav, 0, 1); if (g.wait) return ease(clamp(g.go / g.trav, 0, 1)); const t = g.t % g.T; return t < g.hold ? 0 : t < g.hold + g.trav ? ease((t - g.hold) / g.trav) : t < 2 * g.hold + g.trav ? 1 : 1 - ease((t - 2 * g.hold - g.trav) / g.trav); };
 // Where in its round a gin that comes and goes stands: ['off' | 'tell' | 'on', ticks into it]
 export function turnOf(g) { const t = g.t % g.T; return t < g.off ? ['off', t] : t < g.off + g.tell ? ['tell', t - g.off] : ['on', t - g.off - g.tell]; }
 // and a press: ['rest' | 'tell' | 'fall' | 'hold' | 'up', ticks into it], and how far down its foot is, 0 to 1
@@ -61,7 +74,7 @@ export function pressOf(g) { let t = g.t % g.T; if (t < g.rest) return ['rest', 
 // the decks of a gin this tick: [{ x0, x1, y, dx, dy }]; dx, dy what each has moved since the last
 export function place(g, first) {
   const was = g.decks, put = (x, y, w, on = true) => ({ x0: x, x1: x + w * TILE, y, on }); let D = [];
-  if (g.k === 'lift') { const u = along(g); D = [put((g.x + g.dx * u) * TILE, (g.y + g.dy * u) * TILE + g.dip + (g.raft ? round(sin(g.t * 0.05 + g.i) * 1.4) : 0), g.w)]; }
+  if (g.k === 'lift') { const u = along(g); D = [put((g.x + g.dx * u) * TILE, (g.y + g.dy * u) * TILE + g.dip + (g.raft ? round(sin(g.t * (g.hull ? 0.035 : 0.05) + g.i) * 1.4) : 0), g.w)]; }
   else if (g.k === 'swing') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; D = [put(g.x * TILE + L * sin(a) - (g.w * TILE) / 2, g.y * TILE + L * cos(a) + g.dip, g.w)]; }
   else if (g.k === 'wheel') for (let k = 0; k < g.n; k++) { const a = g.dir * (2 * PI * g.t) / g.T + (2 * PI * k) / g.n - PI / 2; D.push(put(g.x * TILE + g.r * TILE * cos(a) - (g.w * TILE) / 2, g.y * TILE + g.r * TILE * sin(a), g.w)); }
   else if (g.k === 'scale') D = [put(g.x * TILE, g.y * TILE + g.s, g.w), put(g.x2 * TILE, g.y2 * TILE - g.s, g.w)];
@@ -70,6 +83,7 @@ export function place(g, first) {
   else if (g.k === 'bounce') D = [put((g.x - g.w / 2) * TILE, g.y * TILE, g.w)];
   else if (g.k === 'pane') D = [put(g.x * TILE, g.y * TILE, g.w, paneOf(g)[0] !== 'gone')];
   if (g.k === 'bob') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; g.bx = g.x * TILE + L * sin(a); g.by = g.y * TILE + L * cos(a); }
+  if (g.k === 'flier') flock(g);
   for (let k = 0; k < D.length; k++) { const o = was[k]; D[k].dx = first || !o ? 0 : D[k].x0 - o.x0; D[k].dy = first || !o ? 0 : D[k].y - o.y; D[k].g = g; D[k].k = k; }
   g.decks = D;
 }

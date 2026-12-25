@@ -137,18 +137,18 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 | Area | Its own machine | Area | Its own machine |
 |---|---|---|---|
 | woods | great caps that throw him (`bounce`), rotten boards | chapel | swinging censers, to ride (`swing`) and to dodge (`bob`) |
-| barbican | arrow slits and the flags that loose them (`darts`) | stacks | rolling ladders on their rails (`lift` with `rail`) |
+| barbican | arrow slits and the flags that loose them (`darts`), a gun he can man (`engine`) | stacks | rolling ladders on their rails (`lift` with `rail`) |
 | chainmarket | hoists and counterweights (`lift`, `scale`) | lab | pipes that blow, in turn (`jet`: acid, frost) |
 | cinder | burnt boards over the fire (`slab`, `jet` of fire) | aqueduct | the waterwheels and rafts (`wheel`, `lift` with `raft`) |
-| rookeries | awnings to bounce off (`bounce`) | ossuary | stakes in the floor (`stakes`) |
+| rookeries | awnings to bounce off (`bounce`), rooks that bear a kick (`flier`) | ossuary | stakes in the floor (`stakes`) |
 | barracks | the drill yard's swinging weights (`bob`) | armoury | pendulum blades and dart traps (`bob`, `darts`) |
-| boneyards | tomb slabs that give way (`slab`) | conservatory | hot air and great leaves (`draught`, `bounce`) |
-| wharf | rafts and crane hooks (`lift`) and loose casks (`roll`) | menagerie | cages on chains (`swing`, `lift` with `rail`) |
-| tanners | vats that spit (`jet` of acid), hide hoists | mirrors | floors of light, by turns (`pane`) |
-| magesrise | floors of light (`pane`) and brass lifts | foundry | belts and presses (`belt`, `press`), and bells to strike (`bell`, the Clock's too) |
-| dukesrow | lamps to cut down (`drop`) | clock | wheels and pendulums to ride (`wheel`, `swing`) |
+| boneyards | tomb slabs that give way (`slab`), rooks (`flier`) | conservatory | hot air and great leaves (`draught`, `bounce`) |
+| wharf | barges, rafts and crane hooks (`lift`), loose casks (`roll`), gulls (`flier`) | menagerie | cages on chains (`swing`, `lift` with `rail`) |
+| tanners | vats that spit (`jet` of acid), hide hoists, sky lanterns (`flier`) | mirrors | floors of light, by turns (`pane`); foes seen in the glass before they are in the room (`opt: { veil: 1 }`) |
+| magesrise | floors of light (`pane`), brass lifts, sky lanterns (`flier`) | foundry | belts and presses (`belt`, `press`), and bells to strike (`bell`, the Clock's too) |
+| dukesrow | lamps to cut down (`drop`), sky lanterns over the terraces (`flier`) | clock | wheels and pendulums to ride (`wheel`, `swing`) |
 | approach | the wind on the causeway (`gust`), loose cornices | observatory | the orrery's arms (`wheel`) |
-| road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`) |
+| road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`), a gun he can man and the bad wall it brings down (`engine`, `breach`) |
 | hall | the great lamp (`drop`) | oubliette | ceilings that come down (`press`, `spikes`) |
 | cloister | the ringers' and masons' hoists (`lift`), slipped flags (`slab`), one `swing` | keep | lamps, hoists and slits together (`drop`, `lift`, `darts`) |
 | undercroft | casks down the ramps (`roll`) | spire | all of it: the exam |

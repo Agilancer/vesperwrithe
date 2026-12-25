@@ -19,7 +19,7 @@ export default {
     foes: [['pitcher', 16, 23], ['seamstress', 57, 23], ['pitcher', 60, 44], ['gallwing', 22, 33], ['marionette', 52, 48]],
     gins: [{ k: 'bed', x: 66, y: 22, w: 4, look: 'rose' }] },
   gardens_6: { why: 'climb: the water lift\'s shaft: ride up the side of it, or by the stair, a guard to a landing, an owl in the well, and a thing on strings where the lamp is out', foes: [['watchman', 25, 48], ['windwraith', 24, 33], ['belfryowl', 24, 82], ['marionette', 24, 73]],
-    gins: [{ k: 'lift', x: 31, y: 98, w: 4, dx: 0, dy: -75, wait: 1 }] },
+    grid: (r, K) => { for (const y of [23, 48, 73]) K.plat(31, 34, y); }, gins: [{ k: 'lift', x: 31, w: 4, stops: [98, 73, 48, 23], call: 36, sp: 1.5 }] },   // (planks over the well at every landing: the lever that calls the car stands across it)
   gardens_7: { why: 'hold: pans of water slung end to end, and the hump bridge between them: the herald of the storm has the crown of it, and the wind is his',
     foes: [['stormherald', 40, 16], ['windwraith', 57, 10], ['pitcher', 43, 21]],
     gins: [{ k: 'bed', x: 15, y: 22, w: 5, top, look: 'pool' }, { k: 'bed', x: 23, y: 21, w: 4, top, look: 'pool' }, { k: 'bed', x: 55, y: 21, w: 4, top, look: 'pool' }, { k: 'bed', x: 61, y: 22, w: 4, top, look: 'pool' }] },
