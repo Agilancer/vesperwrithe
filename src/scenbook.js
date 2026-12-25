@@ -27,6 +27,8 @@ export const SCENBOOK = {
   gardens_a: { type: 'thief', zone: [1, 26, 78, 48], kinds: ['snatcher'], title: 'THE EGG THIEF', text: 'ONE OF THE ROOF KING\'S MEN HAS HIS CAP FULL OF EGGS, AND THE PRIZE UNDER THEM. CUT HIM OFF, AND SHAKE IT LOOSE BEFORE HE FINDS THE DOOR.' },
   gardens_3: { type: 'hunt', gins: 1, zone: [48, 2, 117, 23], title: 'THE POACHER', text: 'A POACHER HAS COME FOR HIS GRACE\'S BEASTS, AND NOBODY HAS TOLD HIM WHICH ONES ARE HEDGES. RUN HIM DOWN.', note: 'RUN THE POACHER DOWN', won: 'THE BEASTS ARE SAFE',
     mark: { kind: 'bravo' }, spots: [[98, 23], [60, 23]], guard: [{ kind: 'snatcher', dx: 48 }, { kind: 'knifeman', dx: -48 }], pool: ['snatcher', 'knifeman'], points: [[52, 23], [66, 23], [82, 23], [104, 23], [112, 23]], max: 3, every: 140 },
+  sunken_4: { type: 'souls', gins: 1, zone: [36, 2, 78, 23], pool: ['drowned', 'dockhook'], max: 2, time: 3600, title: 'THE LAMPLIGHTERS', text: 'FIVE OF THEM WENT DOWN WITH THEIR LAMPS LIT AND HAVE NOT FOUND THE STAIR. BRING THEIR LIGHTS TO THE LAMP. A BLOW WILL SHAKE ONE LOOSE.' },
+  sunken_7: { type: 'wager', zone: [10, 3, 70, 21], dealer: 'jackofclubs', title: 'THE OLDEST REGULAR', text: 'HE HAS PLAYED FOR DRINKS SINCE THE FLOOD AND HAS NOT YET BEEN SERVED ONE. THE PURSE GOES UNDER ONE CHEST OF THE THREE. FOLLOW IT.' },
   approach_a: { type: 'duel', kinds: ['blackknight'], title: 'THE BLACK KNIGHT', text: 'HE HAS HELD THIS STAIR AGAINST BETTER MEN. LAY HIM LOW BEFORE HE HAS TOUCHED YOU FIVE TIMES.', life: 3.4, touches: 5 },
   // ---- the castle
   cloister_d: { type: 'breath', kind: 'squire', pool: ['knitbones', 'chatterskull'], title: 'THE STONE SQUIRES' },

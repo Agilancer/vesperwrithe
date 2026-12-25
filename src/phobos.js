@@ -44,6 +44,7 @@ export const DISTRICTS = [
 // (HANDS in src/areas/index.js) once the districts stand, off rooms those already have. after: the district they come after on the journey.
 export const EXTRAS = [
   { id: 'gardens', name: 'The Hanging Gardens', lv: 3, box: [-34, 9, 11, 5], after: 'rookeries', gives: 'ph_spring' },
+  { id: 'sunken', name: 'The Drowned Quarter', lv: 4, box: [-28, 13, 19, 5], after: 'tanners', gives: 'ph_skim' },
 ];
 // Where each district is entered from and through what: a gatehouse of two cells with the city's gate across it. A
 // room of the district it is entered from (a stub, set down before anything grows) opens into it through a side door
@@ -76,6 +77,7 @@ Object.assign(ABILITIES, {
   ph_wards: { name: 'The Ward-Breaker', text: 'THE WARDED GATE FALLS OPEN BEFORE YOU.' },
   ph_gilded: { name: 'The Gilded Key', text: 'IT OPENS THE DUKES\' REDOUBT ON THE CASTLE APPROACH.' },
   ph_spring: { name: 'The Springheel Irons', text: 'THE HEEL THROWS YOU HALF AS HIGH AGAIN. KEEP JUMP HELD AS IT LANDS.' },
+  ph_skim: { name: 'The Skimming Irons', text: 'THE HEEL SPRINGS OFF WATER AS IT DOES OFF A SKULL.' },
 });
 // each gate: what opens it, what it says, and the frame it is drawn with (atlas `phobos`, tools/art/packs/phobos.mjs)
 const PHG = {

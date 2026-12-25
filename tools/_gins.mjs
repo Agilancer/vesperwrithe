@@ -12,6 +12,7 @@ export function reachOf(g) {
     if (g.k === 'lift' && g.wait) for (let i = 0; i <= 40; i++) { g.go = (g.trav * i) / 40; place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
     else if (g.k === 'bed') for (let i = -12; i <= 12; i++) { g.s = ((i < 0 ? g.lo : g.hi) * i) / 12; place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
     else if (g.k === 'scale') for (let i = -12; i <= 12; i++) { g.s = (g.drop * P * i) / 12; place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
+    else if (g.k === 'punt') { const D = g.decks[0]; for (let y = g.y0; y <= g.y1; y++) add(D.x0, y * P, D.x1, y * P + 4); }
     else for (let i = 0; i < 160; i++) { g.t = round(((g.T || 1) * i) / 160); place(g); for (const d of g.decks) add(d.x0, d.y, d.x1, d.y + 4); }
     g.t = t0; g.go = 0; g.s = 0; place(g);
   } else if (g.k === 'bob') { for (let i = 0; i < 160; i++) { g.t = round((g.T * i) / 160); place(g); add(g.bx - g.r, g.by - g.r + 6, g.bx + g.r, g.by + g.r + 4); } g.t = t0; place(g); }
@@ -22,11 +23,13 @@ export function reachOf(g) {
   else if (g.k === 'drop') add((g.x - g.w / 2) * P, g.y * P - 20, (g.x + g.w / 2) * P, g.fl * P);
   else if (g.k === 'bell') add(g.x * P - g.r, g.pin - 14, g.x * P + g.r, g.pin + g.h + 8);
   else if (g.k === 'flier') { for (let i = 0; i < 120; i++) { g.t = round((g.T * i) / 120); flock(g); for (const b of g.birds) add(b.x - 15, b.y - 14, b.x + 15, b.y + 14); } g.t = t0; flock(g); }
+  else if (g.k === 'stream') for (let x = g.x0; x <= g.x1; x += 3) for (let y = g.y0; y <= g.y1; y += 3) out.set(x + ',' + y, [x, y]);
+  else if (g.k === 'weir') add(g.x * P, g.y0 * P, (g.x + 1) * P, (g.y1 + 1) * P);
   else if (g.k === 'gust') for (let x = g.x0; x < g.x1; x += 4) for (let y = g.y0; y < g.y1; y += 3) out.set(x + ',' + y, [x, y]);
   return [...out.values()];
 }
-const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach']);
+const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'sunken', 'road', 'ramparts', 'observatory']);
+const KNOWN = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell']);
 const PULL = 100, UP = 62;   // (an engine: how far out its bolt's point is, how high its pivot)
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {
@@ -47,14 +50,14 @@ export function ginFaults(r) {
   // real floor by a deck's end: within `gap` columns of its side, no more than `rise` rows off
   const footing = (d, gap = 4, rise = 3) => { const y = d.y / P; for (let k = 0; k <= gap; k++) for (let q = -4; q <= 6; q++) { const yy = round(y) + q; if (q < -rise) continue; for (const x of [floor(d.x0 / P) - 1 - k, ceil(d.x1 / P) + k]) if (stand(x, yy) || (FL(x, yy) && !S(x, yy - 1) && !S(x, yy - 2) && !S(x, yy - 3))) return true; } return false; };
   for (const g of ginsOf(r)) {
-    const say = (s) => out.push(`${g.k} ${g.i} (${ABC(g).map((v) => round(v * 10) / 10)}) ${s}`), R = reachOf(g), low = g.k === 'spikes' || g.k === 'stakes' || g.k === 'gust' || g.k === 'draught'; if (g.mast) mastFaults(r, g).forEach(say);
+    const say = (s) => out.push(`${g.k} ${g.i} (${ABC(g).map((v) => round(v * 10) / 10)}) ${s}`), R = reachOf(g), low = g.k === 'spikes' || g.k === 'stakes' || g.k === 'gust' || g.k === 'draught' || g.k === 'stream'; if (g.mast) mastFaults(r, g).forEach(say);
     if (R.some(([x, y]) => x < 0 || y < 0 || x >= r.w || y >= r.h)) say('leaves the room');
-    if (g.k !== 'gust' && R.some(([x, y]) => S(x, y))) say('goes into the stone' + ` at ${R.find(([x, y]) => S(x, y))}`);
+    if (g.k !== 'gust' && g.k !== 'stream' && R.some(([x, y]) => S(x, y) && !(g.k === 'punt' && y >= g.y1))) say('goes into the stone' + ` at ${R.find(([x, y]) => S(x, y))}`);
     if (rides(g.k) && g.k !== 'bounce') { const h = R.find(([x, y]) => S(x, y - 1) || S(x, y - 2) || S(x, y - 3)); if (h) say(`leaves him no head room at ${h}`); }
     if (g.k === 'lift') { const D = g.decks[0], ends = [{ ...D }, { x0: D.x0 + g.dx * P, x1: D.x1 + g.dx * P, y: D.y + g.dy * P }]; ends.forEach((d, k) => { if (!g.mid && !footing(d)) say(`its ${k ? 'far' : 'near'} end meets no floor`); });
       if (g.stops) g.stops.forEach((y, i) => { const X = g.call[i], Y = Math.ceil(y - 0.01); if (!footing({ ...D, y: y * P })) say(`its stop at ${y} meets no floor`); if (!Number.isFinite(X) || !FL(X, Y) || S(X, Y - 1) || S(X, Y - 2)) say(`the lever for its stop at ${y} stands on nothing at ${X},${Y}`); if (X >= g.x - 0.5 && X < g.x + g.w + 0.5) say(`the lever for its stop at ${y} is in its way`); }); if (!g.wait && g.T > 460) say(`its round is ${g.T} ticks: he waits too long (460 at most, or wait: 1)`);
       if (!g.raft && !g.rail && g.top === undefined && g.vault.some((v) => v <= 0)) say('hangs from nothing (no vault over it: give it a top under something the picture has there, a rail, or a mast)'); if (g.raft && !(r.liquids || []).some((l) => D.x0 / P >= l.x0 - 1 && D.x1 / P <= l.x1 + 2 && abs(l.y0 - g.y) <= 2)) say('floats on nothing'); if (g.rail) for (const x of [min(g.x, g.x + g.dx), max(g.x, g.x + g.dx) + g.w]) if (!S(floor(x) - 1, g.rail) && !S(floor(x) + 1, g.rail) && vaultOver(r, x * P, g.rail * P) <= 0) say('its rail is fixed to nothing'); }
-    if (g.k === 'swing' || g.k === 'bob') { if (!g.mast && !g.beam && !FL(floor(g.x), floor(g.y) - 1)) say('hangs from nothing: its pivot goes on the row under a vault or a bough (or beam: 1, a beam from wall to wall; or a mast)'); if (g.k === 'swing' && !g.mid && !footing(g.decks[0], 8, 5)) say('no floor to step onto it from'); }
+    if (g.k === 'swing' || g.k === 'bob') { if (!g.mast && !g.beam && !FL(floor(g.x), floor(g.y) - 1)) say('hangs from nothing: its pivot goes on the row under a vault or a bough (or beam: 1, a beam from wall to wall; or a mast)'); if (g.k === 'swing' && !g.mid && !footing(g.decks[0], (r.liquids || []).some((l) => l.look === 'sunk') ? 13 : 8, 5)) say('no floor to step onto it from'); }
     if (g.k === 'bed') { if (g.top === undefined && g.vault.some((v) => v <= 0)) say('hangs from nothing (no vault over it: give it a top, the row its chains go up out of)'); if (!g.mid && !footing(g.decks[0], 7, 5)) say('no floor to step onto it from (mid: 1 if it is met from another)'); if (g.w < 3) say('is too small to stand on as it swings'); }
     if (g.k === 'wheel' && g.T < 480) say('turns too fast to stand on (480 at least)'); if (g.k === 'scale') { if (g.vault.some((v) => v <= 0)) say('hangs from nothing'); }
     if (g.k === 'slab' || g.k === 'pane') { for (let x = g.x; x < g.x + g.w; x++) if (at(x, g.y) !== T.AIR) { say('lies in the floor: cut the floor away under it (grid)'); break; } if (!footing(g.decks[0]) && !footing(g.decks[g.decks.length - 1])) say('no floor by it'); if (g.k === 'pane' && g.T > 300) say('its round is over 300 ticks'); }
@@ -70,6 +73,12 @@ export function ginFaults(r) {
     // what flies by: out of doors, clear over any floor's head, and it says where he leaps from and what it is the way to (tools/check_fliers.mjs goes over it)
     if (g.k === 'flier') { if (!AIRY.has(areaOf(r))) say('nothing flies by indoors'); if (!g.from || !g.to || !stand(...g.from) || !stand(...g.to)) say(`wants a from and a to he can stand at (${g.from} | ${g.to})`); if (g.look === 'lantern' && (Math.hypot(g.dx, g.dy) / g.n > 7.5 || Math.hypot(g.dx, g.dy) / g.n < 4)) say('its lanterns are ' + round((Math.hypot(g.dx, g.dy) / g.n) * 10) / 10 + ' tiles apart: 4 to 7.5'); }
     // an engine: sound floor from where he stands at its crank to its fore leg, nothing of the wall in it, and a clear line out of it at rest. A bad wall: open in the grid (it is stopped up when he comes in), and an engine whose bolt comes to it at some lay
+    // the tide's own (src/tide.js): only in its rooms; the wheel on a floor with nothing in the way of it, a gate from a lintel to a floor, a boat aground on something
+    if (['sluice', 'punt', 'weir', 'stream', 'dbell'].includes(g.k) && !(r.liquids || []).some((l) => l.look === 'sunk')) say('is a thing of the tide, and there is none in this room');
+    if (g.k === 'sluice' && ![-2, -1, 0, 1, 2].every((d) => FL(g.x + d, g.y) && !S(g.x + d, g.y - 1) && !S(g.x + d, g.y - 4))) say('has no sound floor under it, or a wall in it');
+    if (g.k === 'weir' && !(S(g.x, g.y0 - 1) && FL(g.x, g.y1 + 1))) say('closes nothing: a lintel over it and a floor under it');
+    if (g.k === 'punt' && ![0, 1, 2, 3].some((k) => FL(g.x + k, g.y1) || FL(g.x + k, g.y1 + 1))) say('is aground on nothing');
+    if (g.k === 'dbell') for (let x = floor(g.x0) - 2; x <= ceil(g.x1) + 2; x++) for (let y = floor(g.y - 5); y < g.y; y++) if (S(x, y)) { say(`runs into the stone at ${x},${y}`); x = 1e4; break; }
     if (g.k === 'engine') { const a = g.x - (g.dir * 130) / P, b = g.x + (g.dir * 68) / P; for (let x = floor(min(a, b)); x <= floor(max(a, b)); x++) { if (!S(x, g.y)) { say(`stands on nothing at ${x},${g.y}`); break; } const h = [1, 2, 3, 4, 5].find((k) => S(x, g.y - k)); if (h) { say(`has the wall in it at ${x},${g.y - h}`); break; } } const s = shotOf(r, g, g.aim); if (s.far < 160) say(`looses into the stone ${round(s.far)} px off`); }
     if (g.k === 'breach') { for (let y = g.y; y < g.y + g.h; y++) for (let x = g.x; x < g.x + g.w; x++) if (at(x, y) !== T.AIR) return [`breach ${g.i}: cut its hole in the grid: ${x},${y} is not open`]; if (!FL(g.x, g.y + g.h) || !S(g.x, g.y - 1)) say('has no wall over it or no floor under it');
       const E = ginsOf(r).filter((q) => q.k === 'engine'); if (!E.some((q) => { for (let i = q.lo; i <= q.hi; i++) if (shotOf(r, q, i, g).hit) return true; return false; })) say('no engine in the room can hit it'); }
@@ -77,9 +86,9 @@ export function ginFaults(r) {
     // off the ways in, the fonts and the people
     // a bell: hung from something, clear of his head as he walks under it, and near enough over some floor to be struck from a jump
     if (g.k === 'bell') { if (g.vault <= 0) say('hangs from nothing'); if (R.some(([x, y]) => S(x, y))) say('hangs in the stone'); let low = 99; for (let x = floor(g.x - g.r / P); x <= floor(g.x + g.r / P); x++) for (let y = floor(g.y); y < r.h; y++) if (FL(x, y)) { low = min(low, y - g.y); break; } if (low < 3.6) say(`hangs at the height of his head: ${round(low * 10) / 10} rows over the floor under it, 3.6 at least`); if (low > 7) { let ok = false; for (let d = -5; d <= 5; d++) for (let k = 0; k <= 6; k++) if (stand(floor(g.x) + d, ceil(g.y) + k)) ok = true; if (!ok) say('hangs where he cannot strike it'); } }
-    if (g.k !== 'drop' && g.k !== 'gust' && g.k !== 'flier') for (const a of ways) { const d = min(...R.map(([x, y]) => (abs(y - a.y) <= 6 ? abs(x - a.x) : 99)), 99), need = rides(g.k) && g.k !== 'slab' ? 4 : 9; if (d < need) say(`is ${round(d)} tiles from the ${a.k} at ${a.x},${a.y}`); }
+    if (g.k !== 'drop' && g.k !== 'gust' && g.k !== 'flier') for (const a of ways) { const d = min(...R.map(([x, y]) => (abs(y - a.y) <= 6 ? abs(x - a.x) : 99)), 99), need = rides(g.k) && g.k !== 'slab' ? 4 : g.k === 'stream' || g.k === 'weir' ? 0 : 9; if (d < need) say(`is ${round(d)} tiles from the ${a.k} at ${a.x},${a.y}`); }
     for (const e of r.ents || []) if (RESTS.has(e.type) && R.some(([x, y]) => abs(x - e.x / P) < 7 && abs(y - e.y / P) < 6)) say(`is by a ${e.type}`);
-    if (!rides(g.k) && !['gust', 'belt', 'darts', 'roll', 'drop', 'bell', 'flier'].includes(g.k)) for (const f of foesOf(r)) if (R.some(([x, y]) => abs(x - f.x) < 1.5 && (wayOf(f.kind) === 'ground' ? y === round(f.y) - 1 : abs(y - f.y) < 2))) say(`${f.kind} stands in it`);
+    if (!rides(g.k) && !['stream', 'gust', 'belt', 'darts', 'roll', 'drop', 'bell', 'flier'].includes(g.k)) for (const f of foesOf(r)) if (R.some(([x, y]) => abs(x - f.x) < 1.5 && (wayOf(f.kind) === 'ground' ? y === round(f.y) - 1 : abs(y - f.y) < 2))) say(`${f.kind} stands in it`);
     if (rides(g.k)) for (const f of foesOf(r)) if (wayOf(f.kind) !== 'air' && !(g.ferry && f.kind === 'ferryman') && R.some(([x, y]) => abs(x - f.x) < 1 && abs(y - f.y) < 2)) say(`${f.kind} stands where it comes`);
   }
   return out;

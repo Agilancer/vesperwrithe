@@ -163,6 +163,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   gate, and comes from `EXTRAS` in `src/phobos.js`, which any later place of its sort goes into. Its machine is the **bed** (`bed` in `src/gindefs.js`, `swayBed` in `src/gins.js`): a lawn on long chains that goes toward the end he stands
   at, farther each time he walks it to and fro. Its pictures are a lazy pack of their own: `node tools/art/phobos/gardenbeds.mjs`. `node tools/check_beds.mjs [area|room] [-v]` leaps every one with his own body and must report 0 faults. Its
   prize is the Springheel Irons (`ph_spring`: jump held as the Heel lands throws him half as high again).
+- **The Drowned Quarter** (`src/areas/sunken.js`, painted by `tools/art/phobos/sunken.mjs` with `sunkenkit.mjs`, in `EXTRAS` too): the lowest streets of the city under water. It has one water, at one height, in every room (`src/tidelaw.js` the figures,
+  `src/tide.js` the breath, the wheels and what the tide moves: `sluice punt weir stream dbell`), high or gone out (`save.ebb`). A room it leaves is painted twice, dry and drowned (`P.wet`, by `sunken()`): what is lit stays lit, and weed hangs or stands by it
+  (`W.weed` asks for it; `rooted` finds it an edge to grow from). A foe that is there at one tide only: `{ opt: { tide: 'hi' } }` in the encounter book. `node tools/check_tide.mjs [-v]` walks it all at both tides on one breath and must report 0 faults (it also
+  fails a prize he can have without turning the tide); pictures of its machines `node tools/art/packs/tideworks.mjs`. Its prize is the Skimming Irons (`ph_skim`: the Heel springs off water).
 - **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
   flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
   `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.
