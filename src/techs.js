@@ -79,7 +79,7 @@ export function drawGlow(ctx, atlas, name, x, y, flip, aff) {
 const SMEAR = new Map();
 export function drawSmear(ctx, name, x, y, flip, aff) {
   const H = ART.atlases.hero, f = H && H.frames[name]; if (!f) return;
-  if (!aff) { ctx.drawImage(flip ? H.flip : H.img, flip ? H.img.width - f.x - f.w : f.x, f.y, f.w, f.h, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy, f.w, f.h); return; }
+  if (!aff) { draw(ctx, 'hero', name, x, y, flip); return; }   // (`draw` makes the mirrored sheet if he has never yet been seen facing left)
   const key = name + '|' + aff + (flip ? 'f' : ''); let c = SMEAR.get(key);
   if (!c) {
     const src = framePixels('hero', name); if (!src) return; const R = RAMP(aff).map(rgb), d = src.d.data; c = canvasOf(f.w, f.h); const x2 = c.getContext('2d'), out = x2.createImageData(f.w, f.h), q = out.data;
