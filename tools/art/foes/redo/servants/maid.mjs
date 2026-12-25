@@ -17,7 +17,7 @@ const BLUE_F = down(BLUE), SKIN_F = down(SKIN), CLOG_F = down(CLOG);
 const TL = 17;
 
 // ---------------------------------------------------------------- her head, by hand, at each tilt it is seen at
-const V = MAID(SKIN, { hair: IRONGREY.slice(1), hat: LINEN.slice(1), trim: [BLUE[3], BLUE[2]], brow: IRONGREY[2] }), HEADS = poses(V, { calm: ['level'], mutter: ['level', 'talk'], shut: ['level', 'blink'], hard: ['level', 'strain'], cry: ['up', 'wide', 20], down: ['down', 'n', -20], bow: ['down', 'strain', -48], floor: ['level', 'blink', -90, 1], downs: ['down', 'blink', -20], bows: ['down', 'blink', -48] }, [0, 1]);
+const V = MAID([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: IRONGREY.slice(1), hat: LINEN.slice(1), trim: [BLUE[3], BLUE[2]], brow: IRONGREY[2] }), HEADS = poses(V, { calm: ['level'], mutter: ['level', 'talk'], shut: ['level', 'blink'], hard: ['level', 'strain'], cry: ['up', 'wide', 20], down: ['down', 'n', -20], bow: ['down', 'strain', -48], floor: ['level', 'blink', -90, 1], downs: ['down', 'blink', -20], bows: ['down', 'blink', -48] }, [0, 1]);
 
 // ---------------------------------------------------------------- the besom and the pail, each in a frame of its own
 const BL = 59;   // the besom from its butt to the tips of the twigs

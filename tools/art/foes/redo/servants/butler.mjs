@@ -17,7 +17,7 @@ const BLACK_F = down(BLACK), WHITE_F = down(WHITE), HOSE = [WHITE[1], WHITE[2], 
 const TL = 20.4;
 
 // ---------------------------------------------------------------- his head, by hand, at each tilt it is seen at
-const V = BUTLER(SKIN, { hair: WHITE.slice(1), hat: WHITE.slice(1), brow: WHITE[2] }), HEADS = poses(V, { calm: ['level'], shut: ['level', 'blink'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], bow: ['down', 'strain', -48], fall: ['up', 'strain', 48], floor: ['level', 'blink', 90, -1] }, [0, 2]);
+const V = BUTLER([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: WHITE.slice(1), hat: WHITE.slice(1), brow: WHITE[2] }), HEADS = poses(V, { calm: ['level'], shut: ['level', 'blink'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], bow: ['down', 'strain', -48], fall: ['up', 'strain', 48], floor: ['level', 'blink', 90, -1] }, [0, 2]);
 
 // ---------------------------------------------------------------- what he carries
 const ell = (c, a, b, th, n = 20) => Array.from({ length: n }, (_, i) => { const u = (i / n) * Math.PI * 2, x = Math.cos(u) * a, y = Math.sin(u) * b; return [c[0] + x * Math.cos(th) + y * Math.sin(th), c[1] - x * Math.sin(th) + y * Math.cos(th)]; });
@@ -177,7 +177,7 @@ function poseOf(name, j) {
   } else if (name === 'death') {   // he stiffens, the tower goes, and he falls back like a board: one body from first to last
     const th = k([5, 14, 36, 62, 81, 90, 86, 90, 90, 90]), q = plankHip(th, 31.6, -3); p.hip = [q[0], Math.min(q[1], k([-9, -9, -9, -9, -8, -5, -6.4, -5, -5, -5]))]; p.lean = -th; p.turnN = p.turnF = j ? th * 0.96 : 6; p.feet = [-2 + (th > 60 ? 1 : 0), k([0, 0, 0, 1, 2, 1, 2, 1, 1, 1]), -3 - (th > 60 ? 1 : 0), k([0, 0, 0, 2, 3, 2, 3, 2, 2, 2])];
     p.nearT = k([[4, 5], [6, 5.4], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6]]); p.farT = k([[21, 15], [18, 17], [8, 13], [2, 6], [1, 5.4], [1, 5], [1, 5.6], [1, 5], [1, 5], [1, 5]]); p.sv = j ? null : { th: 0.24, b: 1.8 }; p.n = j ? 0 : 5; p.hop = 3; p.jig = 1.6; p.sway = 2; p.handF = 'open';
-    p.hd = k(['cry', 'cry', 'fall', 'fall', 'fall', 'floor', 'floor', 'floor', 'floor', 'floor']); p.nod = [0, k([0, 0, 0, 0, 0, 0, -1, 0, 0, 0])]; p.wreck = j; p.turn = 0; p.laid = j >= 4;
+    p.hd = k(['cry', 'cry', 'fall', 'fall', 'fall', 'floor', 'floor', 'floor', 'floor', 'floor']); p.nod = [0, k([0, 0, 0, 0, 0, -1, -2, -1, -1, -1])]; p.wreck = j; p.turn = 0; p.laid = j >= 4;
   } else if (name === 'jump') { p.hip = [-1, k([-27, -34, -32])]; p.lean = k([8, -5, -1]); p.feet = k([[5, 0, -5, 0], [3, 5, -3, 3], [6, 3, -5, 7]]); p.turnN = k([0, -20, 14]); p.turnF = k([0, -34, -16]); p.far = k([[16, 2], [17, 0], [17, -5]]); p.hop = k([0, 0, 1.6]); p.jig = k([0.6, 0.4, 1.4]); p.hd = k(['down', 'up', 'calm']); p.sway = k([0, 1, -1.4]); }
   else if (name === 'land') { p.hip = [-1, k([-26, -30])]; p.lean = k([9, 0]); p.feet = [6, 0, -6, 0]; p.far = k([[16, 4], [17, 0]]); p.hop = k([1.8, 0.4]); p.jig = k([1.6, -0.8]); p.hd = k(['down', 'shut']); }
   return p;

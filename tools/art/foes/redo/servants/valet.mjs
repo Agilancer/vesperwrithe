@@ -15,7 +15,7 @@ const PLUM = PH.violet, GOLD = ENV.gold, BLACK = G.black, STEEL = G.steel, HORN 
 const LINEN = G.linen, LINEN_F = dim(LINEN, 1), SKIN_F = dim(SKIN, 1), PLUM_F = dim(PLUM, 1), BREECH = PLUM, BREECH_F = dim(PLUM, 1);
 
 // his head, by hand at each tilt it is seen at (piv: the foot of the stock; bow: where the ribbon ties the queue)
-const V = VALET([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: POWDER.slice(1), trim: [BLACK[3], BLACK[1]], brow: BLACK[2], lipN: RED[3], lipM: RED[2] }), HEADS = poses(V, { calm: ['level'], hard: ['level'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], fall: ['up', 'strain', 50], floor: ['level', 'blink', 90, -1] }, [0, 1]);
+const V = VALET([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: POWDER.slice(1), trim: [BLACK[3], BLACK[1]], brow: BLACK[2], lipN: RED[2], lipM: RED[2] }), HEADS = poses(V, { calm: ['level'], hard: ['level'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], fall: ['up', 'strain', 50], floor: ['level', 'blink', 90, -1] }, [0, 1]);
 for (const [k, b] of Object.entries({ calm: [-8, -2], hard: [-8, -2], up: [-8, -1], cry: [-8, -1], down: [-8, -3], fall: [-8, 0], floor: [-3, 2] })) HEADS[k].bow = b;
 
 // the cut-throat: a short broad blade, square at its end (a dull spine, the hollow-ground dark of its face, a wide
