@@ -20,7 +20,8 @@ export default own('stormspirit', {
     if (s === 14 || (!e.drawn9 && s > 14)) { e.drawn9 = 1; const x = e.x + e.face * 27, y = e.y - 37; e.tx = p.x; e.ty = p.y - 28; const k = 260 / (Math.hypot(e.tx - x, e.ty - y) || 1); F.rune(x, y, 26, { to: [x + (e.tx - x) * k, y + (e.ty - y) * k] }); }
     if (F.done(e)) { if (e.hp < e.hpMax * 0.5 && !e.twice) { e.twice = true; e.drawn9 = 0; play(e, F, 'attack'); return; } rest(e, F, F.irnd(60, 90)); }
   },
-  burst(e, F) { slow(e, F); F.move(e); if (e.tm === 34) F.shake(3); if (F.done(e)) { F.releaseToken(e); play(e, F, 'spent'); } },
+  // (it settles onto the stones as it fills: what it lets go of runs out along them)
+  burst(e, F) { slow(e, F); F.move(e); const f = e.tm < 34 ? F.floorAt(e.x, e.y - 4, e.y + 90) : null; if (f !== null) e.y += F.clamp(f - 1 - e.y, -2, 2); if (e.tm === 34) F.shake(3); if (F.done(e)) { F.releaseToken(e); play(e, F, 'spent'); } },
   come(e, F) { const p = F.p; e.y0 = floorBy(F) - 3; F.face(e); F.fly(e, p.x + e.side * 44, e.y0, 0.12, 2.4); if ((Math.abs(e.y - e.y0) < 3 && Math.abs(Math.abs(F.dx(e)) - 44) < 16) || e.tm > 90) { if (Math.abs(e.y - e.y0) < 14) play(e, F, 'clap'); else rest(e, F, 50); } },
   clap(e, F) { e.y0 ??= e.y; if (e.tm < 30) { F.face(e); F.fly(e, F.p.x - e.face * 42, e.y0, 0.09, 1.1); } else { slow(e, F, 0.7); F.move(e); e.y += F.clamp(e.y0 - e.y, -1, 1); } if (F.done(e)) { F.releaseToken(e); play(e, F, 'spent'); } },
   spent(e, F) { slow(e, F); F.move(e); if (e.tm > 48) rest(e, F, F.irnd(50, 80)); },

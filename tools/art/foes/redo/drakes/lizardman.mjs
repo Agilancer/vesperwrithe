@@ -33,7 +33,7 @@ const paint = (st, f, p) => {
   }
   // the neck, thick and plated under; the long head on it
   const NA = C.p([0.6, -B.sh + 0.6, 0]), NB = H.p([-3.4, -2.2, 0]);
-  c.body({ f: bar(NA, NB, 4.6, 3.4), at: [0, 0, 0], mid: NA.map((v, i) => (v + NB[i]) / 2), r: 10, R: SK, d: 0, lo: 1, th: STUFF.skin, id: 11, ramps: RMS, tone: ({ x, y, z, nx, ny }) => (nx > 0.45 && ny > -0.2 ? { R: BE, d: ((y + 60) % 2.6) < 0.8 ? -2 : 0 } : scale(x + z, y)) });
+  c.body({ f: bar(NA, NB, ...(O.nr || [4.6, 3.4])), at: [0, 0, 0], mid: NA.map((v, i) => (v + NB[i]) / 2), r: 10, R: SK, d: 0, lo: 1, th: STUFF.skin, id: 11, ramps: RMS, tone: ({ x, y, z, nx, ny }) => (nx > 0.45 && ny > -0.2 ? { R: BE, d: ((y + 60) % 2.6) < 0.8 ? -2 : 0 } : scale(x + z, y)) });
   if (O.crest) O.crest(c, F, p, m); else for (const [i, [a, l, z]] of [[-100, 10, -1.6], [-74, 13, 1.4], [-48, 13.4, -1], [-22, 10.4, 1.2]].entries()) { const q = (a + (1 - cr) * -38 + S(w + i) * 2) / 57.3, b = [-4.4 + i * 1.3, -5 - i * 0.55, z], e = [b[0] + S(q) * l, b[1] - Math.cos(q) * l, z * 1.6]; c.body({ f: join(0.3, bar(b, e, 1.8, 0.4), bar(b, [lerp(b[0], e[0], 0.55) + 1.2, lerp(b[1], e[1], 0.55) + 0.6, z], 1.3, 0.5)), at: H.at, M: H.M, mid: [(b[0] + e[0]) / 2, (b[1] + e[1]) / 2, z], r: l * 0.6 + 2.2, R: SK, d: i % 2 ? 1 : 2, lo: 2, th: STUFF.bone, id: 44 + i, ramps: RMS, tone: ({ x, y }) => (Math.hypot(x - e[0], y - e[1]) < 3 ? { R: RD, d: 1 } : 0) }); }
   if (p.tongue) { const a = H.p([8, 1.6, 0.6]), e = [a[0] + p.tongue, -1, a[2] + 2]; c.body({ f: join(0.3, bar(a, [a[0] + 2, -1.1, a[2] + 1], 1.1, 1), bar([a[0] + 2, -1.1, a[2] + 1], e, 1, 0.7)), at: [0, 0, 0], mid: a, r: 10, R: RD, d: 1, lo: 2, th: STUFF.wet, id: 38, ramps: RMS }); }
   const JM = mul(H.M, turn3([0, 5 + jw * 24]));

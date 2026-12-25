@@ -27,7 +27,7 @@ export default own('bombardier', {
   brace(e, F) { if (F.done(e)) { e.gone = 0; play(e, F, 'rocket'); F.shake(2); for (let i = 1; i < 4; i++) F.spawnFx('dust', e.x - e.face * i * 12, e.y); } },
   rocket(e, F) {
     e.kb = 0; e.gone += 4.4; const past = (e.x - F.p.x) * e.face;
-    if (!F.walk(e, 4.4) || e.gone > 190 || past > 50) { F.releaseToken(e); play(e, F, 'spent'); F.sfx('thud'); F.spawnFx('dust', e.x, e.y); }
+    if (!F.walk(e, 4.4) || e.gone > 190 || past > 50) { F.releaseToken(e); play(e, F, 'spent'); F.sfx('thud'); F.spawnFx('dust', e.x - e.face * 26, e.y); }
   },
   spent(e, F) { if (e.tm > 54) rest(e, F, F.irnd(50, 80)); },
   free(e, F) {
