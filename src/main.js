@@ -237,6 +237,7 @@ function walkThrough() {
     G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; arrive(G.player.x, G.player.y); force({ [into > 0 ? 'right' : 'left']: true }); return; }
   if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
 }
+function lateArt() { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
 function update() {
   book.on = !!(G.menu || G.shop); poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
@@ -256,14 +257,14 @@ function update() {
     { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // (a scene may go through rooms whose pictures are still coming)
     updatePlayer(); updateDoors(); updateFx(); if (G.cine) { if (G.cine.film) { zoomCheck(); filmCamera(); } else gateCamera(); } if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
   }
-  if (tickTrial()) return;   // a trial's clock, and its board while it is up (src/trials.js)
+  if (tickTrial()) { lateArt(); return; }   // a trial's clock, and its board while it is up (src/trials.js)
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { if (G.slide && ++G.slide.t > G.slide.n) endSlide(); walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
   if (pressed.potion && !G.player.dead && !G.rite) quaff();   // a draught is drunk on his feet, in the thick of it: never from the book
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
-  { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
+  lateArt();
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
   stepGins(); updatePlayer();   // (what he stands on moves first, and takes him with it)
   if(G.boss?.bounds&&fighting()){

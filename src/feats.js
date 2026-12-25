@@ -64,7 +64,7 @@ export function updateFeats() {
   if (!F.posts || F.done) return; const f = footing(p); if (!f) { if (F.from !== null && !F.live && p.vy < 0) { F.live = true; F.steps = 0; } return; }
   const at = F.posts.findIndex(([x, y]) => Math.abs(p.x - x * TILE - 8) < NEAR && Math.abs(p.y - y * TILE) < 6);
   if (f === 'aloft') { if (F.live) F.steps++; return; }
-  if (at >= 0) { if (F.live && F.steps && F.from !== at) { F.done = true; F.lit = [G.tick, G.tick]; win(ALOFT, p.x, p.y); return; } if (at && !F.two) { if (F.live && F.steps) { sfx('deny'); F.fail = G.tick; } F.from = null; F.live = false; if (F.told !== G.roomId && !G.msg) { F.told = G.roomId; G.msg = { text: 'THE ROAD ENDS AT THIS POST. IT STARTS FROM THE OTHER, THE ONE THAT GLINTS.', t: 0, x: p.x, y: p.y }; } return; }
+  if (at >= 0) { if (F.live && F.steps && F.from !== at) { F.done = true; F.lit = [G.tick, G.tick]; win(ALOFT, p.x, p.y); return; } if (at && !F.two) { if (F.live && F.steps) { sfx('deny'); F.fail = G.tick; } F.from = null; F.live = false; if (!G.msg) teach('postend', 'THE ROAD ENDS AT THIS POST. IT STARTS FROM THE OTHER, THE ONE THAT GLINTS.'); return; }
     if (F.from !== at) { sfx('tick'); F.lit[at] = G.tick; F.lit[1 - at] = 0; teach('posts', 'TWO WINGED POSTS. GO FROM THIS ONE TO THE OTHER, AND NEVER SET FOOT ON THE FLOOR BETWEEN THEM.'); } F.from = at; F.live = false; F.steps = 0; return; }
   if (F.live && F.steps) { sfx('deny'); F.fail = G.tick; } if (F.from !== null) { F.lit = [0, 0]; F.from = null; F.live = false; }   // his foot on the floor between them
 }

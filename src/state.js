@@ -37,7 +37,7 @@ export const HARD = { atk: 1.2, cap: 0.3, xp: 0.8, zones: 1.6, woods: 1.25, crow
 export const depthOf = (lv) => 1 + 0.19 * clamp(lv || 0, 0, 5);
 // What a blow of `atk` takes through `def`: armour turns a share of it, more the lighter the blow, and never all of it. (It
 // was taken off the blow whole, so from the city on nothing in the castle could hurt him.)
-export const wound = (atk, def) => Math.max(1, Math.round((atk * atk) / (atk + 3 * Math.max(0, def))));
+export const wound = (atk, def, k = 1) => Math.max(1, Math.round((k * atk * atk) / (atk + 3 * Math.max(0, def))));   // (k: how much harder it strikes, in the Trials and on a second night: src/match.js)
 // The level the road makes him by the time he stands among foes of level lv (tools/balance.mjs, every foe once and every
 // lord's soul). Experience leans on it (src/player.js gainXp): behind it he learns faster, ahead of it slower, so neither a
 // short way through nor an hour's grinding leaves the castle too hard or too soft.
