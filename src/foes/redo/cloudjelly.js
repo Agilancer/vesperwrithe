@@ -10,7 +10,7 @@ const floorBy = (F, x) => F.floorAt(x, F.p.y - 30, F.p.y + 140) ?? F.p.y, ceil =
 function column(e, F, x, y0, y1, life) {
   const s = F.shoot(e, { x, y: -150, ghost: true, pierce: true, life, r: 1, gx: x, gy: y0, gb: y1 }); s.dmg = 0; s.think = (q) => { q.x = q.gx; q.y = -150; };
   s.draw = (ctx, q, sx, sy, FF) => { const X = q.gx - (q.x - sx), top = q.gy - (q.y - sy), bot = q.gb - (q.y - sy), f = Math.floor(q.t / 2);
-    ctx.save(); ctx.beginPath(); ctx.rect(X - 20, top, 40, bot - top + 1); ctx.clip(); for (let y = bot, i = 0; y > top; y -= LONG, i++) FF.drawFrame(ctx, q, ZAP[(f + i) % 3], X, y, false, null); ctx.restore(); };
+    ctx.save(); ctx.beginPath(); ctx.rect(X - 20, top, 40, bot - top + 1); ctx.clip(); for (let y = bot - 14, i = 0; y + 16 > top; y -= LONG, i++) FF.drawFrame(ctx, q, ZAP[(f + i) % 3], X, y, false, null); ctx.restore(); };
 }
 export default own('cloudjelly', {
   ring: 'knock', fell: 'hiss', lands: 'squelch', wide: 16, guard: { odds: 0.28, r: 60 }, low: (e) => e.state === 'spent' || e.state === 'rise',
