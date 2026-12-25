@@ -23,7 +23,7 @@ export const paint = (st, f, p) => {
     for (let i = 0; i < 7; i++) { const a = -g + (i / 7) * TAU + 1.9 / 7; if (Math.abs(((((i / 7) * TAU + 1.9 / 7) % TAU) + TAU) % TAU - 5.6) < 0.8) continue; spine([O[0] + C0(a) * R * 0.86, O[1] - S(a) * R * 0.86 * (1 - sq), 4], a + 0.55, 10.4 * ql, 0.3, 16 + (i % 4), 0, 1, -1); }
   } else {
     const up = p.rl && Math.abs(p.rl) > 100, h = (p.h ?? 10) + (p.lies || up ? 0 : 3), T = frame3(Y([0, -h, 0]), [yaw + (p.tw || 0), p.nod || 0, p.rl || 0]), hd = p.hd || [0, 0], mo = p.mo || 0, ff = p.f || (() => 0);
-    const leg = (s, i) => { const v = ff(s, i) || [i ? -8 : 7, 0], A = T.p([i ? -7 : 6.4, 2.8, s * 4.4]), B = Y([v[0], -1.6 - (v[1] || 0), s * (v[2] ?? 5.4)]), far = s < 0; limb(c, A, B, i ? [4.8, 4.6] : [4.4, 4.4], go(MY, p.lies || up ? [0.4, -1, 0] : [i ? 1 : -1, -0.2, s * 0.3]), i ? [4, 2.9, 2.2] : [3.4, 2.7, 2.1], { R: FU, d: far ? -1 : 1, lo: far ? 0 : 1, th: FUR, id: (far ? 1 : 26) + i, grow: 4, ramps: RM });
+    const leg = (s, i) => { const v = ff(s, i) || [i ? -8 : 7, 0], A = T.p([i ? -7 : 6.4, 2.8, s * 4.4]), B = Y([v[0], -1.6 - (v[1] || 0), s * (v[2] ?? 5.4)]), far = s < 0; limb(c, A, B, i ? [4.8, 4.6] : [4.4, 4.4], go(MY, p.lies || up ? [0.4, -1, 0] : [i ? 1 : -1, -0.2, s * 0.3]), i ? [4, 2.7, 1.7] : [3.4, 2.5, 1.6], { R: FU, d: far ? -1 : 1, lo: far ? 0 : 1, th: FUR, id: (far ? 1 : 26) + i, grow: 4, ramps: RM });
       const a = v[3] ?? (up || p.lies ? -70 : (v[1] || 0) > 1 ? 24 : 0), M = mul(MY, turn3([0, a])); c.body({ f: join(0.4, egg([1.6, 0.2, 0], [3.4, 1.7, 2.3]), ...[-1, 0, 1].map((z) => ball([4, 0.5, z * 1.4], 1.05))), at: B, M, mid: [1.8, 0, 0], r: 5.4, R: FU, d: far ? -2 : 0, lo: 0, th: FUR, id: (far ? 5 : 30) + i, ramps: RM }); c.body({ f: join(0, ...[-1, 0, 1].map((z) => bar([4.6, 0.4, z * 1.5], [6.6, a ? 0.8 : 1.1, z * 1.7], 0.75, 0.3))), at: B, M, mid: [5.6, 0.6, 0], r: 3.6, R: IV, d: far ? -2 : 0, lo: far ? 0 : 2, id: (far ? 7 : 32) + i, ramps: RM }); };
     leg(-1, 0); leg(-1, 1);
     // the quills, rank behind rank, out of a line along the top of its back
@@ -51,7 +51,7 @@ export const paint = (st, f, p) => {
   return { lies: p.lies, body: p.body || (p.ball !== undefined ? [x0 - 13, -(p.up ?? 14) - 12, 26, Math.min(24, (p.up ?? 14) + 12)] : [Math.max(-15 + x0, b[0]), Math.max(b[1], -(p.h ?? 10) - 12), Math.min(34, b[2]), Math.min(b[3], (p.h ?? 10) + 12)]), after, keep: (q) => q === GO[5] || q === GO[4] || IV.includes(q) };
 };
 void [FD, CL, W];
-const amble = (t) => (s, i) => { const v = stride(t + (s > 0 ? 0 : 0.5) + (i ? 0.25 : 0), 4.5, 2.4, 0.6); return [(i ? -8 : 7) + v[0], -v[1]]; }, paws = (n = 0, fx = 0) => (s, i) => [(i ? -8 : 8) + (i ? -n : n) + fx, 0];
+const amble = (t) => (s, i) => { const v = stride(t + (s > 0 ? 0 : 0.5) + (i ? 0.25 : 0), 4.5, 4.4, 0.6); return [(i ? -9.4 : 8.4) + v[0] + (s < 0 ? 1.2 : 0), -v[1]]; }, paws = (n = 0, fx = 0) => (s, i) => [(i ? -8 : 8) + (i ? -n : n) + fx, 0];
 // rolled: the angle, and whether it leaves the floor
 const ballK = (a, o = {}) => ({ ball: a, up: 14, ...o });
 const back = (i, o = {}) => ({ rl: 176, h: 9, nod: -4 + (i & 1) * 2, hd: [0, 14 + (i & 1) * 6], hr: 0, mo: 0.4, ey: i === 2 ? 0 : 1, w: i, f: (s, k) => [(k ? -8 : 8) + S(i * 1.6 + k * 2 + s) * 2.4, 17 + C0(i * 1.6 + k * 2 + s) * 2, 5, -80], ...o });
