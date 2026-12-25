@@ -62,7 +62,7 @@ import { reeling, shakeBlow, shakeSlip, staggerTick, reelBite, drawStagger } fro
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
 import { floorAt, wallAt, solid, treadDy, sleeping } from './world.js';
-import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from './player.js';
+import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp, figureOf, drawShade } from './player.js';
 import { spawnFx, number, impact, debris, blood, scatter, dismember, prepareDeath } from './fx.js';
 import { fluidOf } from './blood.js';
 import { alternate } from './bosses/selection.js';
@@ -78,7 +78,7 @@ import { codexKill, bossSays, bossFalls } from './lore.js';
 import { veilTick, unveil, unseen } from './veil.js';   // who is in the glass before he is in the room
 
 export { KINDS, BOSSES };
-const famOf = (e) => (e.boss ? BOSSES[e.area] : FAMILIES[e.fam]);
+export const famOf = (e) => (e.boss ? BOSSES[e.area] : FAMILIES[e.fam]);
 export const atlasOf = (fam) => fam.atlas || (fam.boss ? 'boss_' + fam.area : 'foe_' + fam.id);
 const kindOf = (e) => (e.boss ? BOSSES[e.area] : KINDS[e.kind]);
 // a kind's numbers at a depth
@@ -99,6 +99,11 @@ export const F = {
   lordFalls: (e) => bossFalls(e),   // a lord's last words (src/lore.js BOSS_LINES: fall), said from his module's die
   toll: (e, x, y, kind, R) => tollOut(x, y, kind, R, e),   // a bell's ring, red or gold (src/toll.js)
   teach, label,   // told once a journey, with the button's own name (src/magic.js, src/input.js)
+  // what he is doing, for a foe that copies him or sets a thing in his way: how he stands (the clip, its frame) and a man drawn so; his body, his blow and what it is worth.
+  // lands(id, box): a blow of his on a thing a foe has stood in the room, once a swing (a heavy one counts two) and once a shot. smite: a blow of his strength on a foe, his or not, struck by something else (src/enemies.js)
+  figure: () => figureOf(G.player), shade: (...a) => drawShade(...a), hbox: () => hbox(G.player), smite: (...a) => smiteFn(...a), power: () => atkPower(), boxOf: (e) => box(e),
+  lands(id, b) { const p = G.player, a = attackBox(p); if (a && p.atk && !p.atk.hits.has(id) && overlap(a, b)) { p.atk.hits.add(id); return p.atk.cls === 'heavy' ? 2 : 1; }
+    for (const s of G.shots || []) { if (s.dead || !s.hits || s.hits.has(id)) continue; const r = s.r || 5, l = s.long || 0; if (overlap([s.x - r - l, s.y - r, r * 2 + l * 2, r * 2], b)) { s.hits.add(id); if (s.once) s.dead = true; return 1; } } return 0; },
   G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
   scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
@@ -924,8 +929,8 @@ function kill(e, dir, onDown, struck, fluid) {
   e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']);
 }
 // (hoisted, both: src/enemies.js hands its drop over as it loads, which may be before this module has run)
-var dropFn;
-export function dropWith(fn) { dropFn = fn; }
+var dropFn, smiteFn;
+export function dropWith(fn, hurt) { dropFn = fn; smiteFn = hurt; }
 function drop(...a) { if (dropFn) dropFn(...a); }
 
 // ---------------------------------------------------------------- raiders

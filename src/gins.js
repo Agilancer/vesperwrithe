@@ -290,7 +290,7 @@ function pulley(c, g, x, y, turn = 0) { if (put(c, `pulley_${g.skin}_${((round(t
 export function drawGins(c, cx, cy) {
   const L = G.gins; if (!L || !L.length) return; for (const n of L.packs || ['gins']) need(n); cx = round(cx); cy = round(cy);
   for (const g of L) {
-    const D = g.decks.map((d) => [round(d.x0) - cx, round(d.y) - cy, round(((d.x1 - d.x0) / TILE) * 2) / 2, d]);   // (a width is whole or a half: a deck's x is not)
+    if (g.hid) continue; const D = g.decks.map((d) => [round(d.x0) - cx, round(d.y) - cy, round(((d.x1 - d.x0) / TILE) * 2) / 2, d]);   // (a width is whole or a half: a deck's x is not)
     switch (g.k) {
       case 'lift': { const [x, y, w] = D[0], W = w * TILE; if (g.stops) drawCalls(c, g, cx, cy); if (!vis(x - 40, 0, W + 80, G.wh)) break;
         if (g.mast) derrick(c, g, cx, cy, g.y * TILE - D[0][3].y); if (g.rail) { const ry = g.rail * TILE - cy; railway(c, g, cx, cy); for (const X of w > 1 ? [x + 6, x + W - 6] : [x + W / 2]) { chain(c, g, X, ry + 12, X, y - 1); if (!put(c, 'trolley_' + g.skin, X, ry)) pulley(c, g, X, ry + 2, x); } }
