@@ -1,0 +1,3 @@
+// states of the remade kinds whose names the core takes for liberty
+import fs from 'fs'; const L=/^(idle|walk|wait|hover|move|run|stalk|pace|perch|circle|flee|back|block|strain|sit|prowl|orbit|drift|chase|hunt|above|float|crawl|roam|patrol|follow|keep|home|ride|swim|glide)$/;
+for (const f of fs.readdirSync('src/foes/redo')) { const t=fs.readFileSync('src/foes/redo/'+f,'utf8'); const s=new Set(); for (const m of t.matchAll(/(?:play\(e, F, '(\w+)'(?:, '(\w+)')?|begin\(e, F, '(\w+)'|e\.state = '(\w+)')/g)) { const q=m[2]||m[1]||m[3]||m[4]; if (L.test(q) && !/^(idle|walk)$/.test(q)) s.add(q); } if (s.size) console.log(f,[...s].join(' ')); }

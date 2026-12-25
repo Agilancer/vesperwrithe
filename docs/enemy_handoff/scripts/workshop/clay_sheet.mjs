@@ -1,0 +1,8 @@
+// every key of a clay kind's clips off its painter, no bake: node shots/clay_sheet.mjs <family/kind> <out> <scale> [clip,clip...] [boxes 0/1]
+import { Img, C } from '../tools/art/px.mjs';
+const [fk, out, sc, only, boxes] = process.argv.slice(2), M = await import(`../tools/art/foes/redo/${fk}.mjs`), K = M.bakeKind(only ? only.split(',') : null).clips;
+const rows = Object.entries(K).map(([n, c]) => ({ n, f: c.frames.map((f, j) => { const b = f.img.bounds(); return { ...f, b, body: c.body && c.body[j], hit: c.hit && c.hit[j] }; }), dur: c.dur }));
+const L = rows.map((r) => { const l = Math.max(...r.f.map((f) => f.ox - f.b.x)), w = Math.max(...r.f.map((f) => f.b.x + f.b.w - f.ox)), u = Math.max(...r.f.map((f) => f.oy - f.b.y)), dn = Math.max(0, ...r.f.map((f) => f.b.y + f.b.h - f.oy)); return { ...r, l, w: l + w + 5, h: u + dn + 6, u }; });
+const W = Math.max(...L.map((r) => r.w * r.f.length)) + 6, H = L.reduce((a, r) => a + r.h + 2, 4), im = new Img(W, H); im.rect(0, 0, W, H, C('#3c3452')); let y = 4;
+for (const r of L) { let x = 4; const g = y + r.u + 2; im.rect(0, g, W, 1, C('#5a5478')); for (const f of r.f) { im.blit(f.img.crop(f.b.x, f.b.y, f.b.w, f.b.h), x + r.l - f.ox + f.b.x, g - f.oy + f.b.y); if (+boxes) for (const [b, c] of [[f.body, '#4ad06a'], [f.hit, '#ff4a4a']]) if (b) { const X = x + r.l + b[0], Y = g + b[1]; im.rect(X, Y, b[2], 1, C(c)); im.rect(X, Y + b[3] - 1, b[2], 1, C(c)); im.rect(X, Y, 1, b[3], C(c)); im.rect(X + b[2] - 1, Y, 1, b[3], C(c)); } x += r.w; } y += r.h + 2; }
+im.save(out, +sc); console.log(L.map((r) => r.n + ' ' + r.dur.join('/')).join('\n'), W * sc, H * sc);
