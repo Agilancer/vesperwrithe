@@ -222,3 +222,38 @@ export const PILLORY = mk('pillory', { rise: 1, px: `
   ...2321UuuvvVvv..
   ...1232.UuuvVv...
   ....121..UUuv....` });
+// ---- of the pit
+export const TEMPTRESS = mk('temptress', { rise: 6, px: `
+  ...CB.......CB...
+  ..DC.......DC....
+  .ED.......ED.....
+  .EDC......EDC....
+  .BEDC..3..BEDC...
+  ..BEDC4543.CDC3..
+  ...2345544332C...
+  ..23455443344432.
+  .2344543323smm32.
+  .234443.2smmmlll.
+  ..34554smmmmrrrl.
+  ..24543slLmmweL..
+  ..23443asmmmllLLl
+  ..2344.asmsmmlLl.
+  ..2344.aassmNMm..
+  ..2343.aaassmmm..
+  ..2343..aaassm...
+  ..1232..aassm....` });
+// ---- the castle's dead
+export const COURTIER = mk('courtier', { rise: 1, px: `
+  .....3444433.....
+  ...2344555443....
+  ..23455544554433.
+  ..234445544333m..
+  ..12343.3smmmlll.
+  ..34432.2smmrrrr.
+  TT23443slLmmweL..
+  .T.3443asmmmllLLl
+  .TT2332asmsmmlLl.
+  .T..11.aassmNMm..
+  .t.....aaassmmm..
+  .t......aaassm...
+  ........aassm....` });
