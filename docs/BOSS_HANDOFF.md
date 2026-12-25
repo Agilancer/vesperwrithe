@@ -1,17 +1,27 @@
 # Vesperwrithe: hand-off for redoing the bosses
 
-Written 22 December 2026 by the Claude session that has been repainting the enemies, for a Claude on another account. You have none of our
-conversation, so everything you need is here, in `docs/boss_handoff/` beside this file, or elsewhere in the repository.
+First written 22 December 2026. **Brought up to date 25 December 2026**, when the Rampart Wyvern was merged and the owner said to stop there for now.
+You have none of our conversation, so everything you need is here, in `docs/boss_handoff/` beside this file, or elsewhere in the repository.
 
-**The job.** Redo the game's bosses ("lords") one at a time: new art, new animation, a better fight, and all the art of the room each one
-stands in. Each finished boss is its own pull request. The Capstan Bull is finished and is the worked example.
+**The job.** Redo the game's bosses ("lords") one at a time: new art, new animation, a better fight, and whatever his room then needs. Each finished boss is
+its own pull request.
+
+## 0. Where it stands
+
+| | |
+|---|---|
+| Main lords redone | **23 of 24** |
+| **Next** | **The Gaoler** (`oubliette`, room `oubliette_91`). Not begun. Notes for him are in section 2 |
+| After him | Seven lesser lords. **Ask the owner first** whether the ordinary rooms they stand in are to be repainted too |
+| Half finished | Nothing. No branch, no loose files |
+| The owner's last word | "Finish this boss, push PR and merge, then pause." **So wait for the owner to say go** before you begin the Gaoler |
 
 **First steps**
 1. Read this file to the end.
-2. Read `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. It is the owner's own brief. Follow it to the letter.
-3. Look at both pictures in `docs/boss_handoff/pictures/`. They show the quality the owner approved.
-4. Set up your own worktree (section 4). In it, read `CLAUDE.md` and `docs/BOSS_OVERHAUL.md`.
-5. Start with the Chain Duke. Make one still picture of him beside the old one, show it to the owner, and only then animate.
+2. Read `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. It is the owner's own brief, sent again on 25 December with "Be sure to follow the directive so the art is perfect!" Follow it to the letter.
+3. Look at both pictures in `docs/boss_handoff/pictures/`, then open the game on two or three finished lords (`?practice=foundry`, `?practice=observatory`, `?practice=ramparts`). That is the bar now.
+4. Set up (section 4), and lay out the workbench: `mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/`. Its own `README.md` says what each tool does.
+5. Read `CLAUDE.md`, `docs/BOSS_OVERHAUL.md`, and the painter and module of the Wyvern (section 5a): he is the newest and the clearest example.
 
 ---
 
@@ -22,6 +32,7 @@ controllers, and in the Edge app on an Xbox, where memory is short. The hero is 
 `tools/art/` and baked into `assets/`. Nobody edits a picture by hand.
 
 - Repository: https://github.com/Agilancer/vesperwrithe (public), main branch `main`
+- The last three days' work was done in a cloud session on the branch `claude/tender-noether-1eencs`, with no computer of the owner's attached. Everything below runs there too.
 - On the owner's computer: `F:\!   VESPERWRITHE\VesperWrithe Claude Files Redo` (three spaces after the `!`: always quote the path)
 
 ### What the owner has said, in their own words
@@ -29,6 +40,10 @@ These outrank everything else, this file included. Newest first.
 
 | Date | Words | What it means for you |
 |---|---|---|
+| 25 Dec | "Finish this boss, push PR and merge, then pause. Be sure to update all handoffs." | Said during the Wyvern. The next lord waits for the owner's go. |
+| 25 Dec | "Continue. Be sure to follow the directive so the art is perfect!" | With the whole directive pasted again (reference 1). |
+| 23 Dec | "Do all of this, push PR and merge, then continue on with the other bosses." | Said of Velscour. Each lord is merged as soon as his checks pass, without asking again. |
+| 22 Dec | "All the knights in the game have recently been redone in opus 5.6. Do not remake them." "Including knight bosses." | The same rule again. |
 | 22 Dec | "You shouldn't touch ANY of the knights. They are already done." | No knight, lord or not, is yours. If a lord turns out to be a knight, leave him and say so. |
 | 22 Dec | "They don't have to be exact replicas bro, just kinda similar vibe." | The same character at a glance; the details are yours. |
 | 21 Dec | "OH THE BULL LOOK SIIIIIIIICK" | The Bull's new look is locked. It is also your bar. |
@@ -52,39 +67,47 @@ The owner's first request also asked for unique attack and defence patterns, and
 
 - **Two more knights, by the owner's word above:** Caldris, the Red Vow (`caldris`, room `phobos_gate`) and Sir Odran, the Divided (`procession_17`, room `approach_4`). Leave both as they are in the game. The session that wrote this starts no boss at all.
 
-### Yours: 24 lords, in this order
-Files for each: painter `tools/art/bosses/<id>.mjs`, fight `src/bosses/<id>.js`, baked picture `assets/packs/boss_<id>.png`.
-The first two come first because the owner asked for the first four areas of the game before the rest. The others follow the journey.
+### Redone with Opus 5.6, 22 to 25 December: do not begin these again
+Files for each: painter `tools/art/bosses/<id>.mjs` with its `_<name>*.mjs` parts, fight `src/bosses/<id>.js`, atlases `boss_<id>` and any further ones named in his module's first lines.
+His whole story (what was kept, what is new, what is gone, his numbers) is his line in the roster of `docs/BOSS_OVERHAUL.md`. The last column is work done after the critics' last round, **which no critic has seen**.
 
-| # | id | Lord | Room |
-|---|---|---|---|
-| 1 | `chainmarket` | The Chain Duke | `chainmarket_e` |
-| 2 | `cinder` | The Burnt Chandler | `cinder_h` |
-| 3 | `rookeries` | The Plague Rook | `rookeries_9` |
-| 4 | `boneyards` | The Row Warden | `boneyards_f` |
-| 5 | `wharf` | The Slough Hermit | `wharf_d` |
-| 6 | `tanners` | The Lantern Provost | `tanners_d` |
-| 7 | `magesrise` | The Wardwright | `magesrise_e` |
-| 8 | `dukesrow` | Duke Ormolu | `dukesrow_h` |
-| 9 | `road` | The Sexton of the Vesper Road | `road` (between the city and the castle) |
-| 10 | `undercroft` | The Larder Butcher | `undercroft_13` |
-| 11 | `chapel` | The Hollow Abbess | `chapel_1p` |
-| 12 | `stacks` | The Last Archivist | `stacks_28` |
-| 13 | `lab` | The Homunculus Choir | `lab_2u` |
-| 14 | `aqueduct` | The Sluice Leviathan | `aqueduct_3f` |
-| 15 | `ossuary` | The Bone Colossus | `ossuary_3y` |
-| 16 | `conservatory` | Mother Nettle | `conservatory_51` |
-| 17 | `alpha` | Vargan the Crownless | `menagerie_5k` |
-| 18 | `menagerie` | The Chimera | `menagerie_5m` |
-| 19 | `mirrors` | The Reflection | `mirrors_66` |
-| 20 | `foundry` | The Forge Tyrant | `foundry_6o` |
-| 21 | `observatory` | The Starless Seer | `observatory_7t` |
-| 22 | `ramparts` | The Rampart Wyvern | `ramparts_8h` |
-| 23 | `oubliette` | The Gaoler | `oubliette_91` |
-| 24 | `spire` | Velscour, the Dark Lord | `spire_a3` |
+| id | Lord | Room | Pull request | Mended after the critics' last look |
+|---|---|---|---|---|
+| `chainmarket` | The Chain Duke | `chainmarket_e` | [#665](https://github.com/Agilancer/vesperwrithe/pull/665) | - |
+| `cinder` | The Burnt Chandler | `cinder_h` | [#683](https://github.com/Agilancer/vesperwrithe/pull/683) | - |
+| `rookeries` | The Plague Rook | `rookeries_9` | [#687](https://github.com/Agilancer/vesperwrithe/pull/687) | - |
+| `boneyards` | The Row Warden | `boneyards_f` | [#694](https://github.com/Agilancer/vesperwrithe/pull/694) | - |
+| `wharf` | The Slough Hermit | `wharf_d` | [#699](https://github.com/Agilancer/vesperwrithe/pull/699) | - |
+| `tanners` | The Lantern Provost | `tanners_d` | [#703](https://github.com/Agilancer/vesperwrithe/pull/703) | - |
+| `magesrise` | The Wardwright | `magesrise_e` | [#707](https://github.com/Agilancer/vesperwrithe/pull/707) | - |
+| `dukesrow` | Duke Ormolu | `dukesrow_h` | [#711](https://github.com/Agilancer/vesperwrithe/pull/711) | - |
+| `road` | The Sexton of the Vesper Road | `road` | [#714](https://github.com/Agilancer/vesperwrithe/pull/714) | - |
+| `undercroft` | The Larder Butcher | `undercroft_13` | [#717](https://github.com/Agilancer/vesperwrithe/pull/717) | - |
+| `chapel` | The Hollow Abbess | `chapel_1p` | [#721](https://github.com/Agilancer/vesperwrithe/pull/721) | touch-ups to her hands and hem; the critics never saw her in the choir as #720 painted it |
+| `stacks` | The Last Archivist | `stacks_28` | [#737](https://github.com/Agilancer/vesperwrithe/pull/737) | how the Ledger swings round him as he turns |
+| `lab` | The Homunculus Choir | `lab_2u` | [#747](https://github.com/Agilancer/vesperwrithe/pull/747) | four small touches |
+| `aqueduct` | The Sluice Leviathan | `aqueduct_3f` | [#754](https://github.com/Agilancer/vesperwrithe/pull/754) | how it lies beached and leaves the stone |
+| `ossuary` | The Bone Colossus | `ossuary_3y` | [#757](https://github.com/Agilancer/vesperwrithe/pull/757) | the slam's elbow; the ribs falling |
+| `conservatory` | Mother Nettle | `conservatory_51` | [#761](https://github.com/Agilancer/vesperwrithe/pull/761) | three small touches |
+| `alpha` | Vargan the Crownless | `menagerie_5k` | [#767](https://github.com/Agilancer/vesperwrithe/pull/767) | jaw as he lands, mantle over the drawn arm, the crown as it bounces |
+| `menagerie` | The Chimera | `menagerie_5m` | [#772](https://github.com/Agilancer/vesperwrithe/pull/772) | the mane in one frame of the gallop |
+| `mirrors` | The Reflection | `mirrors_66` | [#775](https://github.com/Agilancer/vesperwrithe/pull/775) | scarf at rest, his run, the talk before the fight |
+| `foundry` | The Forge Tyrant | `foundry_6o` | [#782](https://github.com/Agilancer/vesperwrithe/pull/782) | five points of finish, one hit box, how he gets up |
+| `observatory` | The Starless Seer | `observatory_7t` | [#787](https://github.com/Agilancer/vesperwrithe/pull/787) | shoulder mark, patch under the collar, the bell under his chin |
+| `ramparts` | The Rampart Wyvern | `ramparts_8h` | [#PRNUM](https://github.com/Agilancer/vesperwrithe/pull/PRNUM) | the strafe (fire lit only where the jet lands, teeth shut over a man), the haunch in the air, the chin strike, the long horn, the wingtips |
+| `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
+
+### Next: the Gaoler (`oubliette`, room `oubliette_91`)
+- **Who he is now.** `src/bosses/oubliette.js`: life 420, attack 9, defence 3, a body 30 x 128. He carries his own light in a dark room (`e.glows`, `src/gloom.js`). Moves: the lantern **flail**, the **hook** that drags a man in, the falling **cages**, **vent**, the
+  **grab**; at half life he **smashes** the lantern. Kept mechanic, THE SNAG: a hook thrown past a fallen cage catches in its bars and he pulls himself onto his face. Old numbers are in his roster line.
+- **What to make of him.** A hunched, hooded jailer with an iron furnace-grate for a belly, an iron lantern on a chain, a meat hook, cages, a ring of keys. The hood is a **covered face**: put him in that list of `tools/check_faces.mjs`. Keep his silhouette away from
+  the two big men already done, the Larder Butcher (cap, apron, moustache) and the Forge Tyrant (bellows, sledge).
+- **Ideas, not orders.** A cage that shuts on Straker himself, which he strikes his way out of; luring the Gaoler under his own cage as his undoing beside the Snag. No new volley from the vault: that pattern is worn out.
+- **His room** was painted whole in #720 (`oubliette_91` in `tools/art/castle/oubliette.mjs`): 1280 wide, floor at y 368, the furnace at x 640, cages painted hanging at x 262, 484, 796 and 1018, a beam at y 50. Keep it; change only what the new Gaoler needs.
+- **To film the old one** for the before picture: `shots/lords/oubliette_old.mjs` on the workbench, against a checkout of the commit you start from.
 
 ### After those: seven lesser lords of the Black Procession
-They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and have not been redone.
+They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and have not been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
 |---|---|---|
@@ -98,7 +121,7 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 
 Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too.
 
-**Beware of the word DONE.** The roster in `docs/BOSS_OVERHAUL.md` marks nearly every lord DONE. For your 24 that means the pass before Opus 5.6. They are all still to do.
+**Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is the Gaoler, and the knights, who are not yours.
 
 ---
 
@@ -123,7 +146,9 @@ scripts in them that begin with `shots/` are not in the repository. On the owner
 
 ## 4. Setting up
 
-**Never work in the main folder.** Several Claude sessions share it. Make a worktree of your own (Git Bash):
+**In a cloud session** the checkout is yours alone: work in it, on the branch the session gives you, serve with `python3 tools/serve.py 8470`, and skip to the workbench (`mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/`). Use that one branch for every lord: after a squash merge, start it again from `origin/main` and push with a lease on its old head.
+
+**On the owner's computer, never work in the main folder.** Several Claude sessions share it. Make a worktree of your own (Git Bash):
 
 ```bash
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo"
@@ -159,6 +184,18 @@ python tools/serve.py 8470     # leave it running in the background
    rounds, until both approve. `docs/boss_handoff/reference/4_THE_TWO_CRITICS.md` is the brief we used; adapt its paths.
 9. **Checks** (section 9), **before and after to the owner**, **pull request**, **merge** (section 10).
 
+### 5a. How the new lords are built (since the Row Warden)
+- **The solids engine.** `tools/art/bosses/_solid.mjs` (cones and ellipsoids melted together on a depth buffer, lit by the one light, every pixel one ramp colour) and `_figure.mjs` (paints a list of poses on all four cores, packs them, writes the anchors).
+  Cloth and skins are sheets of threads worked out tick by tick (`sheet` in `_seer_cloth.mjs`, `_wyvern_rag.mjs`).
+- **Four files a lord**: `_<name>.mjs` the figure (bones solved from a pose, then its solids and hides), `_<name>_clips.mjs` the keys, `_<name>_kit.mjs` what leaves him (fire, dust, smoke, broken stone), `<id>.mjs` the bake. The Wyvern's four are the ones to read.
+- **A clip** is a list of `[pose, ticks, pictures on the way, ease, key name]`. The fight reads pictures by those key names (`at(F, e, 'hit')`), never by number, so frames can be added without breaking it.
+- **Two or three atlases.** One is at most 2048 x 2048 and his body fills one or two. The rest are lazy packs (`tools/art/packs/<id>.mjs`, listed in `tools/bake_packs.mjs`) that the module asks for with `F.need`. `put()` in the module picks the atlas by the clip's name.
+- **`e.kind`, `e.outline` and the crimson rim belong to the game**: it calls a lord's `draw` four more times for the rim, so draw only his body then.
+- **A lord whose `e.y` goes past the foot of the room is killed by the game.** The Wyvern goes behind the wall by `e.sink`.
+- **A lord who stays where he fell** has `remains: true` and must not call `F.gone(e)`.
+- **Up high is an answer to some blows.** The shared recipe calls a bolt down on a man who stands high for four seconds; set `e.perchT = 0` while high ground is the way out.
+- **Hold the picture to the box.** Film with the boxes drawn (`shots/mv.sh`) and look: the head, not only the trunk, belongs in the green box when it hangs low, and a floor burns only once the fire has reached it.
+
 ### What the critics fail most often
 Check these yourself first. Every one has been sent back more than once.
 - A blow's box reaches past the drawn weapon, or lasts after the blow is spent.
@@ -170,6 +207,11 @@ Check these yourself first. Every one has been sent back more than once.
 - One "sticker" head used in every pose. Draw at least three.
 - Big areas of one flat tone. A 200 px figure needs more parts, not bigger pixels.
 - Fists, arms or a weapon crossing the face.
+- One picture sliding for a third of a second. A skid, a hang or a skim needs its own short loop.
+- Fire, dust or a mark that is there before what made it, or a mouth gaping with nothing coming out of it.
+- A part cut flat where a wall or the floor should hide it; a wing or a claw passing below the floor's edge.
+- A haunch or shoulder outlined as a ball. Run the muscle into the next form (the thigh into the root of the tail) and the ink goes with it.
+- Seen from in front: arms like even pipes, a horn with no dark side.
 
 ---
 
@@ -190,6 +232,9 @@ Check these yourself first. Every one has been sent back more than once.
 
 ## 7. The room
 
+**All eighteen arenas that were still laid from the old pieces were painted whole on 23 December (#720)**, the Gaoler's among them, each round its OLD lord. Keep that room and change only what the new lord needs (section 6 of `docs/CASTLE_ART_HANDOFF.md`
+says what must stay dark, thin and clear of the ledges). What follows is for a room that has to be made from nothing, such as the lesser lords' if the owner says yes.
+
 Redo all of it: wall, floor and its edge, ceiling, pillars, door surrounds, ledges and what holds them up, the centrepiece, the light, the props. Then add whatever is missing.
 - **Tell whose room it is.** The Bull's is the winch-house, with the capstan he was chained to. `docs/boss_handoff/reference/7_example_bull_room_plan.md` shows how it was planned.
 - **The fight comes first.** Walls stay quieter than the lord and Straker. Nothing looks like a ledge, a hazard or a foe unless it is one, and nothing stands in front of a wind-up.
@@ -206,7 +251,22 @@ Redo all of it: wall, floor and its edge, ceiling, pillars, door surrounds, ledg
 
 ## 8. Commands
 
-Run from your worktree, with `NODE_PATH` and `PORT` set and your server running. Replace `<id>`.
+Run from your checkout, with `NODE_PATH` and `PORT` set and your server running. Replace `<id>`.
+
+**From the workbench** (copied into `shots/`, which git ignores; its `README.md` has the whole list):
+
+| What | Command |
+|---|---|
+| Look at poses with no bake (seconds) | `bash shots/ramparts/four.sh 3 -170,-230,340,260 "0 rake:6,7" "1 hover:4"` (copy the folder for a new lord and change the names in it) |
+| Bake one of his sheets | `node shots/bakelord.mjs <id> 0` (his first), `node shots/bakelord.mjs <id> 1 <part of a pack's name>` (the others) |
+| Film chosen moves, plain or with every box drawn | `bash shots/mv0.sh <id> shots/<id>/new0 8470 "idle,strike" "rake"` / `bash shots/mv.sh ...` (up to four browsers at once; what a move is lies in `shots/lords/<id>.mjs`) |
+| Seven bot fights in half a minute each | `bash shots/ramset.sh <id> shots/<id>/bots "8470:ram:1 8470:ram:2 8470:masher:1 8470:parkL:1"` |
+| Whole fights by script, three screens, with every room and the memory walk | `bash shots/checks_long.sh <id>` |
+| The quick checks, four at a time | `bash shots/checks_quick.sh` |
+| Merge main when `art.json` clashes | commit first, then `bash shots/merge_main.sh`, then commit |
+
+**The project's own:**
+
 
 | What | Command |
 |---|---|
@@ -221,8 +281,8 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 | The whole room as one picture | `node tools/overview.mjs <room id> shots/room.png` |
 | His death, tick by tick (no black flash) | make the folder `shots/r2`, then `node docs/boss_handoff/scripts/_lorddeath.mjs <id>` |
 
-- **The film stops short on at least three city lords.** Tried on 22 December with the Chain Duke, the Burnt Chandler and the Plague Rook, `boss_sheets.mjs` ended with "NOT DEAD" and never showed their second half. The Larder Butcher filmed to his death. Part of the cause is that its scripted
-  cuts land while the lord is shut (`src/bosses/openings.js`); setting `e.openT = 60` just before the tool's two `FO.hitFoe` calls gets the Chain Duke as far as his change of phase, but not to his death. I did not find the rest. Mend this first, because you need it for the first three lords. `_lorddeath.mjs` does bring the Chain Duke
+- **The film (`boss_sheets.mjs`) stops short on lords who are shut most of the time.** The workbench's `mv.sh` puts a lord into the move you name, so use that. Tried on 22 December with the Chain Duke, the Burnt Chandler and the Plague Rook, `boss_sheets.mjs` ended with "NOT DEAD" and never showed their second half. The Larder Butcher filmed to his death. Part of the cause is that its scripted
+  cuts land while the lord is shut (`src/bosses/openings.js`); setting `e.openT = 60` just before the tool's two `FO.hitFoe` calls gets the Chain Duke as far as his change of phase, but not to his death. I did not find the rest. `_lorddeath.mjs` does bring the Chain Duke
   down, so start from how it plays. `roster.mjs` also reports `killed false` for him today, for the same kind of reason.
 - `foot_slip.mjs` printed nothing for the Chain Duke and the Burnt Chandler. No line means nothing was measured, not that the feet are good. Judge the walk from the film.
 - Practice mode refuses only the Bull. To see him: `?play=new&room=barbican_c`, then walk left.
@@ -241,16 +301,22 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 
 ## 9. Checks before every merge
 
-Run these four at a time, not one after another. All of them passed on main on 22 December.
+`bash shots/checks_quick.sh` runs these four at a time (two minutes). All of them passed on 25 December.
 
-`check_castle` `check_phobos` `check_doors` `check_flags` `check_scen` `bake_stairs` `check_materials` `check_vigil` `check_kit` `test_lore` `test_original_lords` `test_attack_art` `test_encounter_art` `test_encounter_pixels` `test_encounter_rigs` `check_enemy_techniques`
+`check_castle` `check_phobos` `check_doors` `check_flags` `check_scen` `bake_stairs` `check_materials` `check_vigil` `check_kit` `test_lore` `test_original_lords` `test_attack_art` `test_encounter_art` `test_encounter_pixels` `test_encounter_rigs` `check_enemy_techniques` `check_comments`
+`check_town_palette` `check_town_lines` `check_ringviews` `check_panoply`
 (each is `node tools/<name>.mjs`; `bake_stairs` without `--write` only reports)
 
-Then the slow ones, in the background: `node tools/check_rooms.mjs all` (every room clean) and `node tools/mem_walk.mjs all 2` (memory must level off; on 22 December it peaked at 386 MB).
+And, new since this was first written: `check_faces` (put him in one of its three lists), `check_scenes` and `check_muster`, and the four that guard the books made from the game: `node tools/bake_hunt.mjs --check` (ordinary foes, no lords), `node tools/check_feats.mjs`,
+ `node tools/bake_races.mjs --check`, `node tools/bake_night.mjs --check`.
+
+Then the slow ones, in the background: `node tools/check_rooms.mjs all` (every room clean) and `node tools/mem_walk.mjs all 2` (memory must level off). `bash shots/checks_long.sh <id>` runs both, and a whole fight on three screens, in four minutes.
+
+`node shots/airkill.mjs <id>` kills him on the ground and in the air, `node shots/killin.mjs <id> "<move>:<state> ..."` in the states you name, and `node shots/after.mjs <id> <room id>` comes back to the room afterwards: his body must be where it should, the doors open, and he must not come again.
 
 Then play it: a whole fight to his death, both phases, leaving by both doors, at 960 x 540 and at 844 x 390 with `touch=1`, with no console errors.
 
-**Already failing on main, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, and `check_hung` (13 rods in 7 rooms of the laboratory, aqueduct and others). Your own room must add none.
+**Already failing on main, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, `check_foe_nav`, and `check_hung` (13 rods in 7 rooms of the laboratory, aqueduct and others). Your own room must add none.
 
 ---
 
@@ -259,8 +325,8 @@ Then play it: a whole fight to his death, both phases, leaving by both doors, at
 1. Send the owner a before-and-after of the lord and of the room, at exact pixels. Do not wait for an answer unless they object.
 2. One pull request per boss. Say in plain words what changed in the lord, the fight and the room, what was checked, and **what was not tested** (a real phone, a controller, the Xbox, sound by ear).
 3. Fetch main again just before merging. If it moved, merge it in, bake again and rerun the checks it touches.
-4. Merge with `gh pr merge <number> --squash`. Do not turn on auto-merge.
-5. Add his new moves to his line in the roster of `docs/BOSS_OVERHAUL.md`, in the same pull request.
+4. Merge with `gh pr merge <number> --squash`, or in a cloud session, where only the REST half of `gh` works, `gh api -X PUT repos/Agilancer/vesperwrithe/pulls/<number>/merge -f merge_method=squash`. Do not turn on auto-merge.
+5. In the same pull request: his line in the roster of `docs/BOSS_OVERHAUL.md`, the tables in sections 0 and 2 of this file, and the lords' paragraph at the head of `docs/HANDOFF.md`.
 
 Get the owner's go-ahead for pushing and merging in your own conversation. The opening message in section 13 gives it.
 
@@ -281,18 +347,26 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
 
 - The owner likes short, plain messages, pictures more than words, and steady progress without questions. Ask only when a choice is truly theirs.
 - Say plainly what is not finished or not tested. If a new version does not beat the old one, keep the old one and say so.
-- **Other sessions were at work on 22 December:**
-  - the enemy session: ordinary enemies;
+- **Other sessions, as of 25 December:**
+  - the enemy session: ordinary enemies, still at work (`docs/ENEMY_HANDOFF.md`);
   - the knight session: all the knights and the seven knight lords, finished;
-  - two room-art sessions, repainting the areas themselves. One goes forward from the Vesper Road, the other backward from the Throne Spire. They have been told to leave the lords' arenas alone, so those are yours. A remote branch `<area>-remake` that is not yet merged means that area is being painted right now.
-- Two of your rooms are not on their list of arenas: `road` (the Sexton's) and `menagerie_5k` (Vargan's). They may repaint those as ordinary rooms. Look at `git log` and the remote branches before you paint either.
-- Match your room to its area as it looks on the day you start. If that area is being repainted at that moment, do another boss first.
+  - the room-art sessions: the areas and all the arenas are painted (`docs/CASTLE_ART_HANDOFF.md`). A remote branch `<area>-remake` that is not yet merged means that area is being painted right now;
+  - a session adding places (the Hanging Gardens, the Drowned Quarter). None of their rooms holds a lord.
+- Main moves several times a day. Merge it just before you open the pull request and again just before you merge.
 - **Keep it lean.** One boss at a time. At most two painters at once (one for the lord, one for his room), then the two critics. Give each a short brief that names the files, so it need not search. Have them crop pictures before looking, and never read a file twice.
-- I have no measured figure for what one boss costs. Note your usage before and after the Chain Duke and tell the owner, so they can plan the rest.
+- **What one lord costs, roughly:** three to six hours by the clock from one merge to the next, three rounds of the two critics (six short agents), and about 1,000 to 1,500 painted pictures in two or three atlases.
+
+### Known, and left alone
+- **On a phone the life bar covers the head of a tall lord** when he stands up straight (the Chimera, the Reflection's Long Man, the Forge Tyrant, the Seer, the Wyvern in the air). The bar and the camera are shared by every lord, so nobody has changed them. Moving the bar for tall lords is a good
+  small job, if the owner wants it.
+- **Some blows still take more than 15 % of his life** (the Abbess, the Archivist, the Choir, the Leviathan, the Colossus, the Forge Tyrant): old strengths, left as they were.
+- **Vargan and some of the Seer's fights are easier for the plain masher** than the target of one and a half lives.
+- The first bolt that answers a man who stands still does almost nothing against high armour (`blow` in `src/bosses/openings.js` learns the armour from it). Shared code, not changed.
+- **Never tested by anybody:** a real phone, an Xbox, a controller, sound by ear.
 
 ---
 
 ## 13. Opening message for the owner to paste
 
-> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and follow it. Redo the bosses it lists as yours, one at a time and in its order, each with all the art of its room. Start with the Chain Duke. Follow my directive to a T, critique and iterate. Show me before
-> and after pictures of each boss, and don't pause for an answer. You may push, open a pull request and merge each boss once its checks pass. Never use a paid generator without asking me first.
+> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and follow it. One main lord is left, the Gaoler of the Oubliette: redo him as it says, art, animation and fight. Follow my directive to a T, critique and iterate. Show me before
+> and after pictures, and don't pause for an answer. You may push, open a pull request and merge once the checks pass. Then ask me about the seven lesser lords' rooms before you start on them. Never use a paid generator without asking me first.

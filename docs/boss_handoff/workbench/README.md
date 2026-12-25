@@ -1,0 +1,41 @@
+# The workbench: how the lords were looked at, baked and measured
+
+These are the small tools the lords of 22 to 25 December were made with. They are not part of the game and nothing calls them. Git ignores `shots/`, so copy them there and work on the copies:
+
+```bash
+mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/
+export NODE_PATH="$(npm root -g)" PORT=8470
+python3 tools/serve.py 8470 &        # everything that films or plays needs the game served on this port
+```
+
+Run every one of them from the root of the checkout. They use `python3` with Pillow, and the Playwright that is installed globally.
+
+## For any lord
+| Tool | What it does |
+|---|---|
+| `bakelord.mjs <id> 0`, `bakelord.mjs <id> 1 <filter>` | bakes his first atlas, or those of his other packs whose name contains the filter, into `assets/`. One bake at a time, and no filming while one runs |
+| `bake3.sh` | all three of the Wyvern's, one after another (change the id and the filters) |
+| `lordmoves.mjs <id> <out dir> "<moves>" [0]` | puts the lord into each move listed in `lords/<id>.mjs` and lays the real game's pictures out in a strip. Blow boxes red, fire that burns orange, his body green, Straker blue; a last `0` draws none. `INV=1` keeps Straker from being hurt |
+| `mv.sh`, `mv0.sh <id> <out dir> <port> "<moves>" "<moves>" ...` | the same, each list in a browser of its own (four at most), with and without boxes |
+| `lordmoves_old.mjs` | the same for the lord as he was: serve a checkout of the old commit on another port, and give it `lords/<id>_old.mjs` |
+| `ramset.sh <id> <out dir> "<port>:<bot>:<seed> ..."` | bot fights through `tools/lord_bots.mjs`, four at once. `ram` cannot die and never dodges: he should lose his life more than one and a half times over in 40 to 110 seconds. The others are `masher hopper parkL parkR idle reader` |
+| `fight3.mjs <id> <w> <h> <touch> <out>` | plays a whole fight by script to his death and says which states he went through, and any console error |
+| `airkill.mjs <id>` | kills him on the ground and again in the air, and waits for the end of him |
+| `killin.mjs <id> "<move>:<state> ..."` | puts him into a move by `e.force` and kills him in the state named (`strafe:pour stoop:dive`). "never" with a list after it means the blow was turned: a lord whose guard is shut keeps his last point of life, which is a rule and not a fault |
+| `after.mjs <id> <room>` | comes back into the room after he is dead |
+| `entrance.mjs` | the first view of him as Straker walks in |
+| `checks_quick.sh`, `checks_long.sh <id>` | the project's checks, four at a time; every room, the memory walk and three whole fights |
+| `merge_main.sh` | merges `origin/main` with `assets/art.json` taken entry by entry and `assets/whole.json` room by room. Commit your own work first, and commit again after |
+
+## The Wyvern's own (copy the folder for the next lord, and change the names inside)
+| Tool | What it does |
+|---|---|
+| `ramparts/four.sh <scale> <crop x,y,w,h> "<sheet> clip:i,j ..." ...` | paints chosen pictures with no bake and lays them beside Straker: `shots/ramparts/c4.png`. The quickest way to judge a pose |
+| `ramparts/fits.mjs <sheet>` | how full a sheet will be before it is baked |
+| `ramparts/kitlook.mjs <names>` | the loose pieces: fire, dust, stone |
+| `ramparts/cells.py` | chosen cells of a film, cropped and enlarged |
+| `ramparts/sheets.py`, `ramparts/phone.mjs` | the critics' sheets, and what a phone shows |
+| `ramparts/ba.py` | the before-and-after picture for the owner |
+| `ramparts/trace.mjs` | what hit Straker, when and from where, tick by tick |
+
+`briefs/` holds the words the two critics were given in the first round and in the last. `lords/oubliette_old.mjs` is ready to film the old Gaoler.

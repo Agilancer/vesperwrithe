@@ -1,0 +1,3 @@
+export NODE_PATH="$(npm root -g)" PORT=8470; D=shots/work/chk; mkdir -p $D; rm -f $D/*.log $D/SUM
+for t in check_castle check_phobos check_doors check_flags check_scen bake_stairs check_materials check_vigil check_kit test_lore test_original_lords test_attack_art test_encounter_art test_encounter_pixels test_encounter_rigs check_enemy_techniques check_comments check_town_palette check_town_lines check_ringviews check_panoply; do [ -f tools/$t.mjs ] && echo $t; done | xargs -P 4 -I{} sh -c 'timeout 1700 node tools/{}.mjs > '$D'/{}.log 2>&1; echo "{} exit $?: $(tail -1 '$D'/{}.log | cut -c1-170)" >> '$D'/SUM'
+cat $D/SUM

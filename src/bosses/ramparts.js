@@ -30,8 +30,8 @@ import { drawJet, drawFall } from '../jetfire.js';
 import { layerBit } from '../layerbit.js';
 
 const STONE = 'boss_ramparts', AIR = 'boss_ramparts_air', LOOSE = 'boss_ramparts_loose', TT = 16, { abs, max, min, round, floor, sign, sin, cos, tan, PI, hypot } = Math;
-const SKY = /^(hover|fly|climb|wheel|about|cry|dive|talons|inhale|breath|back|hang|pour|choke|keel|topple|fall|reel|loomB|loomF|slip2?B|slip2?F)$/;
-const THIRD = /^(stuck|skim|loom|slip)/;   // (what lies on the third sheet)
+const SKY = /^(hover|fly|climb|wheel|about|cry|dive|talons|inhale|breath|back|hang|pour|mute|choke|keel|topple|fall|reel|loomB|loomF|slip2?B|slip2?F)$/;
+const THIRD = /^(stuck|skim|mute|loom|slip)/;   // (what lies on the third sheet)
 const at = (F, e, k) => { const an = F.an(e), i = an && an.key ? an.key[k] : undefined; return i === undefined ? 1e9 : frameStart(F, e, i); };   // when a picture of the clip comes up, by the name its painter gave it
 const is = (F, e, k) => e.at === max(1, at(F, e, k));   // (the clock has already struck one when a move is first asked)
 const pt = (e, F, k) => { const an = F.an(e), q = an && an[k] && an[k][F.frame(e)]; return q || null; };
@@ -72,7 +72,7 @@ export default lean({
     const G = F.G, T = F.TILE || TT; e.fl = e.y; e.ceil = 2 * T; e.lay = layout(round(G.rw / T), round(e.fl / T)); const [a, b] = e.lay.towers;
     // the three lengths of the walk, between the end walls and the towers: where it can stand, and lie
     e.spans = [[16, a[0] * T], [(a[1] + 1) * T, b[0] * T], [(b[1] + 1) * T, G.rw - 16]];
-    e.ph = 1; e.st = 'asleep'; e.tm = 0; e.vx = e.vy = 0; e.face = -1; e.fires = []; e.fx = []; e.last = ''; e.bag = []; e.bout = 0; e.cd = 20; e.burn = 0; e.behind = false; e.sink = 0; e.shade = e.gl = e.heat = e.crack = e.pourT = null; e.hold = 0; e.away = 0; e.wallT = 0; e.n = 0; e.cue = e.cueSafe = null;
+    e.ph = 1; e.st = 'asleep'; e.tm = 0; e.vx = e.vy = 0; e.face = -1; e.fires = []; e.runs = []; e.fx = []; e.last = ''; e.bag = []; e.bout = 0; e.cd = 20; e.burn = 0; e.behind = false; e.sink = 0; e.shade = e.gl = e.heat = e.crack = e.pourT = null; e.hold = 0; e.away = 0; e.wallT = 0; e.n = 0; e.cue = e.cueSafe = null;
     e.box = [e.x - 60, e.y - 60, 120, 58]; put(e, F, 'sleep'); F.need(AIR); F.need(LOOSE);
     if (G.save && G.save.bosses && G.save.bosses[e.area]) { e.remains = e.harmless = e.noBar = true; e.ph = 2; e.st = 'remains'; put(e, F, 'dead'); e.at = 99999; e.box = [e.x, -999, 1, 1]; }
   },
@@ -120,7 +120,7 @@ export default lean({
       case 'fall': tumble(e, F, () => go(e, F, 'crash')); break;
       case 'over': case 'stalk': case 'loom': case 'slip': case 'mount': overWall(e, F, P2, sp); break;
     }
-    if (!e.behind) e.x = F.clamp(e.x, 70, G.rw - 70); mark(e, F);
+    if (!e.behind) { e.x = F.clamp(e.x, 70, G.rw - 70); if (/^(settle|drift|near|inhale|breath|climb|cry|away|end|hang|pour)$/.test(e.st)) lift(e, F); } mark(e, F);
     setBox(e, F);
   },
 
@@ -196,12 +196,13 @@ function setBox(e, F) {
   else if (/^(fly|wheel|dive|talons)$/.test(a)) e.box = [e.x - 62 + f * 24, e.y - 106, 124, 64];
   else if (/^(down|crash|dead|sleep)$/.test(a)) e.box = [e.x - 78 + f * 40, e.y - 48, 156, 46];
   else if (a === 'strike' && e.at >= at(F, e, 'out') && e.at < at(F, e, 'end') + 9) e.box = [e.x + (f > 0 ? -10 : -176), e.y - 100, 186, 92];
-  else if (/^(hang|pour|skim)$/.test(a)) { const b = pt(e, F, 'breast') || [0, -110], h = pt(e, F, 'head') || [60, -90], x0 = min(b[0] - 34, h[0] - 20), x1 = max(b[0] + 30, h[0] + 24), y0 = min(b[1] - 44, h[1] - 18), y1 = a === 'skim' ? -8 : max(b[1] + 34, h[1] + 24); e.box = [e.x + (f > 0 ? x0 : -x1), e.y + y0, x1 - x0, y1 - y0]; }   // (its head let right down before it: that is what he is to strike)
+  else if (/^(hang|pour|mute|skim)$/.test(a)) { const b = pt(e, F, 'breast') || [0, -110], h = pt(e, F, 'head') || [60, -90], x0 = min(b[0] - 34, h[0] - 20), x1 = max(b[0] + 30, h[0] + 24), y0 = min(b[1] - 44, h[1] - 18), y1 = a === 'skim' ? -8 : max(b[1] + 34, h[1] + 24); e.box = [e.x + (f > 0 ? x0 : -x1), e.y + y0, x1 - x0, y1 - y0]; }   // (its head let right down before it: that is what he is to strike)
   else e.box = [e.x - 40 + f * 22, e.y - 116, 80, 108];
 }
 function world(e, F) {
   const p = F.p;
   for (const q of e.fires) { q.t++; if (q.t > 10 && q.t < q.life - 16 && q.t % 2 === 0) zap(e, F, q.x - 14, q.y - 18, 28, 18, dmgOf(e, F, 'burn'), q.x); } e.fires = e.fires.filter((q) => q.t < q.life);
+  for (const q of e.runs) if (++q.t % 2 === 0) { q.x += q.d * 22; q.n--; if (q.x < 24 || q.x > F.G.rw - 24 || !takes(e, F, q.x)) q.n = 0; else burnAt(e, F, q.x, e.fl, e.ph === 2 ? 150 : 110); } if (e.runs.length) e.runs = e.runs.filter((q) => q.n > 0);   // (fire running along the stones from where it was poured)
   for (const q of e.fx) { q.t++; q.x += q.vx; q.y += q.vy; } e.fx = e.fx.filter((q) => q.t < q.life);
   if (e.crack && e.st !== 'stuck' && ++e.crack.t > 64) e.crack = null;
   if (e.pourT) { const q = e.pourT; q.t++; if (e.st === 'loom' && e.at < at(F, e, 'last') + 5) { const [x, y] = place(e, F, 'mouth'); q.x = x; q.y = y + 2; } else if (++q.off * FALL > e.fl - q.y + 52) e.pourT = null; }
@@ -246,6 +247,9 @@ function drift(e, F, P2, sp) {
   else if (k === 'loom') { e.lx = wallAt(e, p.x); fly(e, F, 'over', e.anim); }
   else { e.side = p.x < G.rw / 2 ? -1 : 1; fly(e, F, 'end', e.anim); }
 }
+// a wing beaten down throws it up: no tip of it goes through the stones (how far each picture's wings hang below it)
+const BD = [0, 0, 0, 24, 44, 12], DOWN = { hover: BD, inhale: BD, breath: BD, back: BD, about: [0, 0, 24, 44], climb: [0, 0, 0, 38, 50, 16], fly: [0, 0, 0, 0, 26], wheel: [0, 0, 0, 26] };
+function lift(e, F) { const y0 = e.fl - ((DOWN[e.anim] && DOWN[e.anim][F.frame(e)]) || 0); if (e.y > y0) { e.y = max(y0, e.y - 5); e.vy = min(e.vy, 0); } }
 // down onto the length of the walk that he is on, a neck's length off him
 function settle(e, F, sp) {
   const p = F.p, s = spanOf(e, p.x), [lo, hi] = stand(s); if (e.tm === 1) e.side = p.x < e.x ? 1 : -1; const tx = F.clamp(p.x + e.side * 130, lo, hi), far = abs(tx - e.x) > 40 && e.tm < 150;
@@ -334,13 +338,20 @@ function strafe(e, F, P2, sp) {
     const m = pt(e, F, 'mouth') || [96, -80], low = e.fl - 52 - m[1]; e.x += F.clamp((sx - e.x) * 0.1, -2, 2); e.y += F.clamp((low - e.y) * 0.12, -3, 3); const [x, y] = place(e, F, 'mouth'); if (tm % 3 === 0) coal(e, x + F.rnd(-6, 6), y + F.rnd(-4, 6), F.rnd(-0.5, 0.5), -F.rnd(0.3, 1), 16, F.irnd(0, 1));
     e.cue = [x, e.fl, e.face]; e.cueSafe = true; const h = place(e, F, 'head');
     if (struck(e, F, [min(x, h[0]) - 22, h[1] - 14, abs(x - h[0]) + 44, y - h[1] + 34], 'throat')) { e.cue = e.cueSafe = null; F.sfx('gore'); F.sfx('candle'); F.shake(10); F.freeze(6); spit(e, F); spit(e, F); fly(e, F, 'choke'); e.vx = -e.face * 1.6; return; }
-    if (F.done(e)) { e.cue = e.cueSafe = null; fly(e, F, 'pour'); F.sfx('shot'); F.shake(5); e.vy = -2; e.front = e.side < 0 ? 24 : W - 24; } return;
+    if (F.done(e)) { e.cue = e.cueSafe = null; fly(e, F, 'pour'); F.sfx('shot'); F.shake(5); e.vy = -2; e.lit = e.ran = 0; } return;
   }
-  const dir = -e.side, ty = e.fl - 118; e.y += F.clamp(ty - e.y, -2.8, 2.8); e.vx = dir * 5 * sp; e.x += e.vx; e.face = dir; const reach = e.x + dir * 116;   // (the fire lands a little before its beak)
-  while (dir > 0 ? e.front < reach && e.front < W - 24 : e.front > reach && e.front > 24) { const x = e.front, g = F.floorAt(x, e.fl - 8, e.fl + 8, false); if (g !== null && !F.solid(x, e.fl - 8) && !upAt(e, x)) burnAt(e, F, x, g, P2 ? 150 : 110); e.front += dir * 22; }
-  if (tm % 2 === 1 && abs(e.front - e.x) > 60) { const [x, y] = place(e, F, 'mouth'), n = 13; if (!spares(e, x, y, (reach + dir * 40 - x) / n + e.vx * 0.55, (e.fl - y) / n)) gout(e, F, x, y, (reach + dir * 40 - x) / n + e.vx * 0.55, (e.fl - y) / n, tm >> 1, 'strafe', 26, (s, F2) => { if (F2.solid(s.x, s.y + 2)) { s.dead = true; return; } if (upAt(e, s.x) && s.y > e.lay.hY * TT - 6 && s.y < e.lay.hY * TT + 12) { s.dead = true; return; } if (s.y > e.fl - 6) s.dead = true; }); }
+  const dir = -e.side, ty = e.fl - 118; e.y += F.clamp(ty - e.y, -2.8, 2.8); e.vx = dir * 5 * sp; e.x += e.vx; e.face = dir;
+  const [mx, my] = place(e, F, 'mouth'), n = 13, to = (dir * 156 + e.x - mx) / n + e.vx * 0.55, fall = (e.fl - my) / n, shut = spares(e, mx, my, to, fall), jaw = shut && spares(e, mx + e.vx * 9, my, to, fall) ? 'mute' : 'pour';   // (its teeth are shut while it holds its breath, and open nine ticks before the fire comes again)
+  if (e.anim !== jaw) { const t = e.at; put(e, F, jaw); e.at = t; } if (jaw === 'mute' && tm % 5 === 0) smoke(e, F, mx, my - 6);
+  if (tm % 2 === 1 && tm > 3 && !shut) gout(e, F, mx, my, to, fall, tm >> 1, 'strafe', 26, (s, F2) => { if (s.y > e.fl - 6) { s.dead = true; poured(e, F2, s.x, dir); return; } if (F2.solid(s.x, s.y + 2) || (upAt(e, s.x) && s.y > e.lay.hY * TT - 6 && s.y < e.lay.hY * TT + 12)) s.dead = true; });
   if (tm % 6 === 0) F.sfx(tm % 12 ? 'swing' : 'candle');
   if ((dir > 0 ? e.x >= W - 150 : e.x <= 150) || tm > 420) { e.vy = -1; e.then = null; fly(e, F, 'settle', 'fly'); }
+}
+// the stones take where the jet strikes them, and not before; the first of it runs back along the walk to the wall behind it, the last of it on to the wall before
+const takes = (e, F, x) => F.floorAt(x, e.fl - 8, e.fl + 8, false) !== null && !F.solid(x, e.fl - 8) && !upAt(e, x);
+function poured(e, F, x, dir) {
+  if (!takes(e, F, x)) return; burnAt(e, F, x, e.fl, e.ph === 2 ? 150 : 110); const W = F.G.rw, end = dir > 0 ? x > W - 190 : x < 190;
+  if (!e.lit) e.runs.push({ x, d: -dir, n: 99, t: 0 }); if (end && !e.ran) { e.ran = 1; e.runs.push({ x, d: dir, n: 99, t: 0 }); } if (!e.lit || abs(x - e.lit) > 60) { e.runs.push({ x, d: dir, n: 2, t: 0 }, { x, d: -dir, n: 2, t: 0 }); } e.lit = x;
 }
 // down like a thrown coat, to where there is stone enough under it
 const CHIN = 18;   // (its head goes before it: so far off its own line it has struck)
