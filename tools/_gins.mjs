@@ -80,7 +80,7 @@ export function ginFaults(r) {
     if (g.k !== 'drop' && g.k !== 'gust' && g.k !== 'flier') for (const a of ways) { const d = min(...R.map(([x, y]) => (abs(y - a.y) <= 6 ? abs(x - a.x) : 99)), 99), need = rides(g.k) && g.k !== 'slab' ? 4 : 9; if (d < need) say(`is ${round(d)} tiles from the ${a.k} at ${a.x},${a.y}`); }
     for (const e of r.ents || []) if (RESTS.has(e.type) && R.some(([x, y]) => abs(x - e.x / P) < 7 && abs(y - e.y / P) < 6)) say(`is by a ${e.type}`);
     if (!rides(g.k) && !['gust', 'belt', 'darts', 'roll', 'drop', 'bell', 'flier'].includes(g.k)) for (const f of foesOf(r)) if (R.some(([x, y]) => abs(x - f.x) < 1.5 && (wayOf(f.kind) === 'ground' ? y === round(f.y) - 1 : abs(y - f.y) < 2))) say(`${f.kind} stands in it`);
-    if (rides(g.k)) for (const f of foesOf(r)) if (wayOf(f.kind) !== 'air' && R.some(([x, y]) => abs(x - f.x) < 1 && abs(y - f.y) < 2)) say(`${f.kind} stands where it comes`);
+    if (rides(g.k)) for (const f of foesOf(r)) if (wayOf(f.kind) !== 'air' && !(g.ferry && f.kind === 'ferryman') && R.some(([x, y]) => abs(x - f.x) < 1 && abs(y - f.y) < 2)) say(`${f.kind} stands where it comes`);
   }
   return out;
 }
