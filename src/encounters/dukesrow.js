@@ -3,8 +3,8 @@
 // kitchen onto the Black Knight, whom nothing else hurts so. Out of doors the rich climb nothing, so he climbs what they own: fountain, hedges, limes and balconies.
 const thing = (r, type, x, y, far) => { const c = r.ents.find((e) => e.type === type); c.x = x * 16 + 8; c.y = y * 16; if (far) c.far = true; };
 export default {
-  dukesrow_1: { why: 'cross: the garden gatehouse: a lantern of the Quiet Watch going through the trunks of nine households, heaped where they were stopped: over them; and past the gate one of the red guard warming himself at the fire', foes: [['watchman', 37, 23], ['redsword', 56, 23]],
-    grid: (r, K) => { K.own(24, 21, 34, 22).own(27, 19, 32, 20).plat(46, 49, 21, 'own'); } },   // the households' trunks; the porter's commode
+  dukesrow_1: { why: 'cross: the garden gatehouse: a lantern of the Quiet Watch going through the trunks of nine households, heaped where they were stopped: over them; and past the gate one of the red guard warming himself at the fire, with the last house\'s trunks still in the way behind him', foes: [['watchman', 37, 23], ['redsword', 56, 23]],
+    grid: (r, K) => { K.own(24, 21, 34, 22).own(27, 19, 32, 20).plat(46, 49, 21, 'own').own(69, 21, 72, 22).own(70, 19, 71, 20); } },   // the households' trunks; the porter's commode
   dukesrow_2: { why: 'choose: the Lower Garden: along the walk past a bravo alone on the parterre and the red guard at the fountain; or up the fountain\'s bowls and back west along the clipped hedges, over all their heads, to the box he saw from the parterre. An acolyte keeps the terrace arches, a lantern the topiary',
     foes: [['bravo', 34, 23], ['redsword', 84, 23], ['bloodacolyte', 104, 23], ['watchman', 143, 20], ['watchman', 47, 21], ['redsword', 98, 23]],
     grid: (r, K) => { K.plat(69, 80, 21, 'own').plat(71, 77, 17, 'own').plat(73, 75, 14, 'own').plat(67, 81, 12, 'own').plat(65, 66, 10, 'own').plat(61, 62, 12, 'own').plat(44, 60, 14, 'own'); thing(r, 'chest', 46, 14); } },

@@ -33,6 +33,7 @@ export const world = (k) => { const [r, mt, face] = WORLDS[k], H = r * 2 + 18; r
 export const POST = 322, SUN = 262, COLLARS = [48, 96, 144, 192, 240, 288];   // (px over the drum: the six arms' own heights)
 export const post = () => make(76, POST + 8, 38, POST + 4, (K) => { const x = 38, f = POST + 4;
   rod(K, x, 3, x, f, 6, MT.brass, 4, { r1: 1.35 }); for (const v of [4, ...COLLARS]) { const z = 9; K.slab(disc(x, f - v + 7, 8, 4.6), MT.brass, { box: box(x, f - v + 7, 10), z, bev: 2.4, h: 3.4 }); K.slab(quad(x - 6, f - v + 12, 12, 3), MT.brassD, { z: 8, bev: 1 }); }
+  K.field(box(x, 7, 7), disc(x, 7, 5), (a, b) => 12 + 4 * Math.sqrt(Math.max(0, 1 - ((a + 0.5 - x) / 6) ** 2 - ((b + 0.5 - 7) / 6) ** 2)), MT.brass, {});   // the knob it ends in
   // the sun: a face, as it is painted over the maps; sixteen rays, long and short
   const y = f - SUN, R = 19, G = { ...MT.gilt, b: 2.7, amp: 1.5 }, GL = { ...MT.gilt, b: 2.9 }; for (let i = 0; i < 16; i++) { const a = (i * PI) / 8, q = i % 2 ? 6 : 11; K.slab([[x + cos(a - 0.15) * R, y + sin(a - 0.15) * R], [x + cos(a) * (R + q), y + sin(a) * (R + q)], [x + cos(a + 0.15) * R, y + sin(a + 0.15) * R]], GL, { z: 12, bev: 1, h: 1.6 }); }
   K.field(box(x, y, R), disc(x, y, R), (a, b) => 13 + R * 0.8 * Math.sqrt(Math.max(0, 1 - ((a + 0.5 - x) / (R + 1)) ** 2 - ((b + 0.5 - y) / (R + 1)) ** 2)), { ...G, ...N0 }, {}); K.slab((a, b) => { const d = hypot(a + 0.5 - x, b + 0.5 - y); return d < R && d > R - 2.6; }, MT.brass, { box: box(x, y, R + 1), z: 22, bev: 1.2 });
@@ -59,7 +60,7 @@ export const platen = () => make(116, PLATEN + 8, 58, PLATEN + 4, (K) => { const
   K.slab(quad(x - 38, f - 21, 76, 12), MT.oakD, { z: 11, bev: 1.8, h: 2.4, ...gr }); K.slab(quad(x - 29, f - 33, 58, 12), MT.oak, { z: 12, bev: 1.8, h: 2.4, ...gr }); K.slab(quad(x - 17, f - PLATEN, 34, 13), MT.oakL, { z: 13, bev: 2, h: 3, ...gr });
   after(K, (I) => { const R = ARMS.crimson; for (let a = -49; a < 49; a++) if (noise(a, 1, 4) > 0.3) I.px(x + a, f - 1, R[noise(a, 2, 4) > 0.5 ? 2 : 1]); }); }, { sd: 8 });
 // the stone hung on the beam's end, to bring it down
-export const stone = () => make(44, 50, 22, 3, (K) => { const x = 22; bar(K, x - 3, 1, 6, 12, MT.iron, 14, { bev: 1.4 }); K.slab([[x - 14, 11], [x + 14, 11], [x + 18, 18], [x + 17, 40], [x + 13, 44], [x - 13, 44], [x - 17, 40], [x - 18, 18]], MT.stoneD, { z: 6, bev: 3, h: 4.4 }); K.slab(quad(x - 19, 25, 38, 5), MT.iron, { z: 16, bev: 1.2 }); }, { sd: 4 });
+export const stone = () => make(44, 56, 22, 3, (K) => { const x = 22; bar(K, x - 3, 1, 6, 32, MT.iron, 14, { bev: 1.4 }); K.slab([[x - 15, 30], [x + 15, 30], [x + 19, 34], [x + 19, 46], [x + 15, 50], [x - 15, 50], [x - 19, 46], [x - 19, 34]], MT.stoneD, { z: 6, bev: 3, h: 4.4 }); K.slab(quad(x - 20, 38, 40, 5), MT.iron, { z: 16, bev: 1.2 }); }, { sd: 4 });
 
 // ---------------------------------------------------------------- the drop hammer. The tup's origin: the middle of its face
 export const TUP = [64, 46];

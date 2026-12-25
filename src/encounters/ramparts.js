@@ -42,7 +42,7 @@ export default {
     gins: [{ k: 'gust', x0: 5, x1: 34, y0: 26, y1: 48, v: 1, on: 100 }] },
   ramparts_8g: { why: 'hunt: the guard asleep on their platform, or near enough; and their pay on the shelf over the coats, by way of their supper', foes: [['bannerknight', 29, 20], ['halberdier', 37, 20]],
     grid: (r, K) => { K.plat(9, 17, 21, 'own').plat(3, 7, 17, 'own').ent('chest', 5, 17, { item: 'gold', id: r.id + ':pay', far: true }); } },   // the table; and the watch's pay, on the shelf over the coats
-  ramparts_82: { why: 'hold: the alarm bell in the open wind, a bowman on the stone that was brought up for the walls, harpies over the walk, and the wind in his face as he jumps', foes: [['stormharpy', 23, 10], ['crossbowman', 35, 19], ['stormharpy', 47, 8], ['halberdier', 62, 19]],
+  ramparts_82: { why: 'hold: the alarm bell in the open wind, a bowman behind the stone that was brought up for the walls, harpies over the walk, and the wind in his face as he jumps', foes: [['stormharpy', 23, 10], ['crossbowman', 45, 23], ['stormharpy', 47, 8], ['halberdier', 62, 19]],
     grid: (r, K) => { K.own(30, 21, 38, 22).own(33, 19, 36, 20); if (r.scen) r.scen.gins = 1; }, gins: [{ k: 'gust', x0: 25, x1: 45, y0: 8, y1: 22, v: -0.8, on: 90 }] },
   ramparts_d3: { why: 'rest: the wayring', calm: 1, foes: [] },
   ramparts_8d: { why: 'rest: the approach', calm: 1, foes: [] },

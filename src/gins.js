@@ -149,10 +149,11 @@ export function updateGins(ab) {
       case 'stakes': { const [st, k] = turnOf(g), x0 = g.x0 * TILE + 2, w = (g.x1 - g.x0 + 1) * TILE - 4, y = g.y * TILE; if (!near(g, x0 + w / 2, y)) break;
         if (st === 'tell' && k === 0) sfx('grind'); if (st === 'on' && k === 0) sfx('clang'); if (st !== 'on' || k > g.on - 6) break; const b = [x0, y - 14, w, 14]; if (live && overlap(hb, b)) blow(HURT.stakes, p.x - p.face); strikeFoes(g, b, x0 + w / 2); break; }
       case 'press': { const [st, k, u] = pressOf(g), x0 = g.x * TILE, w = g.w * TILE, y0 = g.y0 * TILE, y1 = g.y1 * TILE, y = y0 + (y1 - y0) * u, was = g.py ?? y; g.py = y; const seen = near(g, x0 + w / 2, y1, 40);
-        if (st === 'tell' && seen) { if (k === 0) sfx('grind'); if (k % 7 === 0) debris(x0 + rnd(4, w - 4), y0 + 2, 2, toneFor(g) || toneOf(g).slice(1, 4)); }
+        if (st === 'tell' && seen) { if (k === 0) sfx('grind'); if (k % 7 === 0) debris(x0 + rnd(4, w - 4), y0 + (g.look === 'beam' ? 56 : 2), 2, toneFor(g) || toneOf(g).slice(1, 4)); }
         if (st === 'fall' && k === 8 && seen && !pressLands(g, x0 + w / 2, y1)) { sfx('slam'); G.shake = max(G.shake, 5); for (let i = 0; i < 4; i++) spawnFx('dust', x0 + (w * (i + 0.5)) / 4, y1, { front: true }); }
         const top = y - 40, b = [x0 + 2, st === 'fall' ? was - 10 : top, w - 4, st === 'fall' ? y - was + 10 : y - top];
-        if (live && overlap(hb, b)) { const side = p.x < x0 + w / 2 ? -1 : 1; if (st === 'fall') blow(HURT.press, p.x - side * 10, { heavy: true }); p.x = side < 0 ? min(p.x, x0 - 7) : max(p.x, x0 + w + 7); p.vx = 0; }   // what is down is a wall
+        if (live && overlap(hb, b)) { if (st !== 'fall' && !p.onGround && y1 - y >= 58 && p.y - y > 20) { p.y = max(p.y, y + 55); p.vy = max(p.vy, 0); break; }   // he has jumped up under it: a bump on the head, not a shove aside
+          const side = p.x < x0 + w / 2 ? -1 : 1; if (st === 'fall') blow(HURT.press, p.x - side * 10, { heavy: true }); p.x = side < 0 ? min(p.x, x0 - 7) : max(p.x, x0 + w + 7); p.vx = 0; }   // what is down is a wall
         if (st === 'fall') strikeFoes(g, b, x0 + w / 2); break; }
       case 'darts': { const x = g.x * TILE + (g.dir > 0 ? 16 : 0), y = g.y * TILE + 8;
         if (g.plate) { const at = [g.plate[0] * TILE, g.plate[1] * TILE], down = live && p.onGround && p.x > at[0] - 4 && p.x < at[0] + 20 && abs(p.y - at[1]) < 3; if (down && !g.down && !(g.cool > 0)) { g.arm = 26; g.cool = 100; sfx('clank'); } g.down = down; if (g.cool > 0) g.cool--; }
