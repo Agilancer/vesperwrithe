@@ -32,6 +32,9 @@
 //   HIS TO USE
 //   drop     { x, y, w = 5, fl, cleat }   a great lamp whose rope is made fast at cleat [column, row]: cut it and the lamp comes down on
 //            what stands under it (x: its middle, y: the row of its foot, fl: the row of the floor)
+//   bell     { x, y, big, R = 190, rest = 420 }   (x: its middle, y: the row of its lip) struck, kicked or shot at, it tolls: a gold ring goes out R px and
+//            every foe it passes stands stock still (src/toll.js), every lamp on a rope is shaken loose. Then it hums for `rest` ticks before it will toll
+//            again; the Heel springs him off it, ringing or not
 // OUT OF DOORS, or where there is no vault: a lift, a swing or a bob may hang from a derrick: mast: [column, row], a mast that stands on the floor or roof
 // whose top row is `row`, a jib from its head out to over the gin (14 tiles at most, 5 rows or more over any floor it crosses, no stone in its way), a
 // strut under it, a windlass at its foot and stones on its short arm, which reaches three tiles the other way. The jib's underside is a lift's `top`
@@ -49,6 +52,8 @@ import { foes, smite, foeBox } from './enemies.js';
 import { spawnFx, debris } from './fx.js';
 import { sfx } from './audio.js';
 import { held } from './input.js';
+import { tollOut } from './toll.js';
+import { teach } from './magic.js';
 
 const { sin, cos, round, floor, ceil, abs, min, max, PI, sign } = Math, GRAV = 0.215;
 export { SKIN, rides, vaultOver, ginsOf, turnOf, pressOf, paneOf };
@@ -60,7 +65,7 @@ const toneOf = (g) => TONE[g.skin] || TONE.iron;
 const HURT = { bob: 0.12, jet: 0.1, spikes: 0.12, stakes: 0.12, press: 0.18, darts: 0.08, roll: 0.12, drop: 0.2 };   // of his whole life
 const FOE = { bob: 0.3, jet: 0.16, stakes: 0.25, press: 0.8, roll: 0.35, drop: 0.85, darts: 0.2 };                  // of a foe's
 
-export function makeGins() { G.gins = ginsOf(G.room); if (G.player) G.player.gin = null; if (G.gins.length) need('gins'); if (G.gins.some((g) => g.k === 'bed')) need('gardenbeds'); }
+export function makeGins() { G.gins = ginsOf(G.room); if (G.player) G.player.gin = null; if (G.gins.length) need('gins'); if (G.gins.some((g) => g.k === 'bed')) need('gardenbeds'); if (G.gins.some((g) => g.k === 'bell')) need('bells'); }
 
 // ---- before he moves: every deck goes on, and takes him with it (src/main.js, ahead of updatePlayer)
 export function stepGins() {
@@ -151,6 +156,7 @@ export function updateGins(ab) {
       case 'gust': { const [st, k] = turnOf(g); if (st === 'tell' && k === 0 && overlap(hb, [g.x0 * TILE, g.y0 * TILE, (g.x1 - g.x0) * TILE, (g.y1 - g.y0) * TILE])) sfx('hiss'); if (st === 'on' && live && p.x > g.x0 * TILE && p.x < g.x1 * TILE && p.y > g.y0 * TILE && p.y < g.y1 * TILE) { const v = g.v * min(1, k / 10) * (p.onGround ? 0.6 : 1), nx = p.x + v; if (!solid(nx + 6 * sign(v), p.y - 8) && !solid(nx + 6 * sign(v), p.y - 40)) p.x = nx; } break; }
       case 'bounce': if (g.sq > 0) g.sq--; break;
       case 'drop': lamp(g, p, hb, ab, live); break;
+      case 'bell': bellAt(g, p, ab); break;
     }
   }
 }
@@ -170,6 +176,7 @@ function rollers(g, p, hb, ab, live) {
 }
 function lamp(g, p, hb, ab, live) {
   const x = g.x * TILE, y = g.y * TILE, fl = g.fl * TILE;
+  if (g.st === 'hung' && (G.tolls || []).some((q) => q.kind === 'stun' && Math.hypot(x - q.x, y - q.y) < q.r)) { g.st = 'shake'; g.k0 = g.t; sfx('chainrun'); return; }   // a bell has shaken it loose
   if (g.st === 'hung') { const c = g.cleat && [g.cleat[0] * TILE, g.cleat[1] * TILE - 14, 16, 30], hit = ab && ((c && overlap(ab, c)) || overlap(ab, [x - g.w * 8, y - 22, g.w * 16, 26])); if (hit) { g.st = 'shake'; g.k0 = g.t; sfx('chainrun'); } return; }
   if (g.st === 'shake') { if (g.t - g.k0 > 12) { g.st = 'fall'; g.vy = 0.5; } return; }
   if (g.st !== 'fall') return;
@@ -177,6 +184,23 @@ function lamp(g, p, hb, ab, live) {
   strikeFoes(g, b, x); if (live && overlap(hb, b)) blow(HURT.drop, x, { heavy: true });
   if (y + g.oy >= fl) { g.oy = fl - y; g.st = 'wreck'; strikeFoes(g, [b[0] - 10, fl - 40, b[2] + 20, 40], x); sfx('slam'); sfx('clang'); G.shake = max(G.shake, 7); debris(x, fl - 8, 14, TONE.gilt.slice(1)); for (let i = -2; i <= 2; i++) spawnFx('dust', x + i * 14, fl, { front: true }); }
 }
+
+// a bell he may strike: where its bronze is, and the toll of it. While it still hums, a blow only knocks on it
+const bronze = (g) => [g.x * TILE - g.r + 1, g.pin + 2, g.r * 2 - 2, g.h + 6], humming = (g) => g.t - g.k0 < g.rest;
+function strikeBell(g, from) {
+  const x = g.x * TILE; if (g.t - g.k0 < 24 && g.k0 > 0) return; g.away = Math.sign(x - from) || 1; if (humming(g)) { g.knock = g.t; sfx('clank'); return; }
+  g.k0 = g.t; g.knock = 0; tollOut(x, g.pin + g.h - 6, 'stun', g.R); G.shake = max(G.shake, g.big ? 5 : 3); G.freeze = max(G.freeze || 0, 3); spawnFx('spark', x - g.away * g.r, g.pin + g.h - 6);
+}
+function bellAt(g, p, ab) {
+  const b = bronze(g); if (ab && g.blade !== p.atk && overlap(ab, b)) { g.blade = p.atk; strikeBell(g, p.x); } if (!ab) g.blade = null;
+  for (const s of G.shots || []) if (!s.dead && s.tolled !== g && overlap([s.x - 5, s.y - 5, 10, 10], b)) { s.tolled = g; strikeBell(g, s.x - (s.vx || 0) * 4); }
+  if (humming(g) && (g.t - g.k0) % 60 === 0 && g.t - g.k0 < g.rest - 40) g.hum = g.t;
+  if (g.t % 20 === 0 && !humming(g) && abs(p.x - g.x * TILE) < 130 && abs(p.y - g.y * TILE) < 130 && !G.msg && !G.scen && G.enemies.some((e) => !e.dead && !e.boss && abs(e.x - g.x * TILE) < g.R)) teach('bell', 'STRIKE THE BELL. WHOEVER HEARS IT STANDS STOCK STILL A WHILE.');
+}
+// his boot on a bell (src/player.js, the Heel): it springs him, and rings if it will
+export function heelBell(p) { for (const g of G.gins || []) if (g.k === 'bell' && overlap([p.x + (p.face > 0 ? -6 : -20), p.y - 16, 26, 20], bronze(g))) { strikeBell(g, p.x); if (humming(g) && g.k0 !== g.t) sfx('thud'); return true; } return false; }
+// how far it leans, in the painter's steps
+const leanOf = (g) => { const t = g.t - g.k0, n = g.knock ? g.t - g.knock : 999; return clamp(round((t < 300 ? 5.2 * Math.exp(-t / 88) * sin(t * (g.big ? 0.105 : 0.14)) : 0) * g.away + (n < 40 ? 1.4 * Math.exp(-n / 14) * sin(n * 0.4) * g.away : 0)), -5, 5); };
 
 // ---------------------------------------------------------------- drawing
 const pic = (n) => { const a = ART.atlases.gins; return a && a.frames[n] ? n : null; };
@@ -259,6 +283,9 @@ export function drawGins(c, cx, cy) {
       case 'jet': { const x = g.x * TILE + 8 - cx, y = g.y * TILE - cy; put(c, g.dir === 'up' ? 'vent_' + g.skin : g.dir === 'down' ? 'ventd_' + g.skin : 'spout_' + g.skin, x, y, g.dir === 'left'); break; }
       case 'draught': put(c, 'grate_' + g.skin + '_' + g.w, g.x * TILE - cx, g.y1 * TILE - cy); break;
       case 'roll': put(c, 'chute_' + g.skin, g.x * TILE + 8 - cx, g.y * TILE - cy, g.dir < 0); break;
+      case 'bell': { const x = g.x * TILE, z = g.big ? 1 : 0, w = g.r + 6; if (!vis(x - g.r - 20 - cx, g.pin - 20 - cy, g.r * 2 + 40, g.h + 50)) { for (const s of [-1, 1]) hang(c, g, x + s * w, g.pin - 10, cx, cy); break; } for (const s of [-1, 1]) hang(c, g, x + s * w, g.pin - 10, cx, cy);
+        if (ART.atlases.bells?.frames.bell_0_0) { draw(c, 'bells', `bell_${z}_${leanOf(g) + 5}`, x - cx, g.pin - cy); draw(c, 'bells', `bellstock_${g.skin}_${z}`, x - cx, g.pin - cy); } else need('bells');
+        if (!humming(g)) { const t = (g.t + g.i * 37) % 150; if (t < 16) { const n = [1, 2, 3, 2][t >> 2], sx = x - cx + round(g.r * 0.5), sy = g.pin - cy + round(g.h * 0.36); R(c, '#dcbf6c', sx - n, sy, n * 2 + 1, 1); R(c, '#dcbf6c', sx, sy - n, 1, n * 2 + 1); R(c, '#fff7d6', sx, sy, 1, 1); } } break; }
       case 'drop': { const x = g.x * TILE - cx, y = round(g.y * TILE + g.oy) - cy, top = g.vault - cy, jog = g.st === 'shake' ? ((g.t >> 1) & 1 ? 1 : -1) : 0; if (g.st === 'hung' || g.st === 'shake') chain(c, g, x, top + 12, x + jog, y - 46); if (g.cleat) { const X = g.cleat[0] * TILE + 8 - cx, Y = g.cleat[1] * TILE - cy; const Yt = g.vault - cy, s = X > x ? 1 : -1, tX = over(g, g.cleat[0] * TILE + 8, g.cleat[1] * TILE) - cy, rope = { skin: 'oak' }; if (g.st === 'hung') { chain(c, rope, x + 6 * s, Yt + 7, X - 6 * s, tX + 7, true); chain(c, rope, X, tX + 12, X, Y - 3); } pulley(c, g, X, tX, 0); if (!put(c, g.st === 'hung' ? 'cleat_0' : 'cleat_1', X, Y)) { R(c, '#140d1f', X - 5, Y - 3, 10, 7); R(c, '#93a3b8', X - 4, Y - 2, 8, 2); } }
         pulley(c, g, x, top, 0); const n = (g.st === 'wreck' ? 'wreck_' : 'lamp_') + (g.stuff || (g.skin === 'gilt' || g.skin === 'brass' ? 'gilt' : 'iron')) + (g.st === 'wreck' ? '' : '_' + ((g.t >> 3) % 3)); if (!put(c, n, x + jog, y)) { const t = toneOf(g); R(c, t[0], x - g.w * 8, y - 14, g.w * 16, 10); R(c, t[3], x - g.w * 8 + 1, y - 13, g.w * 16 - 2, 8); if (g.st !== 'wreck') for (let i = 0; i < g.w; i++) R(c, '#ffc23c', x - g.w * 8 + 6 + i * 16, y - 20, 3, 6); } break; }
     }

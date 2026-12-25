@@ -20,11 +20,12 @@ export function reachOf(g) {
   else if (g.k === 'stakes' || g.k === 'spikes') add(g.x0 * P, g.y * P - 14, (g.x1 + 1) * P, g.y * P);
   else if (g.k === 'draught') add(g.x * P, g.y0 * P, (g.x + g.w) * P, g.y1 * P);
   else if (g.k === 'drop') add((g.x - g.w / 2) * P, g.y * P - 20, (g.x + g.w / 2) * P, g.fl * P);
+  else if (g.k === 'bell') add(g.x * P - g.r, g.pin - 14, g.x * P + g.r, g.pin + g.h + 8);
   else if (g.k === 'gust') for (let x = g.x0; x < g.x1; x += 4) for (let y = g.y0; y < g.y1; y += 3) out.set(x + ',' + y, [x, y]);
   return [...out.values()];
 }
 const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop']);
+const KNOWN = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell']);
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {
   if (!['lift', 'swing', 'bob'].includes(g.k)) return ['has a mast, and only a lift, a swing or a bob hangs from one'];
@@ -63,9 +64,11 @@ export function ginFaults(r) {
     if (g.k === 'gust' && !AIRY.has(areaOf(r))) say('there is no wind indoors');
     if (g.k === 'drop') { if (g.vault <= 0) say('hangs from nothing'); if (!FL(floor(g.x), g.fl)) say('falls on no floor'); if (g.cleat) { const [cx, cy] = g.cleat; let ok = false; for (let d = -3; d <= 3; d++) for (let k = 0; k <= 4; k++) if (stand(floor(cx) + d, floor(cy) + k)) ok = true; if (!ok) say('its rope is made fast where he cannot reach it'); } if (g.fl - g.y < 6) say('hangs too low over the walk'); }
     // off the ways in, the fonts and the people
+    // a bell: hung from something, clear of his head as he walks under it, and near enough over some floor to be struck from a jump
+    if (g.k === 'bell') { if (g.vault <= 0) say('hangs from nothing'); if (R.some(([x, y]) => S(x, y))) say('hangs in the stone'); let low = 99; for (let x = floor(g.x - g.r / P); x <= floor(g.x + g.r / P); x++) for (let y = floor(g.y); y < r.h; y++) if (FL(x, y)) { low = min(low, y - g.y); break; } if (low < 3.6) say(`hangs at the height of his head: ${round(low * 10) / 10} rows over the floor under it, 3.6 at least`); if (low > 7) { let ok = false; for (let d = -5; d <= 5; d++) for (let k = 0; k <= 6; k++) if (stand(floor(g.x) + d, ceil(g.y) + k)) ok = true; if (!ok) say('hangs where he cannot strike it'); } }
     if (g.k !== 'drop' && g.k !== 'gust') for (const a of ways) { const d = min(...R.map(([x, y]) => (abs(y - a.y) <= 6 ? abs(x - a.x) : 99)), 99), need = rides(g.k) && g.k !== 'slab' ? 4 : 9; if (d < need) say(`is ${round(d)} tiles from the ${a.k} at ${a.x},${a.y}`); }
     for (const e of r.ents || []) if (RESTS.has(e.type) && R.some(([x, y]) => abs(x - e.x / P) < 7 && abs(y - e.y / P) < 6)) say(`is by a ${e.type}`);
-    if (!rides(g.k) && !['gust', 'belt', 'darts', 'roll', 'drop'].includes(g.k)) for (const f of foesOf(r)) if (R.some(([x, y]) => abs(x - f.x) < 1.5 && (wayOf(f.kind) === 'ground' ? y === round(f.y) - 1 : abs(y - f.y) < 2))) say(`${f.kind} stands in it`);
+    if (!rides(g.k) && !['gust', 'belt', 'darts', 'roll', 'drop', 'bell'].includes(g.k)) for (const f of foesOf(r)) if (R.some(([x, y]) => abs(x - f.x) < 1.5 && (wayOf(f.kind) === 'ground' ? y === round(f.y) - 1 : abs(y - f.y) < 2))) say(`${f.kind} stands in it`);
     if (rides(g.k)) for (const f of foesOf(r)) if (wayOf(f.kind) !== 'air' && R.some(([x, y]) => abs(x - f.x) < 1 && abs(y - f.y) < 2)) say(`${f.kind} stands where it comes`);
   }
   return out;

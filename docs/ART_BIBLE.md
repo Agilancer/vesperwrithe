@@ -94,6 +94,24 @@ are original designs.
 9. **The castle's device is a bell.** It is on the banners, in the glass, on the far tower and hangs cracked in
    the Grand Entrance. New areas should carry it somewhere.
 
+## Faces: every person's is built the way Straker's is
+
+The owner's order, given three times (23 December 2026, and twice on the 25th): *"Make sure everyone's faces are built the same way Straker's is!!!"* It holds for everybody
+who has a person's face: townsfolk, castle folk, soldiers, thieves, servants, mages, witches, prisoners, lords without a helm, whoever is new. It is the
+first thing to do when a person is painted and the first thing to look at before one is baked.
+
+- **Never draw a face from nothing.** Lay it out with `visage()` in `tools/art/foes/redo/_visage.mjs` (foes) or as an entry of `HEADS` in `tools/art/folk/heads.mjs`
+  (townsfolk, castle folk). Both hold the grid to his skull; the letters are at the head of `heads.mjs`.
+- **His skull, column for column** (his own is `level` in `tools/art/straker/heads.mjs`): ten to twelve columns of head, facing right; the ear at 8 and 9; a solid
+  dark brow over the eye (columns 12 to 14, row 4); under it the eye (white at 12, pupil at 13, a lit pixel of skin at 14, row 5); the tip of the nose one pixel proud
+  at 15 on row 6; the mouth at 12 and 13 on row 8 with skin before it; a jaw with a corner to it; a neck as thick as his, its middle under column 10.
+- **What makes somebody himself is what is ON the skull**: hat, hood, hair, beard, spectacles, wool in his ears, a warm or a longer nose, the length of the jaw, the tone
+  of the skin. The features never leave their places. A beard or a moustache starts under the nose and leaves the cheek and some of the jaw to be seen.
+- An old brow is grey, never white: a white brow over a white eye is no eye at all. A mask or a scarf over the mouth leaves the brow, the eye and the bridge of the nose where they are.
+- `keep` in a painter's `finish` has to spare the eye's two pixels: `keep: (c) => eyes(c) || ...` (`eyes` from `_visage.mjs`).
+- **Put the head beside his at 6x before it is baked**, level, nodding, thrown back and struck. If it would not pass for his cousin, it is not done.
+- Left out of it: beasts, bones, the rotten dead, machines, helms and masks, and faces lost in a hood.
+
 ## Sources
 
 * Sprite history of the series (attack stance, GBA outline and palette notes): https://nfgworld.com/castlevania-a-sprite-history/
