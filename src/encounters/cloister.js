@@ -3,7 +3,7 @@ export default {
   cloister_0: { why: 'cross: the walk is broken in three places: a dry one to learn the jump by, then a squire on open flags to learn him by, then the rain standing either side of the heap; over it all the masons\' two short hoists and their scaffold go up to the fallen haunch and the box',
     foes: [['squire', 36, 23], ['squire', 71, 12], ['shieldknight', 98, 23]],
     gins: [{ k: 'lift', x: 87, y: 22.7, w: 3, dx: 0, dy: -5.7, skin: 'oak' }, { k: 'lift', x: 78, y: 12, w: 3, dx: 0, dy: 5, skin: 'oak' }] },
-  cloister_1: { why: 'cross: the Fountain House: the pavement has sunk about the bowls: over dry on their lips with a cherub drifting between them, or through the water under it; up the reading bay the eagle lectern has the last word', foes: [['cherub', 38, 14], ['lectern', 73, 21]] },
+  cloister_1: { why: 'cross: the Fountain House: the pavement has sunk about the bowls: over dry on their lips with a cherub drifting between them, or through the water under it; the Red Notary walks the dry end, his head before him; up the reading bay the eagle lectern has the last word', foes: [['cherub', 38, 14], ['rednotary', 57, 23], ['lectern', 73, 21]] },
   cloister_2: { why: 'hunt: the tomb walk, its paving gone between the piers down onto the rails of the graves. The dead get up in their own order: one by the first tomb, a bow over the second break, one at the foot of the dais, and the sexton\'s own at his door over the passage',
     foes: [['knitbones', 22, 23], ['bonearcher', 43, 23], ['knitbones', 47, 23], ['knitbones', 87, 12], ['cherub', 90, 17]],
     gins: [{ k: 'spikes', x0: 28, x1: 31, y: 24 }, { k: 'spikes', x0: 36, x1: 38, y: 24 }, { k: 'spikes', x0: 96, x1: 99, y: 24 }, { k: 'spikes', x0: 105, x1: 107, y: 24 }] },

@@ -147,12 +147,14 @@ import pitchlobber from './pitchlobber.js';
 import pitgargoyle from './pitgargoyle.js';
 import plaguedead from './plaguedead.js';
 import poacher from './poacher.js';
+import puddle from './puddle.js';
 import puppethand from './puppethand.js';
 import quicksilver from './quicksilver.js';
 import rat from './rat.js';
 import raven from './raven.js';
 import redbow from './redbow.js';
 import redhalberd from './redhalberd.js';
+import rednotary from './rednotary.js';
 import redshield from './redshield.js';
 import redspear from './redspear.js';
 import redsword from './redsword.js';
@@ -209,6 +211,7 @@ import waltzer from './waltzer.js';
 import wardweaver from './wardweaver.js';
 import wasp from './wasp.js';
 import watchman from './watchman.js';
+import waxvicar from './waxvicar.js';
 import waylayer from './waylayer.js';
 import weaponrack from './weaponrack.js';
 import weirwarden from './weirwarden.js';
@@ -233,11 +236,11 @@ export const REDONE = [
   ironwidow, jackbox, jester, kilnbadger, kiterider, knifeman, knitbones, lamprey, lankghast, lanternbat,
   lanternghost, lashtoad, lectern, lichpriest, lizardman, lizjavelin, lycan, lycanwhelp, maid, mandrake, mantis,
   marionette, merrow, mireghoul, mirror, mole, monitor, moonhowler, moth, necromancer, nix, pillory, pitchlobber,
-  pitgargoyle, plaguedead, poacher, puppethand, quicksilver, rat, raven, redbow, redhalberd, redshield, redspear,
-  redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller, rollingbust, roofrunner, rootgnawer,
-  sablepike, salamander, sawcart, scorpion, screecher, scribe, seamstress, sergeant, shade, shardling, shroom,
-  shroud, slag, slagmane, sleetsprite, slime, sluicecrab, snatcher, spider, sporepod, stag, stagreeve, starveling,
-  starwisp, stormcaller, stormeel, stormharpy, stormmagus, tar, thistle, thornling, thornreeve, thurifer, tick,
-  tithepurse, turnkey, valet, vampbat, wailmask, wallarcher, waltzer, wardweaver, wasp, watchman, waylayer,
-  weaponrack, weirwarden, wickeft, willowisp, witch, wolf, woodwraith, wyvernling,
+  pitgargoyle, plaguedead, poacher, puddle, puppethand, quicksilver, rat, raven, redbow, redhalberd, rednotary,
+  redshield, redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller, rollingbust,
+  roofrunner, rootgnawer, sablepike, salamander, sawcart, scorpion, screecher, scribe, seamstress, sergeant, shade,
+  shardling, shroom, shroud, slag, slagmane, sleetsprite, slime, sluicecrab, snatcher, spider, sporepod, stag,
+  stagreeve, starveling, starwisp, stormcaller, stormeel, stormharpy, stormmagus, tar, thistle, thornling,
+  thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wailmask, wallarcher, waltzer, wardweaver, wasp,
+  watchman, waxvicar, waylayer, weaponrack, weirwarden, wickeft, willowisp, witch, wolf, woodwraith, wyvernling,
 ];
