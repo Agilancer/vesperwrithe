@@ -88,7 +88,7 @@ const ROOM = {
   // The Pump Engine: it was to lift the water, and lifts it yet. Beside it goes the man-engine, that lifted the men: a step up, wait, a step across, wait, and so on until daylight or retirement.
   mines_7(r, K) {
     dig(K, 48, [[1, 14, 12], [15, 60, 5], [61, 96, 8], [97, 118, 34]]); slab(K, 23, 1, 40); K.solid(1, 25, 24, 39);
-    slab(K, 23, 48, 62); K.plat(72, 80, 21);
+    slab(K, 23, 48, 66); K.plat(72, 80, 21);
     K.candles(23, 6, 30, 58); K.candles(48, 8, 32, 112); arms(r, K, 78, 21); gold(r, K, 28, 48);
     K.ent('sign', 33, 23, { text: 'MAN-ENGINE. STEP ACROSS WHEN IT STOPS. IT DOES NOT STOP FOR LONG, AND NEITHER DID THE LAST MAN.' });
   },
@@ -125,7 +125,7 @@ const ROOM = {
     K.candles(23, 12, 30);
   },
   // under the Dark Level: where the knockers kept what they were given
-  mines_h(r, K) { dig(K, 23, [[1, 12, 16], [13, 34, 9], [35, 38, 15]]); K.air(20, 2, 25, 9); flight(K, 5, 22, 7, 1); K.solid(12, 16, 17, 22); K.plat(26, 31, 13); K.ent('vessel', 9, 23, { what: 'mana', id: 'mines_vessel_h' }); arms(r, K, 34, 23); },
+  mines_h(r, K) { dig(K, 23, [[1, 34, 8], [35, 38, 15]]); K.air(20, 2, 25, 9); flight(K, 5, 22, 7, 1); K.solid(12, 16, 17, 22); K.plat(26, 31, 13); K.ent('vessel', 9, 23, { what: 'mana', id: 'mines_vessel_h' }); arms(r, K, 34, 23); },
 };
 
 export function buildMines(r, inside) {
