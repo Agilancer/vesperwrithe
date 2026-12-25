@@ -134,12 +134,16 @@ function updateBridge(e, p) {
 function bareStair(r) { for (const [x, y, k] of r.crack.stair || []) r.set(x, y, T[k]); if (r.crack.stair) r.fl = null; }
 // a plunge lands: a cracked floor under him gives way for good
 export function plungeLand(p) {
-  const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
+  G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
   for (const z of foes()) if (Math.abs(z.x - p.x) < 40 && Math.abs(z.y - p.y) < 20) smite(z, Math.round(atkPower() * 1.5), p.x, p.y, { heavy: true });
-  if (!c || G.save.broken[r.id]) return false;
+  return crackUnder(p);
+}
+// a cracked floor under his boots goes: to the Grave Dive, and to the Heel in the Breaker Irons
+export function crackUnder(p) {
+  const r = G.room, c = r.crack; if (!c || G.save.broken[r.id]) return false;
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
-  bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
+  bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); p.x = Math.max(c.x0 * TILE + 9, Math.min((c.x1 + 1) * TILE - 9, p.x)); return true;
 }
 // The heel (src/player.js): what his boot strikes, and whether it gave him something to spring off. Half a blow of his arm; a foe he has just come off is struck
 // again only after a third of a second, and each spring off the same one without touching the ground strikes it more lightly, so nobody is trodden to death.

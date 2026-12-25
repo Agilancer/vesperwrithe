@@ -35,6 +35,8 @@ import { beginTrial, tickTrial, drawTrial, drawTrialHud, trialsOf } from './tria
 import { updateFeats, drawFeats } from './feats.js';
 import { nextNight, nightfall, updateNight, drawNight } from './night.js';
 import { drawBreath } from './tide.js';
+import { stepLamp, lampR, hooded } from './davy.js';
+import { drawDavy } from './minework.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -268,7 +270,7 @@ function update() {
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
   lateArt();
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
-  stepGins(); updatePlayer();   // (what he stands on moves first, and takes him with it)
+  stepLamp(); stepGins(); updatePlayer();   // (what he stands on moves first, and takes him with it)
   if(G.boss?.bounds&&fighting()){
     const [left,right]=G.boss.bounds,p=G.player;
     const x=clamp(p.x,left+8,right-8);
@@ -322,6 +324,7 @@ function darkPools(cx, cy) {
   for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < PMAX && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
   for (const s of G.foeShots || []) if (s.glow && !s.dead && n < PMAX) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
   for (const g of G.gins || []) if (g.k === 'dbell' && g.bx && n < PMAX) { POOL[n++] = g.bx + 6 - cx; POOL[n++] = g.y * 16 - 36 - cy; POOL[n++] = 66; }   // (the salvors' bell carries its lantern with it)
+  for (const g of G.gins || []) if (n < PMAX - 1) { if (g.k === 'wick' && g.lit > 0) { POOL[n++] = g.x * 16 + 8 - cx; POOL[n++] = g.y * 16 + 6 - cy; POOL[n++] = g.lit < 40 ? 40 + g.lit : 88; } else if (g.k === 'cart') { POOL[n++] = g.at.x + g.at.way * 22 - cx; POOL[n++] = g.at.y - 22 - cy; POOL[n++] = 58; } }   // (a lamp struck alight, and the one on the nose of a tub)
   for (const h of G.room.hoods || []) if (n < PMAX) { POOL[n++] = h[0] * 16 + 40 - cx; POOL[n++] = h[1] * 16 - 84 - cy; POOL[n++] = 78; }   // (and those that hang still are lit from rim to rim)
   // the room's own flames: each lit candle, torch, lamp and brazier opens a little pool round its flame, so the way (its
   // doors, the feet of its stairs, the ends of its walks) reads before he carries a light. A broken, cold or snuffed one
@@ -417,6 +420,7 @@ function paint(bare) {
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him
   drawFx(w, cx, cy, true);
+  drawDavy(w, cx, cy);          // the miner's lamp at his belt (src/davy.js)
   drawBreath(w, cx, cy);        // his breath, in the Drowned Quarter (src/tide.js)
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam
@@ -425,8 +429,8 @@ function paint(bare) {
   drawFore(w, cx, cy);          // the woods' trunks and leaves nearest the eye (src/world.js)
   drawTownTalk(w, cx, cy); drawCastleTalk(w, cx, cy);      // what the folk of Bellmourn say; and those who stayed where he met them in the castle
   drawSpellsTop(w, cx, cy);     // spells: what comes out of the sky in front of everything, and the flash
-  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern, R = light ? 130 : 46;
-    if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.5 : 0.8); }   // (a room painted whole: src/gloom.js)
+  if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern && !hooded(), R = lampR();
+    if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.5 : R > 60 ? 0.62 : 0.8); }   // (a room painted whole: src/gloom.js)
     else if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, R, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, R); }   // core: pools foes carry
   if (bare) return;
   if (G.slide) drawSlide(w, cx, cy);

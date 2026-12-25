@@ -2,14 +2,15 @@
 // its decks, its weight and its foot stand at a tick. Node reads it too: tools/check_gins.mjs, tools/room_map.mjs.
 import { TILE, T } from './rooms.js';
 import { seaOf, floatOf } from './tidelaw.js';
+import { cartOf, cartDeck, manOf, manSteps } from './raillaw.js';
 const { sin, cos, round, floor, min, max, abs, sign, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
 // what an area's gins are made of
 export const SKIN = {
-  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone', gardens: 'iron', sunken: 'oak',
+  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', mines: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone', gardens: 'iron', sunken: 'oak',
   road: 'stone', hall: 'gilt', library: 'oak', cloister: 'stone', undercroft: 'oak', chapel: 'stone', stacks: 'oak', lab: 'iron', aqueduct: 'green', ossuary: 'stone', armoury: 'iron', conservatory: 'green', menagerie: 'oak', mirrors: 'gilt',
   foundry: 'iron', clock: 'brass', observatory: 'brass', ramparts: 'stone', oubliette: 'iron', keep: 'gilt', spire: 'gilt',
 };
-const RIDE = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'punt', 'dbell']);
+const RIDE = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'punt', 'dbell', 'cart', 'man']);
 export const rides = (k) => RIDE.has(k);
 // the vault over a point: the first masonry up from it, in px (the room's top if there is none)
 export function vaultOver(r, x, y) { const tx = floor(x / TILE); for (let ty = floor(y / TILE) - 1; ty > 0; ty--) if (r.at(tx, ty) === T.SOLID) return (ty + 1) * TILE; return 0; }
@@ -53,6 +54,7 @@ export function ginsOf(r) {
     if (g.k === 'punt') { g.w ??= 4; g.look ??= 'punt'; g.sea = seaOf(r); g.y ??= g.y0; }   // (what stands in the Drowned Quarter's water: src/tide.js)
     if (g.k === 'weir') { g.on ??= 'hi'; g.y = g.y1 + 1; } if (g.k === 'stream') { g.vx ??= 0; g.vy ??= 0; }
     if (g.k === 'dbell') { g.T ??= 1500; g.b = [0, (g.y - 4.4) * TILE, 0, g.y * TILE]; g.b.moves = 1; const l = seaOf(r); if (l) l.bells.push(g.b); }
+    if (g.k === 'cart') cartOf(g); if (g.k === 'man') manOf(g); if (g.k === 'roof') { g.w ??= 4; g.st = 'up'; }   // (the Whispering Mines': src/minework.js)
     if (g.T && g.ph) g.t = round(g.ph * g.T);
     place(g, true); return g;
   });
@@ -91,6 +93,7 @@ export function place(g, first) {
   else if (g.k === 'punt') { const l = g.sea ? g.sea.y0 : g.y0, f = floatOf(g, l); D = [put(g.x * TILE, f * TILE + g.dip + (f === l - 0.25 ? round(sin(g.t * 0.04 + g.i) * 1.2) : 0), g.w)]; }
   else if (g.k === 'dbell') { const h = 150, t = g.t % g.T, m = (g.T - 2 * h) / 2, u = t < h ? 0 : t < h + m ? (t - h) / m : t < 2 * h + m ? 1 : 1 - (t - 2 * h - m) / m; g.bx = (g.x0 + (g.x1 - g.x0) * u) * TILE; if (g.ride) D = [put(g.bx - 32, g.y * TILE - 72, 4)]; }
   else if (g.k === 'back') D = [g.at(put)];   // a thing that is a stair while it lies still (src/foes/redo/livingstair.js)
+  else if (g.k === 'man') D = manSteps(g).map(([x, y]) => put(x, y, g.w)); else if (g.k === 'cart') D = [put(...cartDeck(g), g.w)]; else if (g.k === 'roof' && g.heap && g.st === 'down') D = [put(g.x * TILE + 6, (g.fl - g.heap) * TILE, g.w - 0.75)];
   if (g.k === 'bob') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; g.bx = g.x * TILE + L * sin(a); g.by = g.y * TILE + L * cos(a); }
   if (g.k === 'flier') flock(g);
   for (let k = 0; k < D.length; k++) { const o = was[k]; D[k].dx = first || !o ? 0 : D[k].x0 - o.x0; D[k].dy = first || !o ? 0 : D[k].y - o.y; D[k].g = g; D[k].k = k; }

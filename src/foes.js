@@ -55,6 +55,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //   hit streaks: three quick unblocked blows and a light foe hops clear, an armoured one sweeps round in hyper-armour
 //     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
+import { drawnBy } from './davy.js';
 import { G, storeSave, WEAPONS, HARD, depthOf, toughness, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
 import { stepTolls, drawTolls, tollOut } from './toll.js';   // what a bell sends out
@@ -107,17 +108,17 @@ export const F = {
   G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
   scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
-  get p() { return G.player; },
+  get p() { return aim(); },   // (whom it is after: him, or, in the dark of the mines, a light on the wall: src/davy.js)
   atkBox: () => attackBox(G.player),   // core: where his blade is this tick ([x, y, w, h] or null), for things a boss sets in its arena that he can break
   st: (e) => fst(e),
-  dx: (e) => G.player.x - e.x - (activeFoe === e ? leadOf(e) : 0), dy: (e) => G.player.y - e.y,
-  dist: (e) => Math.hypot(G.player.x - e.x, G.player.y - e.y),
-  face: (e) => { const d = G.player.x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
+  dx: (e) => aim(e).x - e.x - (activeFoe === e ? leadOf(e) : 0), dy: (e) => aim(e).y - e.y,
+  dist: (e) => Math.hypot(aim(e).x - e.x, aim(e).y - e.y),
+  face: (e) => { const d = aim(e).x - e.x; if (Math.abs(d) > 2) e.face = Math.sign(d); },
   // does it know he is there: near and roughly level, or on his screen; forgotten when he is far gone. Every family's
   // wake test is this one, so a foe called up by a scenario (e.scen) is awake from its first tick and stays so while he lives
   aware(e) {
     if (G.player.dead) return (e.aw = false);
-    if (e.scen) return (e.aw = true);
+    if (e.scen) return (e.aw = true); if (G.room.drawn && !e.boss) return (e.aw = drawnBy(e));
     const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
     if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
   },
@@ -972,7 +973,7 @@ function raid(e, st) {
 // Only enter from locomotion and release the token on interruption or recovery.
 // Some attacks pass a temporary collision box or spawn a minion. Keep
 // cosmetic events attached to the actor whose turn produced them.
-let activeFoe = null;
+let activeFoe = null; const aim = (e = activeFoe) => (e && e.mark && G.room.drawn ? e.mark : G.player);
 export function technique(e, st, zombie = false) {
   const pack = zombie ? 'zombie' : ART.atlases[e.atlas]?.orders;
   if (e.boss || (!pack && !e.tech)) return false;

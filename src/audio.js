@@ -74,6 +74,9 @@ const SFX = {
   // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run
   lever: () => { for (let i = 0; i < 5; i++) { tone('square', 420 - i * 18, 300, 0.04, 0.06, { at: i * 0.11 }); noise(0.04, 0.16, 2600, 1100, 3, 'bandpass', i * 0.11); } },
   leverHome: () => { tone('sine', 72, 36, 0.4, 0.42); noise(0.25, 0.4, 700, 90, 1, 'lowpass'); tone('triangle', 250, 240, 0.5, 0.07); noise(0.1, 0.18, 3000, 1300, 5, 'bandpass', 0.02); },
+  // a tub over the joint in its rails; and what the pit-props say before the roof comes in
+  rails: () => { noise(0.07, 0.16, 900, 300, 1.4, 'bandpass'); tone('square', 118, 84, 0.05, 0.05); noise(0.06, 0.12, 1500, 500, 2, 'bandpass', 0.07); tone('square', 140, 92, 0.05, 0.04, { at: 0.07 }); },
+  whisper: () => { for (let i = 0; i < 4; i++) noise(0.16, 0.06 + i * 0.02, 2600 - i * 300, 1500 + (i % 2) * 900, 5, 'bandpass', i * 0.13); tone('sawtooth', 96, 128, 0.5, 0.035, { a: 0.2, at: 0.1 }); noise(0.5, 0.07, 340, 180, 2, 'bandpass', 0.2); },
   chainrun: () => { for (let i = 0; i < 16; i++) { noise(0.05, 0.12 * (1 - i / 20), 2000 + (i % 3) * 500, 900, 4, 'bandpass', i * 0.07); tone('square', 260 + (i % 2) * 40, 0, 0.03, 0.025, { at: i * 0.07 }); } noise(1.2, 0.12, 180, 90, 1, 'lowpass'); },
   // a wheel turned against the weight of the water: wood creaks on its axle, the water lets go below
   wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
@@ -210,7 +213,7 @@ export function dealScenSong() { dealt = openPack().shift(); try { localStorage.
 // an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
 const AREA_TRACK = {
   bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',
-  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct',
+  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct', mines: 'undercroft',
   approach: 'approach', wharf: 'wharf', hall: 'hall', library: 'library', stacks: 'library', cloister: 'cloister', chapel: 'chapel', undercroft: 'crypt',
   ossuary: 'ossuary', oubliette: 'oubliette', lab: 'lab', mirrors: 'mirrors', aqueduct: 'aqueduct', conservatory: 'conservatory', menagerie: 'menagerie',
   foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',

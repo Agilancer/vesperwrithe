@@ -17,6 +17,7 @@
 //            he stands at, gives under him when he lands and keeps the way he came with, so that walking it to and fro swings it farther
 //            and farther (as far as `cap` px); the wind moves it too. It knows no clock: it moves only when something moves it
 //   bounce   { x, y, w = 3, v = 7.4 }   (x: its middle) throws him up: an awning, a great cap, a bellows
+//   cart man lintel rubble roof wick rot rack   the Whispering Mines': tubs on rails, bad roofs, lamps to strike alight, rotten boards (src/minework.js)
 //   sluice punt weir stream dbell   the Drowned Quarter's: a wheel that turns the tide, what floats on it, a gate on a float, a race, a travelling bell (their figures: src/tide.js)
 //   orrery   { x, y, arms: [[row, reach, T, ph, world], ...] }   the great orrery: a dish to stand on at the end of every arm that goes round its post (src/machines.js)
 //   HURTS    (a share of his whole life, whatever he wears: src/player.js hurtPlayer o.share)
@@ -64,6 +65,7 @@ import { teach } from './magic.js';
 import { drawOrrery, drawPress, pressLands, toneFor, PACK as MACHINE } from './machines.js';   // the castle's great machines
 import { workLift, callLift, drawCar, drawCalls } from './lever.js';   // the lifts with a lever
 import { layTide, stepTide, layWeirs, workTide, drawTidework, drawTideFront } from './tide.js';
+import { MINE, runCart, hopOff, setRots, workMine, stepMine, clearMine, drawMine, drawMineFront, drawMineDust } from './minework.js';
 import { workEngine, drawEngine, drawBreach, drawBolts, setBreaches, letGo } from './engines.js';
 
 const { sin, cos, round, floor, ceil, abs, min, max, PI, sign } = Math, GRAV = 0.215;
@@ -77,9 +79,9 @@ const HURT = { bob: 0.12, jet: 0.1, spikes: 0.12, stakes: 0.12, press: 0.18, dar
 const FOE = { bob: 0.3, jet: 0.16, stakes: 0.25, press: 0.8, roll: 0.35, drop: 0.85, darts: 0.2 };                  // of a foe's
 
 // the small packs a room's gins are drawn from: asked for at its door, and again at every frame while he is in it, or a crowd of foes on the screen crowds them out of memory
-const packsOf = (L) => ['gins', L.some((g) => g.k === 'bed') && 'gardenbeds', L.some((g) => g.k === 'bell') && 'bells', L.some((g) => g.k === 'flier') && 'fliers', L.some((g) => g.hull) && 'barges', L.some((g) => g.k === 'engine') && 'engines', L.some((g) => g.stops) && 'cars', L.some((g) => g.k === 'orrery' || g.look === 'hammer') && 'machines', L.some((g) => g.look === 'beam') && MACHINE.beam, L.some((g) => TIDE[g.k]) && 'tideworks'].filter(Boolean);
+const packsOf = (L) => ['gins', L.some((g) => g.k === 'bed') && 'gardenbeds', L.some((g) => g.k === 'bell') && 'bells', L.some((g) => g.k === 'flier') && 'fliers', L.some((g) => g.hull) && 'barges', L.some((g) => g.k === 'engine') && 'engines', L.some((g) => g.stops) && 'cars', L.some((g) => g.k === 'orrery' || g.look === 'hammer') && 'machines', L.some((g) => g.look === 'beam') && MACHINE.beam, L.some((g) => TIDE[g.k]) && 'tideworks', L.some((g) => MINE[g.k]) && 'minework'].filter(Boolean);
 const TIDE = { sluice: 1, punt: 1, weir: 1, stream: 1, dbell: 1 };
-export function makeGins() { for (const g of G.gins || []) letGo(g); for (const l of G.room.liquids || []) if (l.bells) l.bells = l.bells.filter((b) => b.length === 4 && !b.moves); layTide(); G.gins = ginsOf(G.room); layWeirs(); setBreaches(G.gins); G.gins.packs = packsOf(G.gins); if (G.player) G.player.gin = null; if (G.gins.length) G.gins.packs.forEach(need); }
+export function makeGins() { for (const g of G.gins || []) letGo(g); for (const l of G.room.liquids || []) if (l.bells) l.bells = l.bells.filter((b) => b.length === 4 && !b.moves); layTide(); G.gins = ginsOf(G.room); layWeirs(); setBreaches(G.gins); setRots(G.gins); clearMine(); G.gins.packs = packsOf(G.gins); if (G.player) G.player.gin = null; if (G.gins.length) G.gins.packs.forEach(need); }
 
 // ---- before he moves: every deck goes on, and takes him with it (src/main.js, ahead of updatePlayer)
 export function stepGins() {
@@ -87,7 +89,7 @@ export function stepGins() {
   const on = p.onGround && p.gin ? p.gin : null;
   for (const g of L) {
     g.t++; const ridden = on && on.g === g;
-    if (g.stops) workLift(g, ridden, p);
+    if (g.stops) workLift(g, ridden, p); else if (g.k === 'cart') runCart(g, ridden, p);
     else if (g.k === 'lift' && g.wait) { const go = ridden ? 1 : g.go > 0 && (g.idle = (g.idle || 0) + 1) > 70 ? -1 : 0; if (ridden) g.idle = 0; if (go && !(go > 0 && g.go >= g.trav) && g.go % 40 === 0) sfx('chainrun'); g.go = clamp(g.go + go, 0, g.trav); }
     if (g.k === 'scale') { const want = ridden ? (on.k === 0 ? 1 : -1) * g.drop * TILE : 0, d = want - g.s, v = ridden ? 1.1 : 0.45; if (abs(d) > 0.01) { g.s += clamp(d, -v, v); if (ridden && G.tick % 34 === 0) sfx('chainrun'); } }
     if (g.k === 'bed') swayBed(g, ridden, p);
@@ -99,7 +101,7 @@ export function stepGins() {
     if (g.dip || g.dv) { g.dv += -g.dip * 0.12; g.dv *= 0.86; g.dip += g.dv; if (abs(g.dip) < 0.05 && abs(g.dv) < 0.05) g.dip = g.dv = 0; }
     place(g);
   }
-  if (!on) return;
+  hopOff(p, on); if (!on) return;
   const d = on.g.decks[on.k]; if (!d || !d.on || p.x < d.x0 - 3 || p.x > d.x1 + 3) { p.gin = null; return; }
   const nx = p.x + d.dx; if (!solid(nx - 6, p.y - 8) && !solid(nx + 6, p.y - 8) && !solid(nx - 6, p.y - 40) && !solid(nx + 6, p.y - 40)) p.x = nx;
   if (d.dy < 0 && (solid(p.x - 5, d.y - 54) || solid(p.x + 5, d.y - 54))) { p.gin = null; p.dropT = 12; p.onGround = false; return; }   // no room for him over it: he is let down through it, never crushed
@@ -131,6 +133,7 @@ export function deckAt(p, bottom = p.y) {
 export function landOn(d) {
   const g = d.g, p = G.player;
   if (g.k === 'bed') { g.dv = min(2.6, 1.1 + max(0, p.vy) * 0.3); g.v += clamp(p.vx, -2.4, 2.4) * 0.3; sfx('creak'); if (g.look !== 'pool') spawnFx('dust', p.x, d.y); }
+  else if (g.k === 'cart') { g.push = p.vy > 2.2 ? 1 : 0; g.jolt = 6; sfx('clank'); }
   else if (g.k === 'lift' || g.k === 'swing') { g.dv = g.hull ? 0.9 : 1.3; sfx(g.raft ? 'step' : 'clank'); }
   else if (g.k === 'bounce' && !p.dead && p.state !== 'hurt') { p.vy = -g.v * (held.jump ? 1.12 : 1); p.onGround = false; p.gin = null; p.leapUp = true; p.airJumps = 0; p.coyote = 0; p.landT = 0; if (!p.atk) p.state = 'jump'; g.sq = 14; sfx('dash'); spawnFx('dust', p.x, d.y); }
 }
@@ -146,7 +149,7 @@ function strikeFoes(g, b, x) {
 const near = (g, x, y, m = 60) => onScreen(x, y, m);
 // ab: the box of his blade this tick, or null (src/enemies.js hands it over, as it does to the candles)
 export function updateGins(ab) {
-  const p = G.player, L = G.gins; if (!L || !L.length || !p) return; const hb = hbox(p), live = !p.dead;
+  const p = G.player, L = G.gins; if (!L || !L.length || !p) return; const hb = hbox(p), live = !p.dead; stepMine();
   for (const g of L) {
     switch (g.k) {
       case 'bob': { const R = g.r, b = [g.bx - R, g.by - R + 6, R * 2, R * 2 - 2]; if (live && overlap(hb, b)) blow(HURT.bob, g.bx - sign(g.bx - p.x || 1) * -8); strikeFoes(g, b, g.bx); if (g.t % g.T === 0 || g.t % g.T === g.T >> 1) if (near(g, g.bx, g.by, 0) && abs(p.x - g.bx) < 200) sfx('creak'); break; }
@@ -183,6 +186,7 @@ export function updateGins(ab) {
       case 'flier': flyBy(g, p, live); break;
       case 'engine': workEngine(g, p, live); break;
       case 'sluice': case 'stream': case 'dbell': workTide(g, p, live); break;
+      default: if (MINE[g.k]) workMine(g, p, hb, ab, live);
     }
   }
 }
@@ -332,6 +336,7 @@ export function drawGins(c, cx, cy) {
         if (!humming(g)) { const t = (g.t + g.i * 37) % 150; if (t < 16) { const n = [1, 2, 3, 2][t >> 2], sx = x - cx + round(g.r * 0.5), sy = g.pin - cy + round(g.h * 0.36); R(c, '#dcbf6c', sx - n, sy, n * 2 + 1, 1); R(c, '#dcbf6c', sx, sy - n, 1, n * 2 + 1); R(c, '#fff7d6', sx, sy, 1, 1); } } break; }
       case 'engine': drawEngine(c, g, cx, cy); break;
       case 'sluice': case 'punt': case 'weir': case 'dbell': drawTidework(c, g, cx, cy); break;
+      case 'cart': case 'lintel': case 'rubble': case 'roof': case 'wick': case 'rot': case 'rack': case 'man': case 'pithead': drawMine(c, g, cx, cy); break;
       case 'breach': drawBreach(c, g, cx, cy); break;
       case 'flier': { const A = ART.atlases.fliers?.frames; if (!A) break; const one = g.look === 'lantern';
         g.birds.forEach((b, i) => { const x = round(b.x) - cx, y = round(b.y) - cy, k = g.t - b.k0; if (!b.on || !vis(x - 30, y - 40, 60, 80)) return; const n = k < 9 ? 'k0' : k < 20 ? 'k1' : one ? floor(g.t / 13 + i * 3) % 8 : floor(g.t / (b.sink > 1 ? 3 : 5) + i * 2) % 6;
@@ -346,7 +351,7 @@ const vis = (x, y, w, h) => x + w > 0 && x < G.ww && y + h > 0 && y < G.wh;
 // the pass before him: what hurts is never hidden by him
 const JET = { steam: ['#5e6a92', '#98a4c6', '#d3daee', '#fbfcff'], fire: ['#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'], frost: ['#24408c', '#3d6cc0', '#74a8e8', '#c2e2ff'], acid: ['#1f523a', '#37733f', '#62984a', '#d6e07a'] };
 export function drawGinsFront(c, cx, cy) {
-  const L = G.gins; if (!L || !L.length) return; cx = round(cx); cy = round(cy);
+  const L = G.gins; if (!L || !L.length) return; cx = round(cx); cy = round(cy); drawMineDust(c, cx, cy);
   for (const g of L) {
     if (g.k === 'bob') { const px = g.x * TILE - cx, py = g.y * TILE - cy, x = round(g.bx) - cx, y = round(g.by) - cy; if (!vis(min(px, x) - 30, py - 10, abs(px - x) + 60, y - py + 50)) continue; const log = g.stuff === 'log'; if (g.beam && !g.mast) crossbeam(c, g, cx, cy); else if (!log && !g.mast) hang(c, g, g.x * TILE, g.y * TILE - 2, cx, cy); chain(c, log ? { skin: 'oak' } : g, px, py + (log ? 2 : 10), x, y - (log ? 6 : 8)); if (!log || !put(c, 'knot', px, py)) pulley(c, g, px, py - 2); if (!put(c, 'bob_' + (g.stuff || 'iron'), x, y)) { const t = toneOf(g), Q = g.r; for (let j = -Q; j <= Q; j++) { const w = round(Math.sqrt(Q * Q - j * j)); R(c, t[0], x - w - 1, y + 6 + j, w * 2 + 2, 1); R(c, t[j < -Q / 2 ? 3 : 2], x - w, y + 6 + j, w * 2, 1); } } }
     else if (g.k === 'jet') { const [st, k] = turnOf(g); if (st === 'off') continue; const x = g.x * TILE + 8 - cx, y = g.y * TILE - cy, C = JET[g.stuff], n = st === 'tell' ? 10 : round(min(1, k / 5) * (k > g.on - 8 ? (g.on - k) / 8 : 1) * g.len * TILE), hz = g.dir === 'left' || g.dir === 'right', s = g.dir === 'up' || g.dir === 'left' ? -1 : 1;
@@ -356,7 +361,7 @@ export function drawGinsFront(c, cx, cy) {
         put(c, `tip_${g.stuff}_${D}_${q3 % 4}`, X, Y, left); continue; }
       for (let i = 0; i < n; i += 5) { const u = i / max(1, n), w = round((st === 'tell' ? 2 : 4 + 6 * u) + sin(i * 0.9 + g.t * 0.7) * 2), o = round(sin(i * 0.31 - g.t * 0.5) * (1 + 3 * u)), col = C[u < 0.25 ? 3 : u < 0.55 ? 2 : u < 0.8 ? 1 : 0]; if (st === 'tell' && (i + g.t) % 3) continue; if (hz) { R(c, C[0], x + s * i - 1, y + o - w - 1, 6, w * 2 + 2); R(c, col, x + s * i, y + o - w, 5, w * 2); } else { R(c, C[0], x + o - w - 1, y + s * i - 1, w * 2 + 2, 6); R(c, col, x + o - w, y + s * i, w * 2, 5); } } }
     else if (g.k === 'engine') drawBolts(c, g, cx, cy);
-    else if (g.k === 'stream' || g.k === 'dbell') drawTideFront(c, g, cx, cy);
+    else if (g.k === 'stream' || g.k === 'dbell') drawTideFront(c, g, cx, cy); else if (g.k === 'cart') drawMineFront(c, g, cx, cy);
     else if (g.k === 'darts') for (const s of g.fly) { const x = round(s.x) - cx, y = round(s.y) - cy; if (!put(c, 'dart', x, y, g.dir < 0)) { R(c, '#140d1f', x - 8, y - 2, 16, 4); R(c, '#93a3b8', x - 7, y - 1, 14, 2); } }
     else if (g.k === 'roll') for (const s of g.run) { const x = round(s.x) - cx, y = round(s.y) - cy, f = ((floor((s.a * 8) / (2 * PI)) * g.dir) % 8 + 8) % 8; if (!put(c, `roll_${g.stuff}_${f}`, x, y)) { const t = g.stuff === 'barrel' ? TONE.oak : TONE.iron; for (let j = -10; j <= 10; j++) { const w = round(Math.sqrt(104 - j * j)); R(c, t[0], x - w - 1, y - 11 + j, w * 2 + 2, 1); R(c, t[2], x - w, y - 11 + j, w * 2, 1); } R(c, t[4], x + round(cos(s.a) * 6) - 1, y - 11 + round(sin(s.a) * 6) - 1, 3, 3); } }
     else if (g.k === 'draught' && (!g.off || turnOf(g)[0] !== 'off')) { const x0 = g.x * TILE - cx, w = g.w * TILE, y0 = g.y0 * TILE - cy, y1 = g.y1 * TILE - cy, H = y1 - y0; if (!vis(x0, y0, w, H)) continue; const C = JET[g.stuff || 'steam'], n = min(26, round((w * H) / 900)); for (let i = 0; i < n; i++) { const u = ((g.t * (2.2 + (i % 5) * 0.35) + i * 61) % H) / H, x = x0 + 3 + ((i * 37) % (w - 6)) + round(sin(g.t * 0.06 + i) * 2), y = round(y1 - u * H); R(c, C[u > 0.75 ? 0 : u > 0.4 ? 1 : 2], x, y, 1 + (i % 2), 5 + (i % 4) * 2); } }
