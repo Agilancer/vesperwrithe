@@ -234,7 +234,7 @@ export const TEMPTRESS = mk('temptress', { rise: 6, px: `
   ..23455443344432.
   .2344543323smm32.
   .234443.2smmmlll.
-  ..34554smmmmrrrr.
+  ..34554smmmmrrrl.
   ..24543slLmmweL..
   ..23443asmmmllLLl
   ..2344.asmsmmlLl.
