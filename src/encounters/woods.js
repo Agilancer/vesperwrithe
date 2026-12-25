@@ -28,7 +28,8 @@ export default {
     gins: [{ k: 'bounce', x: 77.5, y: 44, w: 3, v: 10.6 }] },
   woods_9: { why: 'hold: the burnt road: over the channel on what the burners left, lights at the height of a jump, then a cutpurse on the bank with his back to the way out',
     foes: [['wolf', 18, 19], ['grindylow', 54, 24], ['willowisp', 45, 12], ['weirwarden', 62.5, 24], ['nix', 71.5, 24], ['footpad', 102, 19]] },
-  woods_end: { why: 'hold: the toll bar. The thieves close the road before and behind; after them, only their lookout is left, and one that they hanged here, still walking the air by the road', foes: [['gallowshade', 28, 17], ['footpad', 40, 17], ['waylayer', 54, 20]] },
+  woods_end: { why: 'hold: the toll bar. The thieves close the road before and behind; after them, only their lookout is left, and one that they hanged here, still walking the air by the road', foes: [['gallowshade', 28, 17], ['footpad', 40, 17], ['waylayer', 54, 20]],
+    gins: [{ k: 'pithead', x: 9, y: 20 }] },
   woods_sett: { why: 'rest: a dry hole and what was hidden in it', calm: 1, foes: [] },
   woods_crypt: { why: 'rest: the barrow\'s chamber', calm: 1, foes: [] },
 };

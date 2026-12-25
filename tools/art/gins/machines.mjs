@@ -53,12 +53,12 @@ export const beam = (i) => { const a = slope(i), c = cos(a), s = sin(a), up = ro
     K.slab(disc(ox, up, 7), MT.ironL, { box: box(ox, up, 8), z: 44, bev: 2.4, h: 3 }); K.slab(disc(ox, up, 2.6), MT.ironD, { box: box(ox, up, 4), z: 49, bev: 1 });
     const [ex, ey] = at(FAR - 10, wide(FAR) / 2 + 5); K.slab((x, y) => { const d = hypot(x + 0.5 - ex, y + 0.5 - ey); return d < 5 && d > 2.4; }, MT.iron, { box: box(ex, ey, 6), z: 30, bev: 1 }); }, { sd: 11 }); };
 export const tipOf = (i) => { const a = slope(i), u = FAR - 10; return [round(-cos(a) * u), round(-sin(a) * u)]; };   // where its rope is made fast, about the pin
-// the platen: boards on the must, two blocks of oak on them, the bolster the beam bears on. Its origin: the middle of its foot
+// the platen: boards on the must (`wet`: on bilge water, in the mine), two blocks of oak on them, the bolster the beam bears on. Its origin: the middle of its foot
 export const PLATEN = 46;
-export const platen = () => make(116, PLATEN + 8, 58, PLATEN + 4, (K) => { const x = 58, f = PLATEN + 4, gr = { uv: (a, b) => [a, b] };
+export const platen = (wet = 0) => make(116, PLATEN + 8, 58, PLATEN + 4, (K) => { const x = 58, f = PLATEN + 4, gr = { uv: (a, b) => [a, b] };
   K.slab(quad(x - 51, f - 9, 102, 9), MT.oak, { z: 12, bev: 1.8, h: 2.6, ...gr }); for (const q of [-40, 0, 40]) { bar(K, x + q - 4, f - 10, 8, 11, MT.iron, 16, { bev: 1.3 }); }
   K.slab(quad(x - 38, f - 21, 76, 12), MT.oakD, { z: 11, bev: 1.8, h: 2.4, ...gr }); K.slab(quad(x - 29, f - 33, 58, 12), MT.oak, { z: 12, bev: 1.8, h: 2.4, ...gr }); K.slab(quad(x - 17, f - PLATEN, 34, 13), MT.oakL, { z: 13, bev: 2, h: 3, ...gr });
-  after(K, (I) => { const R = ARMS.crimson; for (let a = -49; a < 49; a++) if (noise(a, 1, 4) > 0.3) I.px(x + a, f - 1, R[noise(a, 2, 4) > 0.5 ? 2 : 1]); }); }, { sd: 8 });
+  after(K, (I) => { const R = wet ? [0, 0, 0].map((_, i) => MT.oakD.R[i]) : ARMS.crimson; for (let a = -49; a < 49; a++) if (noise(a, 1, 4) > 0.3) I.px(x + a, f - 1, R[noise(a, 2, 4) > 0.5 ? 2 : 1]); }); }, { sd: 8 });
 // the stone hung on the beam's end, to bring it down
 export const stone = () => make(44, 56, 22, 3, (K) => { const x = 22; bar(K, x - 3, 1, 6, 32, MT.iron, 14, { bev: 1.4 }); K.slab([[x - 15, 30], [x + 15, 30], [x + 19, 34], [x + 19, 46], [x + 15, 50], [x - 15, 50], [x - 19, 46], [x - 19, 34]], MT.stoneD, { z: 6, bev: 3, h: 4.4 }); K.slab(quad(x - 20, 38, 40, 5), MT.iron, { z: 16, bev: 1.2 }); }, { sd: 4 });
 

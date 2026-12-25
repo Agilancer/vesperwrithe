@@ -16,6 +16,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { bookRoom } from './encounters/index.js';
+import './woods.js';   // (the wood stands before the city: the Whispering Mines go down from it)
 import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
 import { NIGHT, sky, smokes, vesperSky } from './nightsky.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
@@ -43,6 +44,7 @@ export const DISTRICTS = [
 // Places of the city that are no district: no lord keeps them, no gate of the city's shuts them, and they are laid whole by hand
 // (HANDS in src/areas/index.js) once the districts stand, off rooms those already have. after: the district they come after on the journey.
 export const EXTRAS = [
+  { id: 'mines', name: 'The Whispering Mines', lv: 2, box: [-51, 1, 17, 6], after: 'barbican', gives: 'ph_break' },
   { id: 'gardens', name: 'The Hanging Gardens', lv: 3, box: [-34, 9, 11, 5], after: 'rookeries', gives: 'ph_spring' },
   { id: 'sunken', name: 'The Drowned Quarter', lv: 4, box: [-28, 13, 19, 5], after: 'tanners', gives: 'ph_skim' },
 ];
@@ -78,6 +80,7 @@ Object.assign(ABILITIES, {
   ph_gilded: { name: 'The Gilded Key', text: 'IT OPENS THE DUKES\' REDOUBT ON THE CASTLE APPROACH.' },
   ph_spring: { name: 'The Springheel Irons', text: 'THE HEEL THROWS YOU HALF AS HIGH AGAIN. KEEP JUMP HELD AS IT LANDS.' },
   ph_skim: { name: 'The Skimming Irons', text: 'THE HEEL SPRINGS OFF WATER AS IT DOES OFF A SKULL.' },
+  ph_break: { name: 'The Breaker Irons', text: 'THE HEEL GOES THROUGH ROTTEN BOARDS AND CRACKED FLOORS.' },
 });
 // each gate: what opens it, what it says, and the frame it is drawn with (atlas `phobos`, tools/art/packs/phobos.mjs)
 const PHG = {

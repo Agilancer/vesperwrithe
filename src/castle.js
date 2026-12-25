@@ -105,7 +105,7 @@ export const PASSAGES = [
   ['conservatory', 'ramparts', 'spirit'], ['clock', 'observatory', 'fake'], ['undercroft', 'oubliette', 'gaol'], ['chapel', 'oubliette', 'gaol'],
 ];
 // what opens each kind of gate (a list: any one of them)
-export const NEEDS = { none: [], slide: ['slide'], raven: ['raven'], seal: ['sigil'], fake: ['glass'], grate: ['mist'], tide: ['tide'], dive: ['dive'], kick: ['kick'], grapple: ['grapple'], wolf: ['wolf'], spirit: ['shade'], ward: ['ward'], leap: ['leap'], wing: ['wing'], gaol: ['gaolkey'], dark: ['lantern'], keep: ['keepboss'], high: ['leap', 'wing'] };
+export const NEEDS = { none: [], slide: ['slide'], raven: ['raven'], seal: ['sigil'], fake: ['glass'], grate: ['mist'], tide: ['tide'], dive: ['dive', 'ph_break'], kick: ['kick'], grapple: ['grapple'], wolf: ['wolf'], spirit: ['shade'], ward: ['ward'], leap: ['leap'], wing: ['wing'], gaol: ['gaolkey'], dark: ['lantern'], keep: ['keepboss'], high: ['leap', 'wing'] };
 export const AREA = Object.fromEntries(AREAS.map((a) => [a.id, a]));
 // Every place a room can belong to: the castle's areas, and the lands on the way to it (Bellmourn, the woods, the City
 // State of Phobos), which add theirs with addPlace(). order: where it comes on the journey (the warp list goes by it);
