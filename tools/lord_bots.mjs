@@ -74,6 +74,8 @@ async function fight(area, bot, seed) {
           break;
         }
       }
+      // whoever walks at a pit of fire jumps it, and whoever is in one jumps out (they used to stand in it till they died)
+      if ((want.left || want.right) && (p.onGround || p.vy < 0) && ((G.room && G.room.liquids) || []).some((l) => l.kind === 'lava' && Math.abs(l.y0 * 16 - p.y) < 40 && p.x > l.x0 * 16 - 24 && p.x < (l.x1 + 1) * 16 + 24 && (p.y > l.y0 * 16 + 4 || (want.right ? p.x < l.x0 * 16 : p.x > (l.x1 + 1) * 16) || !p.onGround))) want.jump = true;
     };
     const proxy = new Proxy({}, { get: (_, a) => { think(); return !!want[a]; } });
     IN.force(proxy);
