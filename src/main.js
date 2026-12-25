@@ -30,6 +30,8 @@ import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoo
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox, attackBox } from './player.js';
 import { drawFoesFront, drawLikeness, likenessOf } from './foes.js';
+import { updateHunt } from './hunt.js';
+import { updateFeats, drawFeats } from './feats.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -267,7 +269,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -387,6 +389,7 @@ function paint(bare) {
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
+  drawFeats(w, cx, cy);            // the winged posts of a room that can be crossed off its floor (src/feats.js)
   drawGins(w, cx, cy);             // what moves in the room by itself, and carries him (src/gins.js)
   drawProps(w, cx, cy);
   drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)

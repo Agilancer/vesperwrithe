@@ -151,7 +151,7 @@ export function heelHit(p) {
   if (!hit) return false;
   if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
   hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
-  smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); return true;
+  G.byHeel = true; try { smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); } finally { G.byHeel = false; } return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
@@ -495,7 +495,7 @@ function hitZombie(z, a, p) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, heavy ? 5 : a.thump ? 3 : 2); }
   }
   if (z.hp <= 0) {
-    if (z.boss) bossDown(z);
+    if (z.boss) bossDown(z); if (G.deeds) G.deeds(z, G.byHeel ? 4 : 0);
     z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), z.lv || 0); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
