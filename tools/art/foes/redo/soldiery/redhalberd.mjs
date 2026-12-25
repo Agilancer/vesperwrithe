@@ -2,27 +2,27 @@
 // high-combed morion and a great ginger beard; and the halberd.
 import { guard, V3, PAL, M, GD, RED, STEEL, HIDE, clamp, lum, mat, HEADS, SKIRT, fold, drawRings, FG, haft, flatOf, board, off, smooth, arc, crest, flat, laid, faces } from './_guard.mjs';
 const { add } = V3, CU = PAL.ARMS.copper;
-HEADS.redhalberd = { rise: 5, fold: -1, px: `
-  .......BCDDC......
-  .....BCDEEDDDC....
-  ....BDEEDDDDDDC...
-  ....CDDAAAAADDDC..
-  ....CAABCDDCBAAC..
-  D...ABCDEEDDDCBA..D
-  DD..BCDEEDDDDDCB.DD
-  .DDTTTTTTTTTTTTTDD.
-  ..ABBCCCCCCCCCBBA..
-  .....1223asmrrrr..
-  .....12lL2mmweL...
-  .....11sl2mmllLl..
-  .....1UuvmuVVVVu..
-  ......UuvVuVNMVu..
-  ......UuvVvuVVuu..
-  ......UUuvVvVVvu..
-  .......UuvvVvvu...
-  .......UUuvvVvu...
-  ........UUuvvu....
-  .........UUuu.....` };
+HEADS.redhalberd = { rise: 6, fold: -1, dx: 1, px: `
+  .......DEEEDC......
+  .....CDEDDDDEDC....
+  ....CDDCAAAACDDC...
+  ....DDABBCCBBADD...
+  ....DABCDDDDCBAD...
+  E...ABCDEEDDDCBA...E
+  DE.TTTTTTTTTTTTTT.ED
+  .DDCCCCCCCCCCCCCCCD.
+  ..AABBBBBBBBBBBBBA..
+  ......1223mmmrrrr..
+  ......1122mmmmweL..
+  ......1122ssmmllLl.
+  ......11uvvmVVVv...
+  .......UuvVuV##V...
+  .......UuvVvuVVu...
+  .......UUuvVvVVvu..
+  ........UuvvVvvu...
+  ........UUuvvVvu...
+  .........UUuvvu....
+  ..........UUuu.....` };
 const LOOK = { id: 'redhalberd', skin: PAL.HERO.skin, hair: CU, beard: [CU[0], CU[1], CU[2], CU[3]], hat: STEEL.slice(1), trim: [GD[4], GD[3]], brow: CU[1] };
 export const AT = 34;
 const EDGE = smooth([[-8.4, 9.4], [-4, 12], [0.6, 12.8], [5, 12], [8.4, 9.4]]);
@@ -45,8 +45,8 @@ const T = POSES.ATTACK;
 const LAID = P({ hip: [-4, 27.6], lean: 12, curl: 5, yaw: 88, hyaw: 46, hn: [-13, 30, 11], w: -92, wr: 30, both: -13, fn: [11.6, 1.2, -8], ff: [-11, 0, 0], ha: -6 }), LEVEL = P({ hip: [-7, 28], lean: -5, curl: -1, yaw: 68, hyaw: 44, hn: [-15, 43, 12], w: 88, both: 15, pn: [-0.5, 0.8, 0.4], fn: [10, 1.4, -10], ff: [-15, 0, 0], ha: 2 });
 const TRAIL = P({ hip: [-3, 21.6], lean: 26, curl: 12, yaw: 78, hyaw: 40, hn: [-9, 20, 13], w: -66, wr: 180, both: -13, fn: [12, 0, 0], ff: [-14, 1, 30], ha: 6 }), HAFT = P({ hip: [-4, 31], lean: -5, curl: -2, yaw: 40, hyaw: 40, hn: [4, 40, 13], w: 176, both: -14, fn: [10.4, 1.4, -10], ff: [-10, 0, 0], ha: 2 });
 // the beak set to the flags before his toes, both hands high on the haft
-const HOOK = P({ hip: [-4, 32], lean: 4, curl: 5, yaw: 50, hyaw: 36, hn: [11, 47, 13], w: 18, wr: 180, both: -9, pn: [-0.4, 0.7, 0.6], fn: [9, 0, 0], ff: [-11, 0, 0], ha: 14 });
-export const BAR = P({ hip: [-4, 28.4], lean: 4, curl: 3, yaw: 44, hyaw: 38, hn: [15, 37, 11], w: 206, both: 12, fn: [11, 0, 0], ff: [-13, 0, 0], ha: 2 });
+const HOOK = P({ hip: [-5, 32], lean: 1, curl: 3, yaw: 50, hyaw: 36, hn: [16, 46, 13], w: 16, wr: 180, both: -9, pn: [-0.4, 0.7, 0.6], fn: [9, 0, 0], ff: [-11, 0, 0], ha: 14 });
+export const BAR = P({ hip: [-4, 28.4], lean: 4, curl: 3, yaw: 44, hyaw: 38, hn: [19, 36, 11], w: 200, both: 12, fn: [11, 0, 0], ff: [-13, 0, 0], ha: 2 });
 const W8 = march(P, { adv: 5, dur: 5, h: 30.9, x0: 10, turn: 5, hipTurn: 5, lift: [5, 6, 3], each: (i, { b, late, s }) => ({ lean: 5, curl: 3, hn: [6 + s * 0.8, 28.4 + late * 1.4, 12], w: 154 + late * 3 + s * 2, ha: -b * 1.4, hy: late * 0.8 }) }).frames.map((q) => [5, q.p, { go: 5 }]);
 const fl = (o) => P({ wn: null, handN: 'open', handF: 'open', ...o });
 // dead: over on his side, one knee left up, and his cape come down over his back and his hip, spread on the flags behind
@@ -71,15 +71,15 @@ export const CLIPS = {
   // too near for the axe: the butt of it, up into him
   check: { keys: blow(P, { tell: HAFT, dur: { coil: 3, held: 19, over: 5, found: 6, home: 9 }, live: [[P({ hip: [4.6, 30], lean: 13, curl: 2, yaw: 6, hyaw: 40, hn: [16, 42, 10], w: 224, both: -13, fn: [15, 0, 0], ff: [-11, 1, 18], ha: -6 }), { hit: [3, -42, 24, 16] }]], over: P({ hip: [4, 30], lean: 10, yaw: 14, hn: [14, 38, 11], w: 212, both: -13, fn: [15, 0, 0], ff: [-11, 0.6, 12] }) }) },
   // new: the beak skates out along the flags for an ankle, and is snatched home
-  hook: { keys: blow(P, { tell: HOOK, star: 'glint', at: [22, 10], dur: { in: 6, held: 22, over: 7, found: 8, home: 6 }, into: P({ hip: [-2, 32], lean: 3, yaw: 48, hn: [8, 44, 14], w: 96, wr: 180, both: -12 }), coil: { hn: [10, 48.4, 13], w: 15, hip: [-4.6, 32] }, pre: P({ hip: [0, 28], lean: 18, curl: 6, yaw: 36, hyaw: 38, hn: [14, 36, 13], w: 44, wr: 180, both: -12, fn: [15, 3, -12], ff: [-12, 0, 0] }), live: [[P({ hip: [5, 23.4], lean: 34, curl: 9, yaw: -2, hyaw: 38, hn: [28, 17, 11], w: 78, wr: 180, both: -12, fn: [20, 0, 0], ff: [-17, 1, 28], ha: -8 }), { hit: [30, -14, 42, 14], sm: flat({ x0: 22, x1: 74, y: 3.4, ry: 2.6, th: 2, t0: 150, t1: 14 }) }, 4], [P({ hip: [4.4, 23.8], lean: 31, curl: 9, yaw: 4, hyaw: 38, hn: [25, 17, 11], w: 77, wr: 180, both: -12, fn: [20, 0, 0], ff: [-17, 1, 26], ha: -6 }), { hit: [28, -14, 41, 14] }, 4]],
+  hook: { keys: blow(P, { tell: HOOK, star: 'glint', at: [22, 10], dur: { in: 6, held: 22, over: 7, found: 8, home: 6 }, into: P({ hip: [-2, 32], lean: 3, yaw: 48, hn: [8, 44, 14], w: 96, wr: 180, both: -12 }), coil: { hn: [15, 47.4, 13], w: 14, hip: [-5.6, 32] }, pre: P({ hip: [0, 28], lean: 18, curl: 6, yaw: 36, hyaw: 38, hn: [14, 36, 13], w: 44, wr: 180, both: -12, fn: [15, 3, -12], ff: [-12, 0, 0] }), live: [[P({ hip: [5, 23.4], lean: 34, curl: 9, yaw: -2, hyaw: 38, hn: [28, 15, 11], w: 81, both: -12, fn: [20, 0, 0], ff: [-17, 1, 28], ha: -8 }), { hit: [30, -14, 42, 14], sm: flat({ x0: 22, x1: 74, y: 3.4, ry: 2.6, th: 2, t0: 150, t1: 14 }) }, 4], [P({ hip: [4.4, 23.8], lean: 31, curl: 9, yaw: 4, hyaw: 38, hn: [25, 15, 11], w: 80, both: -12, fn: [20, 0, 0], ff: [-17, 1, 26], ha: -6 }), { hit: [28, -14, 41, 14] }, 4]],
     over: P({ hip: [-3, 26.4], lean: 6, curl: 6, yaw: 46, hyaw: 38, hn: [2, 26, 13], w: 68, wr: 180, both: -12, fn: [18, 2, -14], ff: [-16, 0, 0], ha: 4 }), overX: { ev: 'jerk' }, home: [P({ hip: [-2, 29], lean: 5, yaw: 46, hn: [4, 28, 12], w: 104, both: -11, fn: [13, 0, 0], ff: [-13, 1.4, 10] })] }) },
   // new: the haft held across him; it will take one blow
   guardin: { keys: [[3, P({ hip: [-2, 30], lean: 3, yaw: 46, hn: [10, 28, 12], w: 182, both: 12, ff: [-10.6, 1.4, 8] }), {}], [4, P({ ...BAR, hip: [-4.6, 27.6], w: 212 }), { ev: 'set', pt: [27, 0] }]] },
-  guard: { loop: 1, keys: [0, 1, 2, 3].map((i) => [7, P({ ...BAR, hip: [-4, 28.4 - [0, 0.6, 0.9, 0.5][i]], hn: [15, 37 - [0, 0.6, 1, 0.6][i], 11], w: 206 - [0, 1.4, 2.4, 1][i] }), {}]) },
+  guard: { loop: 1, keys: [0, 1, 2, 3].map((i) => [7, P({ ...BAR, hip: [-4, 28.4 - [0, 0.6, 0.9, 0.5][i]], hn: [19, 36 - [0, 0.6, 1, 0.6][i], 11], w: 200 - [0, 1.4, 2.4, 1][i] }), {}]) },
   guardhit: { keys: [[3, P({ ...BAR, hip: [-7, 27.6], lean: -5, hn: [11, 38, 11], w: 216, ha: 8 }), {}], [6, P({ ...BAR, hip: [-5.4, 28], lean: 1, hn: [13.4, 37.4, 11], w: 211, ha: 5 }), {}]] },
   guardout: { keys: [[4, P({ hip: [-2.4, 30], lean: 3, hn: [10, 28, 12], w: 184, both: 12, ff: [-11.4, 1.4, 10] }), {}], [4, P({ hip: [-0.8, 31.4], lean: 3, hn: [7, 28.6, 12], w: 162 }), {}]] },
   // struck: doubled over the haft, the head of it swinging down past him
-  hurt: { keys: [[4, P({ hip: [-5, 29], lean: 24, curl: 18, yaw: 50, hyaw: 30, hn: [9, 27, 13], w: 128, both: 11, fn: [8, 0, 0], ff: [-10, 2, 14], ha: 22, eye: 1 }), {}], [5, P({ hip: [-5.4, 27], lean: 19, curl: 15, yaw: 48, hyaw: 32, hn: [9, 24, 13], w: 116, both: 11, fn: [8, 0, 0], ff: [-13, 0, 0], ha: 16 }), {}], [4, P({ hip: [-2, 30.4], lean: 9, curl: 7, hn: [7, 27, 12], w: 140, fn: [8.8, 0, 0], ff: [-10, 0, 0], ha: 7 }), {}]] },
+  hurt: { keys: [[4, P({ hip: [-5, 31], lean: -17, curl: -9, yaw: 62, hyaw: 32, hn: [10, 36, 13], w: 182, hf: [15, 47, -8], handF: 'open', fn: [8, 5, -24], ff: [-9, 0, 0], ha: -18, eye: 1 }), {}], [5, P({ hip: [-6, 29], lean: -8, curl: 0, yaw: 56, hyaw: 34, hn: [11, 30, 13], w: 120, hf: [12, 40, -8], handF: 'open', fn: [6, 0, 0], ff: [-13, 0, 0], ha: -4 }), {}], [4, P({ hip: [-2, 30.4], lean: 9, curl: 7, hn: [7, 27, 12], w: 140, fn: [8.8, 0, 0], ff: [-10, 0, 0], ha: 7 }), {}]] },
   // killed: down the haft hand under hand to his knees, and over on his side, curled about the blow
   death: { keys: [[4, P({ hip: [-4, 29], lean: 20, curl: 16, yaw: 50, hyaw: 30, hn: [10, 30, 13], w: 170, both: 11, fn: [8, 0, 0], ff: [-10, 2, 14], ha: 20, eye: 1 }), {}], [6, P({ hip: [-4, 22], lean: 16, curl: 16, yaw: 46, hyaw: 30, hn: [14, 32, 12], w: 176, both: 10, fn: [3, 0, 0], ff: [-14, 1, 44], ha: 20, eye: 2 }), {}], [8, P({ hip: [-5, 16], lean: 18, curl: 20, yaw: 44, hyaw: 30, hn: [15, 26, 12], w: 174, both: 10, fn: [-13, 1, 62], ff: [-18, 1, 64], ha: 26, eye: 2 }), { ev: 'knee', pt: [0, 0] }], [4, fl({ hip: [-6, 14], lean: 34, curl: 22, yaw: 50, hyaw: 34, hn: [12, 16, 13], hf: [14, 13, 4], fn: [-13, 1, 64], ff: [-18, 1, 66], ha: 24, eye: 3, floorW: [20, 18, 128, -4] }), {}],
     [4, fl({ hip: [-8, 10], lean: 62, curl: 14, yaw: 62, hyaw: 40, hn: [20, 8, 13], hf: [23, 7, 2], fn: [-24, 1, 72], ff: [-22, 1, 70], ha: 18, eye: 4, floorW: [22, 8, 104, -8] }), {}], [4, fl({ ...FLAT, hip: [-9, 6.4], ha: 4 }), { ev: 'heap', pt: [10, 0] }], [5, fl({ ...FLAT, hip: [-9, 7], curl: 5, ha: 10 }), {}], [28, fl(FLAT), {}]], after: (a) => { for (const [i, h] of [[4, 21], [5, 16], [6, 15.4], [7, 15]]) a.frames[i].p = { ...a.frames[i].p, cloth: { ...a.frames[i].p.cloth, cape: OVERHIM(h, i === 4 ? 8 : 0) } }; } },

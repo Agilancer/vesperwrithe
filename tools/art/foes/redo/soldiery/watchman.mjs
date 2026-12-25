@@ -4,15 +4,14 @@ import { Img } from '../../../px.mjs'; import { guard, V3, PAL, M, GD, RED, STEE
 import { GREY } from '../../../folk/look.mjs';
 const { add } = V3, F0 = PAL.FOLK, BK = PAL.PHOBOS.black, FL = PAL.ENV.flame, rad = Math.PI / 180, BLK = [F0.black[0], F0.black[1], F0.black[2], F0.black[3], F0.black[4], F0.grey[4]];
 const HAIR = `
-  ...34455smmrrrr.
-  ..344554amsmweL.
-  ..344543amsmlLLl
-  .2344554.asmmsLl
-  .234454..asNMs..
-  .234543..aasjml.
-  ..23443..aassml.
-  ..2343.....sm...
-  ...22...........`;
+  ...34455ssmmrrrr.
+  ..344554asmmweL..
+  ..34454.asmmllLl.
+  ..3454..asmmslLl.
+  ..2344..aUsuNMu..
+  ...234..aUuumju..
+  ....23...aUuuu...
+  .........asmm....`;
 HEADS.watchman = { rise: 3, fold: 0, px: `
   .....BCCDCB......
   ....BCDDDDCCB....
@@ -26,7 +25,7 @@ HEADS.watchbare = { px: `
   ...345554443.....
   ..34555544433....
   ..3455544433sm...` + HAIR };
-const LOOK = { id: 'watchman', skin: PAL.HERO.skin, hair: GREY, hat: BLK.slice(1), trim: [RED[3], RED[2]], jewel: [GD[4], GD[3]], brow: GREY[0], lip: PAL.HERO.skin[1] };
+const LOOK = { id: 'watchman', skin: PAL.HERO.skin, hair: GREY, hat: BLK.slice(1), trim: [RED[3], RED[2]], jewel: [GD[4], GD[3]], beard: [PAL.HERO.stubble[0], PAL.HERO.stubble[1], PAL.HERO.stubble[2], PAL.HERO.stubble[2]], brow: GREY[0], lip: PAL.HERO.skin[1] };
 // and the hat, on its rim beside him
 const HAT = (() => { const T = ['.....BCCDCB......', '....BCDDDDCCB....', '....BCDEDDDCB....', '....ABCCCCCBA....', '....TTTTTTJJT....', 'ABCDDEEDDDDDDCCB.', '.AABBBBBBBBBBBBAA'], M0 = { A: BLK[1], B: BLK[2], C: BLK[3], D: BLK[4], E: BLK[5], T: RED[3], J: GD[4] }, im = new Img(19, 9); T.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x + 1, y + 1, M0[e]); })); return im; })();
 // the bill: a broad blade whose point curls over into a hook, a spike above, a fluke behind
@@ -51,7 +50,7 @@ const lit = (F, c, R = 25) => { if (c.p.out || c.p.dim) return; const A0 = lampA
 const trunk = ({ u, s, as, v }) => { if (u >= 1.8 && u < 4.4) return as < 1.8 ? GD[u > 3.1 ? 5 : 3] : M.brown(v, u > 3.4 ? 0 : -1); if (as < 0.8 && u > 4.4) return Math.floor(u) % 3 === 0 ? GD[4] : RED[1]; return M.red(v + 0.04, u < 1.8 ? -1 : 0); };
 export const RIG = guard({ id: 'watchman', head: LOOK, bare: { ...LOOK, id: 'watchbare' }, neck: 2.5, weapon: bill, shield: lantern, lampAt, wlen: AT + 20, trunk, keep: [...FL, ...GD], glow: lit, build: { torso: 17, shr: 8.1 },
   legs: { R: M.hose, boot: M.hide, kind: 'tall' }, arm: { S: M.red, kind: 'full', cuff: M.cream, cuff0: 0.62, hand: GLOVE },
-  cloth: [CAPE('cape', { a0: 100, a1: 236, len: 26, paint: fold(M.black, { both: 1, pl: 2, hem: [1.2, RED] }) }), SKIRT('coat', { a0: -160, a1: 156, n: 12, kn: 7, u: 2.8, rf: 5.6, rs: 7.8, len: 23, flare: 0.5, paint: fold(M.red, { hem: [1.5, GD], pl: 2.2, off: 0.5 }) }), PLUME({ id: 'plume', root: [5, 0.6], a0: -58, curl: -62, len: 17, ramp: RED, stiff: 0.8, w: [1, 2.2, 2.4, 1.8, 0.6] })],
+  cloth: [CAPE('cape', { a0: 100, a1: 236, len: 26, paint: fold(M.black, { both: 1, pl: 2, hem: [1.2, RED] }) }), SKIRT('coat', { a0: 16, a1: 326, n: 14, kn: 7, u: 2.8, rf: 5.6, rs: 7.6, len: 19.5, flare: 0.5, paint: fold(M.red, { hem: [1.5, GD], pl: 2.2, off: 0.5 }) }), PLUME({ id: 'plume', root: [5, 0.6], a0: -58, curl: -62, len: 17, ramp: RED, stiff: 0.8, w: [1, 2.2, 2.4, 1.8, 0.6] })],
   over: (c) => drawRings(c.V, c.gf, [[14, 6, 8.6, 0], [15.8, 5.4, 7, 0], [17.8, 4.4, 5, 0]], (q) => (q.i < 0.5 ? PAL.ARMS.linen[q.v > 0.5 ? 3 : 2] : M.cream(q.v + 0.2)), FG.collar, { bias: 4 }),
   stand: { hip: [0, 33.4], lean: 2, curl: 3, yaw: 40, hyaw: 38, pn: [-0.8, 0.6, 0.5], hn: [12, 34, 13], w: 173, hf: [22, 40, -6], pf: [0, 1, -0.4], fn: [6.6, 0, 0], ff: [-6, 0, 0] } });
 export const P = RIG.P;
@@ -62,8 +61,8 @@ import { blow, march, backOf, maker, dart } from './_clips.mjs';
 const T = POSES.ATTACK, fl = (o) => P({ wn: null, handN: 'open', handF: 'open', ...o });
 const LAID = P({ hip: [-4, 28], lean: 6, curl: 3, yaw: 88, hyaw: 46, pn: [-0.8, 0.2, 0.8], hn: [-14, 31, 11], w: -90, wz: -16, hf: [20, 40, -6], fn: [11, 0, 0], ff: [-12, 1, 22], ha: 4 });
 const TRAIL = P({ hip: [-4, 23.4], lean: 20, curl: 10, yaw: 78, hyaw: 42, hn: [-10, 23, 13], w: -60, wr: 180, hf: [18, 38, -6], fn: [11, 0, 0], ff: [-13, 1, 30], ha: 6 });
-const LEVEL = P({ hip: [-4, 29], lean: -2, curl: 1, yaw: 72, hyaw: 46, pn: [-1, 0.2, 0.6], hn: [-15, 35, 12], w: 88, hf: [18, 32, -5], fn: [11, 0, 0], ff: [-11, 0, 0], ha: 2 });
-const HAFT = P({ hip: [-4, 31], lean: -4, curl: -2, yaw: 50, hyaw: 42, hn: [0, 40, 14], w: 172, hf: [15, 34, -7], fn: [9, 2, -12], ff: [-9, 0, 0], ha: 2 });
+const LEVEL = P({ hip: [-4, 29], lean: -2, curl: 1, yaw: 72, hyaw: 46, pn: [-1, 0.2, 0.6], hn: [-15, 35, 12], w: 88, hf: [7, 32, -9], fn: [11, 0, 0], ff: [-11, 0, 0], ha: 2 });
+const HAFT = P({ hip: [-4, 31], lean: -4, curl: -2, yaw: 50, hyaw: 42, hn: [8, 37, 14], w: 226, hf: [-9, 33, -12], fn: [9, 2, -12], ff: [-9, 0, 0], ha: 2 });
 // the lantern held out at the length of his arm, the bill upright and across behind it: he goes back from you behind the light
 export const BAR = P({ hip: [-4, 30], lean: -5, curl: 1, yaw: 30, hyaw: 40, hn: [10, 36, 14], w: 187, hf: [28, 48, -3], pf: [0, 0.6, -0.8], fn: [9, 0, 0], ff: [-11, 0, 0], ha: 4 });
 // drawn back and low against his hip before he thrusts it at you
@@ -105,7 +104,7 @@ const ALL0 = {
   guardhit: { keys: [[3, P({ ...BAR, hip: [-6.4, 29.6], lean: -11, hn: [6, 37, 14], w: 193, hf: [22, 46, -4], ha: 12 }), {}], [6, P({ ...BAR, hip: [-5.4, 29.6], lean: -8, hn: [8, 36.4, 14], w: 190, hf: [25, 47, -4], ha: 8 }), {}]] },
   guardout: { keys: [[4, P({ hip: [-2, 31], lean: 0, yaw: 34, hn: [9, 34, 13], w: 184, hf: [25, 43, -5], ff: [-10.4, 1.4, 8] }), {}], [4, P({ hip: [-0.8, 32.2], lean: 2, hn: [11, 33, 13], w: 176, hf: [23, 40, -6] }), {}]] },
   // struck: his free arm flies up before his face, and the lantern with it
-  hurt: { keys: [[4, P({ hip: [-4.4, 30.4], lean: -10, curl: 6, yaw: 62, hyaw: 34, hn: [6, 32, 14], w: 160, hf: [17, 54, 2], pf: [0.3, 0.6, -0.8], fn: [7, 3, -16], ff: [-9.4, 0, 0], ha: 16, eye: 1 }), {}], [5, P({ hip: [-4.8, 28.4], lean: 9, curl: 12, yaw: 52, hyaw: 32, hn: [8, 29, 14], w: 152, hf: [18, 42, -4], fn: [7, 0, 0], ff: [-12, 0, 0], ha: 18 }), {}], [4, P({ hip: [-1.8, 31.2], lean: 5, curl: 6, yaw: 44, hn: [10, 31, 13], w: 166, hf: [21, 40, -6], fn: [7, 0, 0], ff: [-9, 0, 0], ha: 8 }), {}]] },
+  hurt: { keys: [[4, P({ hip: [-5, 31], lean: -18, curl: -8, yaw: 62, hyaw: 34, hn: [4, 36, 14], w: 176, hf: [22, 52, 2], pf: [0.3, 0.6, -0.8], sway: 34, fn: [8, 5, -24], ff: [-9.4, 0, 0], ha: -16, eye: 1 }), {}], [5, P({ hip: [-4.8, 28.4], lean: 9, curl: 12, yaw: 52, hyaw: 32, hn: [8, 29, 14], w: 152, hf: [18, 42, -4], fn: [7, 0, 0], ff: [-12, 0, 0], ha: 18 }), {}], [4, P({ hip: [-1.8, 31.2], lean: 5, curl: 6, yaw: 44, hn: [10, 31, 13], w: 166, hf: [21, 40, -6], fn: [7, 0, 0], ff: [-9, 0, 0], ha: 8 }), {}]] },
   // killed: his knees go, he sets the lantern down before him like a man putting it by, and goes on down past it: his cheek on the flags,
   // the hat off and on its rim, the cloak over all of him; the lantern rolls out of his hand and goes out
   death: { keys: [[4, P({ hip: [-4.4, 30.4], lean: -10, curl: 6, yaw: 62, hyaw: 32, hn: [6, 32, 14], w: 166, hf: [17, 50, 2], fn: [7, 3, -16], ff: [-9.4, 0, 0], ha: 16, eye: 1 }), {}], [7, P({ hip: [-6, 21], lean: 8, curl: 18, yaw: 48, hyaw: 32, hn: [10, 30, 14], w: 170, hf: [17, 28, -4], fn: [7, 0, 0], ff: [-14, 1, 44], ha: 22, eye: 2 }), {}], [8, P({ hip: [-8, 15.4], lean: 20, curl: 22, yaw: 46, hyaw: 32, hn: [12, 21, 14], w: 164, hf: [22, 19, 4], legs: KNEEL, fn: [-18, 1, 70], ff: [-20, 1, 70], ha: 26, eye: 3 }), { ev: 'sit', pt: [-4, 0] }], [5, fl({ hip: [-9, 13], lean: 50, curl: 26, yaw: 56, hyaw: 36, hn: [15, 7, 15], hf: [26, 9, 5], legs: KNEEL, fn: [-18, 1, 70], ff: [-20, 1, 70], ha: 20, eye: 4, floorW: [24, 14, 118, -8], lamp: [30, 0], out: 0 }), { ev: 'set', pt: [30, 0] }],

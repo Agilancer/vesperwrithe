@@ -37,7 +37,7 @@ export const fold = (S, o = {}) => (q) => { if (o.dv) q.v = clamp(q.v + o.dv);
 
 // ---------------------------------------------------------------- cloth on the rig's bones
 // SKIRT: from a height u on the hips, a0..a1 degrees round him (0 before him, + the near side), n threads, len long. paint: as fold's
-export const SKIRT = (id, o) => { const n = o.n || 6, kn = o.kn || 6; return { zone: 'low', id, kn, flare: o.flare ?? 0.5, g: o.g ?? 0.66, crease: o.crease, len: o.len, behind: o.behind, ahead: o.ahead,
+export const SKIRT = (id, o) => { const n = o.n || 6, kn = o.kn || 6; return { zone: 'low', when: o.when, id, kn, flare: o.flare ?? 0.5, g: o.g ?? 0.66, crease: o.crease, len: o.len, behind: o.behind, ahead: o.ahead,
   pins: (g) => Array.from({ length: n }, (_, j) => { const a = lerp(o.a0, o.a1, j / (n - 1)) * rad, y = o.chest ? g.yaw : g.yawP, u = o.u ?? 3.4; return { p: g.at(u, Math.cos(a) * (o.rf ?? 5.6) + (o.f0 || 0), Math.sin(a) * (o.rs ?? 7), y), out: g.way(u, Math.cos(a), Math.sin(a), y), len: (typeof o.len === 'function' ? o.len(lerp(o.a0, o.a1, j / (n - 1))) : o.len) }; }),
   draw(c, N) { const W = sheet(N, 3, 3), rows = W.length, cols = W[0].length, L = (j) => (typeof o.len === 'function' ? o.len(lerp(o.a0, o.a1, j / (cols - 1))) : o.len); if (o.bias) for (const r of W) for (const p of r) p[2] += o.bias;
     c.V.mesh(W, (q) => { const t = q.i / (rows - 1), a = q.j / (cols - 1), jj = a * (n - 1), end = (1 - t) * L(q.j), cut = o.rag ? o.rag(a, jj) : 0; if (end < cut) return 0; return o.paint({ t, a, jj, end: end - cut, edge: Math.min(jj, n - 1 - jj), v: lum(q), back: q.back, x: q.x, y: q.y }); }, o.group ?? FG.skirt, { flip: true }); } }; };
@@ -140,17 +140,18 @@ export function guard(s) {
 // ---------------------------------------------------------------- what a blow leaves in the air: a hard crescent of whole tones between the
 // way his point went and a line inside it, widest behind the steel, gone at its tail. in: where on the weapon its inner line runs
 const PALE = [RED[2], RED[3], RED[5], H.steel[4]];   // (their own blood red behind a white edge: never taken for the steel)
-export const cres = (o = {}) => (rig, fr, i) => { const s1 = o.s1 ?? rig.suit.wlen; return sweep(rig.sk, fr.slice(Math.max(0, i - (o.back ?? 1)), i + 1).map((q) => q.p), o.in ?? Math.max(s1 * 0.62, s1 - (o.slim ?? 14)), s1, { n: 16, from: o.from ?? 0, R: PALE, front: o.front ?? 9, ...o }); };
+// (slim, and it stops a finger short of the steel: the weapon and its wake are two things)
+export const cres = (o = {}) => (rig, fr, i) => { const s1 = o.s1 ?? rig.suit.wlen, m = sweep(rig.sk, fr.slice(Math.max(0, i - (o.back ?? 1)), i + 1).map((q) => q.p), o.in ?? Math.max(s1 * 0.62, s1 - (o.slim ?? 9)), s1, { n: 16, from: o.from ?? 0, R: PALE, front: o.front ?? 9, ...o }), k = o.clear ?? 2; return { ...m, a: m.a.slice(0, -k), b: m.b.slice(0, -k) }; };
 // a clip's keys with his face put on: narrowed as he takes his mark, shouting as it lands
 export const faces = (C) => { for (const c of Object.values(C)) for (const [, p, x = {}] of c.keys || c.raw) { if (p.face || p.eye) continue; if (x.tell) p.face = 'squint'; else if (x.hit) p.face = 'wide'; } return C; };
 // a cut that comes round him level: the near side of a flat ring, its tail behind him. x0 x1: how far it goes behind and before him, y: how high, w: its breadth where it is broadest
-export const round = (o) => () => { const t0 = o.t0 ?? 118, t1 = o.t1 ?? -4, cx = (o.x0 + o.x1) / 2, rx = (o.x1 - o.x0) / 2, ry = o.ry ?? 8, w = o.w ?? 13, n = 26, a = [], b = []; for (let i = 0; i <= n; i++) { const t = lerp(t0, t1, i / n) * rad, c0 = Math.cos(t), s0 = Math.sin(t); a.push([cx + rx * c0, -o.y + ry * s0]); b.push([cx + (rx - w) * c0, -o.y + (ry * (1 - w / rx) - 1.5) * s0]); } return { a, b, R: PALE, pow: 0.7 }; };
+export const round = (o) => () => { const t0 = o.t0 ?? 118, t1 = o.t1 ?? -4, cx = (o.x0 + o.x1) / 2, rx = (o.x1 - o.x0) / 2, ry = o.ry ?? 8, w = o.w ?? 9, n = 26, a = [], b = []; for (let i = 0; i <= n; i++) { const t = lerp(t0, t1, i / n) * rad, c0 = Math.cos(t), s0 = Math.sin(t); a.push([cx + rx * c0, -o.y + ry * s0]); b.push([cx + (rx - w) * c0, -o.y + (ry * (1 - w / rx) - 1.5) * s0]); } return { a, b, R: PALE, pow: 0.7 }; };
 // the ends the men of the line come to, all of them on their backs with their own faces to the vault. BACK: how the legs lie
 export const BACK = { n: [[2.4, 5, 8], [17, 3.8, 8], -74], f: [[-1.6, 12, -3], [10.6, 3.8, -5], -62] };
 // the same smears by the names the line's drill gives them (./_clips.mjs), so a man's keys can be told either way
-export const arc = (o = {}) => cres({ s1: o.s1, back: o.back, from: Math.max(0.1, (o.from ?? 0.2) - 0.1), ...(o.s1 ? { in: Math.max(o.s1 * 0.62, o.s1 - (o.th === 2 ? 9 : 14)) } : o.th === 2 ? { slim: 9 } : {}) });
+export const arc = (o = {}) => cres({ s1: o.s1, back: o.back, from: Math.max(0.1, (o.from ?? 0.2) - 0.1), ...(o.s1 ? { in: Math.max(o.s1 * 0.62, o.s1 - (o.th === 2 ? 6 : 9)) } : o.th === 2 ? { slim: 6 } : {}) });
 export const crest = arc;
-export const flat = (o) => round({ x0: o.x0, x1: o.x1, y: o.y, ry: o.ry, t0: o.th === 2 ? 90 : 118, w: o.th === 2 ? 9 : 13 });
+export const flat = (o) => round({ x0: o.x0, x1: o.x1, y: o.y, ry: o.ry, t0: o.th === 2 ? 90 : 118, w: o.th === 2 ? 6 : 9 });
 // a man on his back: x where his hips lie, w his weapon on the flags [x, height, angle, z] (null: gone); knee: which knee is left standing
 export const laid = (P, x, w, o = {}) => P({ hip: [x, 6.4], lean: -89, curl: 0, yaw: 58, wn: null, handN: 'open', handF: 'open', hn: [x - 1, 3, 16], hf: [x - 23, 3, -14], ...(w ? { floorW: w } : {}), fn: [6, 0, 0], ff: [0, 0, 0], legs: { n: [[x + 5, 5, 8], [x + 20, 3.8, 8], -74], f: o.flat ? [[x + 6, 5.4, -3], [x + 19, 3.8, -5], -60] : [[x + 4, 15, -3], [x + 14, 3.8, -5], -20] }, eye: 4, ...o.p });
 // a small V of his lord's, seven across, for a breast: gold, its left stroke the lit one

@@ -4,16 +4,16 @@ import { guard, V3, PAL, M, GD, RED, STEEL, WD, HIDE, GLOVE, clamp, lerp, step, 
 import { haft, edgeOf, nq, tone, VOID } from './_soldier.mjs'; import { spike } from '../../panoply/arms.mjs';
 const { add } = V3, BRIGHT = PAL.FOES_GARRISON.steel, LN = PAL.FOES_GARRISON.linen;
 HEADS.redbow = { rise: 1, px: `
-  .......BCCB......
-  .....BCDEDDCB....
-  ....BCDEEDDDDC...
-  ...BCDEEDDDDDCC..
-  ...BCDEDDDDDCCCB.
-  ..BCDDDDCCBAsrrrr
-  ..BCDDDCCBAsmweL.
-  ..BCDDDCCBAmpllLl
-  ..BCDDDCBBAumpml.
-  ..BCDDCCBBAuuNMv.
+  .....BBCCCB......
+  ...BCDDDEDDCB....
+  .BCDDDDEEDDDDC...
+  BCDCBCDEDDDDDCC..
+  BCB.BCDDDDDDCCCB.
+  AB..BCDDCBBAsrrrr
+  ...BCDDCBADAmweL.
+  ...BCDCBADCAmllLl
+  ..BCDDCBADCAumpml
+  ..BCDDBADCBAuuNMv
   ..BCDDCCBBAAUuuv.
   ..ABCDCCBBBAAUu..
   ...ABCCCCBBBAA...
@@ -25,19 +25,19 @@ const DK = { k: VOID, 1: GLOVE[0], 2: GLOVE[1], 3: GLOVE[1], 4: GLOVE[2], 5: GLO
 // the crossbow, no longer than his forearm and hand: a dark stock with a gilt lock plate, a stirrup at its nose, the limbs gilt and
 // canted a little to us. p.span: 1 the string on the nut, 0 let go; p.bolt === 0: nothing on the stock; p.cheek: he has it at his
 // cheek, and the tiller lies over his near arm; p.down: flat on the flags (floorW given 8 under them, so that the rig lays it as it is told); p.pull: the string drawn up so many px in his two fists
-export const crossbow = (c, h0, U, p) => { const W = edgeOf(U, 0), k = 1, h = p.cheek ? add(add(h0, W, -1.4), [0, 0, 7]) : p.down ? add(h0, [0, -10.4, 0]) : h0, at = (a, b, z = 0) => { const v = add(add(h, U, a), W, b); return [v[0], v[1], v[2] + z]; }, sp = p.span ?? 1, N0 = 15, wd = (q, i) => WD[clamp(step(lum(q), [0.1, 0.6]) + i, 0, 5)];
+export const crossbow = (c, h0, U, p) => { const W = edgeOf(U, 0), k = 1, h = p.cheek ? add(add(h0, W, -1.4), [0, 0, 7]) : p.down ? add(h0, [0, -13.4, 0]) : p.nock === 0 || p.lying ? h0 : [Math.round(h0[0]), Math.round(h0[1]), h0[2]], at = (a, b, z = 0) => { const v = add(add(h, U, a), W, b); return [v[0], v[1], v[2] + z]; }, sp = p.span ?? 1, N0 = 15, wd = (q, i) => WD[clamp(step(lum(q), [0.1, 0.6]) + i, 0, 5)];
   if (p.cheek || p.flat) c.tube([at(-10, 0.9), at(-5, 0.2), at(3, 0)], [1.9, 1.6, 1.5], (q) => WD[q.ny > 0.42 ? 1 : q.ny < -0.3 ? 5 : 4], 'weapon', { flat0: true }); else c.tube([at(-10, 2.8), at(-5, 1), at(1, 0)], [2.2, 1.7, 1.5], (q) => wd(q, 2), 'weapon', { flat0: true }); haft(c, h, U, 0, N0 + 1, 1.45, { ramp: WD, base: 2, wrap: [[1, 4.6, GD]] });
   const fist = (m, a, b, z, dx = 0) => { m.d.forEach((v) => v && c.keep.add(v)); const o = at(a, b, z); c.V.sprite(m, Math.round(o[0] + dx), Math.round(o[1]), o[2], FG.handN); }; if (p.cheek) { fist(GRIP[1], 7, 1.4, 4, -2); fist(GRIP[0], -4, 1.4, 6, -2); }
-  const fl = p.flat ? 0.2 : 1, zz = p.flat ? 1.7 : 1, dx = 4.2 + sp * 2.8, dy = 9 - sp * 1.2; for (const s of [1, -1]) { const T = [at(N0, 0, s * 0.6), at(N0 - 0.2, s * 3.8 * fl, s * 2.2 * zz), at(N0 - dx * 0.42, s * dy * 0.74 * fl, s * 4.2 * zz), at(N0 - dx, s * (dy + 1.4) * fl, s * 6 * zz)]; c.tube(strand(T, 3), strand(T, 3).map((_, i, A) => 1.4 - 0.65 * (i / (A.length - 1))), (q) => GD[clamp(step(lum(q), [0, 0.4, 0.8]) + 1, 0, 4)], 'bow'); c.V.tube([p.pull === undefined ? T[3] : add(T[3], [0, 0, 5]), p.pull === undefined ? at(sp ? 4 : 9.4, -1.2, s * 0.3) : at(N0 - dx - p.pull, 0, 11)], [0.5, 0.5], () => LN[2], c.G('string')); } if (p.pull !== undefined) fist(KNUCK, N0 - dx - p.pull - 1, 0, 13, -4);
-  c.tube([at(N0 + 1, 1.8), at(N0 + 4.4, 1.6), at(N0 + 4.4, -1.6), at(N0 + 1, -1.8)], [0.75, 0.75, 0.75, 0.75], (q) => STEEL[lum(q) > 0.4 ? 5 : 3], 'weapon');
-  if (sp && p.bolt !== 0) { c.tube([at(4, -1.9), at(N0 + 3, -1.9)], [0.7, 0.7], () => WD[5], 'bolt'); spike(c, at(N0 + 2.6, -1.9), U, W, 4.6, 1.5, { M: BRIGHT, g: 'bolt' }); } if (!p.flat) c.tube([at(2, 1.4), at(-2, 3.4)], [0.6, 0.5], () => STEEL[4], 'weapon'); };
+  const fl = p.flat ? 0.5 : 1, zz = p.flat ? 1.7 : 1, dx = 4.2 + sp * 2.8, dy = 9 - sp * 1.2; for (const s of [1, -1]) { const T = [at(N0, 0, s * 0.6), at(N0 - 0.2, s * 3.8 * fl, s * 2.2 * zz), at(N0 - dx * 0.42, s * dy * 0.74 * fl, s * 4.2 * zz), at(N0 - dx, s * (dy + 1.4) * fl, s * 6 * zz)]; c.tube(strand(T, 3), strand(T, 3).map((_, i, A) => 1.4 - 0.65 * (i / (A.length - 1))), (q) => GD[clamp(step(lum(q), [0, 0.4, 0.8]) + 1, 0, 4)], 'bow'); c.V.tube([p.pull === undefined ? T[3] : add(T[3], [0, 0, 5]), p.pull === undefined ? at(sp ? 4 : 9.4, -1.2, s * 0.3) : at(N0 - dx - p.pull, 0, 11)], [0.5, 0.5], () => LN[2], c.G('string')); } if (p.pull !== undefined) fist(KNUCK, N0 - dx - p.pull - 1, 0, 13, -4);
+  c.tube([at(N0 + 1, 1.8), at(N0 + 4.4, 1.6), at(N0 + 4.4, -1.6), at(N0 + 1, -1.8)], [0.75, 0.75, 0.75, 0.75], (q) => STEEL[lum(q) > 0.6 ? 4 : lum(q) > 0.2 ? 3 : 2], 'weapon');
+  if (sp && p.bolt !== 0) { c.tube([at(4, -1.9), at(N0 + 3, -1.9)], [0.7, 0.7], () => LN[3], 'bolt'); spike(c, at(N0 + 3.4, -1.9), U, W, 5.2, 1.5, { M: BRIGHT, g: 'bolt' }); } if (!p.flat) c.tube([at(2, 1.4), at(-2, 3.4)], [0.6, 0.5], () => STEEL[4], 'weapon'); };
 // his bolts, in a case at the near hip
 const casing = (c) => { const g = c.g, a = g.at(1.6, -5.6, 5.8, g.yawP), b = add(a, [-2.6, 11.4, 1]); c.V.tube([a, b], [2.7, 2.1], (q) => (q.q < 0.16 ? M.gold(lum(q)) : M.brown(lum(q), -1)), FG.back, { flat0: true }); for (const d of [-1.3, 0.1, 1.5]) { const o = add(a, [d, 0, 0.5]), e = add(a, [d * 1.3 + 0.6, -4.4, 0.5]); c.V.tube([o, e], [0.7, 1], (q) => (q.q > 0.35 ? PAL.PHOBOS.bone[d > 0 ? 4 : 3] : WD[4]), FG.back); } };
 // the coat of plates: rows of gilt rivets on black cloth, closed down the breast
 const RV = (u, s) => (((u - 5) % 3.4) + 3.4) % 3.4 < 1 && (((s + 40) % 3) + 3) % 3 < 1, trunk = ({ u, s, as, v }) => { if (u < 1.6) return M.black(v, 0); if (u < 4) return as < 1.6 ? GD[u > 2.8 ? 5 : 3] : M.brown(v, u > 3 ? 0 : -1); if (as < 0.7) return PAL.FOLK.black[0]; if (as > 1.4 && RV(u, s)) return GD[v > 0.4 ? 4 : 3]; return M.black(v + 0.2, 1); };
 export const RIG = guard({ id: 'redbow', head: LOOK, neck: 0, weapon: crossbow, wlen: 20, trunk, keep: [...GLOVE], build: { torso: 17, shr: 8 },
   legs: { R: M.grey, boot: M.brown, kind: 'tall' }, arm: { S: M.red, kind: 'full', cuff: M.brown, cuff0: 0.24, trim: GD, hand: GLOVE },
-  cloth: [SKIRT('lap', { a0: -150, a1: 140, n: 10, kn: 4, u: 2.6, rf: 5.4, rs: 6.8, len: 9, flare: 0.55, paint: (q) => (q.back ? PAL.FOLK.black[1] : q.end < 1.3 ? GD[q.v > 0.45 ? 4 : 3] : q.end > 3 && q.end < 4.1 && (q.x % 3 + 3) % 3 < 1 ? GD[3] : M.black(q.v + 0.2, 1)) })],
+  cloth: [SKIRT('lap', { when: (p) => (p.lean ?? 0) > -60, a0: -150, a1: 140, n: 10, kn: 4, u: 2.6, rf: 5.4, rs: 6.8, len: 9, flare: 0.55, paint: (q) => (q.back ? PAL.FOLK.black[1] : q.end < 1.3 ? GD[q.v > 0.45 ? 4 : 3] : q.end > 3 && q.end < 4.1 && (q.x % 3 + 3) % 3 < 1 ? GD[3] : M.black(q.v + 0.2, 1)) })],
   before: casing,
   over: (c) => drawRings(c.V, c.gf, [[11.8, 6.4, 9.6, 0], [13.4, 6.2, 9.6, 0], [15.4, 5.4, 7.8, 0], [18, 4.2, 5, 0]], (q) => (q.i < 0.5 ? GD[q.v > 0.5 ? 4 : 3] : M.red(q.v + 0.05, q.i > 2.2 ? -1 : 0)), FG.collar, { bias: 5 }),
   stand: { hip: [-0.6, 32.8], lean: 3, curl: 3, yaw: 54, hyaw: 40, pn: [-1, 0.1, 0.2], hn: [8, 32, 12], w: 84, both: 9, fn: [7.6, 0, 0], ff: [-6.8, 0, 0] } });
@@ -54,7 +54,7 @@ const LOW = P({ hip: [-5, 14.6], lean: 33, curl: 10, yaw: 44, hyaw: 38, pn: [-0.
 const SPAN = (b, o) => fl({ handN: 'fist', handF: 'fist', hip: [-5 + b * 1.4, 19 + b * 7.6], lean: 46 - b * 20, curl: 16 - b * 6, yaw: 46, hyaw: 34, floorW: [11, 20.4, 0, 7], pull: b * 7, span: b, bolt: 0, hn: [9.4, 11 + b * 9, 11], hf: [13, 11 + b * 9, 2], fn: [11.6, 1.4, -4], ff: [-10, 0, 0], ha: 16 - b * 4, ...o });
 // behind the bow: it stands across him, and what he shows is that one round shoulder
 export const TURNED = P({ hip: [-4, 29], lean: -3, curl: 7, yaw: 8, hyaw: 30, pn: [-0.4, -0.7, 0.8], hn: [13, 34, 12], w: 158, both: -7, fn: [9, 0, 0], ff: [-11, 0, 0], ha: 12 });
-const W8 = march(P, { adv: 3.25, dur: 5, h: 30.6, x0: 8, turn: 6, hipTurn: 5, lift: [4, 5, 2.4], each: (i, { b, late, s }) => ({ lean: 6, curl: 4, hn: [8 - s * 0.7, 30.8 + late * 1.1, 12], w: 84 + late * 2, ha: -b * 1.2 }) }).frames.map((q) => [5, q.p, { go: 3.25 }]);
+const W8 = march(P, { adv: 3.25, dur: 5, h: 30.6, x0: 8, turn: 6, hipTurn: 5, lift: [4, 5, 2.4], each: (i, { b, late, s }) => ({ lean: 6, curl: 4, hn: [8 - s * 0.7, 30.8 + late * 1.1, 12], w: 84, ha: -b * 1.2 }) }).frames.map((q) => [5, q.p, { go: 3.25 }]);
 const BACK = { n: [[3, 14, 8], [12, 3.6, 9], -18], f: [[2, 5, -5], [17, 3.6, -5], -70] };
 const shoot = (A, o) => [[6, P({ hip: [-2, 24], lean: 9, curl: 6, yaw: 50, hyaw: 40, hn: [9, 30, 12], w: 78, both: 9, fn: [12, 1.4, -8], ff: [-14, 1, 34] }), {}], [5, A({ hip: [A().hip[0] - 0.6, A().hip[1] - 1.2], w: A().w + 7, hn: [A().hn[0] - 1, A().hn[1] + 1, A().hn[2]] }), { ev: 'kneel', pt: [-14, 0] }],
   [14, A(), { tell: ['glint', 24], at: o.at }], [o.held - 14, A({ hip: [A().hip[0] - 0.4, A().hip[1] - 0.6], curl: (A().curl || 0) + 1 }), {}], [3, A({ span: 0, lean: A().lean - 4, hn: [A().hn[0] - 3, A().hn[1] + 1.2, A().hn[2]], w: A().w + 6, ha: (A().ha || 0) - 4 }), { ev: o.ev, pt: o.pt }], [8, A({ span: 0, hn: [A().hn[0] - 0.6, A().hn[1] + 0.2, A().hn[2]], w: A().w + 1 }), {}], [8, P({ hip: [-2, 25], lean: 10, curl: 7, span: 0, hn: [9, 27, 12], w: 60, both: 9, fn: [13, 0, 0], ff: [-14, 1, 34], ha: 6 }), {}]];
