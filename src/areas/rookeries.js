@@ -53,7 +53,7 @@ const ROOM = {
     K.solid(1, 23, 35, 24).solid(1, 36, 30, 37); flight(K, 42, 47, 12, -1); well(K, 23, 14, 20); flight(K, 9, 35, 13, 1);
     K.plat(52, 61, 44).plat(56, 60, 40).plat(48, 53, 19);                            // the wash-house's lean-to and its ridge; the bridge's own crow's nest
     K.ent('sign', 98, 23, { text: 'THE WASHING GALLERIES. MIND THE LINES.' }).ent('brazier', 66, 48).ent('candle', 28, 36).ent('candle', 6, 23).ent('candle', 112, 23).ent('candle', 108, 48);
-    K.ent('chest', 3, 23, { item: 'gold', id: r.id }).ent('chest', 51, 19, { item: 'gold', id: r.id + ':nest' });
+    K.ent('chest', 10, 23, { item: 'gold', id: r.id }).ent('chest', 51, 19, { item: 'gold', id: r.id + ':nest' });
     K.foe('snatcher', 88, 23).foe('roofrunner', 54, 23).foe('duskrend', 72, 48).foe('roofrunner', 24, 36).foe('knifeman', 48, 48).foe('snatcher', 26, 23);
   },
   // The Low Road Gate: the east end of the Rookeries, the wharf's gate beyond. A chimney of a shaft goes up out of

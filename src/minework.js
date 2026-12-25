@@ -68,6 +68,7 @@ export function setRots(L) { for (const g of L) if (g.k === 'rot') { g.open = !!
 const lay = (g) => { for (let y = g.y; y < g.y + (g.h || 1); y++) for (let x = g.x; x < g.x + g.w; x++) G.room.set(x, y, g.open ? (g.lip ? T.PLAT : T.AIR) : T.SOLID); };
 // his boots, shod with the Breaker Irons, or his whole weight in the Grave Dive, come down on rotten boards (src/player.js). Is there a hole there now?
 export function breakThrough(p) {
+  if (G.scen && G.scen.phase === 'run') return false;   // a room that has shut its doors shuts its floors
   for (const g of G.gins || []) if (g.k === 'rot' && !g.open && p.x > g.x * TILE - 5 && p.x < (g.x + g.w) * TILE + 5 && abs(p.y - g.y * TILE) < 7) {
     g.open = true; (G.save.broken || (G.save.broken = {}))[keyOf(g)] = 1; storeSave(); lay(g); for (let x = g.x; x < g.x + g.w; x++) debris(x * TILE + 8, g.y * TILE + 6, 5, OAK); sfx('smash'); sfx('slam'); G.shake = max(G.shake, 6); G.freeze = max(G.freeze || 0, 3); spawnFx('dust', p.x, p.y); if (g.lip) p.dropT = 14; p.x = clamp(p.x, g.x * TILE + 9, (g.x + g.w) * TILE - 9); return true;
   } return false;
@@ -138,7 +139,7 @@ export function drawMine(c, g, cx, cy) {
 }
 // the two rods, from under the lowest step to over the highest, a step wherever one is, and a cleat to hold on by over each
 function drawMan(c, g, cx, cy) {
-  const top = (g.y - 2 * 4 * g.n - 3) * TILE, foot = (g.y + 4) * TILE; for (const s of [0, 1]) { const x = round((g.x + (s ? g.w + g.gap : 0)) * TILE + g.w * 8) - cx, off = round((s ? 1 - g.up : g.up) * 4 * TILE); if (x < -30 || x > G.ww + 30) continue; const y0 = max(-40, top - cy), y1 = min(G.wh + 40, foot - cy); c.save(); c.beginPath(); c.rect(x - 8, y0, 16, y1 - y0); c.clip(); for (let y = top - cy - off - 64; y < y1; y += 64) if (y > -70) pic(c, 'rod', x, y + 64); c.restore(); }
+  const top = (g.y - 2 * 4 * g.n - 3) * TILE, foot = (g.y + 1) * TILE; for (const s of [0, 1]) { const x = round((g.x + (s ? g.w + g.gap : 0)) * TILE + g.w * 8) - cx, off = round((s ? 1 - g.up : g.up) * 4 * TILE); if (x < -30 || x > G.ww + 30) continue; const y0 = max(-40, top - cy), y1 = min(G.wh + 40, foot - cy); c.save(); c.beginPath(); c.rect(x - 8, y0, 16, y1 - y0); c.clip(); for (let y = top - cy - off - 64; y < y1; y += 64) if (y > -70) pic(c, 'rod', x, y + 64); c.restore(); pic(c, 'collar', x, foot - cy); }
   for (const d of g.decks) { const x = round((d.x0 + d.x1) / 2) - cx, y = round(d.y) - cy; if (y > -60 && y < G.wh + 60 && x > -40 && x < G.ww + 40) pic(c, 'step', x, y); }
 }
 // before him: the near side of the tub he stands in, its sparks, and what is coming down

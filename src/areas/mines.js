@@ -61,7 +61,7 @@ const ROOM = {
     dig(K, 48, [[1, 9, 38], [10, 34, 35], [35, 46, 32], [47, 62, 28], [63, 76, 26], [77, 91, 21], [92, 111, 25], [112, 126, 10], [127, 144, 7], [145, 158, 11]]);
     slab(K, 23, 124, 158); K.plat(75, 86, 29);
     K.candles(23, 130, 147); K.candles(48, 20, 70, 118, 150); arms(r, K, 77, 29); gold(r, K, 104, 48);
-    K.ent('sign', 156, 23, { text: 'LET OFF THE BRAKE. KNEEL WHERE THE ROOF IS LOW. WHOEVER WROTE THIS KNELT LATE.' });
+    K.ent('sign', 153, 23, { text: 'LET OFF THE BRAKE. KNEEL WHERE THE ROOF IS LOW. WHOEVER WROTE THIS KNELT LATE.' });
   },
   // Bord and Pillar: they took the silver and left enough rock standing to hold the hill up. Then he sent down for more silver.
   mines_4(r, K) {

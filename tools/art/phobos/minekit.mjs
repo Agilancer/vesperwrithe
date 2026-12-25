@@ -2,9 +2,9 @@
 // left in it, and the timber that holds it up: sets of two legs and a cap, round props with a lid knocked in over them, stulls thrown from wall to wall, and the trestles under the rails, which are laid
 // from the same figures the tubs run by (src/raillaw.js). Then what the men left: tubs, kibbles, tallies in chalk, a line of coats, and the canaries' house.
 import { Mason, chain, pier, bay, vault, beams, Town, M, ST, OAK, IR, BZ, E, F, A, Img, hash, rng, clamp, vnoise, lerp, quad, disc, inRect, arch, ring, TILE, C } from '../mason.mjs';
-import { bluff, crag, ragged, rockCap } from './wardwork.mjs';
+import { bluff, crag, ragged } from './wardwork.mjs';
 import { BAS } from './crag.mjs';
-import { warms } from '../town_light.mjs';
+import { warms, inLamp } from '../town_light.mjs';
 import { lantern } from '../town_build.mjs';
 import { cask } from '../town_goods.mjs';
 import { T } from '../../../src/rooms.js';
@@ -24,12 +24,15 @@ export function mk(r, o = {}) {
   B.P.whole = 1; B.sets = []; B.gins = (BOOK[r.id] || {}).gins || []; return B;
 }
 // trodden: the rock's own lip with the small stuff of forty years walked into it
-const soil = (K, X0, X1, Y) => { rockCap(K, X0, X1, Y); };
+const soil = (K, X0, X1, Y) => { let a = X0, i = 0; const sd = X0 + Y * 3; while (a < X1) { let L = 13 + floor(hash(i, sd) * 22); if (X1 - a - L < 9) L = X1 - a; const h = 6 + floor(hash(i, sd, 2) * 5); K.slab([[a, Y], [a + L - 0.4, Y], [a + L - 1.5, Y + h * 0.7], [a + L * 0.6, Y + h], [a + 1.5, Y + h * 0.75]], { ...NEAR, b: 4.4 }, { z: 11, bev: 1.6, h: 2.4, t: (hash(i, sd, 3) - 0.5) * 0.9 - 0.1 }); a += L; i++; }
+  const W = inLamp(BAS); K.after.push((I) => { for (let x = max(0, X0); x < min(I.w, X1); x++) if (I.a(x, Y)) { const q = I.get(x, Y), c = BAS.indexOf(q), w = W.indexOf(q), e = hash(x >> 2, Y) > 0.25 ? 1 : 0; if (c >= 0) I.px(x, Y, BAS[min(BAS.length - 1, 6 + e)]); else if (w >= 0) I.px(x, Y, W[min(W.length - 1, w + 1 + e)]); } }); };
 // a deck: planks end on, the joists' ends under them, and a bearer
 function decking(K, X0, X1, Y) { for (let a = X0, i = 0; a < X1; i++) { const L = min(X1 - a, 26 + floor(hash(i, X0, Y) * 30)); K.slab(quad(a, Y, L - 0.5, 6), DEAL, { z: 15, bev: 1.2, h: 1.8, uv: (p, q) => [p, q], t: hash(i, X0, 3) - 0.6 }); K.slab(disc(a + 4, Y + 3, 1.2), M.iron, { box: box(a + 4, Y + 3, 2), z: 17, bev: 1 }); a += L; }
   K.slab(quad(X0, Y + 6, X1 - X0, 9), WOOD, { z: 8, bev: 2, h: 3, uv: (p, q) => [p, q], t: -0.5 }); for (let a = X0 + 10; a < X1 - 8; a += 27) K.slab(quad(a, Y + 7, 8, 8), { ...M.pale, b: 2.2, tex: 'none' }, { z: 12, bev: 1.8, h: 2.6 }); K.slab(quad(X0, Y + 16, X1 - X0, 12), WOODD, { z: 5, bev: 2.4, h: 4, uv: (p, q) => [p, q] });
   K.after.push((I) => { for (let x = max(0, X0); x < min(I.w, X1); x++) if (I.a(x, Y)) { const c = OAK.indexOf(I.get(x, Y)); if (c >= 0) I.px(x, Y, OAK[hash(x >> 3, Y) > 0.25 ? 5 : 4]); } }); }
-export const done = (B, o = {}) => { B.back(); B.masonry(); return B.done(o); };
+// a level with its lamps out is painted as a lamp carried through it would show it, every yard: the dark is laid over it live (src/gloom.js), and what his light is held to must be worth seeing
+const carried = (B) => { const K = B.K, seen = new Set(); for (let x = 60, i = 0; x < K.w - 20; x += 132, i++) for (let y = 40; y < K.h - 24; y += 48) { const X = x + ((i * 53) % 40) - 20; if (B.sol(X >> 4, y >> 4)) continue; const c = B.ceilOver(X, y), f = B.floorUnder(X, y), id = i + ':' + (c >> 4); if (seen.has(id)) continue; seen.add(id); const H = f - c, n = max(1, round(H / 210)); for (let k = 0; k < n; k++) B.P.lamps.push({ x: X, y: c + (H * (k + 0.55)) / n, z: 46, r: 210, k: 1.05, key: 1, free: 1 }); } };
+export const done = (B, o = {}) => { if (o.dark) carried(B); B.back(); B.masonry(); return B.done(o); };
 
 // ---------------------------------------------------------------- the hill behind
 // a near face, hollowed where it was worked back to a further one: `hol` lists the workings [cx, cy, rx, ry], blown rough at the edge; with none it is the face alone

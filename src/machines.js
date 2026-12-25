@@ -23,14 +23,14 @@ export function drawOrrery(c, g, cx, cy) {
     if (!pic(c, 'machines', 'world_' + w, x, y)) { R(c, BRASS[0], x, y, g.w * TILE, 6); R(c, BRASS[2], x + 1, y + 1, g.w * TILE - 2, 4); } };
   const L = g.arms.map((_, k) => k); L.filter((k) => g.zs[k] < 0).forEach(arm); pic(c, 'machines', 'post', X, F); L.filter((k) => g.zs[k] >= 0).forEach(arm);
 }
-const HOT = ['#fff0b0', '#ffc23c', '#f0761e', '#c83a0c'], MUST = ['#5a1226', '#8e1c34', '#c23a4e'];
+const HOT = ['#fff0b0', '#ffc23c', '#f0761e', '#c83a0c'], MUST = ['#5a1226', '#8e1c34', '#c23a4e'], BILGE = ['#2a4668', '#5a86ac', '#a8c8dc'], must = () => (G.room && G.room.area === 'mines' ? BILGE : MUST);   // wine in the vaults, water in the mine
 // what the blow throws up (src/gins.js, the tick it lands)
 export function pressLands(g, x, y) {
   const w = g.w * TILE; if (g.look === 'hammer') { g.hot = 70; sfx('anvil'); sfx('slam'); G.shake = max(G.shake, 4); for (const s of [-1, 1]) { spawnFx('spark', x + s * 26, y - 4); debris(x + s * 24, y - 3, 7, HOT); } return true; }
-  if (g.look === 'beam') { sfx('slam'); sfx('splash'); G.shake = max(G.shake, 6); for (const s of [-1, 1]) debris(x + s * (w / 2 - 8), y - 2, 8, MUST); spawnFx('dust', x - w / 2, y + 60, { front: true }); return true; }
+  if (g.look === 'beam') { sfx('slam'); sfx('splash'); G.shake = max(G.shake, 6); for (const s of [-1, 1]) debris(x + s * (w / 2 - 8), y - 2, 8, must()); spawnFx('dust', x - w / 2, y + 60, { front: true }); return true; }
   return false;
 }
-export const toneFor = (g) => (g.look === 'beam' ? MUST : g.look === 'hammer' ? HOT : null);
+export const toneFor = (g) => (g.look === 'beam' ? must() : g.look === 'hammer' ? HOT : null);
 const IRON = ['#8a94b4', '#5a6484', '#3b4664'];
 // u: how far down it is, 0 to 1; quake: a px of trembling before it falls; rope(x0, y0, x1, y1): a line of the gins' own links
 export function drawPress(c, g, u, quake, cx, cy, rope) {

@@ -189,6 +189,7 @@ export const THROUGH = {
   "menagerie_5e:0": [26,-1,11],
   "menagerie_5g:0": [18,-1,13],
   "menagerie_5h:0": [21,1,12],
+  "mines_9:0": [18,-1,21],
   "mirrors_5o:0": [21,1,13],
   "mirrors_5t:0": [17,-1,11],
   "mirrors_5u:0": [34,1,21],
