@@ -129,7 +129,7 @@ export function drawMine(c, g, cx, cy) {
   if (g.k === 'rubble') { if (!g.gone) pic(c, 'rubble', g.x * TILE + 8 - cx, g.y * TILE - cy); return; }
   if (g.k === 'pithead') { pic(c, 'pithead', g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'man') { drawMan(c, g, cx, cy); return; }
-  if (g.k === 'rot') { if (!g.open || g.lip) pic(c, (g.open ? 'lip_' : 'rot_') + g.w, g.x * TILE - cx, g.y * TILE - cy); return; }
+  if (g.k === 'rot') { pic(c, (g.open ? (g.lip ? 'lip_' : 'open_') : 'rot_') + g.w, g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'rack') { pic(c, 'rack_' + (G.save.davy ? 1 : 0), g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'wick') { const q = g.lit > 0 ? 1 + (still.matches ? 0 : ((g.t >> 3) + g.i) % 3) : 0; pic(c, 'wick_' + (g.lit > 0 && g.lit < 70 && (g.t >> 2) & 1 ? 0 : q), g.x * TILE + 8 - cx, g.y * TILE - cy); return; }
   if (g.k === 'roof') { const x = g.x * TILE - cx, y = g.y * TILE - cy, jog = g.st === 'tell' && !still.matches ? ((g.t >> 1) & 1 ? 1 : 0) : 0;
