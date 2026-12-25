@@ -67,7 +67,7 @@ const ROOM = {
   // middle of the top one with the one stair up over its roof, the fish hall under it, and at the foot of all the old steps, that no tide uncovers.
   sunken_3(r, K) {
     K.air(1, 2, 118, 22); K.air(1, 25, 118, 47); K.air(1, 50, 118, 72);
-    K.plat(83, 95, 8).plat(47, 71, 7).plat(24, 36, 8); flight(K, 32, 22, 15, 1);
+    K.plat(83, 95, 8).plat(48, 71, 7).plat(24, 36, 8); flight(K, 32, 22, 16, 1);
     K.solid(50, 22, 69, 22).solid(52, 21, 67, 21); K.up(49, 22, 1).up(51, 21, 1).down(70, 22, 1).down(68, 21, 1);
     well(K, 23, 88, 94); flight(K, 71, 47, 25, 1); well(K, 48, 24, 30); flight(K, 47, 72, 25, -1);
     K.solid(36, 25, 38, 43).solid(52, 25, 54, 43).solid(62, 50, 64, 68).solid(92, 50, 94, 68);
