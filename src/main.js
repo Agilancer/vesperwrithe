@@ -30,6 +30,9 @@ import { enterRoom, prefetchRoom, camera, drawSky, drawLayer, floorAt, flightFoo
 import './phobos.js';   // the City State of Phobos: its districts join the map west of the road
 import { makePlayer, updatePlayer, drawPlayer, drawStairMark, hbox, attackBox } from './player.js';
 import { drawFoesFront, drawLikeness, likenessOf } from './foes.js';
+import { updateHunt } from './hunt.js';
+import { beginTrial, tickTrial, drawTrial, drawTrialHud, trialsOf } from './trials.js';
+import { updateFeats, drawFeats } from './feats.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -234,6 +237,7 @@ function walkThrough() {
     G.player.anim = 'run'; G.player.state = 'run'; G.cut = { out: false, t: 0, dir: into }; arrive(G.player.x, G.player.y); force({ [into > 0 ? 'right' : 'left']: true }); return; }
   if (c.t >= WALK_IN) { G.cut = null; force(null); p.safe = [p.x, p.y]; storeSave(); }
 }
+function lateArt() { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
 function update() {
   book.on = !!(G.menu || G.shop); poll(); G.tick++; score();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
@@ -253,13 +257,14 @@ function update() {
     { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // (a scene may go through rooms whose pictures are still coming)
     updatePlayer(); updateDoors(); updateFx(); if (G.cine) { if (G.cine.film) { zoomCheck(); filmCamera(); } else gateCamera(); } if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0; return;
   }
+  if (tickTrial()) { lateArt(); return; }   // a trial's clock, and its board while it is up (src/trials.js)
   tickHud(); // banners, messages and the bars' lag run on game ticks, not on however often the screen is drawn
   if (G.cut) { if (G.slide && ++G.slide.t > G.slide.n) endSlide(); walkThrough(); updatePlayer(); updateDoors(); updateFx(); camera(G.cut && !G.cut.out && G.cut.t < 2); return; }   // nothing can touch him in a doorway
   if (pressed.menu && !G.player.dead && !G.rite) { openMenu(); return; }
   if (pressed.potion && !G.player.dead && !G.rite) quaff();   // a draught is drunk on his feet, in the thick of it: never from the book
   G.save.time++;
   if (G.freeze > 0) { G.freeze--; updateFx(); return; }
-  { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
+  lateArt();
   { const rr = tickRite(); if (rr && rr.go) { warpTo(rr.go); return; } }   // the rites of the font and the ring
   stepGins(); updatePlayer();   // (what he stands on moves first, and takes him with it)
   if(G.boss?.bounds&&fighting()){
@@ -267,14 +272,14 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
-  if (G.wantWarp) { openChart(G.wantWarp); G.wantWarp = null; return; }
+  if (G.wantWarp) { if (!G.trial) openChart(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   const p = G.player;
-  if (p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
+  if (!G.trial && p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
 }
 
 // ---- the Wayrings: every one he has stood by is a way back to it. He chooses on the map (src/waychart.js), standing in the
@@ -387,6 +392,7 @@ function paint(bare) {
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
   showSet(w,G,cx,cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
+  drawFeats(w, cx, cy);            // the winged posts of a room that can be crossed off its floor (src/feats.js)
   drawGins(w, cx, cy);             // what moves in the room by itself, and carries him (src/gins.js)
   drawProps(w, cx, cy);
   drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)
@@ -400,7 +406,7 @@ function paint(bare) {
   drawDrops(w, cx, cy);
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  if (him) { drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  if (him) { drawTrial(w, cx, cy); drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
   drawGinsFront(w, cx, cy);        // and what of it can hurt him, never hidden behind him
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
@@ -421,7 +427,7 @@ function paint(bare) {
   post.draw(cx, cy);
   ctx.clearRect(0, 0, G.vw, G.vh);   // the upper canvas is see-through wherever nothing is drawn on it
   touchUI.live = false;              // a finger presses the touch controls only while they are drawn (drawTouch)
-  if (G.ending) drawEnding(ctx); else if (G.cine) (G.cine.film ? drawFilm : drawGateScene)(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else if (G.warpSel) drawChart(ctx); else { drawOut(ctx); drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); drawChart(ctx); if (G.got) drawGot(ctx); else drawTouch(ctx); }
+  if (G.ending) drawEnding(ctx); else if (G.cine) (G.cine.film ? drawFilm : drawGateScene)(ctx); else if (G.menu) drawMenu(ctx); else if (G.shop) drawShop(ctx); else if (G.warpSel) drawChart(ctx); else { drawOut(ctx); drawDeath(ctx); drawHud(ctx); drawBossBar(ctx); drawChart(ctx); if (G.got) drawGot(ctx); else if (!(G.trial && G.trial.board)) drawTouch(ctx); drawTrialHud(ctx); }
   if (G.fade > 0) veil(ctx, 0, 0, G.vw, G.vh, '#04030c', Math.ceil(G.fade * 4) * 4); // room changes close and open as a dither screen, never a blend
 }
 
@@ -444,8 +450,9 @@ function loop(now) {
   while (acc >= STEP - 0.001 && n++ < 5) { update(); acc -= STEP; if (G.swapped) { G.swapped = false; acc = 0; last = performance.now(); break; } }   // (a room is built on the tick he comes into it: that time is not owed, or the view would leap through the wall instead of going)
   if (n >= 5 || acc < 0) acc = 0; if (n) { render(); flagWork(); }   // (flags' frames built after a frame where the browser has no idle time to give)
 }
-function start(slot = 0, fresh = false, name = '', told = false) {   // a journey: the slot it is kept in, new or taken up again, and its name
+function start(slot = 0, fresh = false, name = '', told = false, trial = null) {   // a journey: the slot it is kept in, new or taken up again, and its name
   useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
+  if (trial) { unlock(); resize(); beginTrial(trial, G.save, slot, goRoom); beginPlay(); return; }   // (src/trials.js)
   const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
   if (Q.get('scene') && Q.get('seen')) for (const k of Q.get('seen').split(',')) (G.save.loreSeen = G.save.loreSeen || {})['sc_' + k] = 1;   // (seen=r_death,...: as if he had been through those already)
   const tried = castlePlay(told, Q.get('scene'), Q.get('from') === '-1' ? -1 : 1);   // the castle's scenes are in a journey begun or taken up at the title; or one of them on its own
@@ -483,7 +490,7 @@ async function boot() {
   // sound may only begin inside a real key press or touch, so every one of them is a chance to wake it
   for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => unlock(), { passive: true });
   music('title');   // waits for the first touch or key (unlock) and starts with it
-  titleScreen = makeTitle((slot, fresh, name) => start(slot, fresh, name, true)); last = performance.now(); requestAnimationFrame(titleLoop);
+  titleScreen = makeTitle((slot, fresh, name, trial) => start(slot, fresh, name, true, trial), trialsOf); last = performance.now(); requestAnimationFrame(titleLoop);
   window.__game = { G, ART, title: titleScreen, step: (n = 1) => { for (let i = 0; i < n; i++) update(); render(); }, stop: () => { running = false; }, go: (...a) => goRoom(...a), bare: () => render(true), carry: (id) => { const e = G.ents.find((q) => q.type === 'warp'); if (e) startWarp(e, id); } };
   try { await loadArt((k) => titleScreen.setLoad(k)); } catch (e) { titleScreen.fail(e.message); throw e; }
   // Vespers remains available from a direct ?lords=vespers link.

@@ -1,0 +1,20 @@
+// Made by tools/check_feats.mjs --write: where the two winged posts of a room stand (src/feats.js): [column, row of the floor, column, row, 1 if it can be done either way about; 0: from the first post alone]. Never edited by hand.
+export const POSTS = {
+  armoury_49: [35,23,110,23,0],
+  barracks_6: [42,23,74,23,0],
+  boneyards_2: [126,23,144,23,0],
+  chainmarket_a: [75,20,115,23,0],
+  clock_6y: [10,48,32,48,0],
+  clock_76: [10,23,33,23,1],
+  conservatory_4u: [58,23,74,23,1],
+  dukesrow_5: [18,23,34,23,0],
+  dukesrow_6: [129,23,151,23,0],
+  mirrors_5x: [15,23,75,23,0],
+  ossuary_a5: [46,23,72,23,1],
+  undercroft_k: [18,23,35,23,0],
+  woods_0: [86,18,115,20,0],
+  woods_1: [58,45,74,45,0],
+  woods_3: [50,19,75,20,0],
+  woods_5: [20,19,100,19,1],
+  woods_7: [11,20,29,20,1],
+};
