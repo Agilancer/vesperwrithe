@@ -149,6 +149,7 @@ export const HUNTBOOK = {
     treant: ["break",2,93,0,92,86],
   },
   sunken: {
+    stormeel: ["heel",6,304,0,52,15],
     lamprey: ["sore",6,255,0,48,17],
     dockhook: ["sore",6,111,0,46,59],
     drowned: ["sore",6,158,0,45,57],
@@ -267,7 +268,6 @@ export const HUNTBOOK = {
     claygolem: ["break",2,264,0,56,71],
   },
   aqueduct: {
-    stormeel: ["heel",6,30,87,52,15],
     bloat: ["heel",2,593,0,27,23],
     screecher: ["heel",6,449,0,59,48],
     gillwretch: ["slip",6,563,0,29,38],

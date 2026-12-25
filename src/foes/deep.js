@@ -18,6 +18,15 @@ function spout(e, F, gx, gy) {
 }
 // the crust on the Barnacle Knight's plate: the first light blow from the front is lost in it (shell flies), and it is
 // four seconds growing back. Open it with a throwaway blow, come from behind, or bring a heavy blow, a crushing one or a spell.
+// a storm eel in a race (`race: 1` in the encounter book): it runs on before him, down the water and as fast as it brings him, then lies across his way
+// and lets go as he is carried onto it. Over it at a leap, a blow as he comes, or his heels dug in, and it has spent itself on nothing
+function ahead(e, F) {
+  const p = F.p, v = p.x - (e.was ?? p.x); e.was = p.x; e.v = (e.v || 0) * 0.85 + v * 0.15; const w = Math.sign(e.v) || 1, lead = Math.abs(e.v) * 34 + 6, d = (e.x - p.x) * w;
+  if (Math.abs(e.v) < 0.9 || d < -60 || d > 260 || Math.abs(p.y - e.y) > 150) { e.ran = 0; return false; }
+  e.ran = (e.ran || 0) + 1; e.face = -w; e.dir = w; const tx = p.x + w * (e.cd > 0 || e.ran < 40 ? lead + 34 : lead), ty = p.y - 26 + Math.sin(e.t * 0.09) * 7;
+  e.vx = F.clamp(e.v + (tx - e.x) * 0.06, -4.2, 4.2); e.vy = F.clamp((ty - e.y) * 0.1, -1.8, 1.8); F.move(e); if (e.state !== 'move') go(e, F, 'move');
+  if (e.cd <= 0 && e.ran > 40 && d > 30 && d < lead + 8 && Math.abs(ty - e.y) < 26) { F.telegraph(e, 'heavy', 30, { hold: false }); e.vx = 0; e.ran = 0; go(e, F, 'charge'); } return true;
+}
 const crust = (e, a, F) => {
   if (!fromFront(e, F) || a.quiet || a.cls === 'heavy' || a.kind === 'crush' || a.el || e.t < (e.crustT || 0)) return false;
   e.crustT = e.t + 240; F.sfx('tick'); F.debris(e.x + e.face * 10, e.y - 42, 6, ['#3a4560', '#5d6c88', '#93a3b8', '#d8d4c0']); return true;
@@ -161,6 +170,7 @@ export default family('deep', 'The Drowned', scored({
     think(e, F) {
       if (e.state === 'charge') { brake(e, 0.8); F.move(e); if (F.done(e)) go(e, F, 'attack'); return; }
       if (e.state === 'attack') { if (active(e, F)) { if (Math.abs(F.dx(e)) < 30 && Math.abs(F.p.y - 22 - e.y) < 28) F.hurt(F.st(e).atk, e.x); } if (once(e, F) === 0) F.sfx('cast'); if (F.done(e)) { go(e, F, 'move'); e.cd = 70; } return; }
+      if (e.race && ahead(e, F)) return;
       e.face = e.dir; e.vx = e.dir * 1.1; const ty = e.y0 + Math.sin(e.t * 0.045) * 22; e.vy = (ty - e.y) * 0.08; F.move(e);
       if (F.wallAt(e.x + e.dir * 14, e.y, 6, 10)) e.dir = -e.dir;
       if (e.cd <= 0 && F.dist(e) < 54) { F.telegraph(e, 'glint', 28, { hold: false }); go(e, F, 'charge'); return; }

@@ -45,13 +45,13 @@ export function laySunken({ A, room, join }) {
 }
 
 const ROOM = {
-  // The Water Stair: the way down goes on down. The street under it is dry one half of the day. There is a chest on the roof at the west end, and open water all the way to it:
+  // The Water Stair: the way down goes on down. The street under it is dry one half of the day. There is a chest on a roof to the west, and open water all the way to it:
   // he sees it as he comes in, and gets to it going out, with the cobbler's irons on.
   sunken_1(r, K) {
     K.air(1, 2, 78, 22); flight(K, 45, 22, 21, 1); lip(K, 66, 67); wet(r, [[13, 23]]);
-    flight(K, 20, 22, 15, 1); K.plat(35, 43, 8).plat(2, 9, 8);
-    K.candles(8, 36, 8); K.ent('chest', 4, 8, { item: 'arms', id: r.id + ':far', far: 1 }); K.ent('chest', 41, 8, { item: 'gold', id: r.id });
-    K.ent('sign', 43, 23, { text: 'THE WATER STAIR. MIND THE STEP. THERE ARE STILL SOME.' });
+    flight(K, 42, 22, 15, -1); K.plat(20, 27, 8).plat(2, 9, 8);
+    K.candles(8, 22, 5); K.ent('chest', 8, 8, { item: 'arms', id: r.id + ':far', far: 1 }); K.ent('chest', 26, 8, { item: 'gold', id: r.id });
+    K.ent('sign', 53, 23, { text: 'THE WATER STAIR. MIND THE STEP. THERE ARE STILL SOME.' });
   },
   // Lamplighters' Row: the street they lit first and lost first. Over it by the roofs, along it by the lamps, or under it
   // through the cellars, whose vaults kept what air they had.
@@ -67,12 +67,12 @@ const ROOM = {
   // middle of the top one with the one stair up over its roof, the fish hall under it, and at the foot of all the old steps, that no tide uncovers.
   sunken_3(r, K) {
     K.air(1, 2, 118, 22); K.air(1, 25, 118, 47); K.air(1, 50, 118, 72);
-    K.plat(83, 95, 8).plat(48, 71, 7).plat(24, 36, 8); flight(K, 32, 22, 16, 1);
+    K.plat(83, 95, 8).plat(48, 71, 7).plat(24, 40, 8); flight(K, 32, 22, 16, 1);
     K.solid(50, 22, 69, 22).solid(52, 21, 67, 21); K.up(49, 22, 1).up(51, 21, 1).down(70, 22, 1).down(68, 21, 1);
     well(K, 23, 88, 94); flight(K, 71, 47, 25, 1); well(K, 48, 24, 30); flight(K, 47, 72, 25, -1);
     K.solid(36, 25, 38, 43).solid(52, 25, 54, 43).solid(62, 50, 64, 68).solid(92, 50, 94, 68);
     wet(r, [[43, 23], [76, 23], [44, 48], [8, 73]], [[65, 50, 91, 68]]);
-    K.candles(7, 54, 65); gold(r, K, 27, 8, 'west'); gold(r, K, 92, 8, 'east'); K.ent('chest', 60, 7, { item: 'gold', id: r.id }); gold(r, K, 104, 73, 'foot');
+    K.candles(7, 54, 65); gold(r, K, 27, 8, 'west'); gold(r, K, 92, 8, 'east'); K.ent('chest', 60, 7, { item: 'gold', id: r.id }); gold(r, K, 97, 73, 'foot');
     K.ent('sign', 46, 73, { text: 'FISH, FRESH. THE FISH HAVE SINCE COMPLAINED OF THE WORD ORDER.' });
   },
   // The Sluice House: the wheel that shut the river gates, over the race that turned it. Nobody had thought to turn it back.
