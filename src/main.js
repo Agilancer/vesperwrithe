@@ -36,7 +36,7 @@ import { updateFeats, drawFeats } from './feats.js';
 import { nextNight, nightfall, updateNight, drawNight } from './night.js';
 import { drawBreath } from './tide.js';
 import { stepLamp, lampR, hooded } from './davy.js';
-import { drawDavy } from './minework.js';
+import { drawDavy, drawCrosses } from './minework.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -432,6 +432,7 @@ function paint(bare) {
   if (G.room.dark && !(G.boss?.area === 'oubliette' && alternate && fighting())) { let n = darkPools(cx, cy); const light = G.save.abil.lantern && !hooded(), R = lampR();
     if (G.art?.air?.glow) { POOL[n++] = G.player.x - cx; POOL[n++] = G.player.y - 30 - cy; POOL[n++] = R; gloom(w, G.ww, G.wh, POOL, n, light ? 0.5 : R > 60 ? 0.62 : 0.8); }   // (a room painted whole: src/gloom.js)
     else if (n) drawDarkPools(w, G.player.x - cx, G.player.y - 30 - cy, R, n); else drawDark(w, G.player.x - cx, G.player.y - 30 - cy, R); }   // core: pools foes carry
+  drawCrosses(w, cx, cy);   // (the mine's bad roofs: src/minework.js)
   if (bare) return;
   if (G.slide) drawSlide(w, cx, cy);
   post.draw(cx, cy);

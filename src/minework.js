@@ -22,7 +22,8 @@ import { foes, smite, foeBox } from './enemies.js';
 import { solid, onScreen } from './world.js';
 import { spawnFx, debris } from './fx.js';
 import { forkAt, roll, LOW } from './raillaw.js';
-const { abs, min, max, round, floor, sign, sin } = Math, clamp = (v, a, b) => max(a, min(b, v));
+import { hasLamp, hooded } from './davy.js';
+const { abs, min, max, round, floor, sign, sin, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));
 export const MINE = { cart: 1, lintel: 1, rubble: 1, roof: 1, wick: 1, rot: 1, rack: 1, man: 1, pithead: 1 };
 const ROCK = ['#22243e', '#353558', '#4c4f76', '#6a7095'], OAK = ['#2b1a20', '#4a2e2c', '#6d4636', '#8f6243'], BURN = 420;
 const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -149,4 +150,9 @@ export function drawMineFront(c, g, cx, cy) {
 }
 export function drawMineDust(c, cx, cy) { if (still.matches) return; for (const m of DUST) { const x = round(m.x) - cx, y = round(m.y) - cy; if (m.z) { bar(c, m.z > 1 ? '#8d8ca0' : '#6a7095', x, y, 2, 2); bar(c, '#4c4f76', x + 1, y + 2, 1, 1); } else { bar(c, '#4c4f76', x, y, 3, 1); bar(c, '#6a7095', x + 1, y - 1, 1, 1); } } }
 // the lamp at his belt, bare or covered
+// the crosses chalked on the bad roofs, laid over the dark: a light near one finds it (src/main.js, after the gloom)
+export function drawCrosses(c, cx, cy) {
+  const p = G.player; if (!p) return; for (const g of G.gins || []) if (g.k === 'roof' && g.st !== 'down' && g.st !== 'fall') { const x = (g.x + g.w / 2) * TILE, y = g.y * TILE + 19 + (g.oy || 0); if (x < cx - 20 || x > cx + G.ww + 20 || y < cy - 20 || y > cy + G.wh + 20) continue;
+    let k = !G.room.dark ? 1 : hooded() ? 0.3 : hasLamp() ? clamp(1.7 - hypot(x - p.x, y - p.y + 30) / 150, 0.34, 1) : 0.34; for (const q of G.gins) if (q.k === 'wick' && q.lit > 0) k = max(k, clamp(1.7 - hypot(x - q.x * TILE, y - q.y * TILE) / 130, 0, 1)); c.globalAlpha = round(k * 4) / 4; pic(c, 'cross', x - cx, y - cy); c.globalAlpha = 1; }
+}
 export function drawDavy(c, cx, cy) { const p = G.player; if (!p || p.dead || G.room.area !== 'mines' || !G.save.davy || G.save.abil.lantern) return; const low = p.state === 'crouch' || p.state === 'slide' ? 14 : 0; pic(c, p.hood ? 'davy_1' : 'davy_0', p.x + p.face * 7 - cx, p.y - 27 + low - cy, p.face < 0); }
