@@ -17,6 +17,7 @@
 //            he stands at, gives under him when he lands and keeps the way he came with, so that walking it to and fro swings it farther
 //            and farther (as far as `cap` px); the wind moves it too. It knows no clock: it moves only when something moves it
 //   bounce   { x, y, w = 3, v = 7.4 }   (x: its middle) throws him up: an awning, a great cap, a bellows
+//   sluice punt weir stream dbell   the Drowned Quarter's: a wheel that turns the tide, what floats on it, a gate on a float, a race, a travelling bell (their figures: src/tide.js)
 //   orrery   { x, y, arms: [[row, reach, T, ph, world], ...] }   the great orrery: a dish to stand on at the end of every arm that goes round its post (src/machines.js)
 //   HURTS    (a share of his whole life, whatever he wears: src/player.js hurtPlayer o.share)
 //   bob      { x, y, len, arc = 38, r = 13 }   a weight that swings on a chain from (x, y)

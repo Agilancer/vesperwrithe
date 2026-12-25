@@ -322,6 +322,7 @@ function darkPools(cx, cy) {
   for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < PMAX && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
   for (const s of G.foeShots || []) if (s.glow && !s.dead && n < PMAX) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
   for (const g of G.gins || []) if (g.k === 'dbell' && g.bx && n < PMAX) { POOL[n++] = g.bx + 6 - cx; POOL[n++] = g.y * 16 - 36 - cy; POOL[n++] = 66; }   // (the salvors' bell carries its lantern with it)
+  for (const h of G.room.hoods || []) if (n < PMAX) { POOL[n++] = h[0] * 16 + 40 - cx; POOL[n++] = h[1] * 16 - 84 - cy; POOL[n++] = 78; }   // (and those that hang still are lit from rim to rim)
   // the room's own flames: each lit candle, torch, lamp and brazier opens a little pool round its flame, so the way (its
   // doors, the feet of its stairs, the ends of its walks) reads before he carries a light. A broken, cold or snuffed one
   // opens none; only those on the screen or about it are counted.

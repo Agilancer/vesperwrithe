@@ -7,7 +7,7 @@
 //   punt      { x, w, y0, y1, look }   what floats: its deck lies on the water between row y0 and row y1 (where it is aground)
 //   weir      { x, y0, y1, on = 'hi' }   a gate on a float: down (stone to him) at the tide it is `on`
 //   stream    { x0, y0, x1, y1, vx, vy, turns }   a race: it takes him along, or up. Only where there is water. One that `turns` runs the other way when the tide is in
-//   dbell     { x0, x1, y, T, ride }   a diving bell that goes by itself along a rail over the bed: keep under it (and, with `ride`, its crown can be stood on)
+//   dbell     { x0, x1, y, T, ride, waits }   a diving bell that goes by itself along a rail over the bed: keep under it (and, with `ride`, its crown can be stood on; with `waits` it stands at either end till he is under it)
 // Pictures: tools/art/packs/tideworks.mjs. The rooms are painted twice, dry and drowned (`wet` in assets/whole.json), and the face of the water is where the one gives way to the other.
 import { G, storeSave } from './state.js';
 import { TILE, T } from './rooms.js';
@@ -75,9 +75,11 @@ export function workTide(g, p, live) {
     const x = g.x * TILE; if (g.spin > 0) g.spin--; if (!live || !p.onGround || p.atk || p.state === 'hurt' || G.rite || G.cine || G.cut || abs(p.x - x) > 22 || abs(p.y - g.y * TILE) > 6 || ebbing()) return;
     G.prompt = { x, y: g.y * TILE - 34, text: G.save.ebb ? '↑ LET IT IN' : '↑ LET IT OUT' }; if (pressed.up) { g.spin = TURN; g.way = G.save.ebb ? -1 : 1; turnTide(); } return;
   }
-  if (g.k === 'stream') { if (!live || p.dead || p.state === 'dive' || !under(p.x, p.y - 20) || p.x < g.x0 * TILE || p.x > (g.x1 + 1) * TILE || p.y - 10 < g.y0 * TILE || p.y - 10 > (g.y1 + 1) * TILE) return; if (g.vx) { const v = way(g) * (p.onGround ? 0.8 : 1), nx = p.x + v; if (!solid(nx + 6 * sign(v), p.y - 8) && !solid(nx + 6 * sign(v), p.y - 40)) p.x = nx; }
+  if (g.k === 'stream') { if (!live || p.dead || (p.state === 'dive' && abs(g.vx) < 2) || !under(p.x, p.y - 20) || p.x < g.x0 * TILE || p.x > (g.x1 + 1) * TILE || p.y - 10 < g.y0 * TILE || p.y - 10 > (g.y1 + 1) * TILE) return; if (g.vx) { const v = way(g) * (p.onGround ? 0.8 : 1), nx = p.x + v; if (!solid(nx + 6 * sign(v), p.y - 8) && !solid(nx + 6 * sign(v), p.y - 40)) p.x = nx; }
     if (g.vy < 0) { if (p.onGround) { p.onGround = false; p.y -= 1; p.gin = null; } p.vy = max(g.vy, p.vy - 0.34); p.leapUp = true; if (!p.atk && p.state !== 'jump' && p.state !== 'hurt') p.state = 'jump'; } return; }
-  if (g.k === 'dbell') { g.b[0] = g.bx - 34; g.b[2] = g.bx + 34; }
+  if (g.k === 'dbell') { g.b[0] = g.bx - 34; g.b[2] = g.bx + 34; if (!g.waits || !p) return;   // (one that waits stands at an end till he is under it, or has come to the other)
+    const half = g.T / 2, at = g.t % g.T, end = at < 150 ? 0 : at >= half && at < half + 150 ? 1 : -1; if (g.met !== G.roomId) { g.met = G.roomId; g.t = abs(p.x - g.x1 * TILE) < abs(p.x - g.x0 * TILE) ? half : 0; return; }
+    if (end >= 0 && at - end * half > 60 && abs(p.x - g.bx) > 30 && abs(p.x - (end ? g.x0 : g.x1) * TILE) > 260) g.t = end * half + 60; }
 }
 // the water's face inside a bell of air: level across the foot of it, a light running along it
 export function bellFaces(c, l, cx, cy) { const t = still.matches ? 0 : G.tick; for (const b of l.bells) { const y = round(b[3]) - cy, x0 = round(b[0]) - cx, w = round(b[2] - b[0]); if (b[3] <= l.y0 * TILE + 4 || y < 0 || y > G.wh || x0 > G.ww || x0 + w < 0) continue; if (b.moves) { bar(c, '#5296b4', x0 + 3, y, w - 6, 1); bar(c, '#2e6c94', x0 + 3, y + 1, w - 6, 1); continue; }
@@ -94,7 +96,7 @@ export function drawTidework(c, g, cx, cy) {
 export function drawTideFront(c, g, cx, cy) {
   if (g.k === 'dbell') { pic(c, 'dbell_lip', round(g.bx) - cx, round(g.y * TILE) - cy); return; }
   if (g.k !== 'stream' || still.matches || !G.sea) return; const l = G.sea, x0 = g.x0 * TILE - cx, w = (g.x1 - g.x0 + 1) * TILE, top = max(g.y0 * TILE, l.y0 * TILE + 4), y0 = round(top) - cy, h = round((g.y1 + 1) * TILE - top); if (h < 8 || x0 > G.ww || x0 + w < 0 || y0 > G.wh || y0 + h < 0) return;
-  const n = min(30, round((w * h) / 1500)), COL = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2'];
+  const n = min(30, round((w * h) / (abs(g.vx) > 2 ? 560 : 1500))), COL = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2'];
   for (let i = 0; i < n; i++) { const L = 10 + (i % 4) * 7, k = i % 4; if (g.vx) { const u = ((G.tick * abs(g.vx) * (1.5 + (i % 3) * 0.4) + i * 173) % (w + L)) - L, x = round(way(g) > 0 ? x0 + u : x0 + w - u - L), y = y0 + 3 + ((i * 53) % max(1, h - 6)), a = max(x0, x), b = min(x0 + w, x + L); if (b > a) { bar(c, COL[k], a, y, b - a, 1); if (k > 1) bar(c, COL[k - 1], a, y + 1, max(1, (b - a) >> 1), 1); } }
     else { const u = (G.tick * abs(g.vy) * (1 + (i % 3) * 0.35) + i * 97) % (h + L), y = y0 + h - u, x = x0 + 3 + ((i * 41) % max(1, w - 6)) + round(sin(G.tick * 0.05 + i) * 1.5), a = max(y0, y), b = min(y0 + h, y + L); if (b > a) { bar(c, COL[k], x, round(a), 1, round(b - a)); if (k === 3) { bar(c, COL[2], x - 1, round(a) - 3, 3, 3); bar(c, '#cceeee', x, round(a) - 3, 1, 1); } } } }
 }
