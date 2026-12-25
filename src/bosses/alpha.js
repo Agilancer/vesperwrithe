@@ -1,18 +1,19 @@
-// Vargan the Crownless (art: tools/art/bosses/alpha.mjs, atlas boss_alpha). The optional lord of the Menagerie's treasure
-// den (the Chimera keeps its own arena, save flag and reward): the old wolf-lord of the Moonfang, kept as the
-// Menagerie's beast with its collar on his neck and the remnant of his crown hung from it. He wakes when Straker walks
+// Vargan the Crownless (art: tools/art/bosses/alpha.mjs, atlases boss_alpha, boss_alpha_two, boss_alpha_end). The optional lord of the Menagerie's
+// treasure den (the Chimera keeps its own arena, save flag and reward): he was king of the Moonfang when he still walked home as a man in the
+// mornings. The Menagerie took him alive, put an iron collar on him and, for the crowds, set his own crown back on his head. He wakes when Straker walks
 // into the den, and howls. Coordinates are the den's own (the floor is where he stood).
 //   rend     he coils low, the near claw drawn back long along his flank and held (the tell), raked across at a man's
 //            chest (31 to 77 px up, too high to jump: slide under it, or stand off). Then he crouches with the far claw
 //            held low behind him (the second tell, a third of a second) and sweeps it along the boards before him (3 to 32
 //            px up) where a slide under the first rake comes up: jump it, or slide on through him. Stand off and both miss
-//   crush    he sinks, locks his fists and cocks them back behind his shoulder (held: the tell) and brings them over and down on
-//            the boards before him. His claws bite into the planks and he heaves them out: the long punish
+//   crush    he sinks, locks his fists and cocks them back behind his head (held: the tell) and brings them over and down on
+//            the boards before him. His claws bite into the planks (the furrows stay) and he heaves them out: the long punish
 //   maul     the head down, the jaws gaping (the tell), a lunge that throws his weight sixty pixels behind the bite. Jump it
 //   uppercut the claw down by the boards (the tell), ripped up through the air before him: his answer to a man above him
 //   a man who stands inside his reach (under his chest) gets the rend or the crush, never a blow that reaches past him
-//   rush     down on all fours, claws drawn back (the tell), a long low lunge across the boards, the near claw scything
+//   rush     down on all fours, a claw drawn back (the tell), a long low lunge across the boards, the near claw scything
 //            at a man's shins: jump it
+//   spring   crowded, he springs back out of it on all fours and slides to a stop (he is open while he slides), and most times comes straight on again
 //   the wall he gallops to the nearer wall (the far one if Straker stands under the near, or if only the far one can be
 //            seen with Straker in a phone's narrow view), scuttles up the stone and hangs
 //            there picking his spot (a rune on the boards shows it), then launches himself at it claws first
@@ -30,48 +31,62 @@
 //            out before him, so the double blows are struck from behind him (slide through) or between the lashes.
 //            And a wolf that sees its lord torn off the wall and lying on his face goes for him too
 //   THE HACKLES  (his answer, src/bosses/responses.js) his hackles rise and he holds his ground, turning
-//            one blow from the front, until the moon-bite has run along the boards at Straker or the pack's ghosts have
-//            come at him from both sides: parry them; a breath later he comes on again
-// At half his life he tears the Menagerie's mock diadem off his brow, the crown's remnant on its chain with it, and dashes
-// them down on the boards (they lie there for the rest of the fight): the Crownless, the beast. He no longer prowls but gallops, every tell is quicker, and:
+//            one blow from the front (a heavy one goes through and staggers him), until the moon-bite has run along the boards at Straker
+//            or the pack's ghosts have come at him from both sides: parry them; a breath later he comes on again
+// At half his life he takes the crown off his own brow and dashes it down on the boards: the Crownless, the beast, his mantle
+// in rags. He no longer prowls but gallops, every tell is quicker, and:
 //   frenzy   the jaws wide and the hackles up (the tell), then four claws one after another as he comes on, always in
-//            this order: a hook and a backhand at a man's chest (25 to 88 and 41 to 134 px up: slide through him under
-//            them), then two scythes along the boards at his shins (-10 to 21 px up: jump them), and a snap of the jaws.
-//            Backing away does not outrun the first hook (it reaches 122 px); after it he comes on slower than a running man
+//            this order: a hook and a backhand at a man's chest (over 30 px up: slide through him under
+//            them), then two scythes along the boards at his shins (under 24 px: jump them), and a snap of the jaws.
+//            Backing away does not outrun the first hook; after it he comes on slower than a running man
 //   ricochet he springs onto a wall and bounds from wall to wall across the den: where he clings is where he flies (a
 //            line across the den shows it): high, at a standing man's head (crouch or slide), or low, at his knees (jump).
-//            Two bounds, then he pounces on the rune. Catch him on the stone between bounds and he comes down on his face
-// Dying: he staggers to his knees and over onto his face, and the curse goes out of him: the pelt sloughs away in tufts,
-// and what lies in the den is an old man in a torn crimson mantle, his hand out toward his broken crown.
-// THE PELT (his numbers): a blow that finds him closed bites a third (see HIDE below). His life is 380 (1.8 times what it
-// was) because of it; his attack is 12. Measured at the den's depth with bots in ?practice=alpha on the hero who strikes
-// standing still: one who has learned him wins in three quarters of a minute to a minute and a half (most near a minute),
-// one who swings at everything is dead inside twenty seconds, one who misreads a tell in three mostly dies inside a minute.
+//            One or two bounds, then he pounces on the rune. Catch him on the stone between bounds and he comes down on his face
+//   HIS CROWN  lies where he threw it, and he cannot leave it there. Strike it and it goes spinning over the boards; he breaks off, goes after it
+//            and stoops with his hand over it, his back to nobody in particular: the best opening there is. Twice. The third time he picks it up, looks at it,
+//            and flings it away behind him, and it is no use as a bait after that
+// Dying: his knees go, he crawls after his crown, and lies down; the pelt slides off him, and what kneels in it is an old man in a
+// torn crimson mantle. The crown comes rolling to his hand by itself. It fits him. That is what is in the den ever after (`remains`).
+// THE PELT (his numbers): a blow that finds him closed bites a third (see HIDE below).
 // HIS MASS: a man who walks into his trunk is held off it; only a slide passes (a man under his chest gets the rend or
 // the crush).
-const PACK = ['gorehide', 'rimehowl', 'duskrend'];
+const PACK = ['gorehide', 'rimehowl', 'duskrend'], HOOK = (w, F) => { const an = F.an(w); if (an) w.at = until(an, an.frames.length - 1) + 1; };   // (and how one of them hangs on him: the last picture of its `air`, both paws low and hooked over)
+const CAPE = [0, 5, 10, 15, 20, 26, 32, 36, 40, 44, 60];                   // his torn mantle on its way down: the ticks of its pictures (tools/art/bosses/_vargan_kit.mjs)
 const SEAL = [['#62183e', '#b13f41', '#e4bb68'], ['#3474a0', '#b4e4ee', '#f4ffff'], ['#4a3a9a', '#b4b4f8', '#ecf0ff']];
-const PELT = ['#23264f', '#4b5486', '#7282a8', '#a3b9cb'], GOLD = ['#995f3f', '#e4bb68', '#ffe49a'];
+const PELT = ['#3a3f5c', '#565d7c', '#727a96', '#9ba4b8'], GOLD = ['#995f3f', '#e4bb68', '#ffe49a'], WOOD = ['#2b1814', '#45271a', '#653c22'];
+const HIM = 'boss_alpha', BARE = 'boss_alpha_two', END = 'boss_alpha_end', ENDS = { crownless: 1, stoop: 1, squeeze: 1, death: 1 };   // which atlas a motion of his is in
 const INSET = 52;                                                  // on a wall his origin stands this far out from the stone
+const STEP = 60 / 56, RUN = 84 / 24;                               // how far a tick of his walk and of his gallop carries him (tools/art/bosses/_vargan_clips.mjs)
 const GUARD = { wake: 1, crownless: 1 };                           // what no blow touches
 const STONE = { mount: 1, climb: 1, perch: 1, cling: 1 };          // on the wall: a blow tears him down
 const BUSY = { jumped: 1, wrestle: 1, fall: 1, downed: 1 };        // every blow bites double
 const FAST = { rend: 1, crush: 1, maul: 1, uppercut: 1, rush: 1, howl: 1, impact: 1, perch: 1 };
 // THE PELT: the Moonfang's guard hair turns a blade. A blow that finds him closed (prowling, galloping, coiled in a
 // tell) glances: it bites a third, shaves a tuft off him and draws no blood, with a dull number and the house's ring.
-// He is OPEN once a blow of his is spent (from the frame named here on), while he lands from the leap, on the stone,
-// howling, staggered, wrestling a wolf, or on his face (those bite double)
+// He is OPEN once a blow of his is spent (from the picture of that name on), while he lands from the leap, on the stone,
+// howling, staggered, stooped over his crown, wrestling a wolf, or on his face (those last bite double)
 const HIDE = 0.34;
-const OPEN = { fall: 1, downed: 1, jumped: 1, wrestle: 1, getup: 1, throw: 1, yelp: 1, brace: 1, hurt: 1, impact: 1, mount: 1, climb: 1, perch: 1, cling: 1 };
-const SPENT = { rend: 6, crush: 4, maul: 5, uppercut: 4, rush: 5, frenzy: 10 };
-const isOpen = (e, fr) => !!(OPEN[e.state] || (SPENT[e.state] !== undefined && fr >= SPENT[e.state]) || (e.state === 'howl' && fr >= 1 && fr <= 4));
-const nm = (e, a) => (e.p2 && a === 'idle' ? 'idle2' : a);
-const pt = (e, F, name) => { const an = F.an(e), q = an && an.pt && an.pt[name] && an.pt[name][F.frame(e)]; return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
-function go(e, F, state, cd, anim) { e.state = state; F.anim(e, nm(e, anim || state), true); e.k = 0; e.lf = -1; e.hitOn = -1; if (cd !== undefined) e.cd = cd; }
-const strikeW = (e, F, b, dmg) => F.strike(e, [e.face > 0 ? b[0] - e.x : e.x - b[0] - b[2], b[1] - e.y, b[2], b[3]], dmg);
+const OPEN = { fall: 1, downed: 1, jumped: 1, wrestle: 1, getup: 1, throw: 1, yelp: 1, brace: 1, hurt: 1, impact: 1, mount: 1, climb: 1, perch: 1, cling: 1, stoop: 1 };
+const SPENT = { rend: 'spent', crush: 'stuck', maul: 'spent', uppercut: 'spent', rush: 'spent', frenzy: 'spent', spring: 'skid' };
+// his numbers, in shares of his attack; and where a blow is: [from, to] ahead of his feet, [from, to] over the boards
+const DMG = { rend: 0.85, crush: 1.05, maul: 0.95, uppercut: 0.9, rush: 0.9, claws: 0.6, snap: 0.8, leap: 1, impact: 1.05, bound: 0.85, lash: 0.7 };
+const HIT = { hi: [14, 108, 32, 90], lo: [26, 108, 2, 30], over: [30, 96, 70, 150], down: [44, 100, 0, 118], up: [24, 100, 4, 160], c1: [14, 112, 32, 96], c2: [14, 112, 32, 104], c3: [14, 108, 0, 24], c4: [14, 108, 0, 24], lash: [26, 106, 30, 78] };
+// the glint that marks a blow as it is set: [picture, kind, where on him, the picture it comes on]
+const TELL = { rend: [['set', 'glint', 'claw', 'hi'], ['lowset', 'glint', 'claw', 'lo']], crush: [['set', 'heavy', 'hand', 'over']], maul: [['set', 'glint', 'jaw', 'lunge']], uppercut: [['set', 'glint', 'claw', 'up']], rush: [['set', 'glint', 'claw', 'go']], frenzy: [['set', 'heavy', 'claw', 'c1']], wrestle: [['set', 'glint', 'clawF', 'lash']] };
+const BAITS = 3, BOB = 26, LOW = [16, 13, 9, 8, 6, 9, 14, 16];      // LOW: how far each picture of the spinning crown reaches under its middle, so that it strikes the boards and not the stone under them
+const K = (e, F, name) => { const an = F.an(e), k = an && an.key ? an.key[name] : undefined; return k === undefined ? 99 : k; };   // a picture of the clip that plays, by the name its painter gave it
+const until = (an, i) => { let t = 0; for (let k = 0; k < i; k++) t += Array.isArray(an.dur) ? an.dur[k] : an.dur; return t; };
+const isOpen = (e, F, fr) => !!(OPEN[e.state] || (SPENT[e.state] && fr >= K(e, F, SPENT[e.state])) || (e.state === 'howl' && fr >= K(e, F, 'rise') && fr <= K(e, F, 'end')) || (e.state === 'squeeze' && fr < K(e, F, 'toss')));
+const nm = (e, a) => (e.p2 && !ENDS[a] && a !== 'frenzy' ? a + '2' : a);
+const show = (e, F, clip) => { e.atlas = ENDS[clip] ? END : /2$|^frenzy$/.test(clip) ? BARE : HIM; F.anim(e, clip, true); };
+const ptOf = (e, F, name) => { const an = F.an(e); return (an && an[name] && an[name][F.frame(e)]) || null; };
+const pt = (e, F, name) => { const q = ptOf(e, F, name); return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
+function go(e, F, state, cd, anim) { e.state = state; show(e, F, nm(e, anim || state)); e.k = 0; e.lf = -1; e.hitOn = -1; e.fired = 0; if (cd !== undefined) e.cd = cd; }
 const around = (q, rx, ry = rx) => [q[0] - rx, q[1] - ry, rx * 2, ry * 2];
-const span = (a, b, pad) => [Math.min(a[0], b[0]) - pad, Math.min(a[1], b[1]) - pad, Math.abs(b[0] - a[0]) + pad * 2, Math.abs(b[1] - a[1]) + pad * 2];
+const strikeW = (e, F, b, dmg) => F.strike(e, [e.face > 0 ? b[0] - e.x : e.x - b[0] - b[2], b[1] - e.y, b[2], b[3]], dmg);
 const dust = (F, x, y, n, c = PELT) => { F.spawnFx('dust', x, y, { front: true }); if (n) F.debris(x, y - 4, n, c); };
+// what is not the wolf (his crown, the moon, a lock of him): never flashed with him
+const still = (ctx, e, F, name, x, y, flip = false) => { const a = e.atlas; e.atlas = END; F.drawFrame(ctx, e, name, Math.round(x), Math.round(y), flip, null); e.atlas = a; };
 // his answer is in the air: the guard is up or the volley is still coming at Straker (he holds till it has passed him)
 const volley = (e, F) => !!(e.counterArt && !e.counterArt.cancelled) || (F.G.foeShots || []).some((q) => !q.dead && q.from === e && q.token && Math.sign(q.vx || 0) === Math.sign(F.p.x - q.x) && Math.abs(F.p.x - q.x) < 360);
 const walls = (F) => [16 + INSET, F.G.rw - 16 - INSET];
@@ -85,10 +100,12 @@ function body(e, F) {
   e.box = [x0, y0, x1 - x0, Math.max(30, y1 - y0)];
 }
 
+
 // his mass: a man who walks into his trunk and haunches is held off them (only a slide passes); under the chest he
 // may stand, and gets the rend or the crush. Not while he is off the boards (the wall, the leap, the bounds), asleep or dying
 const WALLED = { mount: 1, climb: 1, perch: 1, cling: 1, bound: 1, leap: 1 };
-const AIRY = { sleep: 1, wake: 1, mount: 1, climb: 1, perch: 1, cling: 1, leap: 1, bound: 1, fall: 1, toWall: 1 };
+const KEEPS = { toWall: 1, toCrown: 1, stoop: 1, squeeze: 1 };   // the view goes with him
+const AIRY = { sleep: 1, wake: 1, mount: 1, climb: 1, perch: 1, cling: 1, leap: 1, bound: 1, fall: 1, toWall: 1, toCrown: 1, spring: 1 };
 function shove(e, F) {
   const p = F.p, b = e.box; if (!b || p.dead || e.dying || AIRY[e.state]) { e.pside = 0; return; }
   const hp = pt(e, F, 'hip') || [e.x, e.y - 50], n = pt(e, F, 'nape') || hp;
@@ -122,15 +139,15 @@ function puppet(e, F) {
     return;
   }
   if (tc.st === 'spring') {   // it springs onto his back
-    const down = e.state === 'downed' || e.state === 'fall', k = Math.min(1, tc.t / 14), tx = down ? nape[0] + e.face * 4 : nape[0] - e.face * 18, ty = down ? e.floor : nape[1] + 36;
+    const down = e.state === 'downed' || e.state === 'fall', k = Math.min(1, tc.t / 14), tx = down ? nape[0] + e.face * 4 : nape[0] - e.face * 38, ty = down ? e.floor : nape[1] + 42;
     w.x = tc.x0 + (tx - tc.x0) * k; w.y = tc.y0 + (ty - tc.y0) * k - Math.sin(k * Math.PI) * 30; w.face = e.face;
-    if (tc.t === 7) F.anim(w, 'air', true);
-    if (k >= 1) { tc.st = 'ride'; tc.t = 0; F.anim(w, 'bite', true); F.sfx('squelch'); F.shake(4); if (!BUSY[e.state] && e.state !== 'downed') go(e, F, 'jumped'); }
+    if (tc.t === 7) F.anim(w, 'air', true); if (tc.t > 7) HOOK(w, F);
+    if (k >= 1) { tc.st = 'ride'; tc.t = 0; F.anim(w, down ? 'bite' : 'air', true); F.sfx('squelch'); F.shake(4); if (!BUSY[e.state] && e.state !== 'downed') go(e, F, 'jumped'); }
     return;
   }
   if (tc.st === 'ride') {   // its teeth in his neck: every bite takes a fiftieth of his life
-    if (e.state === 'downed' || e.state === 'getup') { w.x = nape[0] + e.face * 4; w.y = e.floor; w.face = -e.face; } else { w.x = nape[0] - e.face * 18; w.y = nape[1] + 36; w.face = e.face; }   // over him where he lies, or on his back
-    if (tc.t % 30 === 15) { F.anim(w, 'bite', true); const d = Math.max(1, Math.round(e.hpMax * 0.02)); e.hp = Math.max(1, e.hp - d); e.flash = 6; F.number(nape[0], nape[1] - 10, d, '#ffb35a'); F.sfx('squelch'); F.blood(nape[0], nape[1], 6, -e.face, 1); if (!e.p2 && e.hp <= e.hpMax / 2) e.wantP2 = true; }
+    if (e.state === 'downed' || e.state === 'getup') { w.x = nape[0] + e.face * 4; w.y = e.floor; w.face = -e.face; } else { const g = tc.t % 30, by = g > 11 && g < 20 ? (g < 14 ? -3 : 4) : 0; w.x = nape[0] - e.face * (38 - by); w.y = nape[1] + 42 + (by > 0 ? 2 : 0); w.face = e.face; if (w.anim !== 'air') F.anim(w, 'air', true); HOOK(w, F); }   // over him where he lies, or hanging on his back by its claws, its hind feet in the air
+    if (tc.t % 30 === 15) { if (e.state === 'downed') F.anim(w, 'bite', true); const d = Math.max(1, Math.round(e.hpMax * 0.02)); e.hp = Math.max(1, e.hp - d); e.flash = 6; F.number(nape[0], nape[1] - 10, d, '#ffb35a'); F.sfx('squelch'); F.blood(nape[0], nape[1], 6, -e.face, 1); if (!e.p2 && e.hp <= e.hpMax / 2) e.wantP2 = true; }
     return;
   }
   if (tc.st === 'fly') {   // flung off him, dead before it lands
@@ -147,6 +164,25 @@ function judged(e, F) {
   if (w) { turncoat(e, F, w, 'run'); F.anim(w, 'run', true); F.sfx('rise'); }
 }
 
+// ---------------------------------------------------------------- the crown on the boards
+// st: down (it lies), spin (in the air), rock (settling), roll (to his hand, at the end), had (it is in his hand, or on his head)
+const kick = (F, c, vx, vy) => { c.st = 'spin'; c.vx = vx; c.vy = vy; c.t = 0; F.sfx('coin'); F.debris(c.x, c.y - 8, 4, GOLD); };
+function crown(e, F) {
+  const c = e.crownAt; if (!c) return; c.t++; if (c.cd > 0) c.cd--;
+  if (c.st === 'spin') {
+    c.vy += 0.34; c.x += c.vx; c.y += c.vy; if (c.x < 34 || c.x > F.G.rw - 34) { c.x = F.clamp(c.x, 34, F.G.rw - 34); c.vx *= -0.6; F.sfx('coin'); }
+    if (c.vy > 0 && c.y >= e.floor) { c.y = e.floor; if (c.vy > 2.4) { c.vy *= -0.42; c.vx *= 0.6; F.sfx('coin'); } else { c.st = 'rock'; c.t = 0; c.vx = c.vy = 0; F.sfx('coin'); } }
+    return;
+  }
+  if (c.st === 'rock') { if (c.t > 22) c.st = 'down'; return; }
+  if (c.st !== 'down' || e.dying || c.cd > 0 || e.state === 'stoop' || e.state === 'squeeze') return;
+  const ab = F.atkBox(); if (!ab || !F.overlap(ab, [c.x - 15, c.y - 28, 30, 28])) return;
+  c.cd = 30; const s = Math.sign(c.x - F.p.x) || F.p.face || 1; kick(F, c, s * 4.6, -4.2); F.sfx('hit'); F.freeze(3);
+  if ((e.baits || 0) < BAITS && e.p2) e.want = 110;
+}
+const locks = (e, F, n, x, y, s) => { for (let i = 0; i < n; i++) e.tufts.push({ x: x + (Math.random() - 0.5) * 16, y: y + (Math.random() - 0.5) * 12, vx: s * (0.4 + Math.random() * 1.4), vy: -0.8 - Math.random() * 1.2, k: Math.floor(Math.random() * 6), t: Math.floor(Math.random() * 20) }); while (e.tufts.length > 10) e.tufts.shift(); };
+function drift(e) { const m = e.cape; if (m && ++m.t < 33) m.x -= m.f * 0.7; for (const q of e.tufts) { q.t++; if (q.on) { q.on++; continue; } q.vy = Math.min(1.9, q.vy + 0.12); q.vx *= 0.96; q.x += q.vx + Math.sin(q.t * 0.16) * 0.4; q.y += q.vy; if (q.y >= e.floor) { q.y = e.floor; q.on = 1; } } if (e.tufts.length) e.tufts = e.tufts.filter((q) => !(q.on > 90)); }
+
 // ---------------------------------------------------------------- the moves
 function choose(e, F) {
   const d = Math.abs(F.dx(e)), up = F.p.y < e.y - 60, r = Math.random(), [WL, WR] = walls(F);
@@ -155,6 +191,8 @@ function choose(e, F) {
   const due = e.calls < PACK.length && (e.hp / e.hpMax <= [0.8, 0.52, 0.26][e.calls] || e.quiet > (e.calls ? 840 : 600));
   if (!due) e.dueAt = null; else if (e.dueAt == null) e.dueAt = e.t;
   if (due && (d > 60 || e.t - e.dueAt > 180)) { F.face(e); summon(e, F); return; }
+  const back = e.face > 0 ? e.x - WL : WR - e.x;
+  if (d < 56 && !up && back > 120 && e.t > (e.springAt || 0) && Math.random() < 0.4) { e.springAt = e.t + 420; F.face(e); go(e, F, 'spring'); return; }
   let pick;
   if (up && d < 130) pick = 'uppercut';
   else if (d < 40) pick = r < 0.58 ? 'rend' : 'crush';            // under his chest: the claw raked down it, or the fists
@@ -186,126 +224,144 @@ function summon(e, F) {
   e.den = spots.sort((a, b) => score(b) - score(a))[0]; e.cut = false; e.quiet = 0;
   go(e, F, 'howl'); F.rune(e.den, e.floor, 74, { w: 56 }); F.sfx('rise');
 }
-// a claw blow on the frames that are live: on a frame with a smear, the whole part of the smear and the claw; on a
-// frame after it, the claw where it is (`over`: the box stops that far above the boards, so a slide passes under;
-// `cap`: it reaches no higher than that above them, so a jump clears it)
-function rake(e, F, fr, live, ptn, k, over = 0, cap = 0, ahead = null, tip = false) {
-  if (!live.includes(fr)) return;
-  const q = pt(e, F, ptn); if (!q) return; const a = pt(e, F, 'sa'), b = pt(e, F, 'sb');
-  if (e.hitOn !== fr) { e.hitOn = fr; F.sfx('swingHeavy'); }
-  let r;
-  if (a && b) { const x0 = Math.min(a[0], b[0], q[0] - 10), x1 = Math.max(a[0], b[0], q[0] + 10), y0 = Math.min(a[1], b[1], q[1] - 10), y1 = Math.max(a[1], b[1], q[1] + 10); r = [x0, y0, x1 - x0, y1 - y0]; }
-  else r = around(q, 14, 14);
-  if (over) r[3] = Math.max(6, Math.min(r[1] + r[3], e.floor - over) - r[1]);
-  if (cap && r[1] < e.floor - cap) { r[3] = Math.max(6, r[1] + r[3] - (e.floor - cap)); r[1] = e.floor - cap; }
-  // only before him: the arc's union box over-reaches behind his own back
-  // tip: the box ends at the claw's tip (the hook does not reach past what is drawn)
-  if (tip) { if (e.face > 0) r[2] = Math.max(6, Math.min(r[0] + r[2], q[0]) - r[0]); else if (r[0] < q[0]) { r[2] = Math.max(6, r[0] + r[2] - q[0]); r[0] = q[0]; } }
-  if (ahead != null) { const x = e.x + e.face * ahead; if (e.face > 0 && r[0] < x) { r[2] = Math.max(6, r[0] + r[2] - x); r[0] = x; } else if (e.face < 0 && r[0] + r[2] > x) r[2] = Math.max(6, x - r[0]); }
-  strikeW(e, F, r, atk(F, e, k));
+// a blow of one of the boxes in HIT, on the pictures from `a` for `n` of them
+function rake(e, F, fr, a, n, box, k) {
+  const i = K(e, F, a); if (fr < i || fr >= i + n) return; if (e.hitOn !== i) { e.hitOn = i; F.sfx('swingHeavy'); }
+  const [x0, x1, y0, y1] = HIT[box]; F.strike(e, [x0, -y1, x1 - x0, y1 - y0], atk(F, e, k));
 }
+const bite = (e, F, r, h, k) => { const j = pt(e, F, 'jaw'); if (!j) return; if (e.hitOn !== 1) { e.hitOn = 1; F.sfx('swingHeavy'); } strikeW(e, F, around(j, r, h), atk(F, e, k)); };
+const along = (e, F, v) => { const [WL, WR] = walls(F), nx = e.x + e.face * v; if (nx > WL - 8 && nx < WR + 8) e.x = nx; };
+// his mind is on it: he drops what he was about to do and goes after it
+function after(e, F) { const c = e.crownAt; if (!(e.want > 0) || !c || !e.p2) return false; e.want = 0; const s = Math.sign(c.x - e.x) || 1; e.face = s; go(e, F, 'toCrown', undefined, 'run'); return true; }
 
 export default {
-  area: 'alpha', id: 'alpha', name: 'Vargan the Crownless',
+  area: 'alpha', id: 'alpha', name: 'Vargan the Crownless', remains: true, pages: [BARE, END],
   field: { room: 'menagerie_5k', x0: 1, x1: 35, x: 12, y: 23 },
-  hp: 380, atk: 12, def: 3, xp: 390, gold: [85, 150], w: 26, h: 120, tall: 150,
+  hp: 660, atk: 10, def: 3, xp: 390, gold: [85, 150], w: 26, h: 120, tall: 150,
   touch: 0, armour: true, fly: true, weak: ['silver', 'holy'],
-  bits: ['#23264f', '#4b5486', '#a3b9cb', '#7a234d', '#e4bb68'],
+  bits: ['#3a3f5c', '#565d7c', '#9ba4b8', '#8a1e2c', '#e4bb68'],
 
   init(e, F) {
-    e.floor = e.y; e.face = 1; e.state = 'sleep'; e.anim = 'idle'; e.k = 0; e.calls = 0; e.pack = []; e.last = []; e.quiet = 0; e.cd = 0; e.p2 = false;
-    e.crowned = true; e.lastPt = {};
+    e.floor = e.y; e.face = 1; e.state = 'sleep'; e.anim = 'idle'; e.k = 0; e.calls = 0; e.pack = []; e.last = []; e.quiet = 0; e.cd = 0; e.p2 = false; e.tufts = []; e.gouges = []; e.baits = 0; e.want = 0; e.atlas = HIM; F.need(BARE); F.need(END);
+    // beaten: he kneels where he knelt down, his crown on his head
+    if (F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]) { e.remains = e.p2 = e.harmless = e.noBar = true; show(e, F, 'death'); e.state = 'death'; e.at = 99999; e.box = [e.x, -999, 1, 1]; e.crownAt = { st: 'had' }; }
   },
 
   think(e, F) {
+    if (e.remains) { e.at = 99999; e.box = [e.x, -999, 1, 1]; return; }
     if (!F.an(e)) return;
     const p = F.p, [WL, WR] = walls(F);
     if (e.p2 && FAST[e.state]) e.at += 0.3;
-    e.k++; if (e.cd > 0) e.cd--; e.quiet++;
-    const fin = F.done(e), fr = F.frame(e), first = fr !== e.lf; e.lf = fr;
-    puppet(e, F);
+    e.k++; if (e.cd > 0) e.cd--; if (e.want > 0) e.want--; e.quiet++;
+    const fin = F.done(e), fr = F.frame(e), first = fr !== e.lf, at = (n) => first && fr === K(e, F, n); e.lf = fr;
+    puppet(e, F); crown(e, F); drift(e);
+    if (first && TELL[e.state]) for (const [a, kind, tip, b] of TELL[e.state]) if (fr === K(e, F, a)) F.telegraph(e, kind, until(F.an(e), K(e, F, b)) - until(F.an(e), fr), { hold: false, tip: ptOf(e, F, tip) });
     switch (e.state) {
       case 'sleep': F.face(e); go(e, F, 'wake', undefined, 'howl'); e.harmless = true; F.sfx('rise'); break;
-      case 'wake': if (first && fr === 2) { F.shake(5); F.sfx('groan'); } if (fin) { e.harmless = false; go(e, F, 'idle', 30); } break;
+      case 'wake': if (at('cry')) { F.shake(5); F.sfx('groan'); } if (fin) { e.harmless = false; go(e, F, 'idle', 30); } break;
       case 'idle': {   // hackles up: he holds till the volley has flown, and gives a man who parried it time to recover
-        F.face(e); if (volley(e, F)) { e.held = true; break; }
+        if (e.counterArt && !e.counterArt.cancelled && e.counterArt.age < 6) { F.face(e); go(e, F, 'guard', undefined, 'hackles'); break; }
+        if (after(e, F)) break;
+        if (F.dx(e) * e.face < -10) { go(e, F, 'turn'); break; }
+        if (volley(e, F)) { e.held = true; break; }
         if (e.held) { e.held = false; e.cd = Math.max(e.cd, 16); }
         if (e.cd <= 0) choose(e, F); break;
       }
+      case 'turn': if ((fr >= K(e, F, 'half') || fin) && !e.fired) { e.fired = 1; e.face = -e.face; F.sfx('step'); } if (fin) go(e, F, 'idle'); break;
+      // the house's guard (responses.js): the hackles up till it lets fly; a heavy blow goes through them
+      case 'guard': { const q = e.counterArt; if (q && q.cancelled) { go(e, F, 'hurt'); F.sfx('groan'); F.shake(4); break; } if (q && q.age < q.lead && e.at >= 28) e.at -= 18; if (fin) go(e, F, 'idle', e.p2 ? 6 : 12); break; }
       case 'walk': {   // he prowls in (or, the beast, gallops) until he is in reach
-        F.face(e); const sp = e.p2 ? 3.3 : 1, nx = e.x + e.face * sp;
+        if (after(e, F)) break;
+        if (F.dx(e) * e.face < -10) { go(e, F, 'turn'); break; } const nx = e.x + e.face * (e.p2 ? RUN : STEP);
         if (nx > WL && nx < WR) e.x = nx;
         if (first && fr % 4 === 0) F.sfx('step');
         if (Math.abs(F.dx(e)) < 100 || e.k > 150 || nx <= WL || nx >= WR) go(e, F, 'idle', 0);
         break;
       }
       // ---- the claws
-      case 'rend': rake(e, F, fr, [3], 'claw', 0.9); rake(e, F, fr, [5], 'clawF', 0.9, 0, 40); if (first && fr === 3) dust(F, e.x + e.face * 40, e.floor, 0); if (fin) go(e, F, 'idle', e.p2 ? 10 : 22); break;
+      case 'rend': rake(e, F, fr, 'hi', 1, 'hi', DMG.rend); rake(e, F, fr, 'lo', 1, 'lo', DMG.rend); if (at('lo')) dust(F, e.x + e.face * 60, e.floor, 3, WOOD); if (fin) go(e, F, 'idle', e.p2 ? 10 : 22); break;
       case 'crush': {
-        rake(e, F, fr, [3], 'claw', 1.35, 0, 0, 2);
-        if (first && fr === 4) { const a = pt(e, F, 'claw') || [e.x + e.face * 60, e.floor]; F.sfx('thud'); F.shake(7); dust(F, a[0], e.floor, 8, ['#2b1814', '#45271a', '#653c22']); dust(F, a[0] - e.face * 16, e.floor, 0); }
-        if (first && fr === 7) { F.sfx('step'); F.debris(e.x + e.face * 56, e.floor - 4, 5, ['#2b1814', '#45271a', '#653c22']); }   // the claws wrenched out of the planks
+        rake(e, F, fr, 'over', 1, 'over', DMG.crush); rake(e, F, fr, 'down', 1, 'down', DMG.crush);
+        if (at('down')) { const x = e.x + e.face * 80; F.sfx('thud'); F.shake(7); dust(F, x, e.floor, 8, WOOD); dust(F, x - e.face * 18, e.floor, 0); e.gouges.push({ x, f: e.face }); if (e.gouges.length > 5) e.gouges.shift(); }
+        if (at('out')) { F.sfx('step'); F.debris(e.x + e.face * 70, e.floor - 4, 5, WOOD); }   // the claws wrenched out of the planks
         if (fin) go(e, F, 'idle', e.p2 ? 12 : 26); break;
       }
       case 'maul': {
-        if (fr === 3 || fr === 4) { e.x = F.clamp(e.x + e.face * 7, WL - 8, WR + 8); const j = pt(e, F, 'jaw'); if (j) { if (e.hitOn !== 3) { e.hitOn = 3; F.sfx('swingHeavy'); } strikeW(e, F, around(j, 18, 16), atk(F, e, 1.15)); } }
-        if (first && fr === 4) { F.sfx('squelch'); F.shake(3); }
+        const a = K(e, F, 'lunge'); if (fr >= a && fr <= K(e, F, 'bite')) { along(e, F, fr === a ? 7 : 5); bite(e, F, 18, 16, DMG.maul); }
+        if (at('bite')) { F.sfx('squelch'); F.shake(3); }
         if (fin) go(e, F, 'idle', e.p2 ? 12 : 24); break;
       }
-      case 'uppercut': rake(e, F, fr, [3, 4], 'claw', 1); if (fin) go(e, F, 'idle', e.p2 ? 12 : 24); break;
+      case 'uppercut': rake(e, F, fr, 'up', 1, 'up', DMG.uppercut); if (fin) go(e, F, 'idle', e.p2 ? 12 : 24); break;
       case 'rush': {
-        if (fr >= 2 && fr <= 4) { const nx = e.x + e.face * 7.5; if (nx > WL - 8 && nx < WR + 8) e.x = nx; rake(e, F, fr, [2, 3, 4], 'claw', 1); F.afterimage && F.afterimage(e, 'ghost', 8); }
-        if (first && fr === 5) { F.sfx('step'); dust(F, e.x + e.face * 30, e.floor, 4); }
+        const a = K(e, F, 'go'), b = K(e, F, 'land'); if (fr >= a && fr <= b) { along(e, F, 7.5); if (e.hitOn !== 1) { e.hitOn = 1; F.sfx('swingHeavy'); } const c = pt(e, F, 'claw'); if (c) { const x = (c[0] - e.x) * e.face; F.strike(e, [x - 34, -32, 46, 32], atk(F, e, DMG.rush)); } }
+        if (at('spent')) { F.sfx('step'); dust(F, e.x + e.face * 50, e.floor, 4); }
         if (fin) go(e, F, 'idle', e.p2 ? 12 : 24); break;
+      }
+      case 'spring': {   // back out of it, and most times straight on again
+        const off = K(e, F, 'off'), sk = K(e, F, 'skid'); if (fr >= off) along(e, F, fr < sk ? -6 : fr === sk ? -3 : -1);
+        if (at('off')) { F.sfx('jump'); dust(F, e.x, e.floor, 3); } if (at('skid')) { F.sfx('thud'); F.shake(3); } if (fr === sk && e.k % 4 === 0) dust(F, e.x + e.face * 40, e.floor, 1);
+        if (fin) { if (Math.random() < 0.6 && Math.abs(F.dx(e)) > 80 && F.dx(e) * e.face > 0) { e.last.unshift('rush'); e.last.length = Math.min(2, e.last.length); go(e, F, 'rush'); } else go(e, F, 'idle', 8); } break;
       }
       case 'frenzy': {
-        const an = F.an(e), adv = an.adv && an.adv[fr]; if (adv) { const nx = e.x + e.face * 0.6 * adv / (an.dur[fr] || 1); if (nx > WL - 8 && nx < WR + 8) e.x = nx; }   // slower than a running man: give ground and he falls short
-        rake(e, F, fr, [2], 'claw', 0.7, 30, 0, null, true); rake(e, F, fr, [4], 'clawF', 0.7, 30, 0, null, true);    // high: the hook and the backhand, over a slide
-        rake(e, F, fr, [6], 'claw', 0.7, 0, 40); rake(e, F, fr, [8], 'clawF', 0.7, 0, 40);   // low: the two scythes, under a jump
-        if (fr === 9) { const j = pt(e, F, 'jaw'); if (j) { if (e.hitOn !== 9) { e.hitOn = 9; F.sfx('squelch'); } strikeW(e, F, around(j, 16, 14), atk(F, e, 0.9)); } }
+        const s = K(e, F, 'spent'), c1 = K(e, F, 'c1'); if (fr >= c1 && fr < s) along(e, F, 1.3);   // slower than a running man: give ground and he falls short
+        for (const c of ['c1', 'c2', 'c3', 'c4']) rake(e, F, fr, c, 1, c, DMG.claws);   // high: the hook and the backhand, over a slide; low: the two scythes, under a jump
+        if (fr === K(e, F, 'snap')) { bite(e, F, 16, 14, DMG.snap); if (first) F.sfx('squelch'); }
         if (fin) go(e, F, 'idle', 14); break;
+      }
+      // ---- his crown, on the floor
+      case 'toCrown': {
+        const c = e.crownAt, l = c.x < WL + 60 ? 1 : c.x > WR - 60 ? -1 : 0, s = l ? -l : Math.sign(c.x - e.x) || e.face, tx = F.clamp(c.x - s * 52, WL - 20, WR + 20), dx = tx - e.x;
+        if (Math.abs(dx) > 4) { e.face = Math.sign(dx); e.x += Math.sign(dx) * Math.min(Math.abs(dx), 4.6); e.at += 0.31; if (e.k % 9 === 0) F.sfx('step'); if (e.k > 200) go(e, F, 'idle', 10); break; }
+        if (c.st === 'spin') { e.at -= 1; break; }
+        e.face = Math.sign(c.x - e.x) || s; if (++e.baits >= BAITS) go(e, F, 'squeeze'); else go(e, F, 'stoop'); F.sfx('groan'); break;
+      }
+      case 'stoop': if (at('have')) F.sfx('coin'); if (fin) go(e, F, 'idle', 8); break;
+      case 'squeeze': {
+        const c = e.crownAt; if (at('have')) F.sfx('coin'); if (at('lift')) c.st = 'had'; if (at('snarl')) F.sfx('groan');
+        if (at('toss')) { const h = pt(e, F, 'hand') || [e.x, e.y - 110]; c.x = h[0]; c.y = h[1]; kick(F, c, -e.face * 4.4, -3.4); F.sfx('swingHeavy'); }
+        if (at('roar')) { F.sfx('rise'); F.shake(6); } if (fin) go(e, F, 'idle', 8); break;
       }
       // ---- the walls
       case 'toWall': {
-        const dx = e.wallX - e.x; if (Math.abs(dx) > 5) { e.face = Math.sign(dx); e.x += Math.sign(dx) * Math.min(Math.abs(dx), 5); e.at += 0.5; if (e.k % 9 === 0) F.sfx('step'); if (e.k > 200) { go(e, F, 'idle', 10); } break; }
+        const dx = e.wallX - e.x; if (Math.abs(dx) > 5) { e.face = Math.sign(dx); e.x += Math.sign(dx) * Math.min(Math.abs(dx), 5); e.at += 0.43; if (e.k % 9 === 0) F.sfx('step'); if (e.k > 200) { go(e, F, 'idle', 10); } break; }
         e.x = e.wallX; e.face = e.x < F.G.rw / 2 ? 1 : -1; go(e, F, 'mount'); F.sfx('jump'); dust(F, e.x - e.face * 30, e.floor, 4); break;
       }
       case 'mount': {
-        const t = Math.min(1, e.k / 13); e.y = e.floor - Math.round(56 * t * (2 - t));
+        const t = Math.min(1, e.k / 13); e.y = e.floor - 22 - Math.round(34 * t * (2 - t));   // (up onto the stone in one bound)
         if (fin) { if (e.ric) { cling(e, F); } else go(e, F, 'climb'); } break;
       }
-      // a reach, then two pulls a side: he is hauled up nine px at the start of each pull
+      // hand over hand: he is hauled up nine px at each pull, twice round
       case 'climb': if (first && fr % 3) { e.y -= 9; if (fr % 3 === 1) F.sfx('thud'); } if (e.k >= 24) { go(e, F, 'perch'); e.target = F.clamp(p.x, WL + 30, WR - 30); e.rune = F.rune(e.target, e.floor, 40, { w: 92 }); } break;
       case 'perch': if (fin) { go(e, F, 'leap'); e.lx0 = e.x; e.ly0 = e.y; F.sfx('jump'); F.sfx('swingHeavy'); dust(F, e.x - e.face * 50, e.y - 20, 4); } break;
       case 'leap': {   // off the stone, fast, slowing into the plunge on the rune
         const t = Math.min(1, e.k / 26), tx = e.target - e.face * 30;
         e.x = e.lx0 + (tx - e.lx0) * t * (1 + 0.5 * (1 - t)); e.y = e.ly0 + (e.floor - e.ly0) * t * t - Math.sin(t * Math.PI) * 24; e.face = Math.sign(tx - e.lx0) || e.face;
-        if (t > 0.55) { const c = pt(e, F, 'claw'); if (c) strikeW(e, F, around(c, 22, 18), atk(F, e, 1.2)); }
-        if (t >= 1) { e.y = e.floor; e.x = F.clamp(e.x, WL - 8, WR + 8); go(e, F, 'impact'); F.sfx('thud'); F.shake(8); dust(F, e.x - 20, e.floor, 6); dust(F, e.x + 30, e.floor, 6); }
+        if (t > 0.55) { const c = pt(e, F, 'claw'); if (c) strikeW(e, F, around(c, 22, 18), atk(F, e, DMG.leap)); }
+        if (t >= 1) { e.y = e.floor; e.x = F.clamp(e.x, WL - 8, WR + 8); go(e, F, 'impact'); F.sfx('thud'); F.shake(8); dust(F, e.x - 20, e.floor, 6); dust(F, e.x + e.face * 60, e.floor, 6); e.gouges.push({ x: e.x + e.face * 66, f: e.face }); if (e.gouges.length > 5) e.gouges.shift(); }
         break;
       }
       // the landing strikes the rune's span, from behind his hip to his claws (a man whose feet are off the rune is clear)
-      case 'impact': if (fr === 0) { const c = pt(e, F, 'claw') || [e.x + e.face * 56, e.floor], xa = e.x - e.face * 16, xb = c[0] - e.face * 6; strikeW(e, F, [Math.min(xa, xb), e.floor - 44, Math.abs(xb - xa), 44], atk(F, e, 1.3)); } if (fin) go(e, F, 'idle', e.p2 ? 12 : 22); break;
+      case 'impact': if (fr === 0) { const c = pt(e, F, 'claw') || [e.x + e.face * 56, e.floor], xa = e.x - e.face * 16, xb = c[0] - e.face * 6; strikeW(e, F, [Math.min(xa, xb), e.floor - 44, Math.abs(xb - xa), 44], atk(F, e, DMG.impact)); } if (fin) go(e, F, 'idle', e.p2 ? 12 : 22); break;
       // ---- the ricochet (the beast's): cling, bound across at the height he clings at, cling, bound back, then pounce
       case 'cling': {
-        if (e.k === 1) { const y = e.bound === 'hi' ? e.floor - 58 : e.floor - 18, x1 = e.x < F.G.rw / 2 ? WR : WL; F.rune(e.x + e.face * 20, y, 26, { to: [x1 - e.face * 20, y] }); }
-        if (e.k > (e.left === e.ric ? 22 : 20)) { if (e.left > 0) { go(e, F, 'bound', undefined, 'leap'); F.anim(e, 'leap', true); e.at = 4; e.lx0 = e.x; e.lx1 = e.x < F.G.rw / 2 ? WR : WL; F.sfx('jump'); F.sfx('swingHeavy'); } else { go(e, F, 'perch'); e.target = F.clamp(p.x, WL + 30, WR - 30); F.rune(e.target, e.floor, 30, { w: 92 }); } }
+        if (e.k === 1) { const y = e.floor - (e.bound === 'hi' ? 62 : 24), x1 = e.x < F.G.rw / 2 ? WR : WL; F.rune(e.x + e.face * 20, y, BOB, { to: [x1 - e.face * 20, y] }); }
+        if (e.k > (e.left === e.ric ? 22 : 20)) { if (e.left > 0) { go(e, F, 'bound', undefined, 'leap'); e.lx0 = e.x; e.lx1 = e.x < F.G.rw / 2 ? WR : WL; F.sfx('jump'); F.sfx('swingHeavy'); } else { go(e, F, 'perch'); e.target = F.clamp(p.x, WL + 30, WR - 30); F.rune(e.target, e.floor, 30, { w: 92 }); } }
         break;
       }
       case 'bound': {
-        const dir = Math.sign(e.lx1 - e.lx0), y = e.bound === 'hi' ? e.floor + 4 : e.floor + 44; e.face = dir; e.y += (y - e.y) * 0.5; e.x += dir * 14;
-        strikeW(e, F, [e.x - 46, e.y - 82, 92, 40], atk(F, e, 0.9));
+        const dir = Math.sign(e.lx1 - e.lx0), hi = e.bound === 'hi', y = hi ? e.floor - 16 : e.floor + 24; e.face = dir; e.y += (y - e.y) * 0.5; e.x += dir * 14;
+        strikeW(e, F, [e.x + dir * 24 - 52, e.floor - (hi ? 84 : 44), 104, hi ? 44 : 44], atk(F, e, DMG.bound));
         if (e.k % 6 === 0) F.sfx('swing');
         if ((dir > 0 && e.x >= e.lx1) || (dir < 0 && e.x <= e.lx1)) { e.x = e.lx1; e.face = -dir; e.left--; F.sfx('thud'); F.shake(4); dust(F, e.x - e.face * INSET, e.floor - 40, 4); cling(e, F); }
         break;
       }
       // ---- torn off the wall: he falls and lies on his face
-      case 'fall': e.vy = (e.vy || 0) + 0.45; e.y = Math.min(e.floor, e.y + e.vy); e.x += e.face * 1.2; if (e.y >= e.floor) { e.y = e.floor; e.vy = 0; go(e, F, 'downed'); F.sfx('thud'); F.sfx('groan'); F.shake(9); F.freeze(4); dust(F, e.x - 20, e.floor, 8); dust(F, e.x + 30, e.floor, 8); judged(e, F); } break;
-      case 'downed': if (e.k > 100) go(e, F, 'getup'); break;
+      case 'fall': e.vy = (e.vy || 0) + 0.45; e.y = Math.min(e.floor, e.y + e.vy); e.x += e.face * 2.2; if (e.y >= e.floor) { e.y = e.floor; e.vy = 0; go(e, F, 'downed', undefined, 'flat'); F.sfx('thud'); F.sfx('groan'); F.shake(9); F.freeze(4); dust(F, e.x - 20, e.floor, 8); dust(F, e.x + 30, e.floor, 8); judged(e, F); } break;
+      case 'downed': if (/^flat/.test(e.anim)) { if (first && fr === 3) { F.sfx('step'); dust(F, e.x - 40, e.floor, 3); dust(F, e.x + e.face * 60, e.floor, 3); } if (fin) show(e, F, nm(e, 'downed')); } if (e.k > 100) go(e, F, 'getup'); break;
       case 'getup': if (fin) go(e, F, e.tc && e.tc.st === 'ride' ? 'throw' : 'idle', 10); break;
       // ---- the howl and the pack
       case 'howl': {
-        if (first && fr === 2) { F.sfx('rise'); F.shake(4); }
+        if (at('cry')) { F.sfx('rise'); F.shake(4); }
         if (e.cut) { e.cut = false; go(e, F, 'yelp'); F.sfx('deny'); F.sfx('groan'); F.shake(3); F.debris(e.den, e.floor - 70, 10, SEAL[e.calls]); e.turnNext = true; break; }
         if (fin) { const w = callWolf(e, F, e.den); if (w) e.pack.push(w); e.calls++; go(e, F, 'idle', 30); }
         break;
@@ -313,69 +369,86 @@ export default {
       case 'yelp': if (fin) { const bx = F.clamp(e.x - e.face * 110, WL - 30, WR + 30), w = callWolf(e, F, bx); e.calls++; e.turnNext = false; if (w) turncoat(e, F, w, 'spring'); go(e, F, 'brace', undefined, 'idle'); } break;
       case 'brace': if (!e.tc) go(e, F, 'idle', 10); else if (e.k > 40) { e.tc = null; go(e, F, 'idle', 10); } break;
       case 'jumped': if (fin) go(e, F, 'wrestle'); break;
-      case 'wrestle': if (!e.tc) { go(e, F, 'idle', 6); break; } if (first && fr === 2) F.sfx('groan'); rake(e, F, fr, [3], 'clawF', 0.8); if (e.k > 54) go(e, F, 'throw'); break;   // twice round: his free claw wrenched back, then lashed out before him
-      case 'throw': if (first && fr === 1) fling(e, F); if (fin) go(e, F, 'idle', 16); break;
+      case 'wrestle': if (!e.tc) { go(e, F, 'idle', 6); break; } if (at('back')) F.sfx('groan'); rake(e, F, fr, 'lash', 1, 'lash', DMG.lash); if (first && fr === 0) e.hitOn = -1; if (e.k > 62) go(e, F, 'throw'); break;   // twice round: his free claw wrenched back, then lashed out before him
+      case 'throw': if (at('fling')) fling(e, F); if (fin) go(e, F, 'idle', 16); break;
       case 'hurt': if (fin) go(e, F, 'idle', 8); break;
-      // ---- half his life: the crown torn off and dashed down
+      // ---- half his life: the crown taken off and dashed down
       case 'crownless':
-        if (first && fr === 2) { F.sfx('coin'); F.shake(3); }
-        if (first && fr === 3) { e.crowned = false; const h = pt(e, F, 'claw') || [e.x + e.face * 50, e.floor]; e.crownAt = { x: F.clamp(h[0] + e.face * 20, WL - 30, WR + 30), y: e.floor }; F.sfx('thud'); F.sfx('coin'); F.shake(6); F.debris(e.crownAt.x, e.floor - 6, 8, GOLD); }
-        if (first && fr === 5) { F.sfx('rise'); F.shake(8); F.freeze(4); }
+        if (at('grip')) { F.sfx('groan'); F.shake(3); } if (at('off')) { F.sfx('coin'); F.shake(4); e.cape = { x: e.x, f: e.face, t: 0 }; }
+        if (at('dash')) { e.crownAt = { x: F.clamp(e.x + e.face * 92, 40, F.G.rw - 40), y: e.floor - 8, cd: 40 }; kick(F, e.crownAt, e.face * 2.6, -3.4); F.sfx('thud'); F.shake(8); dust(F, e.x + e.face * 84, e.floor, 6, WOOD); }
+        if (at('roar')) { F.sfx('rise'); F.shake(8); F.freeze(4); }
         if (fin) { e.p2 = true; e.harmless = false; go(e, F, 'idle', 6); }
         break;
     }
-    // what the claw's points were on this frame (a blow runs from where the claw was to where it is)
-    for (const n of ['claw', 'clawF']) { const q = pt(e, F, n); if (q) e.lastPt[n] = q; }
-    e.open = isOpen(e, F.frame(e)); e.camX = WALLED[e.state] ? e.x : null;   // on the stone the view holds him with Straker (a phone's narrow view)
+    e.open = isOpen(e, F, F.frame(e)); e.camX = WALLED[e.state] || KEEPS[e.state] ? e.x : null;   // on the stone the view holds him with Straker (a phone's narrow view)
     body(e, F); shove(e, F);
   },
 
   // the hero's blows: on the stone they tear him down; while he howls they break the note; while he is busy with a
   // wolf or lies on his face they bite double
-  incoming(e, raw) { return BUSY[e.state] || e.state === 'getup' && e.k < 6 ? raw * 2 : e.open ? raw : Math.max(1, Math.round(raw * HIDE)); },
+  incoming(e, raw) { if (e.remains) return 0; return BUSY[e.state] || e.state === 'getup' && e.k < 6 ? raw * 2 : e.open ? raw : Math.max(1, Math.round(raw * HIDE)); },
   hit(e, dmg, a, F) {
-    if (GUARD[e.state]) return false;
-    if (STONE[e.state]) { go(e, F, 'fall'); e.vy = 0; F.sfx('deny'); F.sfx('groan'); F.shake(5); F.debris(e.x - e.face * INSET, e.y - 40, 6, ['#2b1814', '#45271a', '#653c22']); }
-    if (e.state === 'howl' && F.frame(e) >= 1 && F.frame(e) <= 4) e.cut = true;
+    if (GUARD[e.state] || e.remains) return false;
+    if (STONE[e.state]) { go(e, F, 'fall'); e.vy = 0; e.x += e.face * 30; F.sfx('deny'); F.sfx('groan'); F.shake(5); F.debris(e.x - e.face * INSET, e.y - 40, 6, WOOD); }
+    if (e.state === 'howl' && e.open) e.cut = true;
     if (a.cls === 'heavy' && (e.state === 'idle' || e.state === 'walk') && e.t >= (e.poise || 0)) { e.poise = e.t + 150; go(e, F, 'hurt'); F.sfx('groan'); }
-    if (!e.p2 && e.hp - dmg <= 0) e.hp = dmg + 1;                 // he always tears the crown off before he falls
+    if (!e.p2 && e.hp - dmg <= 0) e.hp = dmg + 1;                 // he always takes the crown off before he falls
     if (!e.p2 && e.hp - dmg <= e.hpMax / 2) e.wantP2 = true;
     if (!e.open && e.hp - dmg > 0) {   // the blade glances off the pelt: a third bites, a tuft flies, a dull number, no wound (the house rings it off)
       const b = e.box || [e.x - 26, e.y - 120, 52, 120], s = Math.sign(F.p.x - e.x) || -e.face;
-      e.hp -= dmg; e.flash = 2; F.number(e.x, b[1] - 8, dmg, PELT[2]); F.debris(e.x + s * 16, F.clamp(F.p.y - 30, b[1] + 8, b[1] + b[3] - 8), 4, PELT); F.freeze(2);
+      e.hp -= dmg; e.flash = 2; F.number(e.x, b[1] - 8, dmg, PELT[3]); locks(e, F, 1, e.x + s * 16, F.clamp(F.p.y - 30, b[1] + 8, b[1] + b[3] - 8), s); F.debris(e.x + s * 16, F.clamp(F.p.y - 30, b[1] + 8, b[1] + b[3] - 8), 3, PELT); F.freeze(2);
       return false;
     }
     return true;
   },
 
   die(e, F) {
-    e.camX = null;
+    e.camX = null; const [WL, WR] = walls(F);
     if (e.tc && e.tc.w && !e.tc.w.dead) { e.tc.w.stun = 0; e.tc = null; }
-    e.y = Math.min(e.y, e.floor); e.vy = 0; e.harmless = true;
-    F.anim(e, 'death', true); e.lf = -1; F.sfx('groan'); F.shake(7);
+    e.y = Math.min(e.y, e.floor); e.vy = 0; e.harmless = true; e.want = 0; e.k = 0;
+    if (!e.crownAt) e.crownAt = { x: F.clamp(e.x + e.face * 150, WL, WR), y: e.floor, st: 'down' };
+    show(e, F, 'death'); e.lf = -1; F.sfx('groan'); F.shake(7);
     for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true;
     return true;
   },
   dieThink(e, F) {
+    if (e.remains) { e.at = 99999; e.box = [e.x, -999, 1, 1]; return; }
+    crown(e, F); drift(e); e.box = [e.x, -999, 1, 1]; const c = e.crownAt, f = e.face;
     if (e.y < e.floor) { e.y = Math.min(e.floor, e.y + 6); e.at = 0; return; }
-    const fr = F.frame(e), first = fr !== e.lf; e.lf = fr; e.box = [e.x, -999, 1, 1];
-    if (first && fr === 1) { F.sfx('thud'); F.shake(4); dust(F, e.x + e.face * 10, e.floor, 5); F.blood(e.x + e.face * 26, e.floor - 74, 8, e.face, 1); }
-    if (first && fr === 3) { F.sfx('thud'); F.shake(7); dust(F, e.x + e.face * 30, e.floor, 8); F.debris(e.x + e.face * 40, e.floor - 30, 6, GOLD); F.blood(e.x + e.face * 44, e.floor - 16, 10, e.face, 1); }
-    if (first && fr >= 5 && fr <= 8) { F.debris(e.x - e.face * 10 + (fr - 6) * 14, e.floor - 14, 8, PELT); F.sfx('squelch'); }
-    if (F.done(e)) { dust(F, e.x, e.floor, 6, PELT); F.gone(e); }
+    e.x += Math.sign(F.clamp(e.x, 96, F.G.rw - 96) - e.x) * 0.5;   // (never so near the wall that there is no floor for the crown to come by)
+    const fr = F.frame(e), first = fr !== e.lf, at = (n) => first && fr === K(e, F, n), an = F.an(e); e.lf = fr; if (!an) return;
+    if (at('knees')) { F.sfx('thud'); F.shake(5); dust(F, e.x + f * 10, e.floor, 5); dust(F, e.x - f * 26, e.floor, 0); } if (at('crawl')) F.sfx('step');
+    if (at('down')) { F.sfx('thud'); F.shake(7); dust(F, e.x - f * 40, e.floor, 4); dust(F, e.x + f * 50, e.floor, 6); }
+    if (at('last')) F.sfx('groan');
+    for (let i = 0; i < 6; i++) if (at('shed' + i)) { if (i % 2 === 0) F.sfx('step'); for (const x of i % 2 ? [-46] : [40]) locks(e, F, 1, e.x + f * x, e.floor - 44 + i * 5, i % 2 ? 1 : -1); }
+    // and by itself, out of wherever it was, the crown comes to him: rolling on its rim, slowing, to his hand
+    const to = e.x + f * 52, hand = K(e, F, 'reach');
+    if (at('look') && c.st !== 'had') { c.st = 'roll'; c.y = e.floor; c.d = 0; c.v = 0; F.sfx('coin'); }
+    if (c.st === 'roll') { const d = to - c.x, m = Math.abs(d); c.v = Math.min(3.4, c.v + 0.08, 0.7 + m * 0.05); const s = Math.sign(d) * Math.min(m, c.v); c.x += s; c.d += s; if (m > 20 && Math.floor(c.d / 26) !== Math.floor((c.d - s) / 26)) F.sfx('tick'); if (m < 0.6) { c.st = 'rock'; c.t = 0; F.sfx('coin'); } }
+    if (fr === hand && c.st !== 'down' && c.st !== 'had') e.at = Math.min(e.at, until(an, hand) + 4);   // he waits for it
+    if (at('take')) { c.st = 'had'; F.sfx('coin'); } if (at('on')) F.sfx('orbChime'); if (at('rest')) F.sfx('step');
+    if (F.done(e) && !e.tufts.some((q) => !q.on)) { e.tufts.length = 0; e.remains = e.noBar = e.harmless = true; }
   },
 
   draw(ctx, e, sx, sy, F) {
-    const still = (n, x, y, flip = e.face < 0) => F.drawFrame(ctx, e, n, x, y, flip);
-    if (e.crownAt) F.drawFrame(ctx, e, 'crown_down', sx + (e.crownAt.x - e.x), sy + (e.crownAt.y - e.y), false, null);
-    F.drawAnim(ctx, e, sx, sy);
-    // while he still wears it: the crown's remnant and its chain, laid over the same frame
-    if (e.crowned && !e.dying) { const an = F.an(e), disp = F.displayFrame(e), key = disp ? disp.track.frames[disp.i] : an && an.frames[F.frame(e)]; if (key) still(key + 'c', sx, sy); }
-    // the lunar seal over the rune where the wolf will come while he howls, in the colour of the wolf that answers
-    if (e.state === 'howl' && !e.dying && e.den != null) { const k = Math.min(1, e.k / 30); if (e.k % 4 < 3 || k < 1) still('seal_' + e.calls, sx + (e.den - e.x), sy + (e.floor - e.y) - 58 - Math.round(k * 16), false); }
+    const c = e.crownAt, wx = sx - e.x, wy = sy - e.y;
+    for (const g of e.gouges || []) still(ctx, e, F, 'gouge', g.x + wx, e.floor + wy, g.f < 0);
+    const cape = () => { let i = CAPE.length - 1; while (i && e.cape.t < CAPE[i]) i--; still(ctx, e, F, 'cape_' + i, Math.round(e.cape.x) + wx, e.floor + wy, e.cape.f < 0); }; if (e.cape && e.cape.t >= 44) cape();   // (down past his near side, and then it lies behind his heels)
+    const him = () => { const an = F.an(e), i = F.frame(e); if (an) for (const n of [an.frames[i], ...((an.more && an.more[i]) || [])]) if (n) F.drawFrame(ctx, e, n, sx, sy); };
+    if (c && c.st && c.st !== 'had') {
+      const n = c.st === 'spin' ? 'crown_spin_' + (Math.floor(c.t / 3) % 8) : c.st === 'roll' ? 'crown_roll_' + (((Math.floor(c.d / 1.7) % 6) + 6) % 6) : c.st === 'rock' && Math.floor(c.t / 5) % 2 === 0 && c.t < 16 ? 'crown_rock' : 'crown_down';
+      still(ctx, e, F, n, c.x + wx, c.y + wy - (c.st === 'spin' ? LOW[Math.floor(c.t / 3) % 8] : 0), c.st === 'spin' && c.vx < 0);
+      if (c.st === 'down' && !e.dying && (e.baits || 0) < BAITS) glint(ctx, Math.round(c.x + wx + 5), Math.round(c.y + wy - 13), c.t % 84);   // it shines there, as if it were waiting for somebody
+    }
+    const low = e.state === 'bound' && e.y > e.floor; if (low) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, Math.round(e.floor + wy) + 1); ctx.clip(); }   // (skimming the boards, his chain drags along them and not through them)
+    him(); if (low) ctx.restore(); if (e.cape && e.cape.t < 44) cape();
+    for (const q of e.tufts || []) still(ctx, e, F, 'tuft_' + (q.on ? 6 + (q.k & 1) : (q.k + (q.t >> 3)) % 6), q.x + wx, q.y + wy);
+    // the moon he howls to, over the rune where the wolf will come, in the colour of the wolf that answers
+    if (e.state === 'howl' && !e.dying && e.den != null) { const k = Math.min(1, e.k / 30); if (e.k % 4 < 3 || k < 1) still(ctx, e, F, 'seal_' + Math.min(2, e.calls), e.den + wx, e.floor + wy - 58 - Math.round(k * 16)); }
   },
 };
+function glint(ctx, x, y, t) { if (t > 14) return; const n = t < 4 || t > 10 ? 1 : t < 6 || t > 8 ? 2 : 4; ctx.fillStyle = GOLD[2]; ctx.fillRect(x - n, y, n * 2 + 1, 1); ctx.fillRect(x, y - n, 1, n * 2 + 1); ctx.fillStyle = '#fff7d6'; ctx.fillRect(x - (n >> 1), y - (n >> 1), (n >> 1) * 2 + 1, (n >> 1) * 2 + 1); }
 function cling(e, F) {
   e.left = e.left === undefined || e.state === 'mount' ? e.ric : e.left; e.bound = Math.random() < 0.5 ? 'hi' : 'lo';
-  e.y = e.bound === 'hi' ? e.floor - 46 : e.floor - 4; go(e, F, 'cling', undefined, 'perch');
+  e.y = e.bound === 'hi' ? e.floor - 94 : e.floor - 60; go(e, F, 'cling');
 }
