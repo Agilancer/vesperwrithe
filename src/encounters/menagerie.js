@@ -8,7 +8,7 @@ export default {
     foes: [['wolf', 17, 23], ['wolf', 27, 48], ['cat', 82, 48], ['boar', 106, 48], ['lizjavelin', 117, 23], ['moth', 46, 11], ['moth', 73, 9]],
     grid: (r, K) => { K.air(64, 14, 70, 14).air(9, 23, 12, 23).plat(76, 82, 14, 'timber'); for (const e of r.ents) if (e.type === 'chest' && Math.floor(e.x / 16) === 67) e.x = 80 * 16 + 8; },
     gins: [{ k: 'swing', x: 42.5, y: 2, len: 19, arc: 32, w: 3, T: 243 }, { k: 'swing', x: 64, y: 2, len: 17, arc: 34, w: 3, T: 243, ph: 0.5, mid: 1 }] },
-  menagerie_5a: { why: 'climb: the keepers\' stair, a tick in the straw at its foot and at its head the gallery in three pieces, a moth at the lamp over the breaks', foes: [['tick', 5, 48], ['moth', 16, 14]],
+  menagerie_5a: { why: 'climb: the keepers\' stair, a tick in the straw at its foot and at its head the gallery in three pieces, a moth at the lamp over the breaks, and a mother bat hung in the well of it where the keepers never got her down', foes: [['tick', 5, 48], ['broodmother', 22, 34], ['moth', 16, 14]],
     grid: (r, K) => { K.air(15, 23, 17, 23); } },
   menagerie_5c: { why: 'hunt: down the runs under the low vault, hounds first and their keeper behind them with his javelins; the well to the gate hangs open at the far end', foes: [['hound', 51, 23], ['hound', 47, 23], ['lizjavelin', 37, 23], ['rat', 24, 23], ['rat', 21, 23], ['moth', 106, 9]] },
   menagerie_56: { why: 'hold: the first lizard sentinel is the butcher, and keeps the killing floor over the yard, his rats and a boar the offal under it; under the stair the two blood drains lie open, and the boar comes at him over them', foes: [['lizardman', 17, 19], ['boar', 28, 23], ['rat', 57, 23], ['rat', 64, 23]],

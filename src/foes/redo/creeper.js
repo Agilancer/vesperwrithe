@@ -1,7 +1,7 @@
 // The Strangler Creeper, remade (painted by tools/art/foes/redo/plants/creeper.mjs). As it did, it hangs from the vault till he passes under,
 // lets itself down on its vine to just over his head, drops its runners on him to grope, and hauls itself back up. New:
 //   sweep   he passes a little to one side: it comes down, draws all five runners to the far side of it, and lets them go across. Duck
-//   creep   it does not wait where it grew: it goes along under the vault after him, slowly, as far as eight strides from its root
+//   creep   it does not wait where it grew: it goes along under the vault after him, slowly, as far as eleven strides from its root
 //   guard   its leaves shut down over it like a bud: one light blow is lost in them
 // Cut down, it falls, and lies where it fell. e.top is the vault, e.y the foot of the knot.
 import { own, play, rest, begin } from './_own.js';
@@ -10,19 +10,20 @@ export default own('creeper', {
   ring: 'step', fell: 'creak', lands: 'thud', wide: 26, guard: { odds: 0.3, r: 60, cd: [240, 360] },
   init(e, F) { const h = F.st(e).h; let top = e.y - h; for (let y = e.y - h; y > e.y - h - 40; y -= 2) if (F.solid(e.x, y)) { top = y + 2; break; } e.top = top; e.y0 = e.y = top + h; e.x0 = e.x; e.hang = true; e.ground = false; },
   each(e, F) {
-    if (e.state === 'idle' && e.y <= e.y0 && e.cd > 0) {   // along the vault, while the vault goes on
-      const d = F.p.x - e.x0, s = Math.sign(d), x = e.x0 + s * 0.55; e.root ??= e.x0;
-      if (Math.abs(d) > 24 && Math.abs(d) < 230 && Math.abs(x - e.root) < 130 && F.solid(x + s * 10, e.top - 5) && !F.solid(x + s * 14, e.top + 8) && !F.solid(x + s * 14, e.top + 24)) e.x0 = x;
+    if (e.low > 0) e.low--;
+    if (e.state === 'idle' && e.y <= e.y0 || e.state === 'down') {   // along the vault, while the vault goes on, resting or not, and as it comes down
+      const d = F.p.x - e.x0, s = Math.sign(d), x = e.x0 + s * (e.state === 'down' ? 1 : 0.7); e.root ??= e.x0;
+      if (Math.abs(d) > (e.nx ? 34 : 7) && Math.abs(d) < 230 && Math.abs(x - e.root) < 176 && F.solid(x + s * 10, e.top - 5) && !F.solid(x + s * 14, e.top + 8) && !F.solid(x + s * 14, e.top + 24)) e.x0 = x;
     }
-    e.kb = 0; e.x = e.x0; if (e.state === 'idle' && e.y > e.y0) { e.y = Math.max(e.y0, e.y - 1.4); e.cd++; } },   // and up it goes again
+    e.kb = 0; e.x = e.x0; if (e.state === 'idle' && e.y > e.y0) { if (e.low > 0) e.y = Math.max(e.y, Math.min(e.y + 1, e.goal + 10)); else e.y = Math.max(e.y0, e.y - 1.4); e.cd++; } },   // it hangs there a moment, sagging into the reach of a short sword; and up it goes again
   steady: (e) => e.state !== 'idle' && e.state !== 'guard',
-  down(e, F) { const to = Math.max(e.y0, e.goal); e.y = Math.min(e.y + 2.6, to); if (e.y < to - 0.5) return; F.face(e); if (e.nx) begin(e, F, 'sweep', 'melee', 200); else play(e, F, 'attack'); if (e.state === 'down') rest(e, F, 40); },
-  attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(50, 100)); },
-  sweep(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 110)); },
+  down(e, F) { const to = Math.max(e.y0, e.goal); e.y = Math.min(e.y + 3, to); if (e.y < to - 0.5) return; F.face(e); if (e.nx) begin(e, F, 'sweep', 'melee', 200); else play(e, F, 'attack'); if (e.state === 'down') rest(e, F, 40); },
+  attack(e, F) { if (F.done(e)) { rest(e, F, F.irnd(30, 60)); e.low = 34; e.nx = false; } },
+  sweep(e, F) { if (F.done(e)) { rest(e, F, F.irnd(36, 66)); e.low = 34; e.nx = false; } },
   free(e, F) {
     const p = F.p, d = Math.abs(F.dx(e)); if (e.cd > 0 || e.y > e.y0 || p.y <= e.y || p.y - e.y > 420) return;
-    e.nx = e.ncd <= 0 && d > 14 && d < 62 && p.onGround; if (!e.nx && d >= 44) return; if (e.nx) e.ncd = F.irnd(150, 240);
-    e.goal = p.y - REACH; play(e, F, 'idle', 'down'); F.sfx('rise');
+    e.nx = e.ncd <= 0 && d < 62 && p.onGround; if (!e.nx && d >= 30) return; if (e.nx) e.ncd = F.irnd(150, 240);
+    e.goal = p.y - (e.nx ? 76 : REACH); play(e, F, 'idle', 'down'); F.sfx('rise');
   },
   die(e) { e.hang = false; e.cut = e.y - 26; e.vy = 0; },
   // the vine, from the vault to the knot, or to where it parted
