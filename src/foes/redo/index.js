@@ -90,6 +90,7 @@ import emberskull from './emberskull.js';
 import embertortoise from './embertortoise.js';
 import eyeooze from './eyeooze.js';
 import falcon from './falcon.js';
+import ferryman from './ferryman.js';
 import fettered from './fettered.js';
 import firenewt from './firenewt.js';
 import flagellant from './flagellant.js';
@@ -146,6 +147,7 @@ import lanternghost from './lanternghost.js';
 import lashtoad from './lashtoad.js';
 import lectern from './lectern.js';
 import lichpriest from './lichpriest.js';
+import livingstair from './livingstair.js';
 import lizardman from './lizardman.js';
 import lizjavelin from './lizjavelin.js';
 import locust from './locust.js';
@@ -267,12 +269,12 @@ export const REDONE = [
   chainman, chair, chameleon, chatterskull, cherub, chestmimic, chorister, cistocto, claygolem, clockowl,
   clocksoldier, cloudjelly, cockatrice, coil, convict, copyist, corpsecandle, creeper, crow, crownhead,
   crystalspider, cultist, dockhook, doll, drakeshaman, dressform, drip, drowned, duskbat, dustdevil, emberadept,
-  emberskull, embertortoise, eyeooze, falcon, fettered, firenewt, flagellant, flitter, folio, footman, footpad,
-  frillspitter, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gelcube, gillwretch, glazier,
-  gorehide, gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headless, headsman,
+  emberskull, embertortoise, eyeooze, falcon, ferryman, fettered, firenewt, flagellant, flitter, folio, footman,
+  footpad, frillspitter, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gelcube, gillwretch,
+  glazier, gorehide, gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headless, headsman,
   hedgeknife, hellhound, herald, hexer, homunculus, hound, icewraith, illusionist, imp, inkblot, inkshade,
   inquisitor, ironwidow, jackbox, janus, jester, kilnbadger, kiteknight, kiterider, knifeman, knitbones, lamprey,
-  lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, lizardman, lizjavelin, locust, longlink,
+  lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, livingstair, lizardman, lizjavelin, locust, longlink,
   lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror, mole, monitor, moonhowler, moth,
   necromancer, nix, pillory, pitcher, pitchlobber, pitgargoyle, plaguebeak, plaguedead, poacher, puddle, puppethand,
   putto, quicksilver, quillhog, rat, raven, redbow, redhalberd, rednotary, redshield, redspear, redsword, retortimp,
