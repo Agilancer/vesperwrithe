@@ -1,6 +1,6 @@
 // The Ribcage Cur, remade (painted by tools/art/foes/redo/bones/bonehound.mjs). As it did, it runs at him low, gathers on its haunches and springs, and
 // means to go clean past; it slides, comes round, and is up again at once, shorter and lower; and only after that one does it stand and pant. New:
-//   fling   stood off from, it turns and worries one of its own ribs loose, and lets him have it, end over end at the height of his belly. Over it, or cut it
+//   fling   stood off from, it scrapes an old bone up out of the dirt, and lets him have it, end over end at the height of his belly. Over it, or cut it
 //   guard   its skull goes down behind its paws: one light blow knocks on it
 import { own, play, rest, begin, set } from './_own.js';
 const RIB = set('bonehound', 'rib', 8), clip = (e, F, name) => { if (e.anim !== name) F.anim(e, name); };

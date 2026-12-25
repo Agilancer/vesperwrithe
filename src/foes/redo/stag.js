@@ -17,8 +17,8 @@ export default own('stag', {
   },
   stuck(e, F) { if (e.tm > 74) { F.step(e, -e.face * 3); rest(e, F, F.irnd(30, 50)); } },
   whirr(e, F) { if (F.frame(e) < 4) e.tx = F.p.x; if (!F.done(e)) return; const T = 58, d = F.clamp(e.tx - e.x, -190, 190); F.face(e); e.y0 = e.y; F.jump(e, 6.2, d / T); play(e, F, 'aloft'); F.sfx('dash'); F.rune(e.x + d, e.y, 44, { w: 34 }); },
-  aloft(e, F) { e.dropT = F.G.tick + 2; if (e.vy > 0.6) { F.anim(e, 'drop'); e.state = 'drop'; e.fi = -1; } else if (e.ground && e.tm > 4) play(e, F, 'crash'); },
-  drop(e, F) { if (e.y < e.y0 - 6) e.dropT = F.G.tick + 2; if (e.ground) { const h = e.hd; play(e, F, 'crash'); e.hd = h; F.shake(5); for (const s of [-1, 1]) F.spawnFx('dust', e.x + s * 22, e.y); } },
+  aloft(e, F) { e.dropT = F.G.tick + 1; if (e.vy > 0.6) { F.anim(e, 'drop'); e.state = 'drop'; e.fi = -1; } else if (e.ground && e.tm > 4) play(e, F, 'crash'); },
+  drop(e, F) { if (e.y < e.y0 - 6) e.dropT = F.G.tick + 1; if (e.ground) { const h = e.hd; play(e, F, 'crash'); e.hd = h; F.shake(5); for (const s of [-1, 1]) F.spawnFx('dust', e.x + s * 22, e.y); } },
   crash(e, F) { if (F.done(e)) { F.releaseToken(e); rest(e, F, F.irnd(50, 80)); } },
   free(e, F) {
     const d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); if (!e.ground) return; F.face(e);
