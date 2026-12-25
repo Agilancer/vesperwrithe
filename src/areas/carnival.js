@@ -34,7 +34,7 @@ export function layCarnival({ A, room, join }) {
   J(road, -35, -3, cinder, -34, -3); J(road, -37, -3, mid, -38, -3); J(over, -35, -4, cinder, -34, -4); J(way, -49, -1, wood, -50, -1, { fa: 17, fb: 17 });
   J(mid, -41, -2, wheel, -42, -2); J(mid, -38, -2, ball, -37, -2); J(mid, -41, -2, yard, -41, -1, { hx: 22 }); J(mid, -38, -2, save, -38, -1, { hx: 8 });
   J(wheel, -44, -2, horses, -45, -2, { fa: 18, fb: 18 }); J(horses, -47, -2, top, -48, -2, { fa: 18, fb: 18 }); J(top, -48, -3, drop, -47, -3, { fa: 14, fb: 14 }); J(drop, -45, -3, wheel, -44, -3, { fa: 14, fb: 14 });
-  J(wheel, -42, -4, wire, -41, -4); J(wire, -41, -5, s1, -42, -5); J(wire, -37, -5, over, -36, -5); J(wire, -39, -4, mid, -39, -3, { hx: 17, drop: true });
+  J(wheel, -42, -4, wire, -41, -4); J(wire, -41, -5, s1, -42, -5); J(wire, -37, -5, over, -36, -5); J(wire, -39, -4, mid, -39, -3, { hx: 20, drop: true });
   J(top, -48, -2, ghost, -48, -1, { hx: 16 }); J(ghost, -48, -1, way, -49, -1); J(ghost, -44, -1, yard, -43, -1); J(yard, -41, -1, range, -40, -1); J(range, -39, -1, save, -38, -1);
   J(save, -38, -1, wax, -37, -1); J(ball, -36, -2, warp, -35, -2); J(ball, -36, -2, wax, -36, -1, { hx: 16 }); J(wax, -36, -1, s2, -35, -1);
 }
@@ -53,7 +53,7 @@ const ROOM = {
   carnival_2(r, K) {
     out(r, K, 48, { fx: 0.5 });
     slab(K, 23, 128, 158); flight(K, 103, 47, 25, 1);
-    K.plat(8, 18, 43).plat(34, 51, 43).plat(56, 59, 38).plat(64, 88, 42).plat(94, 101, 44).plat(68, 76, 31).plat(98, 103, 30).plat(20, 26, 31).plat(4, 11, 26);
+    K.plat(8, 18, 43).plat(34, 51, 43).plat(56, 59, 38).plat(64, 88, 42).plat(94, 101, 44).plat(68, 76, 31).plat(96, 109, 30).plat(20, 26, 31).plat(4, 11, 26);
     K.candles(48, 30, 60, 86, 114, 150); K.candles(23, 150); gold(r, K, 72, 42); arms(r, K, 7, 26); gold(r, K, 23, 31, 'b');
     K.ent('sign', 119, 48, { text: 'WHEEL AND BIG TOP, WEST. WAXWORKS AND WAGON, EAST. FIRE EXIT, EVERYWHERE.' });
   },
