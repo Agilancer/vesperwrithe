@@ -44,7 +44,7 @@ export function trialsOf(sv, slot) {
 // ---- one trial, from its first moment
 let go = null;   // src/main.js goRoom
 export function beginTrial(id, sv, slot, goRoom) {
-  go = goRoom; G.practice = true; G.noFilm = true; const [kind, area] = id.split(':'), base = JSON.parse(JSON.stringify(sv)); G.trial = { id, kind, area, slot, base, book: readBook(slot) }; again();
+  go = goRoom; G.night = null; G.practice = true; G.noFilm = true; const [kind, area] = id.split(':'), base = JSON.parse(JSON.stringify(sv)); G.trial = { id, kind, area, slot, base, book: readBook(slot) }; again();
 }
 function again() { dropShades();
   const Q = G.trial, s = (G.save = JSON.parse(JSON.stringify(Q.base))); clearInput(); G.player = null; G.scen = null; G.msg = null; G.gets = []; G.get = null; G.menu = null; s.hp = s.hpMax; s.mp = s.mpMax; s.vials = Math.min(s.vials || 0, 5); s.loreSeen = s.loreSeen || {};

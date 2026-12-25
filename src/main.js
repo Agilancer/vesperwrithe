@@ -33,6 +33,7 @@ import { drawFoesFront, drawLikeness, likenessOf } from './foes.js';
 import { updateHunt } from './hunt.js';
 import { beginTrial, tickTrial, drawTrial, drawTrialHud, trialsOf } from './trials.js';
 import { updateFeats, drawFeats } from './feats.js';
+import { nextNight, nightfall, updateNight, drawNight } from './night.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -272,7 +273,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
+  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateNight(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { if (!G.trial) openChart(G.wantWarp); G.wantWarp = null; return; }
@@ -407,6 +408,7 @@ function paint(bare) {
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
   if (him) { drawTrial(w, cx, cy); drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  drawNight(w, cx, cy);            // a second night's sworn foes, and where a red one is about to burst (src/night.js)
   drawGinsFront(w, cx, cy);        // and what of it can hurt him, never hidden behind him
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him
   drawLiquids(w, cx, cy);
@@ -451,7 +453,7 @@ function loop(now) {
   if (n >= 5 || acc < 0) acc = 0; if (n) { render(); flagWork(); }   // (flags' frames built after a frame where the browser has no idle time to give)
 }
 function start(slot = 0, fresh = false, name = '', told = false, trial = null) {   // a journey: the slot it is kept in, new or taken up again, and its name
-  useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null;
+  const night = trial && /^night:/.test(trial) && loadSave(slot); if (night) { slot = +trial.slice(6); trial = null; } useSlot(slot); if (fresh) wipeSave(slot); G.save = (!fresh && loadSave(slot)) || newSave(); if (fresh && name) G.save.name = name; G.player = null; if (night) G.save = nextNight(night); if (Q.has('night') && fresh && !night) G.save = nextNight(G.save); if (!trial) nightfall();   // the bell strikes midnight again (src/night.js)
   if (trial) { unlock(); resize(); beginTrial(trial, G.save, slot, goRoom); beginPlay(); return; }   // (src/trials.js)
   const secret = fresh ? applySecret(G.save, name) : null;   // a name that starts the journey otherwise (src/secrets.js)
   if (Q.get('scene') && Q.get('seen')) for (const k of Q.get('seen').split(',')) (G.save.loreSeen = G.save.loreSeen || {})['sc_' + k] = 1;   // (seen=r_death,...: as if he had been through those already)
@@ -466,6 +468,7 @@ function start(slot = 0, fresh = false, name = '', told = false, trial = null) {
     const id = Q.get(slot);
     if (id && Object.hasOwn(WEAPONS, id)) { grant(id, true); equip(slot, id); }
   }
+  if (night) { storeSave(); prologue('again'); }
   if (Q.has('prologue') || (told && fresh && !secret)) prologue(Q.get('prologue') || '');   // how he came to be here, as Lord Velscour tells it (src/prologue.js)
   if (Q.has('ending')) beginEnding(Q.get('ending'));   // the end on its own, for trying it
   beginPlay();

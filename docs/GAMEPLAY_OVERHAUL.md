@@ -93,7 +93,10 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   between (21 rooms, each gone over by the tool with his own body). The corner map's own frame shows what the room he is in can still win him. Every tenth corner adds a little life and mana.
 - **The Trials** (`src/trials.js`): from a journey's page on the title, the lords he has felled again (the city's, the castle's, or all thirty-three), one after another on one life, each as strong against him as it was when he first came; and thirty
   races, one a place, from its first door to its lord's, against a gold ghost of his own best run. The journey itself is not touched.
+- **The Second Night** (`src/night.js`): on the page of a journey that has been brought to its end. The bell strikes midnight again and none of it has happened: he wakes at the Tolling Bell with all he carried and all he had learned, but not one relic, and every
+  lord is back. Other foes stand in 421 rooms, everyone is a little stronger against him than the first time, about a hundred of them are sworn (gold flames: quick; blue: only a heavy blow stops it; red: it bursts where it falls), chests hold the
+  best things, and all but two of the lords have something new to say. After it comes a third, and so on. The finished journey stays where it was.
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room
-as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`, `check_fliers` (what he kicks across on), `bake_hunt` (the Hunter's Book), `check_feats` (the winged posts), `bake_races` (the races' roads).
+as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`, `check_fliers` (what he kicks across on), `bake_hunt` (the Hunter's Book), `check_feats` (the winged posts), `bake_races` (the races' roads), `bake_night` (who stands where on a second night).

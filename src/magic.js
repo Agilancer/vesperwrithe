@@ -107,7 +107,7 @@ export function pickTiered(lo, hi, o = {}) {
 // The journey's foe levels (the woods 0-1, Phobos 1-5, the road and the hall 5, the castle 6 at the cloister to 23 at
 // the spire: src/castle.js) on the arms' depth tiers 0-17. The earliest tiers turn up in the woods and in Phobos; the
 // castle starts in the middle tiers and its spire holds the last.
-export const tierAt = (lv) => (lv <= 5 ? Math.round(Math.max(0, lv) * 1.2) : Math.min(17, Math.round(8 + ((lv - 6) * 9) / 17)));
+export const tierAt = (lv) => G.night ? G.night.tier(lv) : (lv <= 5 ? Math.round(Math.max(0, lv) * 1.2) : Math.min(17, Math.round(8 + ((lv - 6) * 9) / 17)));
 export function loot(z) {
   const t = tierAt(z.lv ?? 0);
   if (z.boss) return pickTiered(t, t + 3, { rare: true });

@@ -135,6 +135,7 @@ export function bossSays(e) {
   const seen = (s.loreSeen = s.loreSeen || {}), at = { x: e.x, y: e.y - Math.min(60, (e.h || 60) - 40) };
   if (e.lore0 === undefined) e.lore0 = e.ph;
   const awake = !e.asleep && e.st !== 'wait' && e.st !== 'throne' && e.st !== 'seat' && e.st !== 'remains';
+  { const N = G.night && G.night.line(area), k = 'night' + (G.night ? G.night.n : 0) + '_' + area; if (awake && N && !e.loreWake) { e.loreWake = true; if (!seen[k]) { seen[k] = 1; sayBoss(G, N, 230, at); } return; } }   // (he has met him before: src/night.js)
   if (awake && L.wake && !e.loreWake) { e.loreWake = true; if (!seen['boss_' + area]) { seen['boss_' + area] = 1; sayBoss(G, L.wake, 230, at); } return; }
   if (e.ph !== e.lore0 && e.ph !== undefined) {
     const line = L.ph ? L.ph[e.ph] : e.lorePh ? null : L.phase, k = 'boss_' + area + '_' + e.ph; e.lorePh = true;
