@@ -561,6 +561,7 @@ export default {
     return true;
   },
   dieThink(e, F) {
+    if (!F.an(e) && (e.lag = (e.lag || 0) + 1) < 240) { e.at = 0; return; }   // (his death is on a sheet that may still be on its way)
     const fr = F.frame(e), first = fr !== e.lf, k = (n) => fr === K(e, F, n); e.lf = fr; e.box = [e.x, -999, 1, 1]; rope(e, F, 0);
     // he bleeds as he went down bleeding (the core's death burst is his fluid, blood): a gout from the chest as he drops
     // onto the spade, then from the mouth as he folds over it; the rest of him goes into the earth

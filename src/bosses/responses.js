@@ -125,10 +125,10 @@ const patterns={
  keep:['Royal escort','Three houses','Black pennant','ranged',null,blood,
   a=>{a.line(15,4);a.line(58,4,15);a.line(15,4,34)},
   a=>{a.aim(.1,5,0,'stop');a.side(a.sign,20,3.6,24)}],
- // The Chimera's lion braces back and flares its mane (skid: the gallop's end, no tell or opening of its own; crouch, the
- // old pose, is the pounce's tell). Its answer weighs .8 of its blow: 51 at the menagerie, 24 through the 27 a hero of
+ // The Chimera's lion braces back and flares its mane, the goat's horns down over it (its own motion, `flare` in
+ // src/bosses/menagerie.js). Its answer weighs .8 of its blow: 51 at the menagerie, 24 through the 27 a hero of
  // that depth wears, a seventh of his life a token.
- menagerie:['Mane flare','Serpent fang','Three throats','air','skid',leaf,
+ menagerie:['Mane flare','Serpent fang','Three throats','air',null,leaf,
   a=>a.aim(0,4.3,0,'coil'),
   a=>{a.lob(-62,0);a.line(14,4.4,10);a.drop(62,24,4)},.8],
  // The Colossus folds both arms before the lamp in its ribs, a fist on either shoulder (src/bosses/ossuary.js poses it: it has
@@ -487,7 +487,7 @@ function token(ctx,b,x,y){
 export function drawResponse(ctx,e,cx,cy){
  const q=e.counterArt;if(!q||e.dead||e.dying)return;
  const C=responses[e.area].colours,age=q.age,X=(q.guardX??q.x)-cx,Y=(q.guardY??q.y)-cy;
- if(!q.cancelled&&age<q.lead&&e.area!=='lab'){   // (the Choir's guard is the curtain itself)
+ if(!q.cancelled&&age<q.lead&&e.area!=='lab'&&e.area!=='menagerie'){   // (the Choir's guard is the curtain itself, and the Chimera's its own mane, up, with the goat's horns down over it)
   const r=Math.min(1,age/12),guard=q.blocked?Math.max(0,1-(age-q.blocked)/8):r;
   const radius=18+4*sin(age*.13);
   // Separated plates shut around the vulnerable side.
