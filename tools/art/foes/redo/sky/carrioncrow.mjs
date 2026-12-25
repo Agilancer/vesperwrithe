@@ -6,7 +6,7 @@ const { FOES_ELEMENTS: FE, PHOBOS: P0 } = PAL, CR = FE.crow, AS = P0.ash, RG = P
 const paint = bird({ k: 0.74, nc: 1, bl: 2, RV: [CR[0], CR[1], CR[2], RG[4], CR[3], CR[4], AS[5]], BD: [CR[1], CR[2], CR[3], CR[4], AS[4], AS[5], AS[5]] });
 export { paint };
 export const K = { w: 6, h: 12, back: -90, low: 60 };
-const TK = { fn: [-5, 5.4, 60], ff: [-8, 4.4, 60], gr: 0.9 }, row = (i, o = {}) => flap(0.25 + i / 6, { ...(i === 2 || i === 4 ? { wg: i === 2 ? [22, 14] : [-14, 10], sw: 52, hang: 4 } : {}), h: 12 - S((0.25 + i / 6) * TAU) * 1.8, pt: 2, hd: [0, -4], hk: 0.1, ...TK, ...o }), dead = (o) => ({ ey: 0, lies: 1, hl: 5, gr: 0.9, ...o });
+const TK = { fn: [-5, 5.4, 60], ff: [-8, 4.4, 60], gr: 0.9 }, row = (i, o = {}) => flap(0.25 + i / 6, { ...(i === 2 || i === 4 ? { wg: i === 2 ? [22, 4] : [-14, 0], sw: 52, sf: 70, hang: 4 }  : i === 1 ? { wg: [50, 40], sw: 24, op: 0.85 } : {}), h: 12 - S((0.25 + i / 6) * TAU) * 1.8, pt: 2, hd: [0, -4], hk: 0.1, ...TK, ...o }), dead = (o) => ({ ey: 0, lies: 1, hl: 5, gr: 0.9, ...o });
 const TABLE = {
   walk: { loop: true, speed: 0, keys: [0, 1, 2, 3, 4, 5].map((i) => [4, row(i)]) },
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => [5, row(i, { pt: -8 })]) },
@@ -15,7 +15,7 @@ const TABLE = {
   // and comes down the line of its bill
   stoop: { loop: true, sfx: {}, hit: { 0: [-4, -16, 18, 14], 1: [-4, -16, 18, 14] }, keys: [0, 1].map((i) => [3, { h: 11, pt: 26, hd: [0, -12], wg: [40 - i * 6, 48 - i * 6], sw: 56, sf: 42, op: 0.45, fan: 0.1, ey: 2, bk: 0.4, ...TK }]) },
   // it has missed, or it has not: it labours up again
-  climb: { loop: true, sfx: { 0: 'swing' }, keys: [0, 1, 2, 3].map((i) => [4, flap(0.25 + i / 4, { h: 12 - S((0.25 + i / 4) * TAU) * 2.2, pt: -32, hd: [0, 24], bk: 0.4, hk: 0, fan: 0.8, tt: 14, fn: [-3, 7, 40], ff: [-5, 6, 40], gr: 0.4 })]) },
+  climb: { loop: true, sfx: { 0: 'swing' }, keys: [0, 1, 2, 3].map((i) => [4, flap(0.25 + i / 4, { h: 12 - S((0.25 + i / 4) * TAU) * 2.2, pt: -32, hd: [0, 24], bk: 0.4, hk: 0, fan: 0.8, tt: 14, ...(i & 1 ? { sf: 70, sw: 40 } : {}), fn: [-3, 7, 40], ff: [-5, 6, 40], gr: 0.4 })]) },
   // it shuts its wings and drops like a glove
   guard: { sfx: { 0: 'swing' }, keys: [[4, { h: 14, pt: -20, hd: [0, 12], wrap: 0.6, ...TK }], [12, { h: 13, pt: -34, hd: [0, 24], wrap: 1, fan: 0.2, tt: 20, ...TK, ey: 2, hk: 0, body: [-7, -20, 15, 18] }], [10, { h: 13, pt: -30, hd: [0, 22], wrap: 1, fan: 0.2, tt: 20, ...TK, ey: 2, hk: 0, body: [-7, -20, 15, 18] }], [4, row(1)]] },
   jolt: { sfx: { 0: 'caw' }, keys: [[4, { x: -4, h: 13, pt: -58, hd: [0, 36], wrap: 1, fan: 1, tt: 40, bk: 1, hk: 0, fn: [6, 8.6], ff: [3, 9.6], gr: 0.6, body: [-10, -20, 16, 18] }], [5, { x: -2, h: 13.4, pt: -40, hd: [0, 26], wrap: 1, fan: 0.6, tt: 30, hk: 0, ...TK, body: [-8, -20, 15, 18] }], [4, row(1)]] },

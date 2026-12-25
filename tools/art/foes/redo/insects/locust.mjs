@@ -19,7 +19,7 @@ export const paint = (st, f, p) => {
   c.body({ f: join(0.4, egg([2.6, -0.9, 0], [2.9, 2.5, 2.7]), egg([1, -1.9, 0], [2.6, 1.2, 1.8])), at: T.at, M: T.M, mid: [2, -1, 0], r: 4.6, R: G, d: 1, lo: 2, th: STUFF.wet, id: 8, ramps: RM, tone: ({ x }) => (x < 0.2 ? -1 : 0) });
   // the head: long, straight down in front
   const H = T.on([0, p.hd || 0, 0], [5, -1.2, 0]), h = c.body({ f: join(0.7, egg([1.4, -0.6, 0], [2.7, 2.7, 2.4]), egg([2, 2.5, 0], [1.8, 2.7, 1.8])), at: H.at, M: H.M, mid: [1.6, 0.8, 0], r: 5.6, R: G, d: 1, lo: 2, th: STUFF.wet, id: 9, ramps: RM, tone: ({ x, y }) => (y > 3.4 ? { R: LG, d: 0 } : 0) });
-  c.dot(h, [1.6, -0.9, 2.4], p.ey === 0 ? [[0, 0, LG[1]], [1, 0, LG[1]], [-1, 0, LG[1]]] : [[0, -2, K0], [0, -1, p.ey ? RD[4] : GL[4]], [1, -1, K0], [0, 0, p.ey ? RD[3] : K0], [1, 0, K0], [-1, 0, K0], [-1, -1, K0], [0, 1, K0]], 5, [9]);
+  c.dot(h, [1.6, -0.9, 2.4], p.ey === 0 ? [[0, 0, LG[1]], [1, 0, LG[1]], [-1, 0, LG[1]]] : [...((p.ant ?? 0) > 0.6 && !p.foot ? [] : [[0, -2, K0], [0, 1, K0]]), [0, -1, p.ey ? RD[4] : GL[4]], [1, -1, K0], [0, 0, p.ey ? RD[3] : K0], [1, 0, K0], [-1, 0, K0], [-1, -1, K0]], 5, [9]);
   { const a = p.ant ?? 0, m = H.p([2, -2.2, 0.8]), e = H.p([6.6 - a * 5, -5.4 - Math.abs(a) * 1.6, 1.4]), k = H.p([4.2 - a * 3, -4.8, 1]); c.body({ f: join(0, bar(m, k, 0.45, 0.4), bar(k, e, 0.4, 0.35)), at: [0, 0, 0], mid: k, r: 6, R: LG, d: 2, lo: 2, id: 12, gap: 0, ramps: RM }); }
   small(1); hind(1, 14); wing(1, 20);
   const { box: q } = c.bake(); return { lies: p.lies, body: p.body || [(p.x || 0) - 8, Math.max(q[1], -(p.h ?? 8) - 6), 17, 13], keep: (k) => k === RD[4] || k === GL[4] };
@@ -31,16 +31,16 @@ const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [2, air(i)]) }, walk: { loop: true, keys: [0, 1, 2, 3].map((i) => [2, air(i, { pt: 6 })]) },
   // it hangs there and draws its shears up; and goes
   attack: { tell: [0, 'glint', 22, [8, -8]], sfx: { 0: 'tick' }, keys: [0, 1, 2, 3, 4, 5, 6].map((i) => [i ? 3 : 4, air(i, { h: 11, pt: i ? 34 : 14, hl: [-3, 6], hd: i ? -30 : -10, ey: 1, ant: 1, cs: i ? 100 : 130, wg: i & 1 ? [48, 58] : [84, 92], sw: i & 1 ? 14 : 0 })]) },
-  dart: { loop: true, sfx: {}, hit: { 0: [-2, -12, 11, 11], 1: [-2, -12, 11, 11] }, keys: [0, 1].map((i) => [2, { h: 7, pt: 4, hl: [-17, 2.6], tuck: 1, wg: i ? [16, 24] : [40, 50], sw: 52, cs: 34, ey: 1, ant: 1.2, hd: -10 }]) },
+  dart: { loop: true, sfx: {}, hit: { 0: [-2, -12, 11, 11], 1: [-2, -12, 11, 11] }, keys: [0, 1].map((i) => [2, { h: 7, pt: 4, hl: [-17, 2.6], tuck: 1, wg: i ? [16, 24] : [40, 50], sw: 52, cs: 34, ant: 0.75, hd: -10 }]) },
   // new: down onto the floor; it draws its hind legs right up, sinks between them, and shakes; and springs
   crouch: { tell: [1, 'glint', 34, [7, -9]], sfx: { 0: 'step', 1: 'tick' }, keys: [[4, sit({ h: 7.4 })], ...[0, 1, 2, 3, 4, 5].map((i) => [i === 5 ? 9 : 5, sit({ x: -(i & 1) * 0.8 - 1, h: 4.4 + (i & 1) * 0.5, pt: 0, hl: [-5 + (i & 1) * 0.8, 0], kn: [-0.2, -1, 0.2], hd: -16, ey: 1, ant: 1.3 + (i & 1) * 0.2 })])] },
-  spring: { loop: true, sfx: {}, hit: { 0: [-3, -14, 12, 12], 1: [-3, -14, 12, 12] }, keys: [0, 1].map((i) => [3, { h: 8, pt: -14, hl: [-16, 6], tuck: 1, wg: i ? [10, 18] : [30, 40], sw: 44, cs: 24, ey: 1, ant: 1.2 }]) },
+  spring: { loop: true, sfx: {}, hit: { 0: [-3, -14, 12, 12], 1: [-3, -14, 12, 12] }, keys: [0, 1].map((i) => [3, { h: 8, pt: -14, hl: [-16, 6], tuck: 1, wg: i ? [10, 18] : [30, 40], sw: 44, cs: 24, ant: 0.75 }]) },
   // it has come down all anyhow
   spent: { sfx: { 0: 'step' }, keys: [[5, { foot: 1, h: 4, pt: 10, hl: [-17, 0], ey: 0, ant: -0.4, cs: 60, both: 1 }], ...[0, 1, 2].map((i) => [10, { foot: 1, h: 3.4 + (i & 1) * 0.5, pt: 3 - (i & 1) * 3, hl: [-17.4, 0], ey: 0, ant: -0.6 + (i & 1) * 0.4, hd: 16, cs: 30 + 16 * (i & 1) }]), [5, sit()]] },
   // it shuts everything and drops out of the way of it
   guard: { sfx: { 0: 'tick' }, keys: [[3, air(0, { hl: [-9, 3], tuck: 1 })], [8, { h: 7, pt: 40, hl: [-14, 1.6], tuck: 1, hd: 26, ant: 1.6, ey: 0 }], [6, { h: 6.6, pt: 46, hl: [-14, 1.6], tuck: 1, hd: 30, ant: 1.6, ey: 0 }], [4, air(1)]] },
   jolt: { sfx: { 0: 'tick' }, keys: [[4, { x: -3, h: 8, pt: 70, hl: [-14, 1.6], tuck: 1, hd: 30, ant: 1.6, ey: 0 }], [4, air(0, { x: -1, pt: -16 })], [3, air(1)]] },
-  hurt: { sfx: { 0: 'squelch' }, keys: [[4, { x: -2, h: 10, pt: 16, both: 1, hl: [-14, 9], wg: [70, 10], sw: -10, cs: 150, ey: 0, ant: -0.6, hd: -26 }], [5, air(1, { pt: 14 })]] },
-  death: { sfx: { 0: 'tick', 2: 'squelch' }, keys: [[4, { h: 11, pt: 14, both: 1, hl: [-14, 9], wg: [84, 10], sw: -10, cs: 160, ey: 0, hd: -30 }], [4, { h: 9, pt: 40, hl: [-16, 6], wg: [70, 40], cs: 120, ey: 0 }], ...[0, 1, 2].map((i) => [[5, 7, 34][i], { lies: 1, h: 3.4, pt: 2, roll: [70, 84, 88][i], hl: [[-6, 5], [-3, 4], [-1.6, 3.4]][i], tuck: i > 0, cs: [40, 20, 14][i], ey: 0, ant: -0.4 }])] },
+  hurt: { sfx: { 0: 'squelch' }, keys: [[4, { x: -2, h: 10, pt: 16, both: 1, hl: [-14, 9], wg: [70, 58], sw: 6, cs: 150, ey: 0, ant: -0.6, hd: -26 }], [5, air(1, { pt: 14 })]] },
+  death: { sfx: { 0: 'tick', 2: 'squelch' }, keys: [[4, { h: 11, pt: 14, both: 1, hl: [-14, 9], wg: [84, 70], sw: 6, cs: 160, ey: 0, hd: -30 }], [4, { h: 9, pt: 40, hl: [-16, 6], wg: [70, 40], cs: 120, ey: 0 }], ...[0, 1, 2].map((i) => [[5, 7, 34][i], { lies: 1, h: 3.4, pt: 2, roll: [70, 84, 88][i], hl: [[-6, 5], [-3, 4], [-1.6, 3.4]][i], tuck: i > 0, cs: [40, 20, 14][i], ey: 0, ant: -0.4 }])] },
 };
 export const bakeKind = (only) => bakeTable(K, paint, casts(TABLE), only);
