@@ -34,3 +34,4 @@ export { default as mines } from './mines.js';
 export { default as gardens } from './gardens.js';   // (the Hanging Gardens, under the Rookeries)
 export { default as woods } from './woods.js';
 export { default as ways } from './ways.js';
+export { default as carnival } from './carnival.js';   // (the Carnival of Ash, outside the city's west wall)

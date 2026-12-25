@@ -104,8 +104,8 @@ export function workMine(g, p, hb, ab, live) {
   if (g.k === 'roof') return bad(g, p, hb, ab, live);
   if (g.k === 'drawbar') {
     if (g.open) { if (g.up < 1) { g.up = min(1, g.up + 1 / 32); if (g.t % 7 === 0) sfx('rails'); if (g.up >= 1) { sfx('clang'); G.shake = max(G.shake, 2); } } return; }
-    const x = g.x * TILE + 8, d = p.x - x; if (!live || !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut || abs(d) > 36 || abs(p.y - g.y * TILE) > 8) return; const own = sign(d) === g.side;
-    G.prompt = { x: p.x, y: p.y - 66, text: own ? '↑ DRAW THE BAR' : 'BARRED ON THE FAR SIDE' }; if (own && pressed.up) { g.open = true; (G.save.broken || (G.save.broken = {}))[keyOf(g)] = 1; storeSave(); lay(g); sfx('lever'); sfx('chainrun'); for (let i = 0; i < 3; i++) spawnFx('dust', x, g.y * TILE); } return;
+    const raise = () => { g.open = true; (G.save.broken || (G.save.broken = {}))[keyOf(g)] = 1; storeSave(); lay(g); sfx('lever'); sfx('chainrun'); for (let i = 0; i < 3; i++) spawnFx('dust', x, g.y * TILE); }, x = g.x * TILE + 8, d = p.x - x; if (g.ring) return raise(); if (!live || !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut || abs(d) > 36 || abs(p.y - g.y * TILE) > 8) return; const own = sign(d) === g.side;
+    G.prompt = { x: p.x, y: p.y - 66, text: g.by === 'bell' ? 'IT WAITS ON THE BELL' : g.look === 'stile' ? (own ? '↑ PUSH THROUGH' : 'THE WAY OUT IS NOT A WAY IN') : own ? '↑ DRAW THE BAR' : 'BARRED ON THE FAR SIDE' }; if (own && pressed.up && g.by !== 'bell') raise(); return;
   }
   if (g.k === 'wick') {
     const x = g.x * TILE + 8, y = g.y * TILE; if (g.lit > 0 && --g.lit === 0) { sfx('hiss'); shed(x, y - 6, 3, 6); }
