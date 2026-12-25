@@ -44,7 +44,7 @@ const ROOM = {
   gardens_1(r, K) {
     r.wsky = gardenSky({ moon: { fx: 0.8, y: 96 } });
     K.air(1, 2, 78, 22); flight(K, 45, 22, 21, 1); lip(K, 66, 67);
-    K.plat(30, 34, 16);
+    K.plat(30, 33, 16);
     K.candles(23, 21, 58); K.ent('chest', 32, 16, { item: 'gold', id: r.id });
     K.ent('sign', 41, 23, { text: 'THE BEDS GO THE WAY YOU LEAN. WALK ONE TO AND FRO AND IT GOES FARTHER EACH TIME. LEAP AT THE END OF ITS SWING.' });
   },
@@ -76,7 +76,7 @@ const ROOM = {
     r.liquids.push({ kind: 'water', x0: 55, x1: 89, y0: 73, y1: 73, wade: true });
     K.air(55, 73, 89, 73);
     K.candles(23, 5, 108); K.candles(48, 5, 26); K.candles(73, 8, 48, 100); K.candles(40, 116);
-    K.ent('chest', 112, 40, { item: 'arms', id: r.id }).ent('chest', 72, 13, { item: 'gold', id: r.id + ':cup' }).ent('chest', 43, 65, { item: 'arms', id: r.id + ':hutch' }).ent('sign', 33, 73, { text: 'THE GREAT FOUNTAIN. TWELVE MEN DIED HANGING IT. HIS GRACE HAD THEM PUT IN THE ROSES.' });
+    K.ent('chest', 112, 40, { item: 'arms', id: r.id }).ent('chest', 72, 13, { item: 'gold', id: r.id + ':cup' }).ent('chest', 43, 65, { item: 'arms', id: r.id + ':hutch', far: 1 }).ent('sign', 33, 73, { text: 'THE GREAT FOUNTAIN. TWELVE MEN DIED HANGING IT. HIS GRACE HAD THEM PUT IN THE ROSES.' });
   },
   // The Orangery: a house of glass on six chains, warm as breath. Oranges in tubs above, what does not like the light below.
   gardens_5(r, K) {

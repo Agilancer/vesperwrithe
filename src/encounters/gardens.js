@@ -1,6 +1,6 @@
 // The Hanging Gardens: who stands in its rooms, and what moves in them (src/encounters/index.js). Their machine is the bed: a lawn on chains that goes
 // toward the end he stands at. The loft teaches it over a sound floor; the Border strings two and three together; the Fountain hangs them round its
-// basins; the Weeping Walk asks for one walked out, and the Clover Bed for two. Who is here: the garden's own (the yew that walks, the pitchers, the
+// basins; the Weeping Walk puts a wind between them, and the Clover Bed asks for one walked out, going and coming. Who is here: the garden's own (the yew that walks, the pitchers, the
 // pruners with their shears), and what the open air brings (the lancers, the owls, the wind's own dead, the knights on their kites).
 const top = 0;
 export default {
