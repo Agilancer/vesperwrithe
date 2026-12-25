@@ -30,7 +30,7 @@ export function ginsOf(r) {
     if (g.k === 'scale') { g.w ??= 3; g.drop ??= 6; g.vault = [vaultOver(r, (g.x + g.w / 2) * TILE, g.y * TILE), vaultOver(r, (g.x2 + g.w / 2) * TILE, g.y2 * TILE)]; }
     if (g.k === 'slab') { g.hold ??= 32; g.back ??= 240; g.st = Array.from({ length: g.w }, () => ({ t: 0, down: 0, y: 0, vy: 0 })); }
     if (g.k === 'pane') { g.T ??= 260; g.on ??= 0.6; }
-    if (g.k === 'bed') { g.w ??= 4; g.v = 0; g.look ??= 'lawn'; g.vault = [0, 1].map((k) => (g.top !== undefined ? g.top * TILE : vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, g.y * TILE))); g.len = max(3, g.y - max(...g.vault) / TILE); g.lean ??= clamp(g.len * 2, 10, 26); g.cap ??= clamp(g.len * 4, 18, 52);
+    if (g.k === 'bed') { g.w ??= 4; g.v = 0; g.look ??= 'lawn'; g.vault = [0, 1].map((k) => (g.top !== undefined ? g.top * TILE : vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, g.y * TILE))); g.len = max(3, g.y - max(...g.vault) / TILE); g.lean ??= clamp(g.len * 2, 9, 14); g.cap ??= clamp(g.len * 4, 18, 52);
       const wallsAt = (x) => { for (let y = round(g.y) - 3; y <= round(g.y); y++) if (r.at(x, y) === T.SOLID) return true; return false; }; g.lo = g.hi = g.cap; for (let k = 0; k <= 4; k++) { if (wallsAt(floor(g.x) - 1 - k)) g.lo = min(g.lo, k * TILE - 1); if (wallsAt(floor(g.x + g.w - 0.01) + 1 + k)) g.hi = min(g.hi, k * TILE - 1); } }   // (it fetches up against the lawn beside it)
     if (g.k === 'bounce') { g.w ??= 3; g.v ??= 7.4; g.sq = 0; }
     if (g.k === 'jet') { g.dir ??= 'up'; g.len ??= 4; g.off ??= 95; g.tell ??= 32; g.on ??= 46; g.T = g.off + g.tell + g.on; if (!['steam', 'fire', 'frost', 'acid'].includes(g.stuff)) g.stuff = 'steam'; }

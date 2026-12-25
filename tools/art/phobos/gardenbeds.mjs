@@ -8,7 +8,7 @@ import { STU, LMG, YW, TRI, TRID, box } from './mansion.mjs';
 import * as G from './gardenkit.mjs';
 import { finishSheet } from '../foes/_relief.mjs';
 const { abs, max, min, floor, round, sin, PI } = Math;
-export const LOOKS = { nursery: [5], lawn: [3, 4, 5], rose: [3, 4, 5], lavender: [3, 4, 5], pool: [4, 5], clover: [4, 5] }, LEANS = 5;
+export const LOOKS = { nursery: [4], lawn: [3, 4, 5], rose: [3, 4, 5], lavender: [3, 4, 5], pool: [4, 5], clover: [4, 5] }, LEANS = 5;
 const TOP = 34, H = 66, SIDE = 10;   // (its turf's row; how much of the picture is under and over it)
 // the tray: x = SIDE is its left end, TOP the row he stands on
 export function tray(look, w) {

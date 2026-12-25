@@ -44,8 +44,8 @@ const ROOM = {
   gardens_1(r, K) {
     r.wsky = gardenSky({ moon: { fx: 0.8, y: 96 } });
     K.air(1, 2, 78, 22); flight(K, 45, 22, 21, 1); lip(K, 66, 67);
-    K.plat(3, 8, 16);
-    K.candles(23, 27, 58); K.ent('chest', 5, 16, { item: 'gold', id: r.id });
+    K.plat(30, 34, 16);
+    K.candles(23, 21, 58); K.ent('chest', 32, 16, { item: 'gold', id: r.id });
     K.ent('sign', 41, 23, { text: 'THE BEDS GO THE WAY YOU LEAN. WALK ONE TO AND FRO AND IT GOES FARTHER EACH TIME. LEAP AT THE END OF ITS SWING.' });
   },
   // The Long Border: three moored lawns under the crag and nothing between them but beds. The trap in the middle one is
@@ -72,17 +72,18 @@ const ROOM = {
     slab(K, 23, 1, 37); slab(K, 48, 1, 38); slab(K, 23, 101, 118); slab(K, 40, 104, 118);
     flight(K, 31, 22, 21, 1); lip(K, 52, 53); well(K, 23, 13, 19); flight(K, 36, 47, 25, -1); well(K, 48, 13, 19); flight(K, 36, 72, 25, -1);
     K.plat(68, 76, 13).plat(78, 80, 17).plat(65, 79, 23).plat(61, 83, 35).plat(57, 87, 50);
+    K.solid(39, 60, 46, 60).solid(39, 61, 39, 65).solid(46, 61, 46, 65).plat(40, 45, 65);   // (an old dove-hutch slung over the lawn, open under: a man gets up into it off somebody's head, with the Springheel Irons on)
     r.liquids.push({ kind: 'water', x0: 55, x1: 89, y0: 73, y1: 73, wade: true });
     K.air(55, 73, 89, 73);
     K.candles(23, 5, 108); K.candles(48, 5, 26); K.candles(73, 8, 48, 100); K.candles(40, 116);
-    K.ent('chest', 112, 40, { item: 'arms', id: r.id }).ent('chest', 72, 13, { item: 'gold', id: r.id + ':cup' }).ent('sign', 33, 73, { text: 'THE GREAT FOUNTAIN. TWELVE MEN DIED HANGING IT. HIS GRACE HAD THEM PUT IN THE ROSES.' });
+    K.ent('chest', 112, 40, { item: 'arms', id: r.id }).ent('chest', 72, 13, { item: 'gold', id: r.id + ':cup' }).ent('chest', 43, 65, { item: 'arms', id: r.id + ':hutch' }).ent('sign', 33, 73, { text: 'THE GREAT FOUNTAIN. TWELVE MEN DIED HANGING IT. HIS GRACE HAD THEM PUT IN THE ROSES.' });
   },
   // The Orangery: a house of glass on six chains, warm as breath. Oranges in tubs above, what does not like the light below.
   gardens_5(r, K) {
     r.wsky = gardenSky({ moon: { fx: 0.4, y: 90 }, up: 20 });
-    K.air(1, 2, 78, 47); slab(K, 23); flight(K, 40, 22, 21, 1); lip(K, 61, 62); well(K, 23, 21, 27); flight(K, 44, 47, 25, -1);
-    K.plat(66, 74, 19).plat(56, 64, 44).plat(66, 73, 40).plat(4, 11, 44);
-    K.candles(23, 7, 50); K.candles(48, 8, 74); K.ent('chest', 70, 40, { item: 'gold', id: r.id }).ent('chest', 7, 44, { item: 'gold', id: r.id + ':low' });
+    K.air(1, 2, 78, 47); slab(K, 23); flight(K, 40, 22, 21, 1); lip(K, 61, 62); well(K, 23, 21, 27); flight(K, 44, 47, 25, -1); K.air(64, 23, 73, 24);   // (a bay of the upper floor came down; what is hung there now is a bed)
+    K.plat(56, 64, 44).plat(4, 11, 44);
+    K.candles(23, 7, 50); K.candles(48, 8, 74); K.ent('chest', 76, 23, { item: 'gold', id: r.id }).ent('chest', 7, 44, { item: 'gold', id: r.id + ':low' });
   },
   // The Water Lift: the shaft every can of it came down by. Four landings and a stair between them, and the lift itself,
   // which still works, up the side of it to the still-room under the Pest House.
@@ -104,14 +105,14 @@ const ROOM = {
   gardens_8(r, K) {
     r.outdoor = true; r.wsky = gardenSky({ moon: { fx: 0.68, y: 92 }, up: 24 }); K.air(1, 0, 78, 72).solid(1, 0, 23, 1).solid(30, 0, 36, 1);
     slab(K, 23, 1, 36); slab(K, 48, 1, 38); slab(K, 34, 66, 78); slab(K, 58, 63, 78);
-    flight(K, 7, 22, 21, 1); lip(K, 28, 29); well(K, 23, 12, 18); flight(K, 35, 47, 25, -1); well(K, 48, 12, 18); flight(K, 35, 72, 25, -1);
+    flight(K, 7, 22, 21, 1); lip(K, 28, 29); well(K, 23, 12, 18); flight(K, 35, 47, 25, -1); well(K, 48, 26, 32); flight(K, 8, 72, 25, 1);
     K.plat(51, 56, 19);
-    K.candles(23, 4, 32); K.candles(48, 5, 26); K.candles(73, 6, 44, 74); K.ent('chest', 55, 19, { item: 'gold', id: r.id }).ent('chest', 75, 34, { item: 'arms', id: r.id + ':mast' });
+    K.candles(23, 4, 32); K.candles(48, 5, 21); K.candles(73, 3, 44, 74); K.ent('chest', 55, 19, { item: 'gold', id: r.id }).ent('chest', 75, 34, { item: 'arms', id: r.id + ':mast' });
   },
   // The Weeping Walk: willows down both sides of a path that is mostly not there, and the wind that comes under the crag.
   gardens_9(r, K) {
     r.outdoor = true; r.wsky = gardenSky({ moon: { fx: 0.36, y: 110 } }); K.air(1, 0, 78, 24);
-    slab(K, 23, 1, 14); slab(K, 23, 31, 46); slab(K, 23, 64, 78);
+    slab(K, 23, 1, 15); slab(K, 23, 31, 46); slab(K, 23, 64, 78);
     K.candles(23, 7, 39, 72);
   },
   // The Dovecote: a round house of nest holes, two storeys and a ladder of perches. The birds are fat, and fond of him.
@@ -122,11 +123,11 @@ const ROOM = {
     K.candles(23, 44, 74); K.candles(48, 24, 60); K.ent('chest', 12, 40, { item: 'gold', id: r.id }).ent('chest', 69, 19, { item: 'gold', id: r.id + ':loft' });
   },
   // The Clover Bed: the lowest thing in Phobos, a stair and four beds under the fountain, and nothing under them but lamps. No
-  // one to fight. The last leap is longer than a man's, and wants a bed walked all the way out.
+  // one to fight. The last leap is longer than a man's and goes up, and wants a bed walked all the way out; the way home is down.
   gardens_d(r, K) {
     r.outdoor = true; r.wsky = gardenSky({ moon: { fx: 0.74, y: 74 }, up: 60, low: 1 }); K.air(1, 0, 78, 24).solid(1, 0, 25, 1).solid(32, 0, 40, 1);
-    slab(K, 23, 1, 16); slab(K, 23, 64, 78); flight(K, 9, 22, 21, 1); lip(K, 30, 31);
-    K.candles(23, 4, 69, 77); K.ent('relic', 73, 23, { abil: 'ph_spring', id: r.id });
+    slab(K, 23, 1, 16); slab(K, 19, 62, 78); flight(K, 9, 22, 21, 1); lip(K, 30, 31);
+    K.candles(23, 4); K.candles(19, 69, 77); K.ent('relic', 73, 19, { abil: 'ph_spring', id: r.id });
   },
 };
 
