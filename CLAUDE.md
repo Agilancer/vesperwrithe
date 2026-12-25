@@ -18,6 +18,10 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `k`; `rig.mjs` keeps weapons out of the floor, the off hand on the haft and flat feet still. Look with
   `node tools/panoply_sheets.mjs line|clips <out.png> <kind> ...` (no bake needed); `node tools/check_panoply.mjs` must report
   0 faults. How to build anything that belongs in this world is `docs/VESPERWRITHE_DIRECTIVE.md`.
+- **Every person's face is built the way Straker's is** (the owner's order, given three times; a new character is not done without it): brow, eye, nose, mouth and
+  jaw in his columns, laid out with `visage()` (`tools/art/foes/redo/_visage.mjs`, foes) or `HEADS` (`tools/art/folk/heads.mjs`, townsfolk and castle folk), never
+  drawn from nothing; what makes somebody himself is what is ON the skull. The rule whole is "Faces" in `docs/ART_BIBLE.md`. Put the head beside his at 6x before it is
+  baked, and tell the critics to hold it to that.
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.
@@ -145,7 +149,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   who stands there gets `{ after: '<his id>' }`. `check_muster` holds both; after a change to a room run its old checks too (`check_sallowrun`, `check_procession`, `check_vigil`).
   A gap is never cut under a painted pier, hearth, shelf or candle: look at the baked room. What was changed and why: `docs/GAMEPLAY_OVERHAUL.md`.
 - **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
-  ride (`lift swing wheel scale slab pane bounce bed`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.
+  ride (`lift swing wheel scale slab pane bounce bed`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them; `bell`: struck, kicked or shot at, it stuns every foe
+  its gold ring passes and shakes lamps loose: `src/toll.js`, which holds the Bell-ringer's red ring too; pictures `node tools/art/packs/bells.mjs`). Each area owns one.
   `node tools/check_gins.mjs` must report 0 faults, and `node tools/check_rides.mjs [area|room] [-v]` (every ride leapt at with his own body, no browser: can he get on it, and where does it let him off); ride one with `node tools/gin_room.mjs <room> <out.png> "<route>"`.
 - **The Hanging Gardens** (`src/areas/gardens.js`, painted by `tools/art/phobos/gardens.mjs` with `gardenkit.mjs`; the far lawns `gardens_far.mjs`): the platforming area, a place of the city that is no district: it has no lord and no
   gate, and comes from `EXTRAS` in `src/phobos.js`, which any later place of its sort goes into. Its machine is the **bed** (`bed` in `src/gindefs.js`, `swayBed` in `src/gins.js`): a lawn on long chains that goes toward the end he stands

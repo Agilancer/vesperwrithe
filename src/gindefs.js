@@ -22,6 +22,7 @@ const swingT = (len) => 2 * PI * Math.sqrt((len * TILE) / GRAV);
 
 // ---- a room's gins as they stand when he comes in (also for the checker and the room pictures: r need not be G.room)
 export function ginsOf(r) {
+  const room = r;
   return (r.gins || []).map((d, i) => {
     const g = { ...d, i, t: 0, s: 0, dip: 0, dv: 0, skin: d.skin || SKIN[r.theme] || SKIN[r.area] || 'iron', decks: [], ph: d.ph || 0 };
     if (g.k === 'lift') { g.sp ??= 1; g.hold ??= 40; g.dx ??= 0; g.dy ??= 0; g.go = 0; const D = Math.hypot(g.dx, g.dy) * TILE; g.trav = max(1, round(D / g.sp)); g.T = 2 * (g.trav + g.hold); if (g.top === undefined && !g.raft && !g.rail) g.vault = [0, 1].map((k) => vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, min(g.y, g.y + g.dy) * TILE)); }
@@ -42,10 +43,13 @@ export function ginsOf(r) {
     if (g.k === 'draught') { g.w ??= 3; g.off ??= 0; g.on ??= 100; g.tell = g.off ? 26 : 0; g.T = g.off + g.tell + g.on; }
     if (g.k === 'gust') { g.v ??= 0.8; g.off ??= 170; g.tell ??= 40; g.on ??= 70; g.T = g.off + g.tell + g.on; }
     if (g.k === 'drop') { g.w ??= 5; g.st = 'hung'; g.oy = 0; g.vy = 0; g.vault = vaultOver(r, g.x * TILE, g.y * TILE - 24); }
+    if (g.k === 'bell') { const [r, h] = BELL[g.big ? 1 : 0]; g.r = r; g.h = h; g.R ??= g.big ? 250 : 190; g.rest ??= g.big ? 540 : 420; g.k0 = -9999; g.away = 1; g.pin = g.y * TILE - h - (g.big ? 5 : 4); g.vault = vaultOver(room, g.x * TILE, g.pin - 10); }
     if (g.T && g.ph) g.t = round(g.ph * g.T);
     place(g, true); return g;
   });
 }
+// a bell to strike, a common one and a great one: half its width at the lip, its height (px)
+export const BELL = [[15, 27], [23, 42]];
 const ease = (u) => u * u * (3 - 2 * u);
 // how far along its way a lift is, 0 to 1 (its clock, or, where it waits for him, how far it has been let go)
 export const along = (g) => { if (g.wait) return ease(clamp(g.go / g.trav, 0, 1)); const t = g.t % g.T; return t < g.hold ? 0 : t < g.hold + g.trav ? ease((t - g.hold) / g.trav) : t < 2 * g.hold + g.trav ? 1 : 1 - ease((t - 2 * g.hold - g.trav) / g.trav); };

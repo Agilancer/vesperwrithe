@@ -66,6 +66,9 @@ const SFX = {
   orbChime: () => { tone('sine', 2637, 0, 0.5, 0.03); tone('sine', 3136, 0, 0.4, 0.02, { at: 0.06 }); },
   // the title's bell, struck once when a button is pressed: a low strike, its hum and two partials dying over it
   toll: () => { tone('sine', 98, 0, 3.2, 0.34); tone('sine', 98 * 2.76, 0, 1.8, 0.1); tone('sine', 98 * 5.4, 0, 0.9, 0.04); tone('triangle', 196, 0, 1.4, 0.06); noise(0.08, 0.14, 1800, 500, 2, 'bandpass'); },
+  // a bell he has struck: a great clear stroke, its hum under it; and the Bell-ringer's three, cracked and in a hurry
+  bellgold: () => { for (const [m, v, d] of [[0.5, 0.2, 2.6], [1, 0.3, 2], [1.2, 0.12, 1.5], [1.5, 0.08, 1.2], [2, 0.12, 1], [2.76, 0.06, 0.6]]) tone('sine', 294 * m, 0, d, v); noise(0.05, 0.16, 3200, 1400, 2, 'bandpass'); },
+  bellred: () => { [[466, 0], [349, 0.07], [622, 0.13]].forEach(([f, at]) => { tone('sine', f, 0, 0.7, 0.12, { at }); tone('sine', f * 2.4, 0, 0.35, 0.06, { at }); tone('triangle', f * 0.5, 0, 0.5, 0.05, { at }); }); noise(0.04, 0.1, 2600, 1200, 2, 'bandpass'); },
   // a relic taken up: a low bell under a rising fifth, solemn rather than bright
   relic: () => { tone('sine', 196, 0, 1.6, 0.3); tone('sine', 196 * 2.76, 0, 0.8, 0.06); [392, 587, 784, 1175].forEach((f, i) => tone('triangle', f, 0, 0.7 - i * 0.1, 0.12, { at: 0.12 + i * 0.09 })); noise(0.6, 0.05, 3000, 6000, 3, 'bandpass', 0.1); },
   // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run

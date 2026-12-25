@@ -15,6 +15,7 @@ import banshee from './banshee.js';
 import batswarm from './batswarm.js';
 import bellauto from './bellauto.js';
 import bellhead from './bellhead.js';
+import bellringer from './bellringer.js';
 import blindaugur from './blindaugur.js';
 import blinker from './blinker.js';
 import bloodacolyte from './bloodacolyte.js';
@@ -225,7 +226,7 @@ import wyvernling from './wyvernling.js';
 
 export const REDONE = [
   acidjelly, alchemist, ape, apprentice, armoire, ashrisen, astrologer, augur, ballerina, banshee, batswarm,
-  bellauto, bellhead, blindaugur, blinker, bloodacolyte, boar, boltwarden, bonearcher, bonecantor, bonecrawler,
+  bellauto, bellhead, bellringer, blindaugur, blinker, bloodacolyte, boar, boltwarden, bonearcher, bonecantor, bonecrawler,
   bonehound, bonelobber, bonesabre, boneserpent, boneshield, bonespear, bonewitch, brackenram, bramble, brander,
   brassgolem, bravo, broodmother, bruiser, brute, bubbler, burnt, butler, candelabrum, candlepage, caseclock, cat,
   centipede, chainback, chainman, chair, chameleon, chatterskull, cherub, chorister, cistocto, claygolem, clockowl,

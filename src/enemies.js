@@ -65,7 +65,7 @@ export function spawnRoom() {
   // drawn 8 px under its light's y, a standing candle's 29 px over its foot; both sprites are 9 px tall)
   G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, cy: l.y + 4 }));
   const pools = G.art.pools || [];
-  G.foeShots = []; G.save.bosses = G.save.bosses || {};
+  G.foeShots = []; G.tolls = []; G.save.bosses = G.save.bosses || {};
   for (const e of G.room.ents) {
     if (e.type === 'foe') { placeFoe(e, e.lv ?? roomLv(G.room)); continue; }   // a set piece may stand above the room's level (src/woods.js)   // set in the room: sentries, things that wait
     const o = { ...e, t: irnd(0, 60) };

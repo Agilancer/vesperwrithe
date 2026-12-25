@@ -48,6 +48,7 @@
 // save.scenT[id]: how often it was lost before it was won.
 // A generated room with no scenario of its own may be given a seeded ambush (autoScen): about one room in seven.
 import { G, irnd, rnd, overlap, storeSave } from './state.js';
+import { tollOut } from './toll.js';
 import { TILE, T } from './rooms.js';
 import { roomLv, rng, hashStr, AREA, CW } from './castle.js';
 import { floorAt, solid, wallAt } from './world.js';
@@ -561,11 +562,10 @@ function light(S, f) {
   f.cold = false; f.heat = 0; spawnFx('burst_big', f.x, f.y - 30); spawnFx('plumes', f.x, f.y - 28); motes(f.x, f.y - 20, 12, ['#f7d868', '#ee7a55', '#fff6c4']); sfx('cast'); G.shake = Math.max(G.shake, 3);
   for (const e of S.foes) if (!gone(e) && Math.abs(e.x - f.x) < 110 && Math.abs(e.y - f.y) < 90) shove(e, f.x, 18, 60);
 }
-// a bell rung: its knell stops dead whatever stands near it, and lays every one of them bare while it sounds (one already rung may be struck again for that)
+// a bell rung: its knell (the same gold ring as any bell he strikes: src/toll.js) stops dead whatever it passes, and lays every one of them bare while it sounds (one already rung may be struck again for that)
 function ring(S, b) {
-  b.rung = true; b.t = 0; S.bare = S.t + BARE; sfx('toll'); G.shake = Math.max(G.shake, 3); const bx = objBox(b), cx = bx[0] + bx[2] / 2, cy = bx[1] + bx[3] * 0.7;
+  b.rung = true; b.t = 0; S.bare = S.t + BARE; G.shake = Math.max(G.shake, 3); const bx = objBox(b), cx = bx[0] + bx[2] / 2, cy = bx[1] + bx[3] * 0.7; tollOut(cx, cy, 'stun', 160);
   motes(cx, cy + 20, 10, ['#f7d868', '#fff6c4', '#d9a633']);
-  for (const e of S.foes) if (!gone(e) && Math.abs(e.x - cx) < 120 && Math.abs(e.y - 20 - cy) < 100) { e.stun = Math.max(e.stun || 0, 70); e.flash = 6; spawnFx('spark', e.x, e.y - 30); }
 }
 // the thing kept takes a blow from a raider
 function hurtKeep(S, e) {
