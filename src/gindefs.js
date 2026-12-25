@@ -8,7 +8,7 @@ export const SKIN = {
   road: 'stone', hall: 'gilt', library: 'oak', cloister: 'stone', undercroft: 'oak', chapel: 'stone', stacks: 'oak', lab: 'iron', aqueduct: 'green', ossuary: 'stone', armoury: 'iron', conservatory: 'green', menagerie: 'oak', mirrors: 'gilt',
   foundry: 'iron', clock: 'brass', observatory: 'brass', ramparts: 'stone', oubliette: 'iron', keep: 'gilt', spire: 'gilt',
 };
-const RIDE = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed']);
+const RIDE = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed']);
 export const rides = (k) => RIDE.has(k);
 // the vault over a point: the first masonry up from it, in px (the room's top if there is none)
 export function vaultOver(r, x, y) { const tx = floor(x / TILE); for (let ty = floor(y / TILE) - 1; ty > 0; ty--) if (r.at(tx, ty) === T.SOLID) return (ty + 1) * TILE; return 0; }
@@ -29,6 +29,7 @@ export function ginsOf(r) {
     if (g.k === 'lift') { g.sp ??= 1; g.hold ??= 40; g.dx ??= 0; g.dy ??= 0; g.go = 0; const D = Math.hypot(g.dx, g.dy) * TILE; g.trav = max(1, round(D / g.sp)); g.T = 2 * (g.trav + g.hold); if (g.top === undefined && !g.raft && !g.rail) g.vault = [0, 1].map((k) => vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, min(g.y, g.y + g.dy) * TILE)); }
     if (g.k === 'swing' || g.k === 'bob') { g.arc ??= g.k === 'swing' ? 32 : 38; g.w ??= 3; g.r = g.r ?? 13; g.T = g.T || round(swingT(g.len)); }
     if (g.k === 'wheel') { g.r ??= 5; g.n ??= 4; g.w ??= 3; g.T ??= 720; g.dir ??= 1; }
+    if (g.k === 'orrery') { g.w = 3; g.T = 4800; g.zs = []; }
     if (g.k === 'scale') { g.w ??= 3; g.drop ??= 6; g.vault = [vaultOver(r, (g.x + g.w / 2) * TILE, g.y * TILE), vaultOver(r, (g.x2 + g.w / 2) * TILE, g.y2 * TILE)]; }
     if (g.k === 'slab') { g.hold ??= 32; g.back ??= 240; g.st = Array.from({ length: g.w }, () => ({ t: 0, down: 0, y: 0, vy: 0 })); }
     if (g.k === 'pane') { g.T ??= 260; g.on ??= 0.6; }
@@ -77,6 +78,7 @@ export function place(g, first) {
   if (g.k === 'lift') { const u = along(g); D = [put((g.x + g.dx * u) * TILE, (g.y + g.dy * u) * TILE + g.dip + (g.raft ? round(sin(g.t * (g.hull ? 0.035 : 0.05) + g.i) * 1.4) : 0), g.w)]; }
   else if (g.k === 'swing') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; D = [put(g.x * TILE + L * sin(a) - (g.w * TILE) / 2, g.y * TILE + L * cos(a) + g.dip, g.w)]; }
   else if (g.k === 'wheel') for (let k = 0; k < g.n; k++) { const a = g.dir * (2 * PI * g.t) / g.T + (2 * PI * k) / g.n - PI / 2; D.push(put(g.x * TILE + g.r * TILE * cos(a) - (g.w * TILE) / 2, g.y * TILE + g.r * TILE * sin(a), g.w)); }
+  else if (g.k === 'orrery') D = g.arms.map(([row, reach, T, ph], k) => { const a = (2 * PI * g.t) / T + 2 * PI * ph; g.zs[k] = sin(a); return put(g.x * TILE + reach * cos(a) - (g.w * TILE) / 2, row * TILE, g.w); });   // (src/machines.js)
   else if (g.k === 'scale') D = [put(g.x * TILE, g.y * TILE + g.s, g.w), put(g.x2 * TILE, g.y2 * TILE - g.s, g.w)];
   else if (g.k === 'bed') D = [put(g.x * TILE + g.s, g.y * TILE + g.dip + abs(g.s) ** 2 / (g.len * -32), g.w)];   // (on its chains it rises a hair as it goes out)
   else if (g.k === 'slab') D = g.st.map((q, k) => put((g.x + k) * TILE, g.y * TILE, 1, !q.down));

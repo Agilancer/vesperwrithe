@@ -30,7 +30,7 @@ export default {
   conservatory_4s: { why: 'hunt: the seed loft. The first bombardier in the sacks under the stair; the shed\'s roller has got its ball into the blind end past it', foes: [['bombardier', 39, 23], ['roller', 76, 23]] },
   conservatory_4q: { why: 'choose: over the pit by the bridge, which wants two leaps now, or down among the hot-beds, where the caps stand still until he is beside them and a spider hangs over the bridge\'s far end', foes: [['shroom', 25, 48], ['centipede', 17, 48], ['spider', 30, 2]],
     grid: (r, K) => { K.air(17, 23, 20, 23); } },
-  conservatory_4u: { why: 'hunt: the gardener\'s things are where he left them but for one of them, which has eyes. A mantis at his desk, moths at his lamp', foes: [['mantis', 38, 21], ['moth', 49, 10], ['chameleon', 60, 23], ['moth', 64, 13]] },
+  conservatory_4u: { why: 'hunt: the gardener\'s things are where he left them but for one of them, which has eyes. A mantis at his desk, moths at his lamp', foes: [['mantis', 39, 19], ['moth', 49, 10], ['chameleon', 60, 23], ['moth', 64, 13]] },
   conservatory_4y: { why: 'choose: the lily in the drain keeps the coins and the cellar stair from the west door; a man in a hurry goes round it', foes: [] },
   conservatory_a9: { why: 'cross: the orangery, by the pickers\' walk hung from bed to bed over the heads of what waits below (one of them not to be seen till it moves), with the storm\'s wasps at the broken light and the Woodwraith over the last bed',
     foes: [['chameleon', 24, 23], ['chameleon', 62, 23], ['wasp', 67, 11], ['wasp', 73, 13], ['stag', 87, 23], ['woodwraith', 102, 14]],

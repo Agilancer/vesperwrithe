@@ -32,7 +32,7 @@ export default {
     grid: (r, K) => { K.solid(62, 21, 64, 22).solid(77, 21, 79, 22); } },
   keep_di: { why: 'rest: the midway font', calm: 1, foes: [] },
   keep_9c: { why: 'ride: the Great Hall: along the minstrels\' gallery, down the grand stair and up the length of the supper, against a halberd, a shield, and those who wait on the dais; or off the end of the minstrels\' gallery from lamp to lamp, swinging and still, over the canopy of the high seat to what is kept behind the lord\'s mask; a janus head hangs before the dais',
-    foes: [['crossbowman', 23, 23], ['halberdier', 36, 48], ['footman', 45, 48], ['shieldknight', 80, 48], ['butler', 94, 45], ['footman', 102, 45], ['headless', 79, 40], ['janus', 104, 23]],
+    foes: [['crossbowman', 23, 23], ['halberdier', 36, 48], ['footman', 45, 48], ['shieldknight', 80, 48], ['butler', 94, 45], ['footman', 101, 43], ['headless', 79, 40], ['janus', 104, 23]],
     grid: (r, K) => { K.plat(61, 65, 31, 'own').plat(75, 79, 31, 'own').plat(89, 93, 31, 'own').plat(95, 101, 32, 'own').plat(104, 107, 31, 'own'); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'swing', x: 35, y: 2, len: 23, w: 3, arc: 14 }, { k: 'swing', x: 51.5, y: 2, len: 27, w: 3, arc: 11, ph: 0.4 }, { k: 'swing', x: 70.5, y: 2, len: 29, w: 3, arc: 4.5 }, { k: 'swing', x: 84.5, y: 2, len: 29, w: 3, arc: 4.5, ph: 0.5 }] },
   keep_dm: { why: 'rest: the strong room', calm: 1, foes: [] },

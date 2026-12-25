@@ -2,7 +2,7 @@
 // of the great houses (mansion.mjs): out of doors cream stucco under slate, clipped yew and pale gravel by the moon, every
 // house lamp lit; within, white panelling and gilt, damask, glass, and the plain limewash behind it all that the servants see.
 import { Mason, small, chain as chain0, pier, bay, M, ST, IR, E, F, A, Img, hash, rng, clamp, vnoise, lerp, inPoly, quad, disc, worn, inRect, arch, ring, TILE, C } from '../mason.mjs';
-import { cask, crate, bench, stool, table, sackOn, bucketOn, broom } from '../town_goods.mjs';
+import { stand, cask, crate, bench, stool, table, sackOn, bucketOn, broom } from '../town_goods.mjs';
 import { CLOTH } from '../cloth.mjs';
 import { PHOBOS as PH, PHOBOS_B2 as PB, ARMS, BOSSES_2 as B2, FOES_GARRISON as FG } from '../palette.mjs';
 import { banded, rug, canal as tunnel } from './market.mjs';
@@ -15,6 +15,7 @@ import { colds } from '../town_light.mjs';
 import * as D from './mansion.mjs';
 import { STU, MRB, BOI, GLT, YW, WNT, CRI, GRN, TEA, PLM, CPR, SLT, DLF, STUC, STUD, SMO, TRI, TRID, MARB, MARD, GIL, GILD, YEWM, LIMEM, WAL, WALD, WALP, LACQ, SLTE, COPM, SHUT, DELF, silk, lineBox, rustic, smooth, cornice, band, pilaster, column, sash, balcony, scroll, mansard, dormer, stack, houseDoor, balusters, vase, pineapple, steps, clipped, hedgeRow, leafBall, topiary, tub, pleached, boiserie, panel, damask, portrait, mirror, lustre as lustre0, girandole, lampPost, glassLantern as lantern0, longcase, dial, commode, gildChair, coach, trunk, swags, clothTable, warms, mod, rounds } from './mansion.mjs';
 import { sheet } from './dyeworks.mjs';
+import { kist } from '../goods.mjs';
 import { ormoluGarden } from './ormolugarden.mjs';
 const { sin, cos, exp, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, box = (cx, cy, r) => [cx - r, cy - r, cx + r, cy + r], LS = E.lampstone, FS = E.firestone, f = 368;
 
@@ -96,7 +97,9 @@ function gatehouse(r) {
   // the porter's room: panels, his fire, his clock, the keys of nine houses on their board
   rustic(K, inRect(656, 0, 160, 100), [656, 0, 816, 100], { z: -12 }); boiserie(K, 656, 1264, 96, f, { R: BOI, w: 86, skip: [[930, 1100]] }); cornice(K, 656, 1264, 104, { z: -8 }); fire(B, 1016, f, 86, 74, { top: 32 }); longcase(K, 1150, f, 118, { hr: 9 }); gildChair(K, 930, f, 1, GRN); portrait(K, 986, 138, 60, 78, { k: 0, z: 14 });
   K.slab(quad(720, 170, 96, 62), WAL, { z: -4, bev: 2, h: 2.6 }); for (let j = 0; j < 3; j++) for (let i = 0; i < 7; i++) { const x = 730 + i * 12.6, y = 180 + j * 17; K.slab(disc(x, y, 1.5), M.iron, { box: box(x, y, 3), z: 2, bev: 1 }); if (hash(i, j, 5) > 0.22) { K.timber(x, y + 1, x, y + 10, 1.6, GILD, { z: 3, wob: 0, rough: 0 }); K.slab((a, b) => { const d = hypot(a + 0.5 - x, b + 0.5 - y - 3); return d < 3 && d > 1.2; }, GILD, { box: box(x, y + 3, 4), z: 4, bev: 0.8 }); K.slab(quad(x, y + 8, 3, 2), GILD, { z: 4, bev: 0.6 }); } }
-  commode(K, 768, f, 58, 31); girandole(K, 870, 214); girandole(K, 1206, 214); K.slab(quad(750, f - 41, 14, 6), M.sack, { z: 14, bev: 2 }); bucketOn(K, 1090, f, 1);
+  // what the great houses were getting out of the city when the gate was shut: the Watch has it all to go through, and it stands across the way
+  kist(K, 384, 432, f - 32, f, { mt: { ...WAL, R: GRN, tex: 'none' }, strap: GILD }); kist(K, 432, 480, f - 32, f, { mt: WAL, strap: GILD }); kist(K, 480, 528, f - 32, f, { mt: { ...WAL, R: PLM, tex: 'none' }, strap: GILD }); kist(K, 432, 496, f - 64, f - 32, { mt: { ...WAL, R: CRI, tex: 'none' }, strap: GILD, n: 3 }); kist(K, 496, 528, f - 64, f - 32, { mt: WALP, strap: M.iron }); kist(K, 528, 560, f - 32, f, { mt: M.oak });
+  commode(K, 768, f, 64, 32); girandole(K, 870, 214); girandole(K, 1206, 214); K.slab(quad(750, f - 41, 14, 6), M.sack, { z: 14, bev: 2 }); bucketOn(K, 1090, f, 1);
   B.dusk(16, 640, 80, 140, 0.7); B.dusk(500, 800, 32, 110, 0.6); pits(B); B.back(); stool(P, 836, f); return fin(B, { motes: [[720, 1240, 130, 350, 5]] });
 }
 // a shield of Velscour's on a wall
@@ -237,7 +240,9 @@ function paradeGate(r) {
   rustic(K, inRect(0, 0, 656, f), [0, 0, 656, f], { z: -12, h: 21, l: 46, mt: { ...STUC, b: 2.8 } }); band(K, 0, 656, 222, 8, -8); { const q = B.flights[0]; q.holes = [[288, 84, 176, 0.5], [402, 70, 92, 0.5]]; q.under = 'wall'; } armsRack(K, 60, f, 7, -6, 104); shieldOn(K, 112, 130, 46);
   // past the gate the walls are dressed for visitors: a run of niches, a hero of the house in each, and none of them was ever in a fight
   smooth(K, inRect(656, 0, 624, 236), [656, 0, 1280, 236], { z: -12, mt: { ...SMO, b: 3.5 } }); rustic(K, inRect(656, 236, 624, f - 236), [656, 236, 1280, f], { z: -12, mt: { ...STUC, b: 2.9 } }); band(K, 656, 1280, 230, 8, -8); cornice(K, 656, 1280, 116, { z: -8 }); const N = [740, 920, 1100]; for (const cx of N) { const G = arch(cx, f - 26, 74, 196, 0.5); K.erase(G, [cx - 38, f - 223, cx + 38, f - 26]); K.field([cx - 38, f - 223, cx + 38, f - 27], G, (x) => -30 + 12 * (1 - sqrt(max(0, 1 - ((x + 0.5 - cx) / 38) ** 2))), { R: STU, b: 2.2, amp: 2.6, tex: 'none' }, { t: (x, y) => -0.6 * clamp(1 - (y - f + 222) / 70) }); ring(K, cx, f - 26, 74, 196, 0.5, 0, 9, -4, 14, TRI); K.slab(quad(cx - 48, f - 26, 96, 7), TRI, { z: 4, bev: 1.8, h: 2.6 }); } for (const x of [830, 1010, 1200]) pilaster(K, x, 122, f, 16, { ped: 40, z: -8 }); trunk(K, 1150, f, 38, 22); trunk(K, 1190, f, 30, 18, { mt: { ...WAL, R: PLM } });
-  B.dusk(16, 640, 32, 100, 0.7); B.dusk(656, 1264, 96, 140, 0.7); pits(B); B.back(); N.forEach((cx, i) => standStatue(P.back, statueKnight({ H: 112, R: E.marble, helm: i % 2 ? 'horned' : 'horned', stance: i === 1 ? 'sword' : 'rest', cape: i !== 1, weather: 0.2, seed: 11 + i, plinth: { h: 22, vee: true } }), cx, f - 26)); return fin(B);
+  B.dusk(16, 640, 32, 100, 0.7); B.dusk(656, 1264, 96, 140, 0.7); pits(B); B.back(); N.forEach((cx, i) => standStatue(P.back, statueKnight({ H: 112, R: E.marble, helm: i % 2 ? 'horned' : 'horned', stance: i === 1 ? 'sword' : 'rest', cape: i !== 1, weather: 0.2, seed: 11 + i, plinth: { h: 22, vee: true } }), cx, f - 26));
+  // the red guard has drawn a coach across the way, trunks and all: over its roof, or not at all
+  stand(P, 824, f, 240, 84, (K, f) => { coach(K, 128, f - 64, f, 1, { z: 10, R: CRI, lamp: false }); kist(K, 8, 56, f - 32, f, { mt: WAL, strap: GILD }); kist(K, 200, 232, f - 32, f, { mt: { ...WAL, R: GRN, tex: 'none' }, strap: GILD }); }); return fin(B);
 }
 // ================================================================ the mews
 function mews(r) {

@@ -3,11 +3,12 @@
 //                                               and its stages: x0-x1@row, flat open floor (tiles) with nothing built or set down on it but what is named
 // A stage wants nine tiles either side of its middle, six rows of air, no scenario in the room, and to be out of a lord's arena.
 const { loadWorld } = await import('./lore_spots.mjs'), W = await loadWorld(), { ROOMS, T, TILE } = W, only = process.argv.slice(2);
+const { GOODS } = await import('../src/encounters/goods.js'), lid = (r, x, y) => (GOODS[r.id] || []).some(([a, b, Y]) => y === Y && x >= a && x <= b);   // (they stand before a table, not under it)
 export const HEAD = 6;
 const wet = (r, x, y) => (r.liquids || []).some((q) => x >= q.x0 && x <= q.x1 && y - 1 >= q.y0 && y - 1 <= q.y1);   // (under water, or in the fire)
 export function stages(r, most = 16) {
   if (r.gen && r.at) r.at(0, 0); const out = [];
-  for (let y = HEAD; y < r.h; y++) { let a = -1; for (let x = 1; x < r.w; x++) { let ok = x < r.w - 1 && r.at(x, y) === T.SOLID && !wet(r, x, y); for (let d = 1; ok && d <= HEAD; d++) if (r.at(x, y - d) !== T.AIR) ok = false; if (ok && a < 0) a = x; if (!ok && a >= 0) { if (x - a >= most) out.push([a, x - 1, y]); a = -1; } } }
+  for (let y = HEAD; y < r.h; y++) { let a = -1; for (let x = 1; x < r.w; x++) { let ok = x < r.w - 1 && r.at(x, y) === T.SOLID && !wet(r, x, y); for (let d = 1; ok && d <= HEAD; d++) if (r.at(x, y - d) !== T.AIR && !lid(r, x, y - d)) ok = false; if (ok && a < 0) a = x; if (!ok && a >= 0) { if (x - a >= most) out.push([a, x - 1, y]); a = -1; } } }
   return out;
 }
 export const areaOf = (r) => r.area || r.id.split('_')[0];

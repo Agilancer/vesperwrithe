@@ -1,4 +1,5 @@
 // Every room of the game, built, for the checkers and the room tools (node reads them: they are pure data).
+import { GOODS } from '../src/encounters/goods.js';
 import { ROOMS, T, TILE } from '../src/rooms.js';
 import { AREAS, SPHERES, CW, CH, roomLv } from '../src/castle.js';
 import '../src/phobos.js';
@@ -36,7 +37,8 @@ export function sees(r, x, y, tx, ty) { const n = Math.ceil(2 * Math.hypot(tx - 
 export function standIn(r) {
   const at = (x, y) => r.at(x, y), slope = (x, y) => at(x, y) === T.UP || at(x, y) === T.DOWN, wet = (x, y) => (r.liquids || []).some((l) => x >= l.x0 && x <= l.x1 && y >= l.y0 - 1 && y <= l.y1 + 1);
   const near = r.area === 'woods' ? 0 : 2, byStair = (x, y) => { for (let d = -near; d <= near; d++) if (slope(x + d, y - 1) || slope(x + d, y)) return true; return false; };
-  return (x, y) => x > 0 && x < r.w - 1 && y >= 4 && y < r.h && (at(x, y) === T.SOLID || at(x, y) === T.PLAT) && at(x, y - 1) === T.AIR && at(x, y - 2) === T.AIR && at(x, y - 3) === T.AIR && at(x, y - 4) !== T.SOLID && !wet(x, y) && !byStair(x, y);
+  const lid = new Set((GOODS[r.id] || []).flatMap(([x0, x1, y]) => Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i + ',' + y))), clear = (x, y) => at(x, y) === T.AIR || lid.has(x + ',' + y);   // (he stands before a table, not under it)
+  return (x, y) => x > 0 && x < r.w - 1 && y >= 4 && y < r.h && (at(x, y) === T.SOLID || at(x, y) === T.PLAT) && clear(x, y - 1) && clear(x, y - 2) && clear(x, y - 3) && at(x, y - 4) !== T.SOLID && !wet(x, y) && !byStair(x, y);
 }
 // every stretch of standing room: { y, a, b }
 export function runsOf(r, stand = standIn(r)) { const out = []; for (let y = 4; y < r.h; y++) for (let x = 1, a = -1; x < r.w; x++) { const ok = x < r.w - 1 && stand(x, y); if (ok && a < 0) a = x; else if (!ok && a >= 0) { if (x - a >= 3) out.push({ y, a, b: x - 1 }); a = -1; } } return out; }

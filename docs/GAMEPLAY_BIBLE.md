@@ -137,7 +137,7 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 | Area | Its own machine | Area | Its own machine |
 |---|---|---|---|
 | woods | great caps that throw him (`bounce`), rotten boards | chapel | swinging censers, to ride (`swing`) and to dodge (`bob`) |
-| barbican | arrow slits and the flags that loose them (`darts`), a gun he can man (`engine`) | stacks | rolling ladders on their rails (`lift` with `rail`) |
+| barbican | arrow slits and the flags that loose them (`darts`), a gun he can man (`engine`) | stacks | rolling ladders on their rails (`lift` with `rail`); the great orrery, climbed from world to world (`orrery`) |
 | chainmarket | hoists and counterweights (`lift`, `scale`) | lab | pipes that blow, in turn (`jet`: acid, frost) |
 | cinder | burnt boards over the fire (`slab`, `jet` of fire) | aqueduct | the waterwheels and rafts (`wheel`, `lift` with `raft`) |
 | rookeries | awnings to bounce off (`bounce`), rooks that bear a kick (`flier`) | ossuary | stakes in the floor (`stakes`) |
