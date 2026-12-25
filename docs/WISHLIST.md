@@ -22,7 +22,7 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 7. **The Kite-knight** (DONE, Outer Ramparts): a knight on a tether of wind out on the walls, brought down only by the Heel.
 
 ## New areas
-1. **The Drowned Quarter**, under the wharf: streets he knows, flooded. Air bells, currents, and a tide he sets by a sluice that opens and shuts ways.
+1. **The Drowned Quarter** (DONE: seventeen rooms under the Tanners' Steps; four ways up into the city; no lord lives there): a street with its lamps still lit, flooded. Bells of air, currents, and one tide for the whole of it, that he turns at a wheel. Its prize is the Skimming Irons: the Heel springs off water.
 2. **The Hanging Gardens** (DONE: fifteen rooms, down through the floors of the Rookeries and Dukes' Row; no lord lives there), on chains under the Rookeries: every floor sways with his weight. The platforming area.
 3. **The Whispering Mines**, under the Gallowswood: ore carts, falling roofs, a light he carries that both shows and draws.
 4. **The Carnival of Ash**: a burnt fair outside the walls, where the scenarios live: wagers, races, masks, a wheel to ride.

@@ -34,6 +34,7 @@ import { updateHunt } from './hunt.js';
 import { beginTrial, tickTrial, drawTrial, drawTrialHud, trialsOf } from './trials.js';
 import { updateFeats, drawFeats } from './feats.js';
 import { nextNight, nightfall, updateNight, drawNight } from './night.js';
+import { drawBreath } from './tide.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -320,6 +321,8 @@ function darkPools(cx, cy) {
   let n = 0;
   for (const e of G.enemies) if (e.glows && !e.dead && !e.asleep) for (const g of e.glows) if (n < PMAX && g[2] > 0) { POOL[n++] = g[0] - cx; POOL[n++] = g[1] - cy; POOL[n++] = g[2]; }
   for (const s of G.foeShots || []) if (s.glow && !s.dead && n < PMAX) { POOL[n++] = s.x - cx; POOL[n++] = s.y - cy; POOL[n++] = s.glow; }
+  for (const g of G.gins || []) if (g.k === 'dbell' && g.bx && n < PMAX) { POOL[n++] = g.bx + 6 - cx; POOL[n++] = g.y * 16 - 36 - cy; POOL[n++] = 66; }   // (the salvors' bell carries its lantern with it)
+  for (const h of G.room.hoods || []) if (n < PMAX) { POOL[n++] = h[0] * 16 + 40 - cx; POOL[n++] = h[1] * 16 - 84 - cy; POOL[n++] = 78; }   // (and those that hang still are lit from rim to rim)
   // the room's own flames: each lit candle, torch, lamp and brazier opens a little pool round its flame, so the way (its
   // doors, the feet of its stairs, the ends of its walks) reads before he carries a light. A broken, cold or snuffed one
   // opens none; only those on the screen or about it are counted.
@@ -414,6 +417,7 @@ function paint(bare) {
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him
   drawFx(w, cx, cy, true);
+  drawBreath(w, cx, cy);        // his breath, in the Drowned Quarter (src/tide.js)
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam
   drawWoodNear(w, cx, cy);         // a leaf or two close to the eye

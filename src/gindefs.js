@@ -1,14 +1,15 @@
 // The gins as pure data (src/gins.js: the machines he rides and dodges): what each kind is where a room leaves it unsaid, and where
 // its decks, its weight and its foot stand at a tick. Node reads it too: tools/check_gins.mjs, tools/room_map.mjs.
 import { TILE, T } from './rooms.js';
+import { seaOf, floatOf } from './tidelaw.js';
 const { sin, cos, round, floor, min, max, abs, sign, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
 // what an area's gins are made of
 export const SKIN = {
-  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone', gardens: 'iron',
+  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone', gardens: 'iron', sunken: 'oak',
   road: 'stone', hall: 'gilt', library: 'oak', cloister: 'stone', undercroft: 'oak', chapel: 'stone', stacks: 'oak', lab: 'iron', aqueduct: 'green', ossuary: 'stone', armoury: 'iron', conservatory: 'green', menagerie: 'oak', mirrors: 'gilt',
   foundry: 'iron', clock: 'brass', observatory: 'brass', ramparts: 'stone', oubliette: 'iron', keep: 'gilt', spire: 'gilt',
 };
-const RIDE = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed']);
+const RIDE = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'punt', 'dbell']);
 export const rides = (k) => RIDE.has(k);
 // the vault over a point: the first masonry up from it, in px (the room's top if there is none)
 export function vaultOver(r, x, y) { const tx = floor(x / TILE); for (let ty = floor(y / TILE) - 1; ty > 0; ty--) if (r.at(tx, ty) === T.SOLID) return (ty + 1) * TILE; return 0; }
@@ -49,6 +50,9 @@ export function ginsOf(r) {
     if (g.k === 'flier') { g.look ??= FLOCK[r.area] || 'rook'; g.dx ??= 8; g.dy ??= 0; g.n ??= 1; g.up ??= 3; g.sp ??= g.look === 'lantern' ? 0.4 : 0.8; g.trav = max(1, round((Math.hypot(g.dx, g.dy) * TILE) / g.sp)); g.T = g.look === 'lantern' ? g.trav : 2 * g.trav; g.birds = Array.from({ length: g.n }, () => ({ x: 0, y: 0, face: 1, sink: 0, v: 0, k0: -999, on: 1 })); }
     if (g.k === 'engine') { g.dir ??= 1; g.aim ??= 2; g.lo ??= 0; g.hi ??= 10; g.load ??= 100; g.st = 'set'; g.w = 0; g.turn = 0; g.man = 0; g.lay = 0; g.fly = []; g.was = {}; }
     if (g.k === 'breach') { g.w ??= 2; g.h ??= 4; }
+    if (g.k === 'punt') { g.w ??= 4; g.look ??= 'punt'; g.sea = seaOf(r); g.y ??= g.y0; }   // (what stands in the Drowned Quarter's water: src/tide.js)
+    if (g.k === 'weir') { g.on ??= 'hi'; g.y = g.y1 + 1; } if (g.k === 'stream') { g.vx ??= 0; g.vy ??= 0; }
+    if (g.k === 'dbell') { g.T ??= 1500; g.b = [0, (g.y - 4.4) * TILE, 0, g.y * TILE]; g.b.moves = 1; const l = seaOf(r); if (l) l.bells.push(g.b); }
     if (g.T && g.ph) g.t = round(g.ph * g.T);
     place(g, true); return g;
   });
@@ -84,6 +88,8 @@ export function place(g, first) {
   else if (g.k === 'slab') D = g.st.map((q, k) => put((g.x + k) * TILE, g.y * TILE, 1, !q.down));
   else if (g.k === 'bounce') D = [put((g.x - g.w / 2) * TILE, g.y * TILE, g.w)];
   else if (g.k === 'pane') D = [put(g.x * TILE, g.y * TILE, g.w, paneOf(g)[0] !== 'gone')];
+  else if (g.k === 'punt') { const l = g.sea ? g.sea.y0 : g.y0, f = floatOf(g, l); D = [put(g.x * TILE, f * TILE + g.dip + (f === l - 0.25 ? round(sin(g.t * 0.04 + g.i) * 1.2) : 0), g.w)]; }
+  else if (g.k === 'dbell') { const h = 150, t = g.t % g.T, m = (g.T - 2 * h) / 2, u = t < h ? 0 : t < h + m ? (t - h) / m : t < 2 * h + m ? 1 : 1 - (t - 2 * h - m) / m; g.bx = (g.x0 + (g.x1 - g.x0) * u) * TILE; if (g.ride) D = [put(g.bx - 32, g.y * TILE - 72, 4)]; }
   else if (g.k === 'back') D = [g.at(put)];   // a thing that is a stair while it lies still (src/foes/redo/livingstair.js)
   if (g.k === 'bob') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; g.bx = g.x * TILE + L * sin(a); g.by = g.y * TILE + L * cos(a); }
   if (g.k === 'flier') flock(g);

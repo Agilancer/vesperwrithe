@@ -11,12 +11,12 @@ import { tile } from './world.js';
 const { sin, cos, abs, max, min, floor, round } = Math, INK = ['#0a1430', '#122a52', '#1c4874', '#2e6c94', '#5296b4', '#cceeee'];
 const hash = (a, b = 0, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }, frac = (v) => v - floor(v);
 const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
-const wet = (x, y) => tile(x, y) !== T.SOLID;
+let bells = null; const wet = (x, y) => tile(x, y) !== T.SOLID && !(bells && bells.some((b) => x >= b[0] && x < b[2] && y >= b[1] && y < b[3]));   // (bells: the air caught in it, src/tide.js)
 const box = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const areaOf = (l, cx, cy) => { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE; return { x0, y0, w, h, a: max(x0, -8), b: min(x0 + w, G.ww + 8), c: max(y0, -8), d: min(y0 + h, G.wh + 8) }; };
 
 // behind everyone: bars of light, silt, fish, bubbles
-export function deepBack(g, l, cx, cy) { if (still.matches) return; const q = areaOf(l, cx, cy), t = G.tick; if (q.a >= q.b || q.c >= q.d) return;
+export function deepBack(g, l, cx, cy) { if (still.matches) return; bells = l.bells; const q = areaOf(l, cx, cy), t = G.tick; if (q.a >= q.b || q.c >= q.d) return;
   // silt: short strokes hung in the water, sinking as they drift
   const X0 = floor((q.a + cx) / 72), X1 = floor((q.b + cx) / 72), Y0 = floor((q.c + cy) / 60), Y1 = floor((q.d + cy) / 60);
   for (let j = Y0; j <= Y1; j++) for (let i = X0; i <= X1; i++) { const u = frac(hash(i, j) + t / (900 + 500 * hash(j, i))), x = i * 72 + hash(i, j, 3) * 72 + sin(t * 0.008 + i * 2 + j) * 7, y = j * 60 + u * 60; if (y < l.y0 * TILE + 8 || y > (l.y1 + 1) * TILE - 3 || !wet(x, y)) continue; const k = sin(u * 3.14); if (k < 0.2) continue; box(g, INK[k > 0.6 ? 3 : 2], round(x) - cx, round(y) - cy, hash(j, i, 5) > 0.5 ? 3 : 2, 1); }
@@ -28,7 +28,7 @@ export function deepBack(g, l, cx, cy) { if (still.matches) return; const q = ar
     let ox = 0, oy = 0; if (p) { const dx = mx - p.x, dy = my - p.y + 30, d = Math.hypot(dx, dy) || 1; if (d < 110) { ox = (dx / d) * (110 - d) * 0.8; oy = (dy / d) * (110 - d) * 0.4; } } const dir = cos(a) >= 0 ? 1 : -1;
     for (let k = 0; k < 5; k++) { const x = round(mx + ox + (hash(s, k) - 0.5) * 52 + sin(t * 0.03 + k * 2) * 3), y = round(my + oy + (hash(k, s, 2) - 0.5) * 26 + sin(t * 0.021 + k * 1.4) * 2); if (y < l.y0 * TILE + 6 || y > (l.y1 + 1) * TILE - 6 || !wet(x, y) || !wet(x + dir * 8, y)) continue; const X = x - cx, Y = y - cy, w = ((t >> 3) + k) & 1; box(g, INK[3], X - 3, Y, 6, 2); box(g, INK[4], X - 2 + (dir > 0 ? 1 : 0), Y, 3, 1); box(g, INK[2], X + (dir > 0 ? -5 : 3), Y - (w ? 1 : 0), 2, 3); } } }
 // over everyone: the face of it, one level the whole length, and the light that runs just under it
-export function deepFace(g, l, cx, cy) { const q = areaOf(l, cx, cy), t = still.matches ? 0 : G.tick, y = q.y0; if (q.a >= q.b || y > G.wh || y < -14) return; const Y = l.y0 * TILE;
+export function deepFace(g, l, cx, cy) { bells = l.bells; const q = areaOf(l, cx, cy), t = still.matches ? 0 : G.tick, y = q.y0; if (q.a >= q.b || y > G.wh || y < -14) return; const Y = l.y0 * TILE;
   // (a wall that stands in it cuts its face)
   const spans = []; for (let c = floor((q.a + cx) / TILE), s = null; c <= floor((q.b + cx) / TILE) + 1; c++) { const ok = c >= l.x0 && c <= l.x1 && c * TILE - cx < q.b && wet(c * TILE + 8, Y + 4) && wet(c * TILE + 8, Y - 4); if (ok && s === null) s = c; if (!ok && s !== null) { spans.push([max(q.a, s * TILE - cx), min(q.b, c * TILE - cx)]); s = null; } }
   for (const [a, b] of spans) { box(g, INK[4], a, y, b - a, 1); box(g, INK[3], a, y + 1, b - a, 1); box(g, INK[2], a, y + 2, b - a, 1);

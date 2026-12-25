@@ -33,7 +33,7 @@ export default {
     grid: (r, K) => { K.solid(24, 21, 26, 22).solid(54, 21, 55, 22); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'jet', x: 19, y: 23, dir: 'up', len: 4, stuff: 'fire' }, { k: 'jet', x: 29, y: 23, dir: 'up', len: 4, stuff: 'fire', ph: 0.5 }] },
   tanners_h: { why: 'rest: the wayring by the Dukes\' gate', calm: 1, foes: [] },
-  tanners_c: { why: 'climb: the Watch\'s own back stair, when the Provost is dead: a garrotter under the lower flight, a lantern on the landing over it', foes: [['garrotter', 20, 48], ['watchman', 23, 23]] },
+  tanners_c: { why: 'climb: the Watch\'s own back stair, when the Provost is dead: a garrotter under the lower flight, a lantern on the landing over it', foes: [['garrotter', 12, 48], ['watchman', 23, 23]] },
   tanners_l: { why: 'rest: the still nobody told the Watch of', calm: 1, foes: [] },
   tanners_j: { why: 'rest: the vats that were walled up', calm: 1, foes: [] },
   tanners_k: { why: 'rest: arms the Watch held back', calm: 1, foes: [] },
