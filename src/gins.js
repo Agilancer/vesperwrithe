@@ -13,6 +13,9 @@
 //   scale    { x, y, x2, y2, w = 3, drop = 6 }   two decks on one chain: his weight on one sends the other up
 //   slab     { x, y, w, hold = 32, back = 240 }   flags or boards that shake under him, one by one, and go
 //   pane     { x, y, w, T = 260, on = 0.6 }   a floor of light, there by turns; it flickers before it goes
+//   bed      { x, y, w = 4, look, top, lean, cap }   a hanging garden's bed, on chains from the vault (or from row `top`): it goes toward the end
+//            he stands at, gives under him when he lands and keeps the way he came with, so that walking it to and fro swings it farther
+//            and farther (as far as `cap` px); the wind moves it too. It knows no clock: it moves only when something moves it
 //   bounce   { x, y, w = 3, v = 7.4 }   (x: its middle) throws him up: an awning, a great cap, a bellows
 //   HURTS    (a share of his whole life, whatever he wears: src/player.js hurtPlayer o.share)
 //   bob      { x, y, len, arc = 38, r = 13 }   a weight that swings on a chain from (x, y)
@@ -57,7 +60,7 @@ const toneOf = (g) => TONE[g.skin] || TONE.iron;
 const HURT = { bob: 0.12, jet: 0.1, spikes: 0.12, stakes: 0.12, press: 0.18, darts: 0.08, roll: 0.12, drop: 0.2 };   // of his whole life
 const FOE = { bob: 0.3, jet: 0.16, stakes: 0.25, press: 0.8, roll: 0.35, drop: 0.85, darts: 0.2 };                  // of a foe's
 
-export function makeGins() { G.gins = ginsOf(G.room); if (G.player) G.player.gin = null; if (G.gins.length) need('gins'); }
+export function makeGins() { G.gins = ginsOf(G.room); if (G.player) G.player.gin = null; if (G.gins.length) need('gins'); if (G.gins.some((g) => g.k === 'bed')) need('gardenbeds'); }
 
 // ---- before he moves: every deck goes on, and takes him with it (src/main.js, ahead of updatePlayer)
 export function stepGins() {
@@ -67,6 +70,7 @@ export function stepGins() {
     g.t++; const ridden = on && on.g === g;
     if (g.k === 'lift' && g.wait) { const go = ridden ? 1 : g.go > 0 && (g.idle = (g.idle || 0) + 1) > 70 ? -1 : 0; if (ridden) g.idle = 0; if (go && !(go > 0 && g.go >= g.trav) && g.go % 40 === 0) sfx('chainrun'); g.go = clamp(g.go + go, 0, g.trav); }
     if (g.k === 'scale') { const want = ridden ? (on.k === 0 ? 1 : -1) * g.drop * TILE : 0, d = want - g.s, v = ridden ? 1.1 : 0.45; if (abs(d) > 0.01) { g.s += clamp(d, -v, v); if (ridden && G.tick % 34 === 0) sfx('chainrun'); } }
+    if (g.k === 'bed') swayBed(g, ridden, p);
     if (g.k === 'slab') for (let k = 0; k < g.w; k++) { const q = g.st[k];
       if (q.down) { q.vy = min(6, q.vy + GRAV); q.y += q.vy; if (++q.down > g.back && !overlap(hbox(p), [(g.x + k) * TILE - 4, g.y * TILE - 8, 24, 26])) Object.assign(q, { down: 0, t: 0, y: 0, vy: 0, born: 16 }); continue; }
       if (q.born) q.born--;
@@ -80,6 +84,14 @@ export function stepGins() {
   if (d.dy < 0 && (solid(p.x - 5, d.y - 54) || solid(p.x + 5, d.y - 54))) { p.gin = null; p.dropT = 12; p.onGround = false; return; }   // no room for him over it: he is let down through it, never crushed
   p.y = d.y; p.gin = d;
 }
+// A hanging bed: a weight on long chains. It is drawn toward the end he stands at, and swings about that; empty it comes to rest under its hooks.
+// Where the swing would pass its cap it is held there, and loses its way. (g.s: px off its place, g.v: px a tick)
+function swayBed(g, ridden, p) {
+  const u = ridden ? clamp((p.x - (g.x + g.w / 2) * TILE - g.s) / (g.w * 8), -1, 1) : 0, K = (GRAV * 2.1) / (g.len * TILE);
+  if (g.had && !ridden && !p.onGround) g.v -= clamp(p.vx, -2, 2) * 0.22; g.had = ridden;   // he kicks off it
+  const was = g.v; g.v += (u * g.lean - g.s) * K; g.v *= ridden ? 0.993 : 0.986; g.s += g.v; if (g.s > g.hi || g.s < -g.lo) { const hard = g.s > 0 ? g.hi < g.cap : g.lo < g.cap; if (hard && abs(g.v) > 0.7) sfx('thud'); g.s = clamp(g.s, -g.lo, g.hi); g.v *= hard ? -0.3 : 0.5; }
+  if (!ridden && abs(g.s) < 0.3 && abs(g.v) < 0.02) g.s = g.v = 0; if (sign(was) !== sign(g.v) && abs(g.s) > 9 && onScreen(g.decks[0].x0, g.decks[0].y, 40)) sfx('creak');
+}
 // The deck he is on or steps onto: from the floor beside it, or down onto it (feet between p.y and `bottom`)
 export function deckAt(p, bottom = p.y) {
   if (p.dropT > 0 || !G.gins || !G.gins.length) return null; let best = null; const walk = bottom === p.y;
@@ -92,7 +104,8 @@ export function deckAt(p, bottom = p.y) {
 // he has come down onto a deck: a hung one gives under him, and one that throws throws him up (the jump held, higher)
 export function landOn(d) {
   const g = d.g, p = G.player;
-  if (g.k === 'lift' || g.k === 'swing') { g.dv = 1.3; sfx(g.raft ? 'step' : 'clank'); }
+  if (g.k === 'bed') { g.dv = min(2.6, 1.1 + max(0, p.vy) * 0.3); g.v += clamp(p.vx, -2.4, 2.4) * 0.3; sfx('creak'); if (g.look !== 'pool') spawnFx('dust', p.x, d.y); }
+  else if (g.k === 'lift' || g.k === 'swing') { g.dv = 1.3; sfx(g.raft ? 'step' : 'clank'); }
   else if (g.k === 'bounce' && !p.dead && p.state !== 'hurt') { p.vy = -g.v * (held.jump ? 1.12 : 1); p.onGround = false; p.gin = null; p.leapUp = true; p.airJumps = 0; p.coyote = 0; p.landT = 0; if (!p.atk) p.state = 'jump'; g.sq = 14; sfx('dash'); spawnFx('dust', p.x, d.y); }
 }
 // is this floor one of the pits' stakes (no footing to be set back on)
@@ -228,6 +241,8 @@ export function drawGins(c, cx, cy) {
         deck(c, g, x, y, w, g.raft ? 'raft' : 'deck'); break; }
       case 'swing': { const [x, y, w] = D[0], W = w * TILE, px = g.x * TILE - cx, py = g.y * TILE - cy; if (!vis(px - g.len * TILE, py - 10, g.len * TILE * 2, g.len * TILE + 30)) break; const h = w > 2 ? W / 2 - 6 : W / 2 - 4; if (g.mast) derrick(c, g, cx, cy); else if (g.beam) crossbeam(c, g, cx, cy); else hang(c, g, g.x * TILE, g.y * TILE - 2, cx, cy); for (const s of [-h, h]) chain(c, g, px + s, py + 9, x + W / 2 + s, y - 1, true); if (!put(c, 'yoke_' + g.skin + '_' + w, px, py)) { const t = toneOf(g); R(c, t[0], px - h - 4, py - 1, h * 2 + 8, 9); R(c, t[2], px - h - 3, py, h * 2 + 6, 7); R(c, t[4], px - h - 3, py, h * 2 + 6, 1); } deck(c, g, x, y, w); break; }
       case 'bob': if (g.mast) derrick(c, g, cx, cy); break;
+      case 'bed': { const [x, y, w] = D[0], W = w * TILE; if (!vis(x - 60, min(...g.vault) - cy, W + 120, g.y * TILE + 60 - min(...g.vault))) break; [0, 1].forEach((k) => chain(c, g, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE - cx, g.vault[k] - cy, k ? x + W - 5 : x + 5, y - 7, true));
+        const A = ART.atlases.gardenbeds?.frames, n = `${g.look}_${w}`, t = `trail_${n}_${clamp(2 - round(g.v * 1.5), 0, 4)}`; if (!A || !A['bed_' + n]) need('gardenbeds'); if (A?.[t]) draw(c, 'gardenbeds', t, x, y + 21); if (A?.['bed_' + n]) draw(c, 'gardenbeds', 'bed_' + n, x, y); else deck(c, g, x, y, w); break; }
       case 'wheel': { const px = g.x * TILE - cx, py = g.y * TILE - cy, Q = g.r * TILE + 30; if (!vis(px - Q, py - Q, Q * 2, Q * 2)) break; if (g.r >= 3.5) put(c, 'rim_' + g.skin, px, py); for (const [x, y, w] of D) beam(c, g, px, py, x + (w * TILE) / 2, y - 14); if (!put(c, 'hub_' + g.skin + '_' + (((floor((g.t * g.dir * 32) / g.T) % 4) + 4) % 4), px, py)) { const t = toneOf(g); R(c, t[0], px - 10, py - 10, 20, 20); R(c, t[2], px - 9, py - 9, 18, 18); R(c, t[4], px - 9, py - 9, 18, 1); }
         for (const [x, y, w] of D) { const m = x + (w * TILE) / 2; for (const X of w > 1 ? [x + 6, x + w * TILE - 6] : [m]) chain(c, g, m, y - 12, X, y - 1, true); put(c, 'shackle_' + g.skin, m, y - 14); deck(c, g, x, y, w); } break; }
       case 'scale': { const X = D.map(([x, , w]) => x + (w * TILE) / 2), Y = g.vault.map((v) => v - cy), s = X[0] < X[1] ? 1 : -1; chain(c, g, X[0] + 6 * s, Y[0] + 7, X[1] - 6 * s, Y[1] + 7, true); D.forEach(([x, y, w], k) => { chain(c, g, X[k], Y[k] + 12, X[k], y - 20); for (const q of [x + 6, x + w * TILE - 6]) chain(c, g, X[k], y - 18, q, y - 1, true); put(c, 'shackle_' + g.skin, X[k], y - 20); pulley(c, g, X[k], Y[k], k ? -g.s : g.s); deck(c, g, x, y, w); }); break; }

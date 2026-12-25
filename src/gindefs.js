@@ -1,14 +1,14 @@
 // The gins as pure data (src/gins.js: the machines he rides and dodges): what each kind is where a room leaves it unsaid, and where
 // its decks, its weight and its foot stand at a tick. Node reads it too: tools/check_gins.mjs, tools/room_map.mjs.
 import { TILE, T } from './rooms.js';
-const { sin, cos, round, floor, min, max, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
+const { sin, cos, round, floor, min, max, abs, PI } = Math, GRAV = 0.215, clamp = (v, a, b) => max(a, min(b, v));
 // what an area's gins are made of
 export const SKIN = {
-  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone',
+  woods: 'oak', bellmourn: 'oak', phobos: 'oak', barbican: 'oak', chainmarket: 'iron', cinder: 'iron', rookeries: 'oak', barracks: 'iron', boneyards: 'stone', wharf: 'oak', tanners: 'oak', magesrise: 'brass', dukesrow: 'gilt', approach: 'stone', gardens: 'iron',
   road: 'stone', hall: 'gilt', library: 'oak', cloister: 'stone', undercroft: 'oak', chapel: 'stone', stacks: 'oak', lab: 'iron', aqueduct: 'green', ossuary: 'stone', armoury: 'iron', conservatory: 'green', menagerie: 'oak', mirrors: 'gilt',
   foundry: 'iron', clock: 'brass', observatory: 'brass', ramparts: 'stone', oubliette: 'iron', keep: 'gilt', spire: 'gilt',
 };
-const RIDE = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce']);
+const RIDE = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed']);
 export const rides = (k) => RIDE.has(k);
 // the vault over a point: the first masonry up from it, in px (the room's top if there is none)
 export function vaultOver(r, x, y) { const tx = floor(x / TILE); for (let ty = floor(y / TILE) - 1; ty > 0; ty--) if (r.at(tx, ty) === T.SOLID) return (ty + 1) * TILE; return 0; }
@@ -30,6 +30,8 @@ export function ginsOf(r) {
     if (g.k === 'scale') { g.w ??= 3; g.drop ??= 6; g.vault = [vaultOver(r, (g.x + g.w / 2) * TILE, g.y * TILE), vaultOver(r, (g.x2 + g.w / 2) * TILE, g.y2 * TILE)]; }
     if (g.k === 'slab') { g.hold ??= 32; g.back ??= 240; g.st = Array.from({ length: g.w }, () => ({ t: 0, down: 0, y: 0, vy: 0 })); }
     if (g.k === 'pane') { g.T ??= 260; g.on ??= 0.6; }
+    if (g.k === 'bed') { g.w ??= 4; g.v = 0; g.look ??= 'lawn'; g.vault = [0, 1].map((k) => (g.top !== undefined ? g.top * TILE : vaultOver(r, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE, g.y * TILE))); g.len = max(3, g.y - max(...g.vault) / TILE); g.lean ??= clamp(g.len * 2, 9, 14); g.cap ??= clamp(g.len * 4, 18, 52);
+      const wallsAt = (x) => { for (let y = round(g.y) - 3; y <= round(g.y); y++) if (r.at(x, y) === T.SOLID) return true; return false; }; g.lo = g.hi = g.cap; for (let k = 0; k <= 4; k++) { if (wallsAt(floor(g.x) - 1 - k)) g.lo = min(g.lo, k * TILE - 1); if (wallsAt(floor(g.x + g.w - 0.01) + 1 + k)) g.hi = min(g.hi, k * TILE - 1); } }   // (it fetches up against the lawn beside it)
     if (g.k === 'bounce') { g.w ??= 3; g.v ??= 7.4; g.sq = 0; }
     if (g.k === 'jet') { g.dir ??= 'up'; g.len ??= 4; g.off ??= 95; g.tell ??= 32; g.on ??= 46; g.T = g.off + g.tell + g.on; if (!['steam', 'fire', 'frost', 'acid'].includes(g.stuff)) g.stuff = 'steam'; }
     if (g.k === 'stakes') { g.off ??= 90; g.tell ??= 26; g.on ??= 44; g.T = g.off + g.tell + g.on; }
@@ -59,6 +61,7 @@ export function place(g, first) {
   else if (g.k === 'swing') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; D = [put(g.x * TILE + L * sin(a) - (g.w * TILE) / 2, g.y * TILE + L * cos(a) + g.dip, g.w)]; }
   else if (g.k === 'wheel') for (let k = 0; k < g.n; k++) { const a = g.dir * (2 * PI * g.t) / g.T + (2 * PI * k) / g.n - PI / 2; D.push(put(g.x * TILE + g.r * TILE * cos(a) - (g.w * TILE) / 2, g.y * TILE + g.r * TILE * sin(a), g.w)); }
   else if (g.k === 'scale') D = [put(g.x * TILE, g.y * TILE + g.s, g.w), put(g.x2 * TILE, g.y2 * TILE - g.s, g.w)];
+  else if (g.k === 'bed') D = [put(g.x * TILE + g.s, g.y * TILE + g.dip + abs(g.s) ** 2 / (g.len * -32), g.w)];   // (on its chains it rises a hair as it goes out)
   else if (g.k === 'slab') D = g.st.map((q, k) => put((g.x + k) * TILE, g.y * TILE, 1, !q.down));
   else if (g.k === 'bounce') D = [put((g.x - g.w / 2) * TILE, g.y * TILE, g.w)];
   else if (g.k === 'pane') D = [put(g.x * TILE, g.y * TILE, g.w, paneOf(g)[0] !== 'gone')];

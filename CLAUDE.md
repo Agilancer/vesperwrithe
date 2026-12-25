@@ -145,8 +145,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   who stands there gets `{ after: '<his id>' }`. `check_muster` holds both; after a change to a room run its old checks too (`check_sallowrun`, `check_procession`, `check_vigil`).
   A gap is never cut under a painted pier, hearth, shelf or candle: look at the baked room. What was changed and why: `docs/GAMEPLAY_OVERHAUL.md`.
 - **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
-  ride (`lift swing wheel scale slab pane bounce`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.
+  ride (`lift swing wheel scale slab pane bounce bed`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them). Each area owns one.
   `node tools/check_gins.mjs` must report 0 faults, and `node tools/check_rides.mjs [area|room] [-v]` (every ride leapt at with his own body, no browser: can he get on it, and where does it let him off); ride one with `node tools/gin_room.mjs <room> <out.png> "<route>"`.
+- **The Hanging Gardens** (`src/areas/gardens.js`, painted by `tools/art/phobos/gardens.mjs` with `gardenkit.mjs`; the far lawns `gardens_far.mjs`): the platforming area, a place of the city that is no district: it has no lord and no
+  gate, and comes from `EXTRAS` in `src/phobos.js`, which any later place of its sort goes into. Its machine is the **bed** (`bed` in `src/gindefs.js`, `swayBed` in `src/gins.js`): a lawn on long chains that goes toward the end he stands
+  at, farther each time he walks it to and fro. Its pictures are a lazy pack of their own: `node tools/art/phobos/gardenbeds.mjs`. `node tools/check_beds.mjs [area|room] [-v]` leaps every one with his own body and must report 0 faults. Its
+  prize is the Springheel Irons (`ph_spring`: jump held as the Heel lands throws him half as high again).
 - **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
   flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
   `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.

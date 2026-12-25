@@ -29,7 +29,7 @@ for (const q of L.PLAQUES) {
   const f = spotFault(W, r, q.x, q.y); ok(!f, `plaque ${q.id} in ${q.room} at ${q.x},${q.y}: ${f}`);
   ok(q.name && q.text, `plaque ${q.id}: no name or text`);
 }
-ok(L.PLAQUES.length >= 24 && L.PLAQUES.length <= 30, `${L.PLAQUES.length} plaques (24 to 30 wanted)`);
+ok(L.PLAQUES.length >= 24 && L.PLAQUES.length <= 34, `${L.PLAQUES.length} plaques (24 to 34 wanted)`);
 
 // ---- the V and T rule
 const hisGround = (room) => { const r = W.ROOMS[room]; return !!r && (L.HIS_GROUND.has(r.area) || L.HIS_GROUND.has(room) || /^ph_|phobos/.test(room)); };

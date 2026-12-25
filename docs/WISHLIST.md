@@ -23,7 +23,7 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 
 ## New areas
 1. **The Drowned Quarter**, under the wharf: streets he knows, flooded. Air bells, currents, and a tide he sets by a sluice that opens and shuts ways.
-2. **The Hanging Gardens**, on chains under the Rookeries: every floor sways with his weight. The platforming area.
+2. **The Hanging Gardens** (DONE: fifteen rooms, down through the floors of the Rookeries and Dukes' Row; no lord lives there), on chains under the Rookeries: every floor sways with his weight. The platforming area.
 3. **The Whispering Mines**, under the Gallowswood: ore carts, falling roofs, a light he carries that both shows and draws.
 4. **The Carnival of Ash**: a burnt fair outside the walls, where the scenarios live: wagers, races, masks, a wheel to ride.
 5. **The Inverted Keep**, after the ending: the castle's great rooms again from the other side, foes and ways laid anew.

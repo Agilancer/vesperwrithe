@@ -54,6 +54,7 @@ export const accents = {
     boneyards_f: [],   // (an open yard under the sky: tools/art/phobos/wardensyard.mjs)
   }],
   magesrise: ['#c986fc', {}],   // each room's cold lamps and crystals are lit as it is laid out (src/areas/magesrise.js)
+  gardens: ['#ffa654', {}],   // (its lamps are painted and lit with its rooms: tools/art/phobos/gardens.mjs)
   dukesrow: ['#ffa654', {}],   // (the Row's lamps are painted and lit with its rooms: tools/art/phobos/dukes.mjs)
   approach: ['#f9c77b', {}],   // (its torches and watch fires are painted and lit with its rooms: tools/art/phobos/approach.mjs)
   chapel: ['#ffce81', {
