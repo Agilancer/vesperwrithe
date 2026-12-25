@@ -468,14 +468,15 @@ const BUILD = {
   woods_end(k) {
     // the road dips through two hollows and climbs a rise where a trunk has come down across it
     k.ground([['f', 14], ['d', 1], ['f', 4], ['u', 1], ['f', 8], ['u', 1], ['f', 22], ['d', 1], ['f', 10], ['d', 1], ['f', 3], ['u', 1]], 20);
-    k.stand('burnt0', 6, { z: 0 }); k.stand('burnt2', 24, { z: 0 }); k.stand('burnt3', 12, { z: 0 }); k.stand('stump1', 31); k.stand('stump0', 46);
+    for (let x = 6; x <= 11; x++) { k.set(x, 20, T.PLAT); for (let y = 21; y <= 24; y++) k.set(x, y, y === 23 ? T.PLAT : T.AIR); }   // the pit-head: boards over the shaft of the Whispering Mines, and its headframe (src/minework.js)
+    k.stand('burnt0', 2, { z: 0 }); k.stand('burnt2', 24, { z: 0 }); k.stand('stump1', 31); k.stand('stump0', 46);
     k.log(35, 40, 17);
     k.stand('pier6', 44); k.stand('cart', 55); k.stand('pier6', 64);
     k.stand('milestone', 67); k.sign(69, 'PHOBOS. THE CITY STATE KEEPS ITS GATES, AND ITS GATES KEEP THE WOOD OUT.');
     k.stand('tollbar', 71);
     k.zones(2, 76, ['footpad', 'waylayer'], { max: 1, every: 320 });
     const at = (kind, x, o) => ({ kind, x: x * TILE + 8, y: k.top(x) * TILE, ...o });
-    k.r.scen = { type: 'ambush', title: 'THE LAST TOLL', text: 'THE ROAD IS HELD AT THE TOLL BAR. CUT DOWN THE THIEVES OF THE ROAD.', waves: [[at('footpad', 50), at('footpad', 74)], [at('waylayer', 30), at('hedgeknife', 60), at('footpad', 72)], [at('poacher', 66, { elite: true }), at('footpad', 28)]] };
+    k.r.scen = { type: 'ambush', gins: 1, title: 'THE LAST TOLL', text: 'THE ROAD IS HELD AT THE TOLL BAR. CUT DOWN THE THIEVES OF THE ROAD.', waves: [[at('footpad', 50), at('footpad', 74)], [at('waylayer', 30), at('hedgeknife', 60), at('footpad', 72)], [at('poacher', 66, { elite: true }), at('footpad', 28)]] };
   },
   // the sett under the roots of Rootfall Hollow: what the badgers left, and what the thieves hid
   woods_sett(k) {

@@ -10,6 +10,10 @@ export const SCENBOOK = {
   // ---- the city of Phobos
   barbican_1: { waves: [[{ kind: 'redspear', at: [40, 48] }, { kind: 'redspear', at: [118, 48] }], [{ kind: 'redbow', at: [86, 32] }, { kind: 'redspear', at: [84, 23] }, { kind: 'redsword', at: [124, 48] }], [{ kind: 'sergeant', at: [100, 48], elite: true }, { kind: 'redspear', at: [36, 48] }]] },   // (the second wave holds the wall: a bow at the turn of the stair, a spear on the hoarding)
   barbican_2: { type: 'volley', archer: 'redbow', text: 'THE TOLL-KEEPERS WANT A TARGET, AND IT IS YOU. LEAP THE LOW BOLT, DUCK UNDER THE HIGH. FOUR IN THE MARK AND THEY HAVE WON.' },
+  mines_c: { type: 'ward', gins: 1, title: 'THE POWDER', text: 'SOMETHING SMALL HAS FOUND THE POWDER HOUSE, AND IT HAS BROUGHT A LIGHT. KEEP THEM OFF THE KEGS.', note: 'KEEP THEM OFF THE POWDER', won: 'THE POWDER IS DRY', lost: 'THEY HAVE LIT IT. IT WAS SAND', keep: { x: 812, y: 320, w: 112, h: 68, hp: 12, light: 84 },
+    waves: [[{ kind: 'gremlin', at: [92, 23] }, { kind: 'gremlin', at: [28, 23] }], [{ kind: 'gremlin', at: [28, 23] }, { kind: 'bombardier', at: [96, 23] }, { kind: 'gremlin', at: [90, 23] }], [{ kind: 'gremlin', at: [94, 23] }, { kind: 'gremlin', at: [26, 23] }]] },
+  mines_6: { type: 'lost', gins: 1, pool: ['mole', 'rat'], title: 'THE LAST SHIFT', text: 'ONE OF THE MEN NEVER CAME UP. HE GOES WHERE YOU GO. SEE HIM TO THE FAR DOOR BEFORE THEY PUT OUT HIS THREE LIGHTS.' },
+  mines_9: { type: 'keystone', gins: 1, pool: ['rat'], title: 'THE OLD MEN\'S STONE', text: 'THEY LEFT ONE STONE IN TO HOLD THE HILL UP, AND THEY LEFT IT FOR A REASON. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
   chainmarket_9: { type: 'thief', kinds: ['snatcher'], text: 'A CUTPURSE HAS THE MARKET\'S PRIZE. CUT IT OFF, AND SHAKE IT LOOSE BEFORE IT FINDS THE DOOR.' },
   cinder_6: { type: 'keystone', pool: ['snatcher', 'burnt'], title: 'THE LAST PROP', text: 'THE FIRE LEFT ONE STONE HOLDING THESE WALLS UP. TAKE IT, AND RUN BACK THE WAY YOU CAME.', note: 'TAKE THE STONE' },
   rookeries_4: { type: 'souls', pool: ['snatcher', 'knifeman'], max: 2, time: 3600 },
