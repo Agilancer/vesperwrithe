@@ -5,7 +5,7 @@ import { sickle } from '../demons/_pit.mjs';
 import { STORMHERALD, STORMHERALD_BARE, poses, eyes } from '../_visages.mjs'; import { lying } from '../_visage.mjs'; import { Img } from '../../../px.mjs';
 const { PHOBOS: PH, HERO, ENV, FOES_GARRISON: FG, FOES_ELEMENTS: FE } = PAL, BL = PH.storm, PI = FG.storm, CU = FG.copper, IR = ENV.iron, LE = PH.leather, TR = PH.plate, WH = [FE.moth[1], FE.moth[2], FE.moth[3], FE.moth[4], FE.snow[5]], SK = [...HERO.skin.slice(0, 5)], SP = PH.spark, RM = [BL, PI, CU, IR, LE, TR, SK];
 export const K = { w: 7, h: 60, back: -90, fore: 2 };
-const LOOK = { hair: WH, beard: WH.slice(1), hat: BL.slice(1, 6), trim: [CU[4], CU[2]], brow: WH[1] }, V = STORMHERALD(SK, LOOK), VB = STORMHERALD_BARE(SK, LOOK), HEADS = { ...poses(V, { level: ['level'], blink: ['level', 'blink'], hard: ['level', 'strain'], up: ['up'], cry: ['up', 'wide'], down: ['down'], call: ['level', 'wide'] }), ...poses(VB, { bcry: ['up', 'wide'], bdown: ['down', 'blink'] }) };
+const LOOK = { hair: WH, beard: WH.slice(1), lipN: SK[0], lipM: SK[1], hat: BL.slice(1, 6), trim: [CU[4], CU[2]], brow: WH[1] }, V = STORMHERALD(SK, LOOK), VB = STORMHERALD_BARE(SK, LOOK), HEADS = { ...poses(V, { level: ['level'], blink: ['level', 'blink'], hard: ['level', 'strain'], up: ['up'], cry: ['up', 'wide'], down: ['down'], call: ['level', 'wide'] }), ...poses(VB, { bcry: ['up', 'wide'], bdown: ['down', 'blink'] }) };
 { const h = lying(VB('level', 'blink'), 1); HEADS.lie = { g: h.g, piv: h.piv }; }
 const B = { yaw: 30, hip: 31, waist: 6.6, sh: 12.4, sw: 5.9, neck: 14, nx: 1, lean: 4, bend: 6, look: 0, R: BL, th: STUFF.matte, ramps: RM, far: -1, nk: 0, hw: 2.8, st: 3.2, fs: [1.15, 1.1],
   torso: { R: BL, hip: [5, 4.4, 5.2], belly: [5, 4.8, 5], chest: [5.2, 6, 5.8], bx: 0.4, low: () => 1, high: ({ x, z, y }) => (x > 0 && Math.abs(z - 0.6) < 0.6 ? { R: PI, d: 0 } : x > 0 && Math.abs(z - 2.6) < 0.9 && ((y + 40) % 3.6) < 1.5 ? { R: CU, d: 2 } : 1) },
@@ -40,7 +40,7 @@ export const paint = (st, f, p0) => {
   // hands that go before his face or his beard
   if (p.over) { const c2 = clay(st); figure(c2, p, { ...B, torso: null, legs: null }); c2.bake(); }
   const P = (x, u) => { const v = st.P([X + x, -u]); return [Math.round(v[0]), Math.round(v[1])]; };
-  return { after: (M) => { if (p.arc) sickle(st, p.arc, 1.6, [SP[3], SP[2], SP[1]])(M); (p.sp || []).forEach(([a, b, x, y, amp], i) => crackle(M, P(a, b), P(x, y), (p.n || 0) * 3 + i, amp ?? 2)); }, lies: p.lies, body: p.body || (p.lies ? undefined : [X - 9, Math.min(-24, q[1] - 13), 19, -Math.min(-24, q[1] - 13)]), keep: (v) => eyes(v) || v === SP[3] || v === SP[4] };
+  return { after: (M) => { if (p.arc) sickle(st, p.arc, 1.6, [SP[3], SP[2], SP[1]])(M); (p.sp || []).forEach(([a, b, x, y, amp], i) => crackle(M, P(a, b), P(x, y), (p.n || 0) * 3 + i, amp ?? 2)); }, lies: p.lies, body: p.body || (p.lies ? undefined : [X - 9, Math.min(-24, q[1] - 13), 19, -Math.min(-24, q[1] - 13)]), keep: (v) => v === SK[0] || v === SK[1] || eyes(v) || v === SP[3] || v === SP[4] };
 };
 // the fork planted before him, a hand on it, the other on his belt
 const S1 = (o = {}) => ({ ha: [4, 31, 12], hg: [17, 40, -2], fk: [17, 0, 17, 73, -2], cn: 0.8, cf: 1, ln: [2.6, 0], lf: [-2.6, 0], ...o });
