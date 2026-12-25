@@ -3,7 +3,7 @@
 // the stumps of the outwork (7y) and through the roost's breach on the last stair (89). In the gate tower's void a purse is out on the far wall, and only the ravens are on the way (81: the Heel).
 export default {
   ramparts_8e: { why: 'climb: out of the postern by the stair in the wall, one halberd in the sally guard\'s chamber and one raven over it', foes: [['halberdier', 30, 16], ['raven', 29, 7]] },
-  ramparts_88: { why: 'hunt: along the hoarding and under it. A banner and two halberds hold the timber gallery, a bowman the walk, and over the terrace is the first storm harpy', foes: [['bannerknight', 20, 23], ['halberdier', 33, 23], ['halberdier', 28, 48], ['crossbowman', 37, 48], ['stormharpy', 58, 13], ['halberdier', 60, 36]] },
+  ramparts_88: { why: 'hunt: along the hoarding and under it. A banner and two halberds hold the timber gallery, a bowman the walk, over the gap is the first storm harpy, and out on the terrace the first kite-knight has his winch', foes: [['bannerknight', 20, 23], ['halberdier', 33, 23], ['halberdier', 28, 48], ['crossbowman', 37, 48], ['stormharpy', 58, 13], ['kiteknight', 58, 34], ['halberdier', 64, 36]] },
   ramparts_d5: { why: 'rest: a font', calm: 1, foes: [] },
   ramparts_d8: { why: 'rest: a secret', foes: [] },
   ramparts_87: { why: 'ride: two boards are left of the old guard stage, and the second goes from under him, to what the guard left at the end of it; and the guard has every other stage of the tower', foes: [['halberdier', 19, 23], ['javelineer', 29, 48], ['lancer', 19, 73], ['stormharpy', 31, 62], ['halberdier', 16, 98], ['halberdier', 24, 98]],

@@ -113,6 +113,7 @@ import ironwidow from './ironwidow.js';
 import jackbox from './jackbox.js';
 import jester from './jester.js';
 import kilnbadger from './kilnbadger.js';
+import kiteknight from './kiteknight.js';
 import kiterider from './kiterider.js';
 import knifeman from './knifeman.js';
 import knitbones from './knitbones.js';
@@ -228,7 +229,7 @@ export const REDONE = [
   folio, footman, footpad, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gillwretch, gorehide,
   gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headsman, hedgeknife, herald, hexer,
   homunculus, hound, icewraith, illusionist, imp, inkblot, inkshade, inquisitor, ironwidow, jackbox, jester,
-  kilnbadger, kiterider, knifeman, knitbones, lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern,
+  kilnbadger, kiteknight, kiterider, knifeman, knitbones, lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern,
   lichpriest, lizardman, lizjavelin, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul,
   mirror, mole, monitor, moonhowler, moth, necromancer, nix, pillory, pitchlobber, plaguedead, poacher, puddle,
   puppethand, quicksilver, rat, raven, redbow, redhalberd, rednotary, redshield, redspear, redsword, retortimp,
