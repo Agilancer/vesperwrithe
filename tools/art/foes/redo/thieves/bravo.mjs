@@ -2,6 +2,7 @@
 // looked at. A soft purple hat with a white plume, curled moustache and a point of beard, a white ruff; a purple doublet with
 // gold on it, sleeves paned red and gold, full purple breeches tied at the knee, tall boots with red heels; a purple cloak
 // lined with red over the scabbard; a long rapier in his right hand and a dagger in his left.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, bodyOf, frameAt, shape, tube, rag, legOf, armTo, finish, stamp, add, sub, dir, len, clamp, lerp, R, INK, PAL, SKIN, LEATHER, BOOT, GOLD, NIGHT, STEEL, LINEN, Img, at, down, cloth, pair, leg, hands, blade, strand, bent, glint, S, parse, DUST, headOn, k, stride, springs, arc, jab, angOf, bakeClips, finishTable, SMEAR } from './_thieves.mjs';
 import { BRAVO as HEAD, HAT, hatAt } from './_faces.mjs';
 export const K = { w: 8, h: 54 };
@@ -102,7 +103,7 @@ export function paint(st, f, pose) {
   }
   if (p.hat) hatOn(st, P([p.hat[0], -p.hat[1]]), p.hat[2] || 'level', p.hat[3] || TAIL0[2]);
   if (p.loose) lay(st, (L) => { const q = P([p.loose[0], -p.loose[1]]); rapier(L, q, p.loose[2]); hilt(L, q, p.loose[2]); tube(L, add(q, dir(p.loose[2]), -3), add(q, dir(p.loose[2]), 2), [[0, 1.2, 1.2], [1, 1.2, 1.2]], LEATHER, 3, { cap0: 0, cap1: 0 }); }, { sep: INK });
-  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => STEEL.slice(2).includes(c) || GOLD.slice(3).includes(c), hold: (c) => LINEN.includes(c), tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => eyes(c) || STEEL.slice(2).includes(c) || GOLD.slice(3).includes(c), hold: (c) => LINEN.includes(c), tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 TELL.fx = (im, g) => glint(im, add(add(g.aN.wr, [1.4, 0]), dir(TELL.sw), 39), 3);
 export const POSES = { IDLE, TELL };

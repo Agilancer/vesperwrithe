@@ -105,9 +105,9 @@ if (what === 'hero') {
   for (let i = 0; i < kinds.length; i += 6) {
     const batch = kinds.slice(i, i + 6), pg = await page(`play=new&room=${roomArg}`);
     const r = await pg.evaluate(async (batch) => {
-      const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need, ART } = await import('/src/assets.js'), { KINDS, F } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { G, step } = window.__game;
+      const { spawnAt } = await import('/src/enemies.js'), { floorAt } = await import('/src/world.js'), { need, isLazy } = await import('/src/assets.js'), { KINDS, F } = await import('/src/foes.js'), { FAMILIES } = await import('/src/foes/index.js'), { G, step } = window.__game;
       step(20); const p = G.player;
-      for (const k of batch) if (ART.atlases['foe_rd_' + k]) need('foe_rd_' + k); else if (KINDS[k]) need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family);
+      for (const k of batch) if (isLazy('foe_rd_' + k)) need('foe_rd_' + k); else if (KINDS[k]) need((FAMILIES[KINDS[k].family] || {}).atlas || 'foe_' + KINDS[k].family);
       await new Promise((r) => setTimeout(r, 1500));
       const res = {};
       for (const k of batch) {
@@ -115,11 +115,12 @@ if (what === 'hero') {
         const x = p.x > 280 ? p.x - 220 : Math.min(G.rw - 40, p.x + 220), y = floorAt(x, p.y - 40, p.y + 40, false) ?? p.y;
         let e; try { e = spawnAt(k, x, y, 2, { awake: true }); } catch (err) { continue; }
         e = G.enemies[G.enemies.length - 1]; if (!e) continue;
-        let lx = null; const hx = p.x;
+        let lx = null, went = -99; const hx = p.x;
         for (let t = 0; t < 360; t++) {
           G.save.hp = G.save.hpMax; p.inv = 30; p.x = hx;
           step(1); if (e.dead || e.dying) break;
-          const moving = lx !== null && Math.abs(e.x - lx) > 0.2 && Math.abs(e.y - (e.ly ?? e.y)) < 0.5 && (e.ground ?? true); lx = e.x; e.ly = e.y;
+          if (lx !== null && Math.abs(e.x - lx) > 0.2) went = t;   // (a knight goes on by a whole step as its frame turns, and stands between: it is walking still)
+          const moving = t - went < 9 && Math.abs(e.y - (e.ly ?? e.y)) < 0.5 && (e.ground ?? true); lx = e.x; e.ly = e.y;
           window.__measure(k + ' ' + (e.anim || e.state), { x: e.x, face: e.face, draw: (ctx, X, Y) => F.drawAnim(ctx, e, X, Y) }, moving);
         }
       }
