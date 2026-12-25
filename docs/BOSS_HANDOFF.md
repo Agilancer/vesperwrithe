@@ -153,7 +153,7 @@ scripts in them that begin with `shots/` are not in the repository. On the owner
 ```bash
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo"
 git fetch origin main
-git worktree add ".claude/worktrees/bosses" -b boss-chainmarket origin/main
+git worktree add ".claude/worktrees/bosses" -b boss-oubliette origin/main
 cd "/f/!   VESPERWRITHE/VesperWrithe Claude Files Redo/.claude/worktrees/bosses"
 export NODE_PATH="$(npm root -g)" PORT=8470     # where Playwright is
 python tools/serve.py 8470     # leave it running in the background
