@@ -4,7 +4,7 @@
 //   guard   it draws itself up thin and dull: one light blow is lost in it (on the vault, and on the floor)
 // On the vault its clips have an H behind their names (e.suf).
 import { own, play, rest, begin, set, puff } from './_own.js';
-const BEAD = set('drip', 'bead', 2), PLASH = set('drip', 'plash', 4), VAULT = 14, clip = (e, F, name) => { if (e.anim !== name) F.anim(e, name); };
+const BEAD = set('drip', 'bead', 2), PLASH = set('drip', 'plash', 4), SKIN = set('drip', 'skin', 3), VAULT = 14, clip = (e, F, name) => { if (e.anim !== name) F.anim(e, name); };
 const below = (e, F, x) => F.floorAt(x, F.p.y - 30, F.p.y + 140) ?? F.floorAt(x, e.top + 20, e.top + 420), roof = (e, F, x) => F.solid(x, e.top - 3) && !F.solid(x, e.top + 8);
 const off = (e) => { e.hang = false; e.suf = ''; };   // it lets go of the vault
 const fall = (e, F, x, y) => F.shoot(e, { x, y, vx: 0, vy: 0.6, g: 0.16, r: 4, life: 160, token: true, frames: BEAD, dur: 6, dmg: Math.round(F.st(e).atk * 0.6), onEnd: (s) => { F.sfx('squelch'); puff(e, F, PLASH, s.x, s.y + 2, { dur: 4 }); } });
@@ -17,7 +17,7 @@ export default own('drip', {
   ev(e, F, v, x, y) { F.sfx('squelch'); for (const d of v === 'rain' ? [-36, 0, 36] : [0]) if (!F.solid(x + d, y + 4)) fall(e, F, x + d, y + 4); },
   bead(e, F) { if (F.done(e)) rest(e, F, F.irnd(20, 34)); },
   rain(e, F) { if (F.done(e)) rest(e, F, F.irnd(60, 90)); },
-  swell(e, F) { if (!F.done(e)) return; off(e); e.drops = 0; e.y = e.top + 34; e.vx = 0; e.vy = 1; e.ground = false; play(e, F, 'drop'); F.sfx('squelch'); },
+  swell(e, F) { if (!F.done(e)) return; off(e); puff(e, F, SKIN, e.x, e.top, { dur: 4 }); e.drops = 0; e.y = e.top + 38; e.vx = 0; e.vy = 1; e.ground = false; play(e, F, 'drop'); F.sfx('squelch'); },
   drop(e, F) { if (e.y < F.p.y - 24) e.dropT = F.G.tick + 1; if (e.ground && e.tm > 2) { play(e, F, 'splat'); puff(e, F, PLASH, e.x, e.y - 2, { dur: 4 }); } },
   splat(e, F) { if (F.done(e)) rest(e, F, F.irnd(20, 40)); },
   gather(e, F) { if (!F.done(e)) return; F.face(e); const T = 3.1 / 0.125, dx = F.dx(e) + F.clamp((F.p.vx || 0) * T * 0.35, -30, 30); F.jump(e, 3.1, F.clamp(dx / T, -3.4, 3.4)); F.sfx('jump'); play(e, F, 'leap'); },

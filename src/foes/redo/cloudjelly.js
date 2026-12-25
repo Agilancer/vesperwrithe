@@ -13,7 +13,7 @@ function column(e, F, x, y0, y1, life) {
     ctx.save(); ctx.beginPath(); ctx.rect(X - 20, top, 40, bot - top + 1); ctx.clip(); for (let y = bot, i = 0; y > top; y -= LONG, i++) FF.drawFrame(ctx, q, ZAP[(f + i) % 3], X, y, false, null); ctx.restore(); };
 }
 export default own('cloudjelly', {
-  ring: 'knock', fell: 'hiss', lands: 'squelch', wide: 16, guard: { odds: 0.28, r: 60 }, low: (e) => e.state === 'spent',
+  ring: 'knock', fell: 'hiss', lands: 'squelch', wide: 16, guard: { odds: 0.28, r: 60 }, low: (e) => e.state === 'spent' || e.state === 'rise',
   init(e) { e.cd = 14; e.side = Math.random() < 0.5 ? -1 : 1; },
   each(e, F) { e.liveCycle = true; e.harmless = e.state !== 'idle'; if (e.zt > 0) { e.zt--; F.strike(e, [-9, 0, 18, e.zl]); } },
   ev(e, F, v, x, y) {
@@ -27,7 +27,8 @@ export default own('cloudjelly', {
     const gy = floorBy(F, e.x); e.vx = F.clamp(e.vx + Math.sign(F.dx(e)) * 0.05, -1.1, 1.1); e.vy = Math.min(2.6, 0.6 + e.tm * 0.08); F.move(e);
     if (e.y >= gy - 3 || e.tm > 104) { e.y = Math.min(e.y, gy); e.vx = e.vy = 0; F.releaseToken(e); play(e, F, 'spent'); F.sfx('squelch'); for (const d of [-12, 12]) F.spawnFx('dust', e.x + d, gy); }
   },
-  spent(e, F) { slow(e, F, 0.6); if (e.tm > 48) { e.vy = -1.4; rest(e, F, F.irnd(50, 80)); } },
+  spent(e, F) { slow(e, F, 0.6); if (F.done(e)) play(e, F, 'rise'); },
+  rise(e, F) { if (F.done(e)) { e.vy = -1.4; rest(e, F, F.irnd(50, 80)); } },
   shaken(e) { e.zt = 0; },
   free(e, F) {
     const p = F.p, dx = Math.abs(F.dx(e)), away = e.ncd <= 0, far = dx > 60; if (e.t % 400 === 0) e.side = -e.side; F.face(e);
