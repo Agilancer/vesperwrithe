@@ -257,3 +257,71 @@ export const COURTIER = mk('courtier', { rise: 1, px: `
   .t.....aaassmmm..
   .t......aaassm...
   ........aassm....` });
+// ---- the winds: an old man's face with its hair and beard blown back off it; the second with his cheeks full
+const wind = (cheek) => ({ rise: 1, px: `
+  ..3.34.344433....
+  33.4455555444....
+  .344555444444ll..
+  4344444333smmll..
+  .33443332smmmmll.
+  4333432ssmmmrrrr.
+  .344332slLmmweL..${cheek}` });
+export const WIND = mk('wind', wind(`
+  33.3321asmmmllLl.
+  .33.2.1ssmmmlll..
+  ..3.Uuvvsm.VNMV..
+  ....UuvVvuvVVVv..
+  ..UuuvVvuvVvVv...
+  .UuuvvuUuvVvv....
+  ..UUu.Uuuvvu.....`), {});
+export const WIND_BLOW = mk('windblow', wind(`
+  33.3321asmmLLlll.
+  .33.2.1smlLLLLs..
+  ..3.UuvasmLLLLlll
+  ....UuvVvsmLllsMM
+  ..UuuvVvuvVsmmlll
+  .UuuvvuUuvVvv....
+  ..UUu.Uuuvvu.....`), {});
+const weather = (top, rise) => ({ rise, px: top + `
+  .34453.smmmmrrrr.
+  .23443slLmmmweL..
+  ..2343slmmmmllLl.
+  ..232.1UsmmVVVlL.
+  ......UuvvVVVNMV.
+  ......UuvVvVvVVv.
+  .....UuvVvvuvVu..
+  .....UuvvuUuvVv..
+  ......UuvvuvVv...
+  .......UuvvVu....
+  ........Uuvu.....` });
+export const STORMHERALD = mk('stormherald', weather(`
+  .....BCDDCB......
+  ....BCDEEDDCB....
+  ....BCDEDDDDCB...
+  ...BCDDDDDDDDCB..
+  ...tTTtTTTTtTTt..
+  BCDEEEEEEEEEEEDCB
+  .AABBBBBBBBBBAAA.
+  ...3443smmmmml...`, 4));
+export const STORMHERALD_BARE = mk('stormheraldbare', weather(`
+  .....23443.......
+  ...2344554432....
+  ..234454443432...
+  .23445443332mll..
+  .3443433.smmmll..`, 1));
+// a soldier of the air: his own face under a hawk's, the beak of it for a peak
+export const SKYLANCER = mk('skylancer', { rise: 2, px: `
+  .....BCDDDCB.......
+  ....BCDEEDDDCB.....
+  ...BCDEDDJJDDDTt...
+  ...BCDDDDJKDDTTTTt.
+  ...BCDDCCCBBBtTTTTt
+  ...BCDCBAsmmmA.tTTt
+  ...BCDCBsmmmrrr..Tt
+  ...BCDCBLmmmweL..t.
+  ..CBCDCBsmmmmlLLl..
+  .DCBCDCBsmmmmllL...
+  ..DCBCDCBsmsNMm....
+  .DCBDCBCCassmml....
+  ..CBCDCBCBassm.....
+  ...C.BCBCCCB.......` });

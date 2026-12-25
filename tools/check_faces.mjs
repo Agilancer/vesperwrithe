@@ -6,7 +6,7 @@
 import fs from 'node:fs'; import { readPng } from './art/arealib/png.mjs'; import { KINDS, FAMILIES } from '../src/foes/index.js';
 const list = (s) => s.trim().split(/\s+/);
 const FACE = list(`convict turnkey flagellant brute boltwarden butler maid valet herald seamstress candlepage witch rimescholar stormcaller haemomancer apprentice footpad hedgeknife
-  waylayer knifeman bravo chainman bruiser wardweaver stormmagus rimemagus blinker bonewitch bloodacolyte temptress astronomer harpy mothnun jackofclubs yokewife glacierabbot
+  waylayer knifeman bravo chainman bruiser wardweaver stormmagus rimemagus blinker bonewitch bloodacolyte temptress astronomer harpy mothnun jackofclubs yokewife glacierabbot windwraith stormherald skylancer
   redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer watchman pillory procession_05`);
 const COVERED = list('garrotter dockhook snatcher');
 const NONE = list(`bonelobber knitbones bonespear bonearcher boneshield bonegiant bonecrawler bonecantor bonesabre bonehound bonepillar boneserpent shade banshee wraith hollowplate lanternghost headless chorister
@@ -20,7 +20,7 @@ const NONE = list(`bonelobber knitbones bonespear bonearcher boneshield bonegian
   bramble seedspitter flytrap creeper shroom thistle slime mold acidjelly tar bubbler drip puddle quicksilver slag gelcube inkblot eyeooze gillwretch merrow sluicecrab lashtoad bosun lamprey bloat
   bellhermit stormeel angler cistocto tidepriest barnacleknight lizardman lizjavelin drakeshaman salamander firenewt cinderdrake wyvernling basilisk monitor chameleon cockatrice frillspitter
   embertortoise imp hellknight hornbrute firefiend gremlin homunculus retortimp hellhound biledemon pitgargoyle chainfiend icewraith starwisp comet snowgolem frostarcher crystalspider rimewolf
-  glacialknight sleetsprite frostmoth auroraserpent shardling raven carrioncrow falcon belfryowl stormharpy stormspirit windwraith kiterider dustdevil cloudjelly skylancer stormherald lycan moonhowler
+  glacialknight sleetsprite frostmoth auroraserpent shardling raven carrioncrow falcon belfryowl stormharpy stormspirit kiterider dustdevil cloudjelly lycan moonhowler
   lycanwhelp mireghoul lankghast rootgnawer poacher nix weirwarden grindylow willowisp woodwraith gallowshade roofrunner pitchlobber emberadept necromancer blindaugur risen ashrisen plaguedead hanged
   burnt drowned charnelknight gravehound ironhalberd ironsword boneguard risewarden sluiceguard knightcaptain duellistduke standardbearer lich blackknight chainchampion skullknight jawjack
   gutspool waxvicar tollhusk hivesexton pallchoir brineclaw glasslung rednotary rackwalker tithepurse wickeft shiverbun scaldpot sawhelix pinpriest inkray emberkite molarfly rosaryfinch clotrose
