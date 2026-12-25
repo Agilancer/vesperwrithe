@@ -10,6 +10,7 @@ export const finishes = {
   wharf: ['oak', 'tide', '#141727', '#2e2e3a', '#4d4b50', '#80796a', '#5b9187'],
   tanners: ['oak', 'frame', '#1d1521', '#3c252a', '#6c4033', '#9c694a', '#d0925f'],
   magesrise: ['shale', 'star', '#171329', '#312641', '#503e6c', '#81699b', '#85bad1'],
+  gardens: ['marble', 'fern', '#1b1a24', '#2f3140', '#57566a', '#8d8a8c', '#7a9a5c'],
   dukesrow: ['marble', 'rose', '#1c1423', '#3c263a', '#61425b', '#a47c76', '#d4a654'],
   approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156'],
   road: ['shale', 'thorn', '#151427', '#2d2a43', '#484865', '#767995', '#849669'],

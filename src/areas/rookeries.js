@@ -72,7 +72,7 @@ const ROOM = {
     K.candles(23, 6, 40, 72); K.candles(48, 5, 34, 60);
     K.ent('chest', 24, 40, { item: 'gold', id: r.id }).ent('chest', 72, 44, { item: 'gold', id: r.id + ':low' });
     K.foe('bruiser', 26, 48).foe('knifeman', 44, 23).foe('censerknight', 54, 48).foe('snatcher', 70, 23);
-    r.scen = { type: 'vigil', title: 'THE HOUSE WAKES', text: 'EVERY CURTAIN IN THE WARD HAS MOVED. OUTLAST THE HOUSE.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 23), P(68, 23), P(20, 48), P(50, 48), P(70, 48)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE HOUSE WAKES', text: 'EVERY CURTAIN IN THE WARD HAS MOVED. OUTLAST THE HOUSE.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 23), P(68, 23), P(20, 48), P(58, 48), P(70, 48)], max: 3, every: 90 };
   },
   // The Rope Walks: out of the court by a yard, up over three roofs and two bridges to the elm's lowest bough. The trap in
   // the first yard goes down into Fever Row. The Roof King's men hold it, and a ward burns on their lamps.

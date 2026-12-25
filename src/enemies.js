@@ -85,7 +85,7 @@ export function spawnRoom() {
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
-  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE);   // a soul he left on the open ground
+  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) { restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE); if (B.remains) spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); }   // a soul he left on the open ground, and what is left of him
   if (!r.gen) return;
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }

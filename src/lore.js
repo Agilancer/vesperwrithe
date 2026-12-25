@@ -52,6 +52,7 @@ export const PLAQUES = [
   { id: 'ph_harbour', room: 'wharf_g', x: 9, y: 23, name: 'The Harbour Book', text: 'THE HARBOUR BOOK, ITS LAST PAGE WATER-STAINED: NO SHIP IN TWO HUNDRED YEARS. THE TIDE STILL COMES IN, AND BRINGS THE DROWNED BACK WITH IT.' },
   { id: 'ph_green', room: 'tanners_g', x: 9, y: 23, name: 'Under the Green Seal', text: 'PINNED UNDER A DYE VAT\'S LID, A GREEN SEAL: THE QUIET WATCH SEES. SAY NOTHING. WALK AS IF YOU BELONG TO HIM AND NOBODY WILL STOP YOU.' },
   { id: 'ph_wells', room: 'magesrise_h', x: 9, y: 23, name: "The Wardwright's Measure", text: 'A WARDWRIGHT\'S LEDGER: SO MANY MEASURES OF MAGIC A NIGHT DRAWN FROM THE CITY\'S WELLS AND SENT UP TO THE CASTLE. THE WELLS RUN LOWER EVERY YEAR.' },
+  { id: 'ph_daybook', room: 'gardens_b', x: 33, y: 23, name: 'The Gardener\'s Daybook', text: 'THE GARDENER\'S DAYBOOK. MONDAY: WATERED. TUESDAY: WATERED. WEDNESDAY: A DUKE FELL OFF THE CLOVER. THURSDAY: WATERED.' },
   { id: 'ph_dinner', room: 'dukesrow_j', x: 9, y: 23, name: 'A Dinner Card', text: 'A CARD FROM THE GREAT HOUSES: THE DUKES DINE AT THE CASTLE AT MIDNIGHT. GUESTS ARE ASKED NOT TO REMARK ON WHAT IS SERVED.' },
   { id: 'ph_mile', room: 'approach_g', x: 30, y: 23, name: 'The Last Milestone', text: 'THE LAST MILESTONE: CASTLE VELSCOUR, ONE MILE. UNDER IT SOMEBODY HAS SCRATCHED: NO FURTHER. PLEASE.' },
   // Castle Velscour
@@ -321,6 +322,7 @@ export const LETTERS = {
   ph_quiet: { name: 'The Green Letter', text: "UNDER THE QUIET WATCH'S GREEN SEAL: THE BEARER IS ONE OF OURS. LET HIM THROUGH TO DUKES' ROW, AND FORGET HIS FACE." },
   ph_parade: { name: "Varkoth's Seal", text: "GENERAL VARKOTH'S OWN SEAL, IN RED WAX. THE PARADE GATE OPENS TO IT, ONTO THE CASTLE APPROACH." },
   ph_wards: { name: 'The Ward-Glass', text: "A SHARD OF THE GLASS THAT HELD THE CITY'S MAGIC FOR THE CASTLE. CRACKED, IT LEAKS A LITTLE BACK INTO THE WELLS." },
+  ph_spring: { name: 'The Springheel Irons', text: 'THE HEAD GARDENER OF THE HANGING GARDENS HAD THEM MADE WHEN HIS GRACE WOULD NOT PAY FOR A LADDER. HE WAS NEVER SEEN TO USE A STAIR AGAIN.' },
   ph_gilded: { name: 'The Gilded Key', text: "DUKE ORMOLU'S KEY TO HIS REDOUBT. HE DINED AT THE CASTLE ON IT FOR YEARS, AND NEVER ASKED WHAT WAS SERVED." },
 };
 export const LORDS = {

@@ -50,6 +50,7 @@ export const KINDS = {
   tanners: { ...wood, name: 'a hide laced on poles' },
   magesrise: { ...wood, name: 'violet wood inlaid with a working circle' },
   dukesrow: { ...wood, name: 'a town house: glossy panels, a fanlight, a knocker' },
+  gardens: { ...wood, name: 'garden green, a lattice over boards, a rose grown through it' },
   dread: { ...metal, T: 8, acc: 0.42, shut: 'slam', slam: 4, name: 'black iron and blood red, his V in gold: a lord waits behind it' },
 };
 
