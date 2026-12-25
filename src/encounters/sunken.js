@@ -14,7 +14,7 @@ export default {
     gins: [{ k: 'sluice', x: 12, y: 23 }, { k: 'wheel', x: 27.5, y: 26, r: 5, n: 4, w: 3, T: 900 }] },
   sunken_5: { why: 'climb: the great scales over the water: one pan goes down as the other comes up, and on the beam-loft what nobody weighed; a crab on the weighing floor, and under it an angler among the weights',
     foes: [['sluicecrab', 54, 23], ['cistocto', 38, 25], ['angler', 36, 48], ['gillwretch', 56, 48]],
-    gins: [{ k: 'scale', x: 46, y: 19, x2: 60, y2: 19, w: 4, drop: 3 }] },
+    gins: [{ k: 'scale', x: 50, y: 19, x2: 60, y2: 19, w: 4, drop: 2 }] },
   sunken_6: { why: 'hunt: the third act: two of the cast on the stage with nobody at their strings, some of the audience, and a chandelier over the pit that still swings',
     foes: [['marionette', 58, 40], ['marionette', 60, 23], ['drowned', 30, 48], ['drowned', 22, 48], ['stormeel', 42, 26]],
     gins: [{ k: 'swing', x: 41, y: 2, len: 21, w: 5, arc: 30, look: 'lamp' }] },

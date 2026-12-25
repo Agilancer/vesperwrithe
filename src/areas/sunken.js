@@ -78,24 +78,24 @@ const ROOM = {
   sunken_4(r, K) {
     K.air(1, 2, 78, 22); K.air(1, 25, 78, 47); flight(K, 48, 22, 21, 1); lip(K, 69, 70);
     K.air(20, 23, 34, 24); well(K, 23, 39, 45); flight(K, 62, 47, 25, -1);
-    wet(r, [[68, 48], [24, 48]]);
+    wet(r, [[68, 48], [14, 48]]);
     K.candles(23, 5, 18, 74); gold(r, K, 74, 23);
     K.ent('sign', 9, 23, { text: 'BY HIS ORDER THIS GATE STAYS SHUT. HE HAS BEEN TOLD WHAT IS BEHIND IT. HE SAID, GOOD.' });
   },
   // The Weigh House: everything that came into the market crossed these scales, and paid. The pans are the only dry things in it.
   sunken_5(r, K) {
     K.air(1, 2, 78, 22); K.air(1, 25, 78, 47); flight(K, 32, 22, 21, -1); lip(K, 10, 11);
-    well(K, 23, 60, 66); flight(K, 43, 47, 25, 1); K.plat(68, 77, 12);
+    well(K, 23, 60, 66); flight(K, 43, 47, 25, 1); K.plat(66, 77, 13);
     K.solid(28, 25, 30, 43);
     wet(r, [[42, 23], [70, 48]], [[1, 25, 27, 43]]);
-    K.candles(12, 76); K.ent('chest', 73, 12, { item: 'arms', id: r.id }); gold(r, K, 8, 48);
+    K.candles(13, 76); K.ent('chest', 73, 13, { item: 'arms', id: r.id }); gold(r, K, 8, 48);
   },
   // The Playhouse: it went down in the third act. The stage, the pit, two tiers of boxes, and a chandelier that is still up.
   sunken_6(r, K) {
     K.air(1, 2, 78, 47); slab(K, 23, 1, 27); slab(K, 23, 57, 78); well(K, 23, 13, 19); flight(K, 36, 47, 25, -1);
     K.solid(48, 40, 78, 41); flight(K, 40, 47, 8, 1); flight(K, 54, 39, 17, 1); well(K, 23, 63, 69); well(K, 40, 70, 76);
     flight(K, 74, 22, 15, -1); K.plat(47, 59, 8);
-    wet(r, [[30, 48], [72, 23]]);
+    wet(r, [[20, 48], [58, 23]]);
     K.candles(8, 57); K.ent('chest', 50, 8, { item: 'gold', id: r.id }); gold(r, K, 75, 48, 'trap');
     K.ent('sign', 8, 23, { text: 'TONIGHT AND EVERY NIGHT: THE FLOOD. A PLAY. BRING A COAT.' });
   },
@@ -115,7 +115,7 @@ const ROOM = {
   sunken_9(r, K) {
     K.air(1, 2, 118, 47); slab(K, 23, 1, 37); slab(K, 23, 80, 118); flight(K, 83, 22, 21, 1); lip(K, 104, 105);
     well(K, 23, 108, 114); flight(K, 91, 47, 25, 1); well(K, 23, 27, 33); flight(K, 10, 47, 25, 1); K.plat(52, 64, 19);
-    wet(r, [[14, 23], [84, 23], [36, 48], [64, 48], [96, 48]]);
+    wet(r, [[14, 23], [106, 23], [36, 48], [64, 48], [84, 48]]);
     K.ent('chest', 58, 19, { item: 'arms', id: r.id });
   },
   // The Drowned Clock: its works stand in four floors of one tower, and the warm spring that came up through the lowest turns them still.
@@ -123,7 +123,7 @@ const ROOM = {
     K.air(1, 2, 78, 22); K.air(1, 25, 78, 47); K.air(1, 50, 78, 72); K.air(1, 75, 78, 97); flight(K, 47, 22, 21, 1); lip(K, 68, 69);
     K.air(37, 23, 41, 74); well(K, 23, 8, 14); flight(K, 31, 47, 25, -1); well(K, 48, 62, 68); flight(K, 45, 72, 25, 1); well(K, 73, 8, 14); flight(K, 31, 97, 25, -1);
     K.plat(18, 31, 8);
-    wet(r, [[20, 23], [56, 48], [22, 48], [54, 73], [18, 73], [60, 98]]);
+    wet(r, [[20, 23], [56, 48], [4, 48], [54, 73], [18, 73], [60, 98]]);
     K.candles(8, 22); K.ent('chest', 20, 8, { item: 'gold', id: r.id }).ent('chest', 74, 98, { item: 'arms', id: r.id + ':foot' });
   },
   // The Dukes' Boathouse: six pleasure boats and no pleasure. They lie on the slip when the tide is out, and lift when it is in.
