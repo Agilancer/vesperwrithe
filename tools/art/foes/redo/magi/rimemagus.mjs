@@ -5,6 +5,7 @@
 // Faces right, soles on y = 0. Painted on the redo stage with the forge; nothing is turned or scaled as a bitmap. The
 // greatcoat's two tails, the rope's loose end and his scarf are cloth the game hangs on him
 // (src/foes/redo/rimemagus.js): this painter gives their hoists.
+import { FISHER, eyes } from '../_visages3.mjs';
 import { clip, joint, sculpt, drape, smear, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, FOES_ELEMENTS: E, ENV } = PAL;
@@ -15,31 +16,10 @@ const K = { w: 8, h: 54, n: 7 };
 const GLOW = new Set([FROST[4], FROST[5], ICE[6], SNOW[5], SALT[4]]);
 
 // ---------------------------------------------------------------- hand-pixelled parts
-// the head: y Y the sou'wester (its long brim down the back of his neck), k the shade under it, w W brows and beard,
-// s S the weathered face, e E the eye, n the nose, o the mouth
-const HEAD = [
-  '.........yYYy',
-  '.......yyYYYYy',
-  '......yyYYYYYYy',
-  '.....yyyYYYYYYy',
-  '.....yyYYYYYYYYy',
-  '...yyyyYYYYYYYYYYy',
-  '.yyyyy.kkkkkkkkk',
-  'yyYy...sswwSwwSn',
-  'yyy....ssSSkeESnn',
-  '.y.....wWSSSSSWW',
-  '.......wWWWooWWW',
-  '........wWWWWWW',
-  '.........wWWWW'];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
-const cache = new Map();
-function head(tilt, eye) {
-  const id = tilt + eye; let g = cache.get(id); if (g) return g;
-  const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(26, '.'));
-  g = grid(rows.join('\n'), { y: OIL[2], Y: OIL[4], k: BLK[0], w: SNOW[4], W: SNOW[5], s: SKIN[2], S: SKIN[3], e: BLK[0], E: eye > 1 ? FROST[5] : eye ? FROST[4] : SKIN[1], n: SKIN[4], o: BLK[1] });
-  g.pivot = [13 + off[11], 11]; g.mouth = [19 + off[10], 10]; g.nape = [6 + off[8], 9];
-  cache.set(id, g); return g;
-}
+// his head, on Lord Straker's skull (../_visages3.mjs): the sou'wester with its long brim down the back of his neck, an old man's
+// grey brow and a white beard. eye 0 shut, 1 open, 2 lit by the frost
+const cache = new Map(), LOOK = { hat: [BLK[0], OIL[2], OIL[3], OIL[4], OIL[5] ?? OIL[4]], beard: [SNOW[2], SNOW[3], SNOW[4], SNOW[5]] }, FACE = FISHER(SKIN, LOOK), LITF = FISHER(SKIN, { ...LOOK, eye: [FROST[5], FROST[3]] });
+function head(tilt, eye) { const h = (eye > 1 ? LITF : FACE)(tilt, eye ? 'n' : 'blink'), g = h.g, y = h.piv[1]; g.pivot = [11, y]; g.mouth = [16, y - 3]; g.nape = [4, y - 5]; return g; }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] });
 const BOOT = `
@@ -114,7 +94,7 @@ const T = {
   },
   hurt: {
     hip: [[-2, 0], [-4, 1], [-3, 1], [-1, 0]], lean: [-9, -15, -6, 3], head: ['up', 'up', 'level', 'level'],
-    nh: [[16, -44], [18, -46], [16, -42], [15, -39]], ang: [159, 150, 159, 165], fh: [[-6, -34], [-9, -38], [-4, -34], [5, -31]], eye: [2, 2, 2, 1],
+    nh: [[16, -44], [18, -46], [16, -42], [15, -39]], ang: [159, 150, 159, 165], fh: [[-6, -34], [-9, -38], [-4, -34], [5, -31]], eye: [1, 1, 1, 1],
     ff: [[-9, 0], [-11, 0], [-10, 0], [-8, 0]], nf: [[4, 2], [2, 0], [2, 0], [4, 0]],
   },
   // struck, he sags on the harpoon, slides down it to his knees, and goes over on his face; the hat rolls off (the
@@ -124,7 +104,7 @@ const T = {
     lean: [-9, 9, 21, 33, 57, 81], head: ['up', 'level', 'down', 'down', 'down', 'down'],
     nh: [[16, -46], [15, -42], [15, -36], [16, -28], [19, -14], [22, -4]], ang: [162, 171, 174, 168, 141, 96], fh: [[-8, -36], [8, -36], [13, -30], [14, -22], [16, -8], [18, -3]],
     nf: [[4, 0], [5, 0], [7, 0], [3, 0], [-5, 0], [-10, 0]], ff: [[-9, 0], [-8, 0], [-9, 0], [-12, 0], [-15, 0], [-18, 0]],
-    eye: [2, 1, 1, 1, 0, 0], hatOff: [0, 0, 0, 1, 2, 3], low: [0, 0, 0, 1, 1, 1], puff: [0, 1, 2, 3, 0, 0],
+    eye: [1, 1, 1, 1, 0, 0], hatOff: [0, 0, 0, 1, 2, 3], low: [0, 0, 0, 1, 1, 1], puff: [0, 1, 2, 3, 0, 0],
   },
   jump: { hip: [[0, 6], [0, -2], [0, 0]], lean: [21, 3, 0], head: ['level', 'up', 'down'], nf: [[6, 0], [4, 6], [7, 2]], ff: [[-8, 0], [-7, 3], [-5, 6]], nh: [[15, -33], [14, -44], [13, -46]], ang: [162, 174, 180], fh: [[8, -26], [2, -34], [-5, -44]] },
   land: { hip: [[0, 7], [0, 3]], lean: [24, 15], head: ['down', 'level'], nf: [[7, 0], [6, 0]], ff: [[-9, 0], [-8, 0]], nh: [[16, -32], [15, -36]], ang: [159, 165], fh: [[9, -25], [8, -28]] },
@@ -235,7 +215,7 @@ function paint(st, f) {
   // the hat, coming off
   if (p.hatOff) st.part((L) => { const q = P([[16, -40], [24, -18], [28, -5]][p.hatOff - 1]), g = mk('hat', HAT, { y: OIL[2], Y: OIL[4], k: BLK[0] }); L.blit(g, R(q[0]) - 8, R(q[1]) - 4); });
   st.aim(tip);
-  return st.done({ body: [p.hip[0] - 7, p.low ? -44 : -54, 16, p.low ? 44 : 54], keep: (c) => GLOW.has(c), anch });
+  return st.done({ body: [p.hip[0] - 7, p.low ? -44 : -54, 16, p.low ? 44 : 54], keep: (c) => GLOW.has(c) || eyes(c), anch });
 }
 // the end of him: the greatcoat a low heap, its fur collar uppermost; the sou'wester beside it; the harpoon across it,
 // its ice going to water
@@ -252,7 +232,7 @@ function heap(st, f) {
   st.part((L) => { haft(L, J, 0, 50, 1.1, WOOD, { bands: [10, 28, 44], bandR: BRASS }); if (k < 3) shard(L, J.at(51, 0), J.at([70, 66, 60][k], 0), [6.4, 5, 3.4][k], k ? 0 : 2); }, { sep: WOOD[0] });
   if (k > 0) st.under((L) => { const q = P([34, 0]); L.rect(R(q[0]) - k * 3, R(q[1]) - 1, k * 7, 1, ICE[4]); L.rect(R(q[0]) - k * 2, R(q[1]) - 1, k * 3, 1, FROST[5]); });
   if (k < 3) st.part((L) => breath(L, P([6, -h - 3 - k * 5]), k));
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { tailN: [-16, -4], tailF: [-10, -5], rope: [-2, -4], scarf: [8, -6] } });
+  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c) || eyes(c), anch: { tailN: [-16, -4], tailF: [-10, -5], rope: [-2, -4], scarf: [8, -6] } });
 }
 
 // ---------------------------------------------------------------- his missiles

@@ -3,29 +3,19 @@
 // and brass goggles lit from inside, copper wire wound up one arm to a brass gauntlet, a storm-lantern of brass and
 // glass on a pole, and a paper kite slung on his back. He faces right, soles on y = 0. The coat's two tails, the cap's
 // flap and the kite's tail are cloth the game hangs on him (src/foes/redo/stormmagus.js): this painter gives their hoists.
+import { STORM, eyes } from '../_visages3.mjs';
 import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
 const K = { w: 8, h: 54 };
 const { FOES_GARRISON: G, FOES_ELEMENTS: E, FOES_DEAD: D, ENV } = PAL;
-const COAT = dim(G.hide, 1), PALE = G.birch, COPPER = G.copper, RIBBON = G.motley, HOSE = G.black.slice(0, 6), LEATHER = G.birch, BRASS = G.brass, GLASS = ENV.glass, BOLT = E.bolt, SKIN = D.skin, PAPER = G.linen, DUSTC = [ENV.bark[3], ENV.bark[4], G.hide[3]];
+const COAT = dim(G.hide, 1), PALE = G.birch, COPPER = G.copper, RIBBON = G.motley, HOSE = G.black.slice(0, 6), LEATHER = G.birch, BRASS = G.brass, GLASS = ENV.glass, BOLT = E.bolt, SKIN = PAL.HERO.skin, PAPER = G.linen, DUSTC = [ENV.bark[3], ENV.bark[4], G.hide[3]];
 const COAT_F = dim(COAT, 2), HOSE_F = dim(HOSE, 2), LEATHER_F = dim(LEATHER, 2);
 const GLOW = new Set([BOLT[1], BOLT[2], BOLT[3]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
-// his head (pivot: the top of the neck): a flying-cap, goggles on his eyes, a lean jaw and a clipped moustache; v the goggles' light
-const HEADS = [0, 1, 2].map((v) => grid(`
-  ..lLLLl...
-  .lLLLLLl..
-  .lLLLLLLl.
-  .lLbbbbbb.
-  .lLbEWbE5.
-  .lLbbbbb55
-  .ll4455554
-  .l.44hhh4.
-  ...34555..
-  ...33444..
-  ....332...`, { l: LEATHER[1], L: LEATHER[3], b: BRASS[4], 2: SKIN[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], h: LEATHER[0], E: [GLASS[1], BOLT[1], BOLT[2]][v], W: [GLASS[2], BOLT[2], BOLT[3]][v] }));
+// his head, on Lord Straker's skull (../_visages3.mjs): a flying-cap, the goggles pushed up on it and a clipped moustache; v the goggles' light
+const HEADS = [0, 1, 2].map((v) => STORM(SKIN, { hat: LEATHER.slice(0, 5), beard: [LEATHER[1], LEATHER[2], LEATHER[3], LEATHER[3]], trim: [BRASS[4], BRASS[2]], jewel: [[GLASS[2], BOLT[2], BOLT[3]][v], [GLASS[1], BOLT[1], BOLT[2]][v]], ...(v > 1 ? { eye: [BOLT[3], BOLT[1]] } : {}) })('level', 'n').g);
 
 // ---------------------------------------------------------------- parts
 function zig(L, a, b, seed, amp = 3) {
@@ -97,7 +87,7 @@ function paint(st, f, p) {
   }, { sep: COAT[0] });
   // ---- the head
   const N = add(wT(24.2, 2.4), [p.nod * 0.12, 0]);
-  st.part((L) => { tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 10], N); }, { sep: LEATHER[0] });
+  st.part((L) => { tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [9, 13], N); }, { sep: LEATHER[0] });
   // ---- the wired arm; arcs to its fingers; the gust
   st.part((L) => { const Jh = arm(L, SN, TN, false); if (p.nk === 'open') for (const a0 of [-40, -10, 22]) { const b = Jh.at(5, a0 / 24), t = add(b, dir(Jh.a + a0), 4); L.line(R(b[0]), R(b[1]), R(t[0]), R(t[1]), BRASS[5]); } }, { sep: COAT[0] });
   if (p.arcs) st.part((L) => { for (let i = 0; i < p.arcs; i++) zig(L, P(add(TN, [3, -1])), P(add(TN, [[9, -9], [12, 2], [4, -13]][i])), j * 3 + i, 2); });
@@ -112,7 +102,7 @@ function paint(st, f, p) {
   });
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([12, -1]), 5, j + 3, DUSTC); });
   st.aim(f.name === 'kite' ? add(SN, [-4, -22]) : lamp);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { tailN: tails[0], tailF: tails[1], flap: add(N, [-3.4, -3]), ktail: kt } });
+  return st.done({ keep: (c) => GLOW.has(c) || eyes(c), anch: { tailN: tails[0], tailF: tails[1], flap: add(N, [-3.4, -3]), ktail: kt } });
 }
 // fallen: the coat in a heap, his boots out of it, the cap off; the pole down with its lantern gone dark, the kite broken
 function heap(st, f, w, h, o) {
@@ -124,9 +114,9 @@ function heap(st, f, w, h, o) {
     drape(L, top, hem, COAT, { folds: 4, depth: 0.34, base: 0.54 }); for (const u of [0.3, 0.44, 0.58]) { const q = P([x0 + w * u, -h * 0.5]).map(R); L.rect(q[0], q[1], 2, 2, BRASS[5]); }
     sculpt(L, [[x0 + w * 0.36, -1], [x0 + w * 0.4, -5], [x0 + w * 0.52, -5.4], [x0 + w * 0.56, -1]].map(P), BRASS, { bevel: 1.2, base: 0.62, contrast: 0.6 });
   }, { sep: COAT[0] });
-  st.part((L) => st.stamp(L, HEADS[0], [4, 10], o.cap), { sep: LEATHER[0] });
+  st.part((L) => st.stamp(L, HEADS[0], [9, 13], o.cap), { sep: LEATHER[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 12, -1]), 6, f.j + 4, DUSTC); });
-  return st.done({ keep: (c) => GLOW.has(c), anch: { tailN: [x0 + 1, -3], tailF: [x0 + 4, -2], flap: add(o.cap, [-3, -3]), ktail: [x0 - 12, -4] } });
+  return st.done({ keep: (c) => GLOW.has(c) || eyes(c), anch: { tailN: [x0 + 1, -3], tailF: [x0 + 4, -2], flap: add(o.cap, [-3, -3]), ktail: [x0 - 12, -4] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 5, 2], STRIDE = 3.5;
@@ -150,12 +140,12 @@ function poseOf(f) {
     p.gust = T([0, 0, 1, 3, 3, 2, 0, 0], j); p.wind = T([0, -3, 5, 8, 7, 5, 2, 0], j); p.open = T([0, 2, 5, 6, 6, 4, 2, 0], j); p.eyes = j >= 1 && j <= 5 ? 2 : 1; p.hip = [-1 + T([0, -2, 2, 3, 3, 2, 1, 0], j), -30]; p.feet = [5 + (j >= 2 && j <= 5 ? 3 : 0), 0, -5 - (j >= 2 && j <= 5 ? 2 : 0), 0]; p.kiteA = 150 - (p.wind > 0 ? 20 : 0);
   } else if (name === 'hurt') {
     p.hip = [-1 - T([1, 3, 3, 2, 0], j), -30]; p.lean = 6 - T([8, 18, 15, 8, 2], j); p.nod = -T([6, 16, 12, 6, 0], j); p.near = T([[10, -4], [5, -13], [8, -9], [8, 4], [7, 11]], j); p.nk = 'open';
-    p.grip = [20 - T([1, 4, 4, 2, 0], j), -38]; p.eyes = 2; p.lit = j < 3 ? 0 : 1; p.wind = -T([1, 3, 2, 1, 0], j); p.feet = [5 - T([0, 4, 4, 2, 0], j), T([0, 3, 0, 0, 0], j), -5 - T([0, 2, 2, 1, 0], j), 0];
+    p.grip = [20 - T([1, 4, 4, 2, 0], j), -38]; p.eyes = 1; p.lit = j < 3 ? 0 : 1; p.wind = -T([1, 3, 2, 1, 0], j); p.feet = [5 - T([0, 4, 4, 2, 0], j), T([0, 3, 0, 0, 0], j), -5 - T([0, 2, 2, 1, 0], j), 0];
   } else if (name === 'death') {
-    p.eyes = j < 3 ? 2 : 0; p.lit = j < 2 ? 2 : 0; p.nk = 'open'; p.hip = T([[-4, -30], [-4, -29], [-2, -22], [-1, -15], [0, -11]], j); p.lean = T([-10, -5, 20, 48, 74], j); p.nod = T([-12, -6, 10, 14, 16], j);
+    p.eyes = j < 3 ? 1 : 0; p.lit = j < 2 ? 2 : 0; p.nk = 'open'; p.hip = T([[-4, -30], [-4, -29], [-2, -22], [-1, -15], [0, -11]], j); p.lean = T([-10, -5, 20, 48, 74], j); p.nod = T([-12, -6, 10, 14, 16], j);
     p.near = T([[5, -13], [6, 5], [12, 12], [13, 12], [12, 8]], j); p.feet = T([[5, 0, -5, 0], [4, 0, -6, 0], [8, 0, -10, 0], [10, 0, -14, 0], [12, 0, -16, 0]], j); p.kiteA = T([140, 130, 110, 90, 80], j);
     if (j < 2) { p.grip = T([[17, -38], [18, -37]], j); p.tip = [23, 0]; } else p.staffFree = { tip: [25, 0], a: T([0, 0, 158, 128, 102], j) };
-  } else if (name === 'jump') { p.hip = [-1, T([-24, -32, -30], j)]; p.lean = T([20, 2, 10], j); p.nod = T([10, -6, 6], j); p.feet = T([[6, 0, -6, 0], [3, 5, -3, 2], [7, 3, -5, 6]], j); p.tip = T([[21, 0], [19, -9], [20, -5]], j); p.grip = T([[20, -34], [19, -44], [19, -42]], j); p.near = T([[8, 12], [10, 6], [8, -5]], j); p.nk = j ? 'open' : 'fist'; p.eyes = 2; p.wind = T([0, -3, 4], j); }
+  } else if (name === 'jump') { p.hip = [-1, T([-24, -32, -30], j)]; p.lean = T([20, 2, 10], j); p.nod = T([10, -6, 6], j); p.feet = T([[6, 0, -6, 0], [3, 5, -3, 2], [7, 3, -5, 6]], j); p.tip = T([[21, 0], [19, -9], [20, -5]], j); p.grip = T([[20, -34], [19, -44], [19, -42]], j); p.near = T([[8, 12], [10, 6], [8, -5]], j); p.nk = j ? 'open' : 'fist'; p.eyes = 1; p.wind = T([0, -3, 4], j); }
   else if (name === 'land') { p.hip = [-1, T([-23, -27], j)]; p.lean = T([22, 12], j); p.nod = T([12, 6], j); p.feet = [7, 0, -7, 0]; p.grip = [20, T([-32, -35], j)]; p.near = T([[10, 12], [8, 12]], j); p.dust = j === 0; }
   return p;
 }

@@ -39,7 +39,7 @@ export default {
     gins: [{ k: 'slab', x: 144, y: 11, w: 3 }, { k: 'slab', x: 151, y: 11, w: 3 }] },
   cloister_ad: { why: 'rest: the infirmary\'s alcove, and what lies in it', calm: 1, foes: [] },
   cloister_g: { why: 'nobody', foes: [] },
-  cloister_e: { why: 'climb: the bell stair, the last before the calm: the ringers\' two hoists and their ledge, a bell-head hanging in the well over each floor, and one squire at the top who has heard him coming', foes: [['bellhead', 22, 60], ['bellhead', 17, 36], ['squire', 25, 23]],
+  cloister_e: { why: 'climb: the bell stair, the last before the calm: the ringers\' two hoists and their ledge, a bell-head hanging in the well over each floor, and one squire at the top who has heard him coming; a wretch still in his pillory at the stair\'s foot', foes: [['bellhead', 22, 60], ['bellhead', 17, 36], ['squire', 25, 23], ['pillory', 14, 48]],
     gins: [{ k: 'lift', x: 25, y: 72.7, w: 3, dx: 0, dy: -11.7, sp: 1.5, skin: 'oak' }, { k: 'lift', x: 34, y: 48, w: 3, dx: 0, dy: 13, sp: 1.5, skin: 'oak' }] },
   cloister_f: { why: 'the calm before the lord', calm: 1, foes: [] },
   cloister_ap: { why: 'rest: a walled-up cell', calm: 1, foes: [] },
