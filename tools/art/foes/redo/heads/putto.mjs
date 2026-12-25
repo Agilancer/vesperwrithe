@@ -33,10 +33,10 @@ export const paint = (st, f, p) => {
   // one face, a stamp: it holds from key to key
   if (!p.veil) { const F = FACES[p.fc || 'shut'], q = [], C = g ? GREY : COL; F.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] !== '.') q.push([i - 5, j - 1, C[r[i]]]); }); c.dot(h, [5.4, -0.4, 0.3], q, 7); if (p.crack) c.dot(h, [5.4, -0.4, 0.3], [[-1, -5, D], [-1, -4, D], [-2, -3, D], [-1, -2, D], [-1, -1, D], [-2, 0, D], [-2, 1, D]], 7); }
   // the curls: big, gilt, three rows of them, and one that falls on the brow
-  const Q = []; for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.35; Q.push(ball([-0.5 + Math.cos(a) * 4.7, -4.5 + (i & 1) * 0.9, S(a) * 5.1], 1.75)); } for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; Q.push(ball([-0.8 + Math.cos(a) * 2.4, -7 + (i & 1) * 0.4, S(a) * 2.6], 1.8)); } Q.push(ball([4, -4.9, 0.6], 1.5), ball([-5, -1.6, 2.8], 1.8), ball([-5.1, -1.6, -2.8], 1.8), ball([-4.8, 1.2, 1.6], 1.7), ball([-4.8, 1.2, -1.6], 1.7), ball([-2.4, -1.4, 5.2], 1.6), ball([-3.2, 1.4, 4.5], 1.5), ball([-2.4, -1.4, -5.2], 1.6));
-  const hr = c.body({ f: join(0.5, ...Q), at: T.at, M: T.M, mid: [-1, -3.6, 0], r: 9.4, R: GL, d: 0, lo: 1, th: STUFF.metal, id: 15 });
-  // each curl one round pattern, moved whole from key to key
-  { const t = GL.length - 1, C = { a: GL[t], b: GL[t - 1], c: GL[t - 2], d: GL[Math.max(1, t - 4)], e: GL[Math.max(1, t - 5)] }, CU = ['.aab.', 'abbbc', 'abecd', 'bcccd', '.dde.']; for (const [x, y, z] of [[-5, 1.4, 2.6], [-5.6, -3.4, 2.6], [-2.6, 0.6, 5], [-2.8, -3.8, 4.8], [-3.6, -7.4, 1.8], [0.4, -8.4, 1.4], [1.4, -5.2, 4.6], [4, -6.4, 1.2]]) c.dot(hr, [x, y, z], CU.flatMap((r, j) => [...r].flatMap((q, i) => (q === '.' ? [] : [[i - 2, j - 2, C[q]]]))), 9, [15]); }
+  const CV = [[4.4, -5, 2.8], [1.2, -8.7, 2], [-3.1, -8.3, 2], [-6.7, -4.8, 2], [-7, 0, 2.4], [-1.5, -4.2, 5], [-2.7, 0.3, 5.4]], t = GL.length - 1, C = { a: GL[t], b: GL[t - 1], c: GL[t - 2], d: GL[Math.max(1, t - 3)] };
+  const hr = c.body({ f: join(0, ...CV.map((q) => ball(q, 2.4)), ...CV.map(([x, y, z]) => ball([x, y, -z], 2.4)), egg([-1.8, -4, 0], [4.8, 3.8, 5])), at: T.at, M: T.M, mid: [-1, -3.6, 0], r: 9.8, R: GL, d: 0, lo: 1, th: STUFF.metal, id: 15, tone: () => ({ c: C.d }) });
+  // each curl one round pattern, lit above, turned in on itself and dark between, and moved whole from key to key
+  for (const [x, y, z] of [[6.2, -4.4, -4.6], [3.6, -8.2, -3], ...CV]) c.dot(hr, [x, y, z + 2.4], ['.aa.', 'abbc', 'bdbc', '.cc.'].flatMap((r, j) => [...r].flatMap((q, k) => (q === '.' ? [] : [[k - 2, j - 2, C[q]]]))), 9, [15]);
   if (p.wg && p.wg[0] != null && !p.under) wing(1, p.wg[0], 20);
   // broken off, on the floor
   if (p.off) for (const [x, y, deg, lie] of p.off) { const M = turn3([0, deg, 0]), W = made(0.3); c.body({ f: join(0.2, W.all, W.cov), at: [x, -y, 5], M: mul(M, turn3([0, 0, lie || 0])), mid: [7, 3, 0], r: 15, R: MA, d: 0, lo: 1, th: STUFF.stone, id: 28 + x, tone: ({ x: a, y: b, z }) => { let a1 = 9, a2 = 9; W.F.forEach((q) => { const d = q(a, b, z); if (d < a1) { a2 = a1; a1 = d; } else if (d < a2) a2 = d; }); return a2 - a1 < 0.4 ? -2 : 0; } }); }
@@ -48,7 +48,7 @@ export const paint = (st, f, p) => {
   } : undefined;
   return { after, lies: p.lies, body: p.body || [Math.max(-9 + (p.x || 0), b[0]), Math.max(b[1], -(p.h ?? 14) - 9), 18, Math.min(17, b[3])], keep: (q) => PK.includes(q) || q === GD[5] || q === GD[6] };
 };
-const WB = [[30, 1, 0], [50, 1, 10], [4, 0.95, 4], [-22, 0.9, -8]], beat = (i, o = {}) => { const [a, op, sw] = WB[i % 4]; return { h: 13 + [-0.4, 0.4, 0.8, 0][i % 4], wg: [a, a + 14 + clamp((22 - a) / 40) * 22], op, sw, ...o }; };
+const WB = [[30, 1, 0], [50, 1, 10], [4, 0.95, 4], [-22, 0.9, -8]], beat = (i, o = {}) => { const [a, op, sw] = WB[i % 4]; return { h: 13 + [0, 1, 1, 0][i % 4], wg: [a, a + 14 + clamp((22 - a) / 40) * 22], op, sw, ...o }; };
 const up = (i, o = {}) => ({ h: 15 + (i & 1) * 0.4, wg: [58 + (i & 1) * 4, 80 + (i & 1) * 4], op: 1, sw: 0, hd: [0, -10, 0], fc: 'glee', ...o }), veil = (v, o = {}) => ({ h: 13, wg: [90, 90], op: 0.35, veil: v, fc: 'shut', ...o }), sag = (i, o = {}) => ({ h: 11.6 - i * 0.5, wg: [-34 - i * 3, 4 - i * 3], op: 0.85, hd: [0, 18 + i * 2, 5], fc: 'woe', ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3].map((i) => [6, beat(i)]) },

@@ -64,7 +64,7 @@ const TABLE = {
     [5, { h: 22, ph: 5, sd: 4, tu: 1, lean: 12, hn: [38, 48], hf: [30, 50], sF: [4, 32], ey: 2, mo: 1, amp: 3, clap: [40, 48], cut: [[6, 48, 35, 13, 286, 344, 4], [6, 48, 35, 13, 74, 16, 4]] }], [7, { h: 21, ph: 0, sd: 6, lean: 12, hn: [33, 42], hf: [26, 38], sF: [4, 30], ey: 1, mo: 0.4, amp: 3 }], [8, faint(0, { hn: [22, 16], ar: 1 })]] },
   spent: { loop: true, sfx: {}, keys: [0, 1, 2, 3].map((i) => [8, faint(i)]) },
   guard: { sfx: { 0: 'hiss' }, keys: [[4, shut(0, { k: 0.5 })], [10, shut(1)], [10, shut(2)], [10, shut(3)], [4, hang(1)]] },
-  jolt: { sfx: {}, keys: [[4, shut(1, { x: -2, side: -6, crawl: [[-6, 14, 9, 9, 8], [4, 2, 15, -4, 12]] })], [5, shut(2, { x: -1 })], [4, hang(1)]] },
+  jolt: { sfx: {}, keys: [[4, shut(1, { x: -2, side: -6, crawl: [[-6, 14, 9, 9, 8]] })], [5, shut(2, { x: -1 })], [4, hang(1)]] },
   hurt: { sfx: {}, keys: [[4, { h: 22, x: -2, ph: 2, sd: 3, lean: -22, sx: 0.92, sy: 1.04, hn: [15, 8], hf: [-27, 34], ey: 0, amp: 5, ar: 1, puffs: [[15, 36, 3], [19, 26, 2]] }], [7, hang(3, { lean: 8, ey: 1, hn: [16, 6] })]] },
   // it rains itself out: smaller, and lower, and grey; and there is a wet place on the floor
   death: { sfx: { 0: 'hiss', 1: 'die' }, keys: [[5, { h: 23, x: -2, ph: 1, sd: 4, lean: -26, hn: [14, 44], hf: [-28, 38], ey: 2, mo: 1, amp: 5, lit: [0, 5, 8], puffs: [[18, 34, 3.4], [-22, 14, 2.6]] }], [8, { h: 18, ph: 2, sx: 0.92, sy: 0.8, ey: 0, dim: 1, rain: 1, hn: null, puffs: [[17, 24, 3.4], [-20, 16, 2.8]], pool: [[-12, 24]] }],
