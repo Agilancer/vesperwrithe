@@ -73,6 +73,7 @@ import cloudjelly from './cloudjelly.js';
 import cockatrice from './cockatrice.js';
 import coil from './coil.js';
 import convict from './convict.js';
+import copyist from './copyist.js';
 import corpsecandle from './corpsecandle.js';
 import creeper from './creeper.js';
 import crow from './crow.js';
@@ -108,6 +109,7 @@ import gazehead from './gazehead.js';
 import gearspider from './gearspider.js';
 import gelcube from './gelcube.js';
 import gillwretch from './gillwretch.js';
+import glazier from './glazier.js';
 import gorehide from './gorehide.js';
 import gorgon from './gorgon.js';
 import gravehound from './gravehound.js';
@@ -150,6 +152,7 @@ import lichpriest from './lichpriest.js';
 import lizardman from './lizardman.js';
 import lizjavelin from './lizjavelin.js';
 import locust from './locust.js';
+import longlink from './longlink.js';
 import lycan from './lycan.js';
 import lycanwhelp from './lycanwhelp.js';
 import maid from './maid.js';
@@ -206,6 +209,7 @@ import seamstress from './seamstress.js';
 import sergeant from './sergeant.js';
 import shade from './shade.js';
 import shardling from './shardling.js';
+import shortlink from './shortlink.js';
 import shroom from './shroom.js';
 import shroud from './shroud.js';
 import skylancer from './skylancer.js';
@@ -266,22 +270,22 @@ export const REDONE = [
   boneserpent, boneshield, bonespear, bonewitch, brackenram, bramble, brander, brassgolem, bravo, broodmother,
   bruiser, brute, bubbler, burnt, butler, candelabrum, candlepage, carrioncrow, caseclock, cat, centipede,
   chainback, chainfiend, chainman, chair, chameleon, chandelier, chatterskull, cherub, chestmimic, chorister,
-  cistocto, claygolem, clockowl, clocksoldier, cloudjelly, cockatrice, coil, convict, corpsecandle, creeper, crow,
-  crownhead, crystalspider, cultist, dockhook, doll, drakeshaman, dressform, drip, drowned, duskbat, dustdevil,
-  emberadept, emberskull, embertortoise, eyeooze, falcon, fettered, firenewt, flagellant, flitter, folio, footman,
-  footpad, frillspitter, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gelcube, gillwretch,
-  gorehide, gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headless, headsman,
-  hedgeknife, hellhound, herald, hexer, homunculus, hound, icewraith, illusionist, imp, inkblot, inkshade,
-  inquisitor, ironwidow, jackbox, janus, jester, kilnbadger, kiteknight, kiterider, knifeman, knitbones, lamprey,
-  lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, lizardman, lizjavelin, locust, lycan,
-  lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror, mole, monitor, moonhowler, moth,
-  necromancer, nix, pendulum, pillory, pitcher, pitchlobber, pitgargoyle, plaguebeak, plaguedead, poacher, puddle,
-  puppethand, putto, quicksilver, quillhog, rat, raven, redbow, redhalberd, rednotary, redshield, redspear,
-  redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller, rollingbust, roofrunner, rootgnawer, rug,
-  sablepike, salamander, sawcart, scorpion, screecher, scribe, seamstress, sergeant, shade, shardling, shroom,
-  shroud, skylancer, slag, slagmane, sleetsprite, slime, sluicecrab, snatcher, spider, spithead, sporepod, stag,
-  stagreeve, starveling, starwisp, stormcaller, stormeel, stormharpy, stormherald, stormmagus, stormspirit, tar,
-  temptress, thistle, thornling, thornreeve, thurifer, tick, tithepurse, turnkey, turret, valet, vampbat, wailmask,
-  wallarcher, waltzer, wardweaver, wasp, watchman, waxvicar, waylayer, weaponrack, weirwarden, wickeft, willowisp,
-  windwraith, witch, wolf, woodwraith, wraith, wyvernling,
+  cistocto, claygolem, clockowl, clocksoldier, cloudjelly, cockatrice, coil, convict, copyist, corpsecandle,
+  creeper, crow, crownhead, crystalspider, cultist, dockhook, doll, drakeshaman, dressform, drip, drowned, duskbat,
+  dustdevil, emberadept, emberskull, embertortoise, eyeooze, falcon, fettered, firenewt, flagellant, flitter, folio,
+  footman, footpad, frillspitter, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gelcube,
+  gillwretch, glazier, gorehide, gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy,
+  headless, headsman, hedgeknife, hellhound, herald, hexer, homunculus, hound, icewraith, illusionist, imp, inkblot,
+  inkshade, inquisitor, ironwidow, jackbox, janus, jester, kilnbadger, kiteknight, kiterider, knifeman, knitbones,
+  lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, lizardman, lizjavelin, locust,
+  longlink, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror, mole, monitor,
+  moonhowler, moth, necromancer, nix, pendulum, pillory, pitcher, pitchlobber, pitgargoyle, plaguebeak, plaguedead,
+  poacher, puddle, puppethand, putto, quicksilver, quillhog, rat, raven, redbow, redhalberd, rednotary, redshield,
+  redspear, redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller, rollingbust, roofrunner,
+  rootgnawer, rug, sablepike, salamander, sawcart, scorpion, screecher, scribe, seamstress, sergeant, shade,
+  shardling, shortlink, shroom, shroud, skylancer, slag, slagmane, sleetsprite, slime, sluicecrab, snatcher, spider,
+  spithead, sporepod, stag, stagreeve, starveling, starwisp, stormcaller, stormeel, stormharpy, stormherald,
+  stormmagus, stormspirit, tar, temptress, thistle, thornling, thornreeve, thurifer, tick, tithepurse, turnkey,
+  turret, valet, vampbat, wailmask, wallarcher, waltzer, wardweaver, wasp, watchman, waxvicar, waylayer, weaponrack,
+  weirwarden, wickeft, willowisp, windwraith, witch, wolf, woodwraith, wraith, wyvernling,
 ];

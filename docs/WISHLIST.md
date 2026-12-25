@@ -14,10 +14,10 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 
 ## New foes, each for a question nothing asks now
 1. **The Bell-ringer** (DONE, Barracks Ward, Foundry, Clock Tower): harmless alone; every toll hastens the others. Whom do you go for first?
-2. **The Tether pair**: two gaolers with a chain between them. Jump it, duck it, or make them wind it round a pillar.
+2. **The Tether pair** (DONE, the coupled gaolers, Cell Block): two gaolers with a chain between them. Jump it, duck it, or make them wind it round a pillar.
 3. **The Ferryman**: poles a raft and fights from it, and his raft is the only way over.
-4. **The Glazier**: sets panes of glass in the air that stop your blows and carry your weight.
-5. **The Copyist**: does what you did three seconds ago. Trick him into his own trap.
+4. **The Glazier** (DONE, Mirror Gallery, Conservatory): sets panes of glass in the air that stop your blows and carry your weight.
+5. **The Copyist** (DONE, Long Library, Royal Chapel): does what you did two seconds ago. Trick him into his own trap.
 6. **The Mimic stair**: a flight that was not there the last time.
 7. **The Kite-knight** (DONE, Outer Ramparts): a knight on a tether of wind out on the walls, brought down only by the Heel.
 
