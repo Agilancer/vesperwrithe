@@ -2,14 +2,14 @@
 // Its machine is warm air: the mains run under every floor, and where a grating has lost its lid the heat goes up the house and takes him with it; beside it the
 // great leaves, which throw. Taught in the palm house (4j), crossed with a spitter in the water tower (4x), leaves in the dome (4l), both sides of it in the bell-house (4w).
 export default {
-  conservatory_4h: { why: 'climb: up the stove flue by the kick, through the warm the moths sleep in; they hang low, so a man they knock down has little to climb again',
-    foes: [['moth', 17, 57], ['moth', 22, 48], ['moth', 18, 41]] },
+  conservatory_4h: { why: 'climb: up the stove flue by the kick, through the warm the moths sleep in; they hang low, so a man they knock down has little to climb again; and a puffball fills at the flue\'s foot, to be let burst or cut first',
+    foes: [['sporepod', 19, 73], ['moth', 17, 57], ['moth', 22, 48], ['moth', 18, 41]] },
   conservatory_4i: { why: 'rest: the stoke-hole, its font, and a knight who is just about to go up', calm: 1, foes: [] },
   conservatory_4j: { why: 'climb: up through the palm house. The palm has broken the gallery in the middle and its weight has pulled another length out toward the far door; the warm off the mains goes up through the hole and will carry him to the glaziers\' walk in its crown. The first mantis keeps the far lip, a centipede the beds under it',
     foes: [['mantis', 53, 23], ['centipede', 33, 48], ['centipede', 61, 48], ['moth', 30, 14], ['moth', 65, 13]],
     grid: (r, K) => { K.air(40, 23, 44, 23).air(58, 23, 61, 23).plat(45, 52, 12, 'iron'); K.ent('chest', 50, 12, { item: 'gold', id: r.id + ':crown', far: true }); },
     gins: [{ k: 'draught', x: 40, w: 3, y0: 9, y1: 44 }] },
-  conservatory_4m: { why: 'cross: he falls down the mains shaft past the sleeping moths and lands among nobody', foes: [['moth', 7, 30], ['moth', 34, 25]] },
+  conservatory_4m: { why: 'cross: he falls down the mains shaft past the sleeping moths and lands across the floor from a puffball', foes: [['moth', 7, 30], ['moth', 34, 25], ['sporepod', 30, 48]] },
   conservatory_4k: { why: 'hunt: down the thorn walk, a lance of rose at the flue\'s foot, a trap in the way, thistledown over the nettle bed he must hop, brambles rolling after it', foes: [['thistle', 63, 12], ['bramble', 77, 23], ['bramble', 86, 23], ['centipede', 98, 23]] },
   conservatory_4l: { why: 'climb: the dome. Three great leaves throw him up the east glass to the ring walk while the moths cross under the light; or the stair up the west, and a spider let down on its landing. The ring walk itself has two lengths out of it, a moth in the second',
     foes: [['moth', 33, 36], ['moth', 27, 27], ['spider', 26, 2]],
