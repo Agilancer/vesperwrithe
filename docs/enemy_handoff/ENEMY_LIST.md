@@ -6,10 +6,10 @@ Areas, easiest foes first: barbican, gate, woods, chainmarket, cinder, rookeries
 
 | State | Kinds |
 |---|---|
-| Done | 198 |
+| Done | 203 |
 | Half finished, on a branch | 0 |
 | To repaint again, back toward the original | 36 |
-| Never remade | 151 |
+| Never remade | 146 |
 | Never remade and in full armour: ask the owner first | 18 |
 | Not yours: knights | 36 |
 | Not yours: bosses of the Black Procession | 7 |
@@ -128,28 +128,6 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `starwarden` | Star Warden | vigil_starwarden | 1 | observatory 1 |
 | `vesperwing` | Vesperwing | vigil_vesperwing | 1 | rookeries 1 |
 
-### beasts
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `ape` | Cage Ape | beasts | 3 | conservatory 2, menagerie 1 |
-| `mole` | Barrow Mole | beasts | 3 | conservatory 3 |
-| `bear` | Cave Bear | beasts | 1 | menagerie 1 |
-| `quillhog` | Quill Hog | beasts | 1 | menagerie 1 |
-| `mastiff` | Chained Mastiff | beasts | 0 | not seen in any room |
-| `ratking` | Rat King | beasts | 0 | undercroft |
-| `twinhound` | Twin-Headed Dog | beasts | 0 | not seen in any room |
-
-### drakes
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `chameleon` | Veil Chameleon | drakes | 3 | conservatory 3 |
-| `cockatrice` | Cockatrice | drakes | 1 | menagerie 1 |
-| `drakeshaman` | Ember Shaman | drakes | 1 | foundry 1 |
-| `embertortoise` | Ember Tortoise | drakes | 1 | foundry 1 |
-| `frillspitter` | Frill Spitter | drakes | 1 | conservatory 1 |
-| `basilisk` | Basilisk | drakes | 0 | not seen in any room |
-| `cinderdrake` | Cinder Drake | drakes | 0 | not seen in any room |
-
 ### slimes
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
@@ -172,28 +150,12 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `firefiend` | Fire Fiend | demons | 0 | not seen in any room |
 | `hornbrute` | Horned Brute | demons | 0 | not seen in any room |
 
-### bones
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `bonehound` | Ribcage Cur | bones | 3 | ossuary 2, cloister 1 |
-| `bonegiant` | Barrow Giant | bones | 1 | ossuary 1 |
-| `bonepillar` | Skull Pillar | bones | 0 | not seen in any room |
-
 ### razorbacks
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
 | `ossuarch` | Ossuarch | razorbacks | 2 | chapel 2 |
 | `ironmaw` | Ironmaw | razorbacks | 1 | lab 1 |
 | `rimeback` | Rimeback | razorbacks | 1 | rookeries 1 |
-
-### insects
-| id | Name | Family file | Stands | Where |
-|---|---|---|---|---|
-| `stag` | Stag Beetle | insects | 2 | conservatory 2 |
-| `bombardier` | Bombardier Beetle | insects | 1 | conservatory 1 |
-| `rootmaw` | The Rootmaw | insects | 1 | woods 1 |
-| `blowfly` | Blowfly | insects | 0 | not seen in any room |
-| `locust` | Plague Locust | insects | 0 | not seen in any room |
 
 ### deep
 | id | Name | Family file | Stands | Where |
@@ -203,6 +165,16 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `bosun` | Drowned Bosun | deep | 1 | aqueduct 1 |
 | `tidepriest` | Tide Priest | deep | 1 | aqueduct 1 |
 | `bellhermit` | Bell Hermit | deep | 0 | not seen in any room |
+
+### drakes
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `cockatrice` | Cockatrice | drakes | 1 | menagerie 1 |
+| `drakeshaman` | Ember Shaman | drakes | 1 | foundry 1 |
+| `embertortoise` | Ember Tortoise | drakes | 1 | foundry 1 |
+| `frillspitter` | Frill Spitter | drakes | 1 | conservatory 1 |
+| `basilisk` | Basilisk | drakes | 0 | not seen in any room |
+| `cinderdrake` | Cinder Drake | drakes | 0 | not seen in any room |
 
 ### sky
 | id | Name | Family file | Stands | Where |
@@ -241,6 +213,23 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `comet` | Comet Head | frost | 0 | not seen in any room |
 | `snowgolem` | Snow Golem | frost | 0 | not seen in any room |
 
+### beasts
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `bear` | Cave Bear | beasts | 1 | menagerie 1 |
+| `quillhog` | Quill Hog | beasts | 1 | menagerie 1 |
+| `mastiff` | Chained Mastiff | beasts | 0 | not seen in any room |
+| `ratking` | Rat King | beasts | 0 | undercroft |
+| `twinhound` | Twin-Headed Dog | beasts | 0 | not seen in any room |
+
+### insects
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `bombardier` | Bombardier Beetle | insects | 1 | conservatory 1 |
+| `rootmaw` | The Rootmaw | insects | 1 | woods 1 |
+| `blowfly` | Blowfly | insects | 0 | not seen in any room |
+| `locust` | Plague Locust | insects | 0 | not seen in any room |
+
 ### mimics
 | id | Name | Family file | Stands | Where |
 |---|---|---|---|---|
@@ -272,6 +261,12 @@ Remade once, before Opus 5.6, and drifted from the originals. Bring the original
 | `spithead` | Bloated Head | heads | 1 | oubliette 1 |
 | `janus` | Janus Head | heads | 0 | not seen in any room |
 | `plaguebeak` | Plague Beak | heads | 0 | not seen in any room |
+
+### bones
+| id | Name | Family file | Stands | Where |
+|---|---|---|---|---|
+| `bonegiant` | Barrow Giant | bones | 1 | ossuary 1 |
+| `bonepillar` | Skull Pillar | bones | 0 | not seen in any room |
 
 ### hellbrood
 | id | Name | Family file | Stands | Where |
@@ -345,7 +340,7 @@ If they say yes to some, take those out of `ask` in `status.json`.
 | `veilrazor` | Veil Razor | vigil_veilrazor | 1 | mirrors 1 |
 
 ## 5. Done: leave alone
-`watchman` Lantern Watchman · `moth` Pall Moth · `knitbones` Knitbones · `redspear` Blood-red Spearman · `redsword` Blood-red Swordsman · `chatterskull` Chattering Skull · `blinker` Blinker · `slime` Cellar Slime · `duskbat` Dusk Bat · `snatcher` Cutpurse · `rat` Larder Rat · `bravo` Bravo · `clocksoldier` Clockwork Soldier · `gearspider` Gear Spider · `knifeman` Knife-thrower · `redbow` Blood-red Crossbowman · `imp` Imp · `cultist` Ember Cultist · `emberadept` Fire Adept · `bellhead` Bell-Head · `candlepage` Candle Page · `clockowl` Clockwork Owl · `redhalberd` Blood-red Halberdier · `vampbat` Vampire Bat · `bloodacolyte` Blood Acolyte · `coil` Spark Coil · `crow` Carrion Crow · `folio` Flying Folio · `redshield` Blood-red Shield-bearer · `cherub` Stone Cherub · `inkblot` Ink Blot · `wasp` Spire Wasp · `shade` Drifting Shade · `spider` Vault Spider · `bonespear` Pike Ossuant · `bruiser` Fence's Bruiser · `burnt` Burnt Walker · `gillwretch` Gill-Wretch · `merrow` Merrow Spearman · `ashrisen` Ash-risen · `bonewitch` Bone-witch · `chair` Haunted Chair · `emberskull` Burning Skull · `harpy` Harpy · `plaguedead` Plague-dead · `stormharpy` Storm Harpy · `acidjelly` Acid Jelly · `bonearcher` Bone Bowman · `bonecrawler` Barrow Crawler · `bramble` Tumble Bramble · `drowned` Drowned · `firenewt` Fire Newt · `flitter` Belfry Flitter · `garrotter` Garrotter · `gazehead` Cyclops Head · `lanternbat` Ember Bat · `rollingbust` Marble Bust · `roofrunner` Roof-runner · `shroom` Shambling Cap · `armoire` Armoire · `boneshield` Pavise Bones · `candelabrum` Walking Candelabrum · `fettered` Fettered Soul · `gremlin` Gremlin · `grub` Carrion Grub · `valet` Valet · `bellauto` Bell Automaton · `bonelobber` Ossuary Pitcher · `bonesabre` Duellist Bones · `chorister` Ghost Chorister · `footman` Clockwork Footman · `kiterider` Kite Rider · `lizardman` Lizard Sentinel · `pitchlobber` Pitch-thrower · `sawcart` Saw Cart · `shroud` Winding Sheet · `stormeel` Storm Eel · `thornling` Thornling · `turnkey` Turnkey · `wolf` Grey Wolf · `butler` Butler · `caseclock` Longcase Clock · `cat` Menagerie Leopard · `centipede` Barrow Centipede · `cistocto` Cistern Octopus · `crownhead` Dead King's Head · `furnace` Furnace Walker · `grindylow` Grindylow · `hound` Gaunt Hound · `icewraith` Ice Wraith · `lanternghost` Lamplighter · `lectern` Eagle Lectern · `lizjavelin` Lizard Javelineer · `mantis` Glasshouse Mantis · `risen` Risen · `sergeant` Blood-red Sergeant · `sluicecrab` Sluice Crab · `wallarcher` Wall Archer · `willowisp` Will-o'-Wisp · `wyvernling` Wyvern Hatchling · `boar` Tusk Boar · `chainman` Chain Duke's Slaver · `corpsecandle` Corpse Candle · `dustdevil` Dust Devil · `falcon` Tower Falcon · `footpad` Gallows Footpad · `frostmoth` Frost Moth · `gravehound` Grave-hound · `hedgeknife` Hedge-Knife · `homunculus` Homunculus · `inkshade` Phantom Scribe · `maid` Chambermaid · `mirror` Cheval Glass · `monitor` Pit Monitor · `nix` River Nix · `raven` Rampart Raven · `retortimp` Retort Imp · `scorpion` Ossuary Scorpion · `sleetsprite` Sleet Sprite · `starwisp` Star Wisp · `thistle` Thistledown · `wailmask` Weeping Mask · `waltzer` Ballroom Shade · `banshee` Keening Widow · `boneserpent` Vertebral Wyrm · `brassgolem` Brass Golem · `bubbler` Bubbling Ooze · `claygolem` Clay Golem · `crystalspider` Crystal Spider · `dockhook` Dock-hook · `gorgon` Gorgon's Head · `jester` Jester · `lamprey` Lamprey Thing · `lashtoad` Lashtongue Toad · `lycan` Gallowswood Lycan · `mandrake` Mandrake · `moonhowler` Moonhowler · `necromancer` Necromancer · `quicksilver` Quicksilver · `salamander` Forge Salamander · `shardling` Shardling · `tick` Blood Tick · `waylayer` Waylayer · `weaponrack` Weapon Rack · `weirwarden` Weir Warden · `woodwraith` Wood Wraith · `bonecantor` Bone Cantor · `brackenram` Bracken Ram · `chainback` Chainback · `gorehide` Gorehide · `ironwidow` Iron Widow · `kilnbadger` Kiln Badger · `lankghast` Lank Ghast · `lycanwhelp` Lycan Whelp · `mireghoul` Mire Ghoul · `poacher` Poacher · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_03` Hanging Legionnaire · `procession_05` Iron Auctioneer · `procession_06` Pickpocket Saint · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `rimewolf` Rime Wolf · `roller` Roller Beetle · `rootgnawer` Root-Gnawer · `sablepike` Sable Pike · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `wickeft` Wick Eft · `batswarm` Bat Cloud · `broodmother` Brood Mother · `creeper` Strangler Creeper · `gallowshade` Hanged Shade · `herald` Herald · `jackbox` Jack-in-the-Box · `screecher` Screech Bat · `seamstress` Seamstress · `sporepod` Puffball
+`watchman` Lantern Watchman · `moth` Pall Moth · `knitbones` Knitbones · `redspear` Blood-red Spearman · `redsword` Blood-red Swordsman · `chatterskull` Chattering Skull · `blinker` Blinker · `slime` Cellar Slime · `duskbat` Dusk Bat · `snatcher` Cutpurse · `rat` Larder Rat · `bravo` Bravo · `clocksoldier` Clockwork Soldier · `gearspider` Gear Spider · `knifeman` Knife-thrower · `redbow` Blood-red Crossbowman · `imp` Imp · `cultist` Ember Cultist · `emberadept` Fire Adept · `bellhead` Bell-Head · `candlepage` Candle Page · `clockowl` Clockwork Owl · `redhalberd` Blood-red Halberdier · `vampbat` Vampire Bat · `bloodacolyte` Blood Acolyte · `coil` Spark Coil · `crow` Carrion Crow · `folio` Flying Folio · `redshield` Blood-red Shield-bearer · `cherub` Stone Cherub · `inkblot` Ink Blot · `wasp` Spire Wasp · `shade` Drifting Shade · `spider` Vault Spider · `bonespear` Pike Ossuant · `bruiser` Fence's Bruiser · `burnt` Burnt Walker · `gillwretch` Gill-Wretch · `merrow` Merrow Spearman · `ashrisen` Ash-risen · `bonewitch` Bone-witch · `chair` Haunted Chair · `emberskull` Burning Skull · `harpy` Harpy · `plaguedead` Plague-dead · `stormharpy` Storm Harpy · `acidjelly` Acid Jelly · `bonearcher` Bone Bowman · `bonecrawler` Barrow Crawler · `bramble` Tumble Bramble · `drowned` Drowned · `firenewt` Fire Newt · `flitter` Belfry Flitter · `garrotter` Garrotter · `gazehead` Cyclops Head · `lanternbat` Ember Bat · `rollingbust` Marble Bust · `roofrunner` Roof-runner · `shroom` Shambling Cap · `armoire` Armoire · `boneshield` Pavise Bones · `candelabrum` Walking Candelabrum · `fettered` Fettered Soul · `gremlin` Gremlin · `grub` Carrion Grub · `valet` Valet · `bellauto` Bell Automaton · `bonelobber` Ossuary Pitcher · `bonesabre` Duellist Bones · `chorister` Ghost Chorister · `footman` Clockwork Footman · `kiterider` Kite Rider · `lizardman` Lizard Sentinel · `pitchlobber` Pitch-thrower · `sawcart` Saw Cart · `shroud` Winding Sheet · `stormeel` Storm Eel · `thornling` Thornling · `turnkey` Turnkey · `wolf` Grey Wolf · `butler` Butler · `caseclock` Longcase Clock · `cat` Menagerie Leopard · `centipede` Barrow Centipede · `cistocto` Cistern Octopus · `crownhead` Dead King's Head · `furnace` Furnace Walker · `grindylow` Grindylow · `hound` Gaunt Hound · `icewraith` Ice Wraith · `lanternghost` Lamplighter · `lectern` Eagle Lectern · `lizjavelin` Lizard Javelineer · `mantis` Glasshouse Mantis · `risen` Risen · `sergeant` Blood-red Sergeant · `sluicecrab` Sluice Crab · `wallarcher` Wall Archer · `willowisp` Will-o'-Wisp · `wyvernling` Wyvern Hatchling · `ape` Cage Ape · `boar` Tusk Boar · `bonehound` Ribcage Cur · `chainman` Chain Duke's Slaver · `chameleon` Veil Chameleon · `corpsecandle` Corpse Candle · `dustdevil` Dust Devil · `falcon` Tower Falcon · `footpad` Gallows Footpad · `frostmoth` Frost Moth · `gravehound` Grave-hound · `hedgeknife` Hedge-Knife · `homunculus` Homunculus · `inkshade` Phantom Scribe · `maid` Chambermaid · `mirror` Cheval Glass · `mole` Barrow Mole · `monitor` Pit Monitor · `nix` River Nix · `raven` Rampart Raven · `retortimp` Retort Imp · `scorpion` Ossuary Scorpion · `sleetsprite` Sleet Sprite · `starwisp` Star Wisp · `thistle` Thistledown · `wailmask` Weeping Mask · `waltzer` Ballroom Shade · `banshee` Keening Widow · `boneserpent` Vertebral Wyrm · `brassgolem` Brass Golem · `bubbler` Bubbling Ooze · `claygolem` Clay Golem · `crystalspider` Crystal Spider · `dockhook` Dock-hook · `gorgon` Gorgon's Head · `jester` Jester · `lamprey` Lamprey Thing · `lashtoad` Lashtongue Toad · `lycan` Gallowswood Lycan · `mandrake` Mandrake · `moonhowler` Moonhowler · `necromancer` Necromancer · `quicksilver` Quicksilver · `salamander` Forge Salamander · `shardling` Shardling · `stag` Stag Beetle · `tick` Blood Tick · `waylayer` Waylayer · `weaponrack` Weapon Rack · `weirwarden` Weir Warden · `woodwraith` Wood Wraith · `bonecantor` Bone Cantor · `brackenram` Bracken Ram · `chainback` Chainback · `gorehide` Gorehide · `ironwidow` Iron Widow · `kilnbadger` Kiln Badger · `lankghast` Lank Ghast · `lycanwhelp` Lycan Whelp · `mireghoul` Mire Ghoul · `poacher` Poacher · `procession_01` Coffin Stag · `procession_02` Skinwalker · `procession_03` Hanging Legionnaire · `procession_05` Iron Auctioneer · `procession_06` Pickpocket Saint · `procession_11` Ink Widow · `procession_12` Bellows Butcher · `procession_13` Glass Mother · `procession_14` Horticulturist · `procession_15` Thirteenth Hour · `procession_16` False Door · `procession_21` Carrion Falconer · `procession_22` Nine-Nail Jack · `procession_23` Powder Penitent · `procession_24` Rat King · `procession_25` Red Seamstress · `procession_27` Escape Artist · `procession_28` Leech Duelist · `procession_31` Apothecary's Mistake · `procession_32` Librarian’s Hands · `procession_33` Backward Man · `procession_35` Funeral Acrobat · `procession_36` Starved Astronomer · `puppethand` Puppeteer's Hand · `rimewolf` Rime Wolf · `roller` Roller Beetle · `rootgnawer` Root-Gnawer · `sablepike` Sable Pike · `slagmane` Slagmane · `stagreeve` The Horn Reeve · `thornreeve` Thorn Reeve · `tithepurse` Tithe Purse · `wickeft` Wick Eft · `batswarm` Bat Cloud · `broodmother` Brood Mother · `creeper` Strangler Creeper · `gallowshade` Hanged Shade · `herald` Herald · `jackbox` Jack-in-the-Box · `screecher` Screech Bat · `seamstress` Seamstress · `sporepod` Puffball
 
 Also done: the two common risen dead, Walker and Mourner. They are not in the kinds' table: atlas `zombie`, painter `tools/art/zombie.mjs`.
 
