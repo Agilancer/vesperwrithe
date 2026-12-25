@@ -2,6 +2,7 @@
 // thatch, a big nose, a grin; grey fur on his shoulders, a teal tunic with a blue hem, the tails of a teal cloak, a
 // satchel, brown boots, a short cudgel. He stands on the balls of his feet with his free hand already out in front of him,
 // and spins a silver piece off his thumb while he looks you over.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, quarter, mirrored, bakeClips, missile, sweep, pelt, strip, hem, bodyOf, frameAt, shape, tube, leg, legOf, armTo, walkKey, finish, stamp, mk, add, sub, dir, len, clamp, R, INK, PAL, SKIN, TEAL, LEATHER, BOOT, WOOD, PEWTER, BLUE, FURG, GLOVE, STEEL, SATCHEL, SLATE, GOLD } from './_men.mjs';
 import { WAYLAYER as HEAD } from './_heads.mjs';
 import { whip, strand } from '../servants/_springs.mjs';
@@ -137,7 +138,7 @@ export function paint(st, f, pose) {
   if (!p.mir) lay(st, (L) => fur(L, m, 1), { sep: INK });
   lay(st, (L) => stamp(L, p.loose ? HAND.bare : HAND.grip, aN.wr), { sep: INK });
   if (lc && p.near) lc();
-  return finish(st, { foot: 60, body: p.box || bodyBox(K, st, nk, p.mir ? mirrored(HEAD[p.head]) : HEAD[p.head]), keep: (c) => c === STEEL[4] || SMEAR.includes(c), hold: (c) => WOOD.includes(c) || BLUE.includes(c), tip: [g.tip[0] - ox, g.tip[1] - oy], after: p.fx ? (im) => p.fx(im, st, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, body: p.box || bodyBox(K, st, nk, p.mir ? mirrored(HEAD[p.head]) : HEAD[p.head]), keep: (c) => eyes(c) || c === STEEL[4] || SMEAR.includes(c), hold: (c) => WOOD.includes(c) || BLUE.includes(c), tip: [g.tip[0] - ox, g.tip[1] - oy], after: p.fx ? (im) => p.fx(im, st, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 const DUST = [WOOD[3], PAL.FOES_GARRISON.birch[3], PAL.FOES_GARRISON.birch[4]];
 export const SMEAR = [PAL.ENV.moon[2], PAL.FOES_GARRISON.birch[5], WOOD[5]];

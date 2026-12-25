@@ -3,8 +3,9 @@
 // black beard caught in gold studs; two chains crossed on him under a steel boss; an ochre hide hanging in tatters down his back;
 // ochre breeches on a belt with a great gold ring; tall dark boots. On his chain arm a polished gold bracer and a steel glove, and
 // out of the glove a length of blue-steel chain with an iron ball at the end of it: always the same links of it, always held by the same one.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, bodyOf, frameAt, shape, tube, rag, strip, legOf, armTo, finish, stamp, add, sub, dir, len, clamp, lerp, R, INK, PAL, SKIN, BOOT, GOLD, HAIR, OCHRE, LEATHER, Img, at, down, leg, hands, strand, bent, parse, mk, key, DUST, headOn, glint, springs, k, stride, bakeClips, finishTable, SMEAR, LIGHT } from './_thieves.mjs';
-import { nod } from './_faces.mjs';
+import { CHAIN as V } from '../_visage.mjs';
 export const K = { w: 8, h: 54 };
 export const B = { TH: 14.2, SH: 13.2, UA: 11.2, FA: 11 };
 const { PHOBOS: PH, HERO, FOES_GARRISON: FG } = PAL;
@@ -51,71 +52,11 @@ const BALL2 = mk(`
   22344
   12233
   .112.`, CH, [2, 2]);
-// ---- his head: 12 px of skull, and the beard below it
+// ---- his head
 const HP = { k: INK, w: HERO.steel[4], y: GOLD[4], Y: GOLD[5], g: GOLD[3], G: GOLD[2], ...key({ 12345: [SKIN, 0], abcde: [HAIR, 0], mnopq: [BEARD, 0] }) };
-const HEADG = `
-    ...Gy............
-    ..GgYyccdc.......
-    ..bGgcddeddc.....
-    .bccdcdeeeddcc...
-    .bcddccddeeddc...
-    .bccddccdddc445..
-    .abccdcccdc34455.
-    .abbcbbbb233444..
-    ..abbbbb23akkkkk.
-    ..aab12b323kwk34.
-    ..aab323233223445
-    ...abm122333344445
-    ...amnnm223332244
-    ...mnopnmmnnoo...
-    ...mnooynnooppo..
-    ...mmnooonopnkko.
-    ....mnoyonooyopo.
-    .....mnnoonnoyo..
-    ......mmnnynno...
-    ........mmnn.....`;
-const L0 = mk(HEADG, HP, [6, 12]), S0 = mk(HEADG, { ...HP, w: SKIN[1] }, [6, 12]);
-// his chin on his chest, the line of the eye sloping down before him; and thrown back, the beard up in the air and the throat bare
-const BOWG = `
-    ....GyY...........
-    ...GgYyccdd.......
-    ...bGgcddeeddc....
-    ..bccdcddeeeddc...
-    .bccddccdddeeddc..
-    .abcddcccdddedcc..
-    .abbccdcccdddc44..
-    .aabbcccbbccb3445.
-    ..aabbbbbb2b23445.
-    ..aab1bbb22k3445..
-    ...ab21b232kkk445.
-    ...aab23223kw3kk44
-    ....abm22333233345
-    .....amnm223332344
-    .....mnopnm2233344
-    .....mnooynnmm334.
-    ......mnooonoonmm.
-    ......mmnyonoopon.
-    .......mmnnoynoo..
-    .........mmnnno...`, BACKG = `
-    ......ccddd3.......
-    ....ccddeeddc445...
-    ...ccdddeeddc3445..
-    ..bcdcddeeddc34k5..
-    .Gbccdccdddc34k3455
-    GgYbccddccb3kk33445
-    GgyYbcccbb223233344
-    .Gybbbcbb1b22332nno
-    ..abbbbb123b2mmnnoo
-    ...aabbb21b2mnooyok
-    ....aabbb2bmnoooook
-    .....aab1bmnoyooyoo
-    ......a123mnnoonoo.
-    ......1233mmnnynn..
-    ......12332mmnnn...
-    ......12333........`;
-const S1 = { ...HP, w: SKIN[1] };
-export const HEAD = { bow: mk(BOWG, HP, [3, 8]), bowS: mk(BOWG, S1, [3, 8]), back: mk(BACKG, { ...HP, w: INK }, [9, 11]), level: L0, up: nod(L0, -3), vain: nod(L0, -2), down: nod(L0, 3), shut: nod(S0, -3), wince: nod(S0, 3), wink: S0 };
-const tieAt = { bow: [1.4, -8], bowS: [1.4, -8], back: [-8, -5.4], level: [-3, -12], up: [-6, -9.6], vain: [-5, -10.4], down: [0, -13.6], shut: [-6, -9.6], wince: [0, -13.6], wink: [-3, -12] };
+// his head is a face on Straker's own skull (../_visage.mjs): level, chin up, chin down; bowed on his chest, and thrown back
+export const HEAD = { bow: V('down'), bowS: V('down', 'blink'), back: V('up', 'wide'), level: V('level'), up: V('up'), vain: V('level'), down: V('down'), shut: V('up', 'strain'), wince: V('down', 'strain'), wink: V('level', 'blink') };
+const tieAt = { bow: [-1.6, -13], bowS: [-1.6, -13], back: [-6.4, -11.4], level: [-5, -12.6], up: [-6.4, -11.4], vain: [-5, -12.6], down: [-1.6, -13], shut: [-6.4, -11.4], wince: [-1.6, -13], wink: [-5, -12.6] };
 // ---- hands: the steel glove closed on its link; his bare left
 const GLOVE = { grip: mk(`
   ..3455..
@@ -245,7 +186,7 @@ function turned(st, p, g) {
 const about = (d) => { const { img: I, ox } = d.F, was = I.d.slice(); I.d.fill(0); for (let y = 0; y < I.h; y++) for (let x = 0; x < I.w; x++) { const c = was[y * I.w + x], q = 2 * ox - 1 - x; if (c >>> 24 && q >= 0 && q < I.w) I.d[y * I.w + q] = c; } return d; };
 function end(st, p, g, P, tip) {
   const { ox, oy } = st.frame;
-  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), anch: { tat: [g.nape[0] - ox - 3, g.nape[1] - oy + 5] }, keep: (c) => STEEL.slice(2).includes(c) || GOLD.slice(3).includes(c), tip, after: p.fx ? (im) => p.fx(im, g, p, P) : 0, air: p.air || p.dust ? (L) => { if (p.air) p.air(L, st, g, p); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), anch: { tat: [g.nape[0] - ox - 3, g.nape[1] - oy + 5] }, keep: (c) => eyes(c) || STEEL.slice(2).includes(c) || GOLD.slice(3).includes(c), tip, after: p.fx ? (im) => p.fx(im, g, p, P) : 0, air: p.air || p.dust ? (L) => { if (p.air) p.air(L, st, g, p); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 export function paint(st, f, pose) {
   const p = { ...IDLE, ...pose }, P = st.P, g = rig(p, P), { m, aN, aF } = g, ox = st.frame.ox, oy = st.frame.oy, tl = p.tails || TAIL0;

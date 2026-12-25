@@ -1,6 +1,7 @@
 // The Knife-thrower: a long loose man who never hurries. A green hood with a beak to it, a red scarf over his mouth, one steel
 // shoulder, a tan jerkin over a red shirt, red breeches in tall boots, an ochre sash, and slung across his hip a broad belt with
 // its row of knives. He stands with his weight on his back leg, a knife turning in his fingers, and measures you.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, bodyOf, frameAt, shape, tube, legOf, armTo, finish, stamp, add, sub, dir, len, clamp, R, INK, PAL, SKIN, LEATHER, BOOT, GOLD, NIGHT, STEEL, SLATE, mk, cloth, pair, leg, hands, glint, OCHRE, SPLATE, parse, DUST, headOn, k, stride, springs, arc, jab, angOf, bakeClips, finishTable, air, missile, SMEAR } from './_thieves.mjs';
 import { KNIFEMAN as HEAD, MOSS } from './_faces.mjs';
 export const K = { w: 7, h: 50 };
@@ -90,7 +91,7 @@ export function paint(st, f, pose) {
   }, { sep: INK });
   // the hood's cape over his shoulders, cut in dags, then the head
   lay(st, (L) => shape(L, m, [[-6.4, 11], [-6.6, 14], [-4, 17.4], [2, 18.6], [6, 16.4], [7.4, 13.6], [6.4, 11.8, 1], [5, 13.4, 1], [3.4, 10.8, 1], [1.6, 13, 1], [-0.4, 10, 1], [-2.4, 12.4, 1], [-4.6, 9.6, 1]], MOSS, 3, { planes: [[2, [[-8, 18], [-3.4, 18], [-3, 9], [-8, 9]]], [4, [[1, 19], [6, 17], [7.4, 14], [3, 14.6]]]], lines: [[1, [[-1.6, 17], [-1.4, 12]]], [2, [[2.4, 17], [3, 13]]]], under: -1 }), { sep: INK });
-  lay(st, (L) => shape(L, m, [[-0.6, 17], [3, 18.4], [7.4, 17.4], [8, 14], [5.4, 11.2], [4, 8.6, 1], [2, 11.4], [0, 14]], RED, 3, { planes: [[2, [[-2, 18], [2, 18], [3, 8], [-2, 8]]], [4, [[5, 18], [8, 17], [8, 13.6], [5.4, 13.6]]]], lines: [[1, [[1, 16], [4, 13.4], [7.6, 14]]]], under: -1 }), { sep: INK });
+  lay(st, (L) => shape(L, m, [[-0.6, 17], [3, 18.4], [7.4, 17.4], [8, 14], [5.4, 11.2], [4, 8.6, 1], [2, 11.4], [0, 14]], RED, 2, { planes: [[1, [[-2, 18], [2, 18], [3, 8], [-2, 8]]], [3, [[5, 18], [8, 17], [8, 13.6], [5.4, 13.6]]]], lines: [[1, [[1, 16], [4, 13.4], [7.6, 14]]]], under: -1 }), { sep: INK });
   if (p.farOver) { farArm(); fan(); }
   const kn = () => { if (p.knife !== undefined && p.knife !== null) lay(st, (L) => knife(L, add(aN.wr, p.kd || [1.6, 0]), p.knife, { gl: p.gl }), { sep: INK }); };
   const near = () => {
@@ -108,7 +109,7 @@ export function paint(st, f, pose) {
   headOn(st, HEAD, p, g.nk);
   if (!p.armUnder) near();
   if (p.loose) lay(st, (L) => knife(L, P([p.loose[0], -p.loose[1]]), p.loose[2]), { sep: INK });
-  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => STEEL.slice(2).includes(c) || c === GOLD[3], tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => eyes(c) || STEEL.slice(2).includes(c) || c === GOLD[3], tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 TELL.fx = (im, g) => glint(im, add(add(g.aN.wr, [1.6, 0]), dir(TELL.knife), 13), 3);
 export const POSES = { IDLE, TELL };
@@ -187,8 +188,8 @@ const clips = {
     k(5, { hip: [-6, 26], lean: -6, curl: 4, head: 'up', an: [11, 45], nh: 'open', knife: null, loose: [20, 72, 40], af: [4, 40], fh: 'grip', fn: [6, 0, 0], ff: [-12, 0, 6] }),
     k(5, { hip: [-8, 20], lean: -2, curl: 8, head: 'up', an: [9, 41], nh: 'open', knife: null, loose: [22, 82, -40], af: [3, 32], fh: 'grip', fn: [2, 0, 22], ff: [-18, 0.4, 100] }),
     k(5, { hip: [-9, 17], lean: -14, curl: 4, head: 'up', an: [5, 34], nh: 'open', knife: null, loose: [24, 76, -120], af: [4, 28], fh: 'grip', fn: [-21, 0.4, 152], ff: [-17, 0.4, 150], dust: [[-6, 3]] }),
-    k(4, { hip: [-9, 11], lean: -52, curl: 0, head: 'up', an: [-24, 34], bn: -1, nh: 'open', knife: null, loose: [26, 52, -200], af: [-4, 34], fh: 'open', fn: [3, 2, -8], ff: [8, 2, -40], hipTurn: -40 }),
-    k(4, { hip: [-10, 6.6], lean: -86, curl: 0, head: 'shut', hq: 3, an: [-22, 11], nh: 'open', knife: null, loose: [28, 24, -300], af: [-31, 14], fh: 'open', fn: [7, 4, -14], ff: [15, 7, -70], hipTurn: -80, dust: [[-40, 4], [-12, 4]], tails: [[-120, -110, -100, -96], [-110, -104, -98, -94], [-120, -110, -100, -96]] }),
+    k(4, { hip: [-9, 11], lean: -52, curl: 0, head: 'up', an: [-24, 34], bn: -1, armUnder: 1, nh: 'open', knife: null, loose: [26, 52, -200], af: [-4, 34], fh: 'open', fn: [3, 2, -8], ff: [8, 2, -40], hipTurn: -40 }),
+    k(4, { hip: [-10, 6.6], lean: -86, curl: 0, head: 'shut', hq: 3, an: [-22, 11], armUnder: 1, nh: 'open', knife: null, loose: [28, 24, -300], af: [-31, 14], fh: 'open', fn: [7, 4, -14], ff: [15, 7, -70], hipTurn: -80, dust: [[-40, 4], [-12, 4]], tails: [[-120, -110, -100, -96], [-110, -104, -98, -94], [-120, -110, -100, -96]] }),
     k(5, { hip: [-10, 6], lean: -88, curl: 0, head: 'out', hq: 3, an: [-14, 4.4], nh: 'open', knife: null, loose: [28, 13.6, 4], af: [-37, 5], fh: 'open', fn: [5, 0, 0], ff: [18, 0.6, -84], hipTurn: -84, tails: [[-100, -94, -90, -88], [-96, -92, -90, -88], [-100, -94, -90, -88]] }),
     k(30, { hip: [-10, 6], lean: -89, curl: 0, head: 'out', hq: 3, an: [-14, 4], nh: 'open', knife: null, loose: [28, 13.6, -4], af: [-37, 4.4], fh: 'pluck', fn: [5.4, 0, 0], ff: [18, 0, -86], hipTurn: -84, tails: [[-96, -92, -90, -88], [-94, -92, -90, -88], [-96, -92, -90, -88]] }),
   ]) },

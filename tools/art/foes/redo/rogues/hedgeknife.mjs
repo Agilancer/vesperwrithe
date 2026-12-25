@@ -2,6 +2,7 @@
 // behind him, a sharp face, a grey-green cloth at his neck and the red scarf end flying, grey quilted shoulders, a red
 // jacket and red breeches, belts, brown boots, and the bright knife. He stands hunched, his
 // chin down in the cloth and one eye on your purse, and turns the knife over in his fingers so that you shall see the light on it.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, quarter, bakeClips, missile, sweep, strip, bodyOf, frameAt, shape, tube, rag, leg, legOf, armTo, walkKey, finish, stamp, mk, add, sub, dir, len, clamp, R, INK, PAL, SKIN, RED, LEATHER, BOOT, JERKIN, PEWTER, FURG, GLOVE, STEEL, IRON, NIGHT, SLATE, GOLD } from './_men.mjs';
 import { HEDGE as HEAD } from './_heads.mjs';
 import { whip, strand } from '../servants/_springs.mjs';
@@ -144,7 +145,7 @@ export function paint(st, f, pose) {
   }, { sep: INK });
   if (p.kOver) kn();
   lay(st, (L) => stamp(L, HAND[p.nh || 'grip'], aN.wr), { sep: INK });
-  return finish(st, { foot: 60, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => S.slice(2).includes(c) || SMEAR.includes(c), tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => eyes(c) || S.slice(2).includes(c) || SMEAR.includes(c), tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 export const SMEAR = PAL.HERO.smear;
 const DUST = [PAL.ENV.wood[3], PAL.FOES_GARRISON.birch[3], PAL.FOES_GARRISON.birch[4]];

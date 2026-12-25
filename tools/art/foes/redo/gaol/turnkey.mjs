@@ -7,6 +7,7 @@
 // at his belt and the cap's strap are cloth the game hangs on him (src/foes/redo/turnkey.js): this painter gives their
 // hoists. The keys and the lantern are painted here, and lag a key behind the hand and the hip that carry them.
 import { clip, joint, sculpt, inlay, haft, angOf, ikp, add, sub, dir, dim, mix, grid, Img, R, PAL, min, max, hypot } from '../_kit.mjs';
+import { TURNKEY, poses, eyes } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const JERK = G.hide, SHIRT = D.sack, HOSE = G.moss, CAP = ENV.iron, SKIN = D.skin, WOOD = ENV.wood, IRON = G.steel, BRASS = G.brass, FIRE = ENV.flame, BLK = G.black, BOOTR = ENV.wood;
@@ -17,67 +18,9 @@ const GLOW = new Set([FIRE[2], FIRE[3], FIRE[4], FIRE[5], IRON[6], BRASS[6]]);
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: K k q the iron skullcap and the flap down his neck, r its leather band, l S s the face, h the brow, e W the
 // squinting eye, n N the great nose, b t the stubble, o the mouth. Level, thrown back, pitched forward, face down
-const HEADS = {
-  level: [`
-    .....qkKKkk....
-    ...qkkKKKKkk...
-    ..qkkkKKKKKkk..
-    ..qkkkkKKKkkk..
-    ..qrrrrrrrrrrq.
-    ..qkqsSShhhhS..
-    ..qkssSSSeWSln.
-    ..qk.sSlSSSSlnn
-    ..qk.ssSSSSSNnn
-    ...q.bsSSSoooN.
-    .....bbstbStb..
-    ......bbbttbb..
-    .......bbbbb...`, 8, 12, [2, 9]],
-  up: [`
-    ...qkkKKk......
-    ..qkkKKKKkk....
-    .qkkkKKKKKkk...
-    .qkkkkKKKkkr...
-    .qrrkkkkrrrhh..
-    .qkqrrrrsSSeWln
-    .qksssSSSSSSlnn
-    ..qksSSlSSSSSnn
-    ..qk.sSSSSSSSo.
-    ...q.bsSSSSoo..
-    .....bbsStbb...
-    ......bbttb....
-    .......bbb.....`, 7, 12, [2, 9]],
-  down: [`
-    ......qkkkkk...
-    ....qkkKKKKKk..
-    ...qkkkKKKKKKk.
-    ..qkkkkKKKKKkk.
-    ..qkkkkkkkkkkr.
-    ..qkqrrrrrrrrr.
-    ..qkkssSShhhhh.
-    ...qkssSSSeWSl.
-    ...qk.sSSSSSSln
-    ....q.bsSSSSlnn
-    ......bbsSooNn.
-    .......bbbtbb..
-    ........bbbb...`, 8, 12, [3, 9]],
-  prone: [`
-    ....qkkkkkkk...
-    ..qkkkkkKKKKk..
-    ..kkrkkkKKKKKk.
-    .sSSrkkkkKKKKk.
-    .bSSSrkkkkKKKk.
-    .bsSSrrkkkkkkq.
-    .bbSSheSrkkkq..
-    ..bboSSlSrrq...
-    ....oSnnl......
-    .....snn.......`, 1, 5, [3, 1]],
-};
+const V = TURNKEY(SKIN, { hair: BLK, hat: CAP.slice(1), trim: [JERK[2], JERK[1]], beard: [SKIN[0], SKIN[1], SKIN[1], SKIN[2]] });
 const cache = new Map();
-function head(tilt, eye) {
-  const id = tilt + eye; let g = cache.get(id); if (g) return g; const [px, u, v, flap] = HEADS[tilt];
-  g = grid(px, { K: CAP[4], k: CAP[3], q: CAP[1], r: JERK[2], l: SKIN[4], S: SKIN[3], s: SKIN[2], h: BLK[0], e: BLK[0], W: eye > 1 ? FIRE[4] : eye ? SKIN[5] : BLK[0], n: SKIN[4], N: SKIN[2], b: SKIN[1], t: SKIN[2], o: SKIN[0] });
-  g.pivot = [u, v]; g.flap = flap; cache.set(id, g); return g;
-}
+const HEADS = {}, head = (tilt, eye) => (HEADS[tilt + eye] ||= (() => { const T = { down: ['down'], up: ['up', 'wide'], prone: ['level', 0, 1] }[tilt] || ['level'], h = poses(V, { h: [T[0], eye > 1 ? (T[1] || 'strain') : eye ? (T[1] || 'n') : 'blink', 0, T[2] || 0] }, [0, 0]).h, g = h.g; g.pivot = h.piv; g.flap = tilt === 'prone' ? [g.pivot[0] + 1, g.pivot[1] - 5] : [g.pivot[0] - 7, g.pivot[1] - 2]; return g; })());
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[0], b: S[1], c: S[2], d: S[3], e: S[4], f: S[5] ?? S[4] });
 // a heavy boot: flat, with the heel off the ground, with the toe let down behind him
@@ -305,7 +248,7 @@ function paint(st, f) {
   if (p.lamp) st.part((L) => lantern(L, P(p.lamp), p.lamp[2], p.glow, 0), { sep: BLK[0] });
   if (p.side) st.part((L) => fallen(L, P([p.side, 0]), p.glow), { sep: BLK[0] });
   st.aim(name === 'dazzle' ? add(p.fh, [1, 8]) : wS(70));
-  return st.done({ body: [p.hip[0] - 6, p.low ? -44 : -54, 14, p.low ? 44 : 54], keep: (c) => GLOW.has(c), anch });
+  return st.done({ body: [p.hip[0] - 6, p.low ? -44 : -54, 14, p.low ? 44 : 54], keep: (c) => eyes(c) || GLOW.has(c), anch });
 }
 export function bakeKind() {
   const C = (name, n, dur, o) => clip(K, name, n, dur, paint, o);
