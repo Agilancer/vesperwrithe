@@ -29,8 +29,8 @@ export default {
     const dx = p.x - e.x, d = abs(dx), lvl = abs(p.y - e.y) < 60;
     if (LIES.test(s)) {
       e.g.way = e.face; if (e.lie === undefined) e.lie = e.x; e.x = e.lie;
-      if (s === 'buck') { const i = fresh(e, F); if (i >= 0 && i < 4) F.sfx(i ? 'knock' : 'creak'); if (i === 4) { e.g.kick = 1; e.did = F.G.tick; F.sfx('slam'); F.shake(3); } if (F.done(e)) { e.woke = 1; free(e, F, 26); } return; }
-      if (upon(e, F)) { e.idle = 0; if (e.y - p.y > 32) { play(e, F, 'buck'); F.telegraph(e, 'glint', 26, { hold: false, tip: [38, -36] }); F.teach('livingstair', 'LEAP JUST BEFORE IT KICKS, AND IT WILL THROW YOU HIGH.'); } return; }
+      if (s === 'buck') { const i = fresh(e, F); if (i >= 0 && i < 4) F.sfx(i ? 'knock' : 'creak'); if (i === 3) F.debris(e.x - e.face * 30, e.y - 20, 6, WOOD); if (i === 4) { e.g.kick = 1; e.did = F.G.tick; F.sfx('slam'); F.shake(3); } if (F.done(e)) { e.woke = 1; free(e, F, 26); } return; }
+      if (upon(e, F)) { e.idle = 0; if (e.y - p.y > 32) { play(e, F, 'buck'); F.telegraph(e, 'glint', 26, { hold: false, tip: [38, -36] }); F.teach('livingstair', 'LEAP JUST BEFORE IT KICKS, AND IT WILL THROW YOU HIGH.'); if (F.G.msg) F.G.msg.top = 1; } return; }
       if (s === 'peek') { if (F.done(e)) play(e, F, 'rest'); return; }
       if (p.dead) return; if (d < 190 && lvl) { if (dx * e.face > 24) e.front = 1; const past = e.front && dx * e.face < -86; if (++e.idle > (past ? 20 : 260)) { if (sign(dx) !== e.face) { e.woke = 1; e.face = -e.face; } play(e, F, 'wake'); F.sfx('creak'); F.sfx('rattle'); F.telegraph(e, 'glint', 24, { hold: false, tip: [38, -36] }); return; } if (e.idle % 130 === 70) { play(e, F, 'peek'); F.sfx('tick'); } } return;
     }
