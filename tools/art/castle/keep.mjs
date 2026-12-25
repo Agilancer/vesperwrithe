@@ -182,8 +182,11 @@ const KING3 = [[[0.72, 9, 'crown'], [0.5, 5], [0.3, 9, 'key'], [0.14, 5]], { fig
 
 // ---------------------------------------------------------------- 9i  the solar
 const solar = (r) => { const B = mk(r, { royal: 1, floor: 'boards' }), K = B.K, P = B.P; free(B); W(B, f - 10); K2.panels(K, 16, 1264, f, 100); K2.roof(K, [300, 432, 624, 912, 1100, 1258], 32, { post: 62 });
-  fire(B, 528, f, 92, 66, { top: 120, sh: 40 }); storm(K, 770, f - 74, 120, 212, { n: 3, story: 2, r: 280 }); K2.tapestry(K, 366, 122, 104, 128, 0); K2.tapestry(K, 1006, 122, 150, 128, 1);
-  K2.spinning(K, 694, f); harp(K, 868, f); K2.chair(K, 616, f, 66, { gilt: 1 }); K2.chair(K, 440, f, 62); S2.press(K, 1156, f, 70, 128); K2.coffer(K, 226, f, 72, 34); K2.jug(K, 262, f - 34, 22); branch(K, 912, f, 96); branch(K, 336, f, 96); crown(B, 642, 128); sconce(K, 1128, 216, { r: 120 }); sconce(K, 236, 190, { r: 120 }); globe(K, 1088, f - 50, 28, f);
+  fire(B, 528, f, 92, 66, { top: 120, sh: 40 }); storm(K, 770, f - 74, 120, 212, { n: 3, story: 2, r: 280 }); K2.tapestry(K, 366, 122, 104, 128, 0); K2.tapestry(K, 1092, 118, 96, 128, 1);
+  // the loft over the oriel's end, that a flight went up to once: two posts let into the wall, a brace each way, a joist, and a rail at the back of it
+  K.timber(926, 187, 1026, 187, 6, K2.OAK, { sq: 1, z: 16, wob: 0 }); for (const [x, s] of [[944, 1], [1008, -1]]) { K.timber(x, 186, x, 250, 8, K2.OAKL, { sq: 1, z: 12, wob: 0 }); for (const q of [-1, 1]) K.timber(x, 232, x + q * (q === s ? 24 : 15), 189, 5, K2.OAK, { sq: 1, z: 14, wob: 0 }); K.slab([[x - 8, 250], [x + 8, 250], [x + 4, 260], [x - 4, 260]], TRIMB, { box: [x - 9, 249, 18, 12], z: 14, bev: 3 }); }
+  K.timber(930, 148, 1022, 148, 4, K2.OAK, { sq: 1, z: 12, wob: 0 }); for (let x = 932; x <= 1020; x += 11) K.timber(x, 148, x, 175, 3, K2.OAKL, { sq: 1, z: 10, wob: 0 });
+  K2.spinning(K, 694, f); harp(K, 868, f); K2.chair(K, 616, f, 66, { gilt: 1 }); K2.chair(K, 440, f, 62); S2.press(K, 1156, f, 70, 128); K2.coffer(K, 226, f, 72, 34); K2.jug(K, 262, f - 34, 22); branch(K, 912, f, 96); branch(K, 336, f, 96); crown(B, 642, 128); sconce(K, 1196, 196, { r: 120 }); sconce(K, 236, 190, { r: 120 }); globe(K, 1088, f - 50, 28, f);
   over(B, (G) => K2.trap(G, 960, 1056, f)); B.dusk(16, 1264, 32, 92, 1.1); B.back(); arms(B); return fin(B, { ...flames(B), motes: [[260, 1200, 120, 330, 9]] }); };
 
 // ---------------------------------------------------------------- 9j  the murder-hole chamber
