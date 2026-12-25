@@ -5,7 +5,7 @@
 // snapped chains off his wrists and the sack's tails are cloth the game hangs on him (src/foes/redo/brute.js).
 import { clip, joint, sculpt, smear, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
-import { BRUTE, poses } from '../_visages.mjs';
+import { BRUTE, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 11, h: 70 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -67,7 +67,7 @@ function paint(st, f, p) {
   if (f.live) { if (p.whip) st.hit([TN[0], p.whip[1]], [TN[0] + p.whip[0], p.whip[1]], 8); else { st.hit(mix(SN, TN, 0.5), add(TN, [4, 2]), 9); st.hit(TF, add(TF, [4, 2]), 8); } }
   if (p.dust) st.part((L) => { puff(L, P([(p.dustX ?? 20) - 8, -1]), 8, j, DUSTC); puff(L, P([(p.dustX ?? 20) + 9, -1]), 7, j + 3, DUSTC); });
   st.aim(add(TN, [4, 0]));
-  return st.done({ anch: { chN: wN, chF: wF, sackN: tails[1], sackF: tails[0], ward: wT(20, 12) } });
+  return st.done({ keep: eyes, anch: { chN: wN, chF: wF, sackN: tails[1], sackF: tails[0], ward: wT(20, 12) } });
 }
 // fallen: a hill of him face down, his chained fists flung out before him
 function heap(st, f, o) {
@@ -80,7 +80,7 @@ function heap(st, f, o) {
   }, { sep: SKIN[0] });
   st.part((L) => st.stamp(L, HEADS[3].g, HEADS[3].piv, [22, -8 - u]), { sep: SKIN[0] });
   if (o.dust) st.part((L) => { puff(L, P([-46, -1]), 9, f.j, DUSTC); puff(L, P([40, -1]), 8, f.j + 4, DUSTC); });
-  return st.done({ anch: { chN: [34, -3], chF: [30, -2], sackN: [-8, -3], sackF: [-18, -3], ward: [0, -10] } });
+  return st.done({ keep: eyes, anch: { chN: [34, -3], chF: [30, -2], sackN: [-8, -3], sackF: [-18, -3], ward: [0, -10] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 5, 2], STRIDE = 3;

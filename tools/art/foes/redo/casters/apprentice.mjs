@@ -5,7 +5,7 @@
 // the game hangs on him (src/foes/redo/apprentice.js): this painter gives their hoists (anch).
 import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
-import { APPRENTICE, poses } from '../_visages.mjs';
+import { APPRENTICE, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 7, h: 46 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -15,7 +15,7 @@ const GLOW = new Set([FIRE[3], FIRE[4], STARC[5]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
 // his head (pivot: the top of the neck): a fringe, one wide eye turned on him, ink on his nose; v 0 shut, 1 open, 2 startled
-const V = APPRENTICE(SKIN, { hair: HAIR.slice(0, 5), jewel: [ROBE[0], ROBE[0]], brow: HAIR[1] }), HEADS = Object.values(poses(V, { a: ['level', 'blink'], b: ['level'], c: ['level', 'wide'] }, [0, 0]));
+const V = APPRENTICE([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: HAIR.slice(0, 5), jewel: [ROBE[0], ROBE[0]], brow: HAIR[1] }), HEADS = Object.values(poses(V, { a: ['level', 'blink'], b: ['level'], c: ['level', 'wide'] }, [0, 0]));
 
 // ---------------------------------------------------------------- parts
 function puff(L, q, r, seed, Rp) {
@@ -87,7 +87,7 @@ function paint(st, f, p) {
   if (p.ward) st.part((L) => { for (let a = 200; a <= 340; a += 5) if ((a / 5 + j) % 4 !== 0 || p.ward > 1) { const q = P([Math.cos((a * Math.PI) / 180) * 15 + ((a + j * 7) % 3) - 1, -2 + Math.sin((a * Math.PI) / 180) * (27 + (j & 1))]).map(R); L.rect(q[0], q[1], a % 20 === 0 ? 2 : 1, 1, p.ward > 1 ? STARC[5] : STARC[3]); } });
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([10, -1]), 5, j + 3, DUSTC); });
   st.aim(tipW);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { hat: W(JH.at(14.4, -0.8)), hem: hemB, scroll: add(bag, [-3, 0]), sleeve: wF } });
+  return st.done({ keep: (c) => eyes(c) || GLOW.has(c), anch: { hat: W(JH.at(14.4, -0.8)), hem: hemB, scroll: add(bag, [-3, 0]), sleeve: wF } });
 }
 // fallen: a heap of too much robe, his boots out of it, the hat come down on top; the wand and his scrolls about
 function heap(st, f, w, h, o) {
@@ -101,7 +101,7 @@ function heap(st, f, w, h, o) {
   st.part((L) => hat(L, joint(P(o.hat.at), o.hat.a, 3)), { sep: ROBE[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 10, -1]), 6, f.j + 4, DUSTC); });
   const hq = joint(P(o.hat.at), o.hat.a, 3).at(14.4, -0.8);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { hat: [hq[0] - st.frame.ox, hq[1] - st.frame.oy], hem: [x0 - 2, -2], scroll: [x0 - 4, -2], sleeve: [x0 + w * 0.5, -2] } });
+  return st.done({ keep: (c) => eyes(c) || GLOW.has(c), anch: { hat: [hq[0] - st.frame.ox, hq[1] - st.frame.oy], hem: [x0 - 2, -2], scroll: [x0 - 4, -2], sleeve: [x0 + w * 0.5, -2] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 2, 3, 1], STRIDE = 3.5;

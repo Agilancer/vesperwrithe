@@ -5,7 +5,7 @@
 // his collar and the links off his far wrist are cloth the game hangs on him (src/foes/redo/convict.js).
 import { clip, joint, sculpt, smear, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
-import { CONVICT, poses } from '../_visages.mjs';
+import { CONVICT, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 7, h: 50 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -75,7 +75,7 @@ function paint(st, f, p) {
   }, { sep: SKIN[0] });
   // ---- the head, the iron collar under it
   const N = add(wT(21.6, 1.8), [p.nod * 0.12, 0]);
-  st.part((L) => { tube(L, [P(wT(19.4, 1.4)), P(add(N, [0, -1]))], 2.6, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes].g, HEADS[p.eyes].piv, N); const c = P(add(N, [0, 0.6])); L.poly([add(c, [-4, -1.6]), add(c, [4.4, -2]), add(c, [4.6, 1.2]), add(c, [-4, 1.6])], (x, y) => (y < c[1] - 0.4 ? IRON[4] : IRON[2])); for (const dx of [-2, 1, 4]) L.px(R(c[0] + dx), R(c[1]), IRON[5]); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(19.4, 1.4)), P(add(N, [0, -1]))], 2.6, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes].g, HEADS[p.eyes].piv, N); const c = P(add(N, [0, 2.6])); L.poly([add(c, [-4, -1.6]), add(c, [4.4, -2]), add(c, [4.6, 1.2]), add(c, [-4, 1.6])], (x, y) => (y < c[1] - 0.4 ? IRON[4] : IRON[2])); for (const dx of [-2, 1, 4]) L.px(R(c[0] + dx), R(c[1]), IRON[5]); }, { sep: SKIN[0] });
   // ---- the near arm; the ball when it is up or out
   st.part((L) => arm(L, SN, TN, false), { sep: SKIN[0] });
   if (p.taut) st.part((L) => chain(L, P(TN), P(TF), 0));
@@ -85,7 +85,7 @@ function paint(st, f, p) {
   if (p.spark) st.part((L) => { const q = P(p.spark).map(R); for (const [dx, dy] of [[-3, -2], [2, -4], [4, -1], [-1, -5]]) { L.px(q[0] + dx, q[1] + dy, ENV.flame[4]); L.px(q[0] + dx * 2, q[1] + dy * 2, ENV.flame[3]); } });
   if (p.dust) st.part((L) => { puff(L, P(add(p.dustAt || [0, 0], [-6, -1])), 5, j, DUSTC); puff(L, P(add(p.dustAt || [0, 0], [6, -1])), 4, j + 3, DUSTC); });
   st.aim(p.ball);
-  return st.done({ anch: { ragN: tails[1], ragF: tails[0], collar: add(N, [3, 1.6]), links: wristF } });
+  return st.done({ keep: eyes, anch: { ragN: tails[1], ragF: tails[0], collar: add(N, [3, 3.6]), links: wristF } });
 }
 // fallen: face down beside the ball that held him, the chain slack between them
 function heap(st, f, o) {
@@ -99,7 +99,7 @@ function heap(st, f, o) {
   }, { sep: SKIN[0] });
   st.part((L) => st.stamp(L, HEADS[3].g, HEADS[3].piv, [-24, -8 - o.up]), { sep: SKIN[0] });
   if (o.dust) st.part((L) => { puff(L, P([-34, -1]), 6, f.j, DUSTC); puff(L, P([26, -1]), 5, f.j + 4, DUSTC); });
-  return st.done({ anch: { ragN: [6, -3], ragF: [-4, -3], collar: [-24, -3], links: [-32, -2] } });
+  return st.done({ keep: eyes, anch: { ragN: [6, -3], ragF: [-4, -3], collar: [-24, -3], links: [-32, -2] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 3, 5, 2], STRIDE = 3;

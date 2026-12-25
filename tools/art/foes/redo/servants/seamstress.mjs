@@ -5,7 +5,7 @@
 // strapped to that wrist; the pins she means to use next are in her mouth. Her tape is cloth the game hangs on her.
 import { clip, joint, sculpt, smear, angOf, ikp, add, mix, dir, grid, Img, R, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
-import { SEAMSTRESS, poses } from '../_visages.mjs';
+import { SEAMSTRESS, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_DEAD: D, FOES_BEASTS: B, ARMS, PHOBOS: PH, HERO } = PAL;
@@ -17,7 +17,7 @@ const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ?
 
 // ---------------------------------------------------------------- her head, by hand, at each tilt it is seen at
 const V = SEAMSTRESS(SKIN, { hair: HAIR, trim: [RED[3], RED[2]], jewel: [BONE[5], BONE[4]], brow: HAIR[1] }), HEADS = poses(V, { level: ['level'], up: ['up', 'n', 20], cry: ['up', 'wide', 20], down: ['down', 'n', -20], fall: ['up', 'strain', 52], lie: ['level', 'blink', 90, -1] }, [0, 1]);
-for (const [k, m] of Object.entries({ level: [4, -4], up: [4, -4], cry: [4, -4], down: [3, -3], fall: [2, -5], lie: [-3, -5] })) HEADS[k].mouth = m;
+for (const [k, m] of Object.entries({ level: [4, -2], up: [4, -2], cry: [4, -2], down: [3, -1], fall: [2, -5], lie: [-3, -5] })) HEADS[k].mouth = m;
 
 // ---------------------------------------------------------------- the shears: from the pivot, two blades and two oval bows
 // Pv: the pivot (world); ang: where the points look; so: how wide they stand (degrees). Leaves c.sTip, c.bow (the middles of the bows)
@@ -187,7 +187,7 @@ function paint(st, f, p, ps) {
   }
   if (p.flick) after.push((L) => { for (const [a, b, d] of [[[17, -23], [28, -27], [34, -39]], [[24, -19], [34, -24], [39, -37]]]) streak(L, Array.from({ length: 17 }, (_, i) => { const t = i / 16; return P(mix(mix(a, b, t), mix(b, d, t), t)); }), S4); });   // the pins' own, thin and steel
   st.aim(muzzle(f, c));
-  const d = st.done({ anch: { tape: add(c.wT(17, 6), [0, 1]), chat: c.wT(-1, 4.8) }, keep: (x) => x === RED[3] || x === RED[4] });
+  const d = st.done({ anch: { tape: add(c.wT(17, 6), [0, 1]), chat: c.wT(-1, 4.8) }, keep: (x) => eyes(x) || x === RED[3] || x === RED[4] });
   for (const g of after) g(d.F.img); pins(d.F, c); return d;
 }
 // a pin, drawn as it lies at each of sixteen angles: a steel shank and a red head

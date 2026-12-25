@@ -7,7 +7,7 @@
 // stands open in his leading hand. He stands side on, slightly bowed.
 import { clip, joint, sculpt, trim, rivets, add, dim, grid, R, PAL } from '../_kit.mjs';
 import { T, walkFeet, figure, neckOf, swept, swivel, hang, sheet, surface } from './_body.mjs';
-import { VALET, poses } from '../_visages.mjs';
+import { VALET, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV, PHOBOS: PH, ARMS } = PAL;
@@ -15,7 +15,7 @@ const PLUM = PH.violet, GOLD = ENV.gold, BLACK = G.black, STEEL = G.steel, HORN 
 const LINEN = G.linen, LINEN_F = dim(LINEN, 1), SKIN_F = dim(SKIN, 1), PLUM_F = dim(PLUM, 1), BREECH = PLUM, BREECH_F = dim(PLUM, 1);
 
 // his head, by hand at each tilt it is seen at (piv: the foot of the stock; bow: where the ribbon ties the queue)
-const V = VALET([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: POWDER.slice(1), trim: [BLACK[3], BLACK[1]], brow: BLACK[2] }), HEADS = poses(V, { calm: ['level', 'squint'], hard: ['level'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], fall: ['up', 'strain', 50], floor: ['level', 'blink', 90, -1] }, [0, 1]);
+const V = VALET([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: POWDER.slice(1), trim: [BLACK[3], BLACK[1]], brow: BLACK[2], lipN: RED[3], lipM: RED[2] }), HEADS = poses(V, { calm: ['level'], hard: ['level'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], fall: ['up', 'strain', 50], floor: ['level', 'blink', 90, -1] }, [0, 1]);
 for (const [k, b] of Object.entries({ calm: [-8, -2], hard: [-8, -2], up: [-8, -1], cry: [-8, -1], down: [-8, -3], fall: [-8, 0], floor: [-3, 2] })) HEADS[k].bow = b;
 
 // the cut-throat: a short broad blade, square at its end (a dull spine, the hollow-ground dark of its face, a wide
@@ -95,7 +95,7 @@ function paint(st, f, p, ps) {
   const J = joint(handOf(p), p.ra || 0, 2);
   if (f.live) st.hit(J.at(2, 0), J.at(TIP - 4.4, 0), 5);
   st.aim(p.ra === null ? add(c.N, [8, -6]) : J.at(TIP, 0));
-  const out = st.done({ keep: (x) => x === D.porcelain[5] || x === BLACK[0], anch: { coat: c.coatAt || add(c.TF, [2, 0]) } });
+  const out = st.done({ keep: (x) => eyes(x) || x === D.porcelain[5] || x === BLACK[0], anch: { coat: c.coatAt || add(c.TF, [2, 0]) } });
   // the blade's own path into this key (from: the pose it left, moved back by the ground he has covered since)
   if (p.trail) { const [k, dx, a, up = 0] = p.trail, from = { ...ps[k], hip: add(ps[k].hip, [-dx, 0]) }; streak(out.F, swept(tipOf, from, p, a, 12).map((q, i) => [q[0], q[1] - up * Math.sin((Math.PI * i) / 12)]), c.N); }
   if (p.rise) { const [x, y] = J.at(TIP, 0); streak(out.F, [[x + 3, y + 16], [x + 4, y + 10], [x + 4, y + 4]], [x - 60, 0]); }   // the cut back up: one line before the razor and its scales

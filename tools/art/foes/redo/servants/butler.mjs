@@ -7,7 +7,7 @@
 import { clip, joint, sculpt, smear, ikp, add, dir, mix, grid, Img, R, INK, PAL } from '../_kit.mjs';
 import { T, walkFeet, plankHip, figure, neckOf, hang, sheet, surface, swept, swivel } from './_body.mjs';
 import { ribbon } from '../../../rig.mjs';
-import { BUTLER, poses } from '../_visages.mjs';
+import { BUTLER, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 8, h: 56 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV, PHOBOS: PH, ARMS } = PAL;
@@ -238,7 +238,7 @@ function paint(st, f, p, ps) {
     const h = headTip(p); if (j === 6) { const path = swept(headTip, ps[5], p, 0, 12); st.under((L) => streaks(L, path.map(P), [[-1, 0, 0.8, WHITE[4]], [2, 0.15, 0.9, SKIN[4]], [5, 0.3, 1, WHITE[3]]])); }
     st.hit(add(h, [-6, 1]), add(h, [-1, 1]), 7); st.aim(add(h, [3, 0]));
   } else st.aim(p.aim || add(c.N, [8, -4]));
-  return st.done({ keep: (x) => x === HP.i || x === HP.E });
+  return st.done({ keep: eyes });
 }
 function played(name, n, dur, loop) {
   const ps = Array.from({ length: n }, (_, j) => poseOf(name, j)), rest = poseOf('idle', 0), run = (tops, o) => hang(ps.map(tops), dur, { loop, start: loop ? undefined : tops(rest), ...o });

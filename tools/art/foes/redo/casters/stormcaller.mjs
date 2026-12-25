@@ -5,7 +5,7 @@
 // hangs on him and lifts (src/foes/redo/stormcaller.js): this painter gives their hoists (anch).
 import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
-import { STORMCALLER, poses } from '../_visages.mjs';
+import { STORMCALLER, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_ELEMENTS: E, FOES_DEAD: D, ENV } = PAL;
@@ -101,7 +101,7 @@ function paint(st, f, p) {
   if (p.spark) st.part((L) => { for (let i = 0; i < p.spark; i++) zig(L, P(add(TN, [2, -2])), P(add(TN, [[7, -11], [-5, -10], [10, -3]][i])), j * 3 + i, 2); });
   if (p.dust) st.part((L) => { puff(L, P(add(tip, [-6, -1])), 6, j, DUSTC); puff(L, P(add(tip, [7, -1])), 5, j + 3, DUSTC); });
   st.aim(f.name === 'stake' && j <= 6 ? add(TN, [2, -2]) : head);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { cloakN: wT(-5, -8.6), cloakF: wT(-3.4, -6), hairA: add(N, [-3.6, -8]), hairB: add(N, [-4.6, -4]) } });
+  return st.done({ keep: (c) => eyes(c) || GLOW.has(c), anch: { cloakN: wT(-5, -8.6), cloakF: wT(-3.4, -6), hairA: add(N, [-3.6, -8]), hairB: add(N, [-4.6, -4]) } });
 }
 // fallen: the feathers in a heap, his hair out of it; the rod down beside him, a last arc on it
 function heap(st, f, w, h, o) {
@@ -115,7 +115,7 @@ function heap(st, f, w, h, o) {
     st.stamp(L, HEADS[3].g, HEADS[3].piv, [x0 + w - 1, -7]); hand(L, P([x0 + w * 0.5, -1.6]), 98, 'claw', SKIN);
   }, { sep: ROBE[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 12, -1]), 6, f.j + 4, DUSTC); });
-  return st.done({ keep: (c) => GLOW.has(c), anch: { cloakN: [x0 + 1, -3], cloakF: [x0 + 4, -2], hairA: [x0 + w + 1, -8], hairB: [x0 + w, -5] } });
+  return st.done({ keep: (c) => eyes(c) || GLOW.has(c), anch: { cloakN: [x0 + 1, -3], cloakF: [x0 + 4, -2], hairA: [x0 + w + 1, -8], hairB: [x0 + w, -5] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 2, 3, 1], STRIDE = 3.5;

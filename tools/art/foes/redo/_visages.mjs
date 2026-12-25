@@ -1,7 +1,7 @@
 // More faces on Lord Straker's skull (see _visage.mjs, which says how one is built): the castle's servants, its casters and the people of the gaol.
 //   poses(V, { name: [hold, face, tilt, how] }, [ox, oy]) -> { name: { g, piv, pivot, tilt } }   how: 1 face down on the floor, -1 on his back;  ox, oy: where the neck goes in
-import { visage, lying } from './_visage.mjs'; import * as PAL from '../../palette.mjs';
-const { HERO } = PAL;
+import { visage, lying, eyes } from './_visage.mjs'; import * as PAL from '../../palette.mjs';
+const { HERO } = PAL; export { eyes };
 export const poses = (V, T, [ox, oy] = [0, 0]) => Object.fromEntries(Object.entries(T).map(([k, [hold, f = 'n', tilt = 0, how = 0]]) => { let h = V(hold, f); if (how) h = lying(h, how); const piv = [h.piv[0] + (how ? 0 : ox), h.piv[1] + (how ? 0 : oy)]; return [k, { g: h.g, piv, pivot: piv, tilt }]; }));
 const five = (r) => (r.length > 5 ? r.slice(1, 6) : r);
 const mk = (id, entry, look) => (skin, more = {}) => visage(id, entry, { skin: five(skin), brow: HERO.hair[0], lip: five(skin)[1], ...look, ...more });
@@ -35,13 +35,17 @@ export const HERALD = mk('herald', herald(`
   ...3454asppmmll..
   ...2443aassmNMm..
   ....343aaassmml..
-  .....2.aaassm....`), {});
+  .....2.aaassm....
+  .......aassmm....
+  .......aassmm....`), {});
 export const HERALD_BLOW = mk('heraldblow', herald(`
   ...2443asmllLLll.
   ...3454aplLLLLll.
   ...2443apmlLLlNM.
   ....343aapmmllm..
-  .....2.aaassm....`), {});
+  .....2.aaassm....
+  .......aassmm....
+  .......aassmm....`), {});
 export const MAID = mk('maid', { rise: 3, px: `
   .....BDDEEDC.....
   ...BCDEEEEEDDC...
@@ -93,9 +97,9 @@ export const APPRENTICE = mk('apprentice', { px: `
   ...2344554443....
   ..234454444443...
   ..23444343434ll..
-  ..2343232mmmrrrr.
-  ..2332slLmmmweL..
-  ...232slsmmmlJLl.
+  ..2343232sssrrl..
+  ..2332slLsmmweL..
+  ...232slsmmmweLl.
   ....2.asmmmmlll..
   ......aasmmsNMm..
   .......aasmmml...
@@ -153,10 +157,11 @@ export const CONVICT = mk('convict', { px: `
   ...aassmmmmmrrrr.
   ...aaslLmmmmweL..
   ....aslsmmmmllLl.
-  ....aaUsmmmUVVl..
-  .....aUuvvVVNMV..
-  ......UuuvvVvv...
-  .......Uuuvvu....
+  ....aaasmmmmmll..
+  .....aassmmsNMm..
+  .....aaassmmmll..
+  ......aaasssmm...
+  .......aaassm....
   ........aasm.....` });
 export const BRUTE = mk('brute', { rise: 1, px: `
   .....smmllLl.....
@@ -169,7 +174,7 @@ export const BRUTE = mk('brute', { rise: 1, px: `
   ..aaslsmmmmmllLLl
   ..aaasmmsmmmmlLl.
   ..TTTTTTTTTTTTTT.
-  ..tJtJtJtJtJtJNM.
+  ..tttttttttttttt.
   ..TTTTTTTTTTTTTT.
   ...aassmmmmmllll.
   ...aaassmmmmmll..

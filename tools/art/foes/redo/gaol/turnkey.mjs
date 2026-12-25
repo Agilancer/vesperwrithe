@@ -7,7 +7,7 @@
 // at his belt and the cap's strap are cloth the game hangs on him (src/foes/redo/turnkey.js): this painter gives their
 // hoists. The keys and the lantern are painted here, and lag a key behind the hand and the hip that carry them.
 import { clip, joint, sculpt, inlay, haft, angOf, ikp, add, sub, dir, dim, mix, grid, Img, R, PAL, min, max, hypot } from '../_kit.mjs';
-import { TURNKEY, poses } from '../_visages.mjs';
+import { TURNKEY, poses, eyes } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const JERK = G.hide, SHIRT = D.sack, HOSE = G.moss, CAP = ENV.iron, SKIN = D.skin, WOOD = ENV.wood, IRON = G.steel, BRASS = G.brass, FIRE = ENV.flame, BLK = G.black, BOOTR = ENV.wood;
@@ -248,7 +248,7 @@ function paint(st, f) {
   if (p.lamp) st.part((L) => lantern(L, P(p.lamp), p.lamp[2], p.glow, 0), { sep: BLK[0] });
   if (p.side) st.part((L) => fallen(L, P([p.side, 0]), p.glow), { sep: BLK[0] });
   st.aim(name === 'dazzle' ? add(p.fh, [1, 8]) : wS(70));
-  return st.done({ body: [p.hip[0] - 6, p.low ? -44 : -54, 14, p.low ? 44 : 54], keep: (c) => GLOW.has(c), anch });
+  return st.done({ body: [p.hip[0] - 6, p.low ? -44 : -54, 14, p.low ? 44 : 54], keep: (c) => eyes(c) || GLOW.has(c), anch });
 }
 export function bakeKind() {
   const C = (name, n, dur, o) => clip(K, name, n, dur, paint, o);

@@ -6,7 +6,7 @@
 // jack's skirt tails, the scarf's end and the quiver's strap are cloth the game hangs on him
 // (src/foes/redo/boltwarden.js): this painter gives their hoists.
 import { clip, joint, sculpt, drape, inlay, haft, ikp, add, dir, dim, grid, Img, R, PAL, min, max } from '../_kit.mjs';
-import { BOLTWARDEN, poses } from '../_visages.mjs';
+import { BOLTWARDEN, poses, eyes } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const JACK = G.mustard, HOSE = G.nightblue, WINE = G.wine, WHT = G.linen, STEEL = G.steel, IRON = ENV.iron, WOOD = ENV.wood, FIRE = ENV.flame, SKIN = D.skin, HIDE = G.hide, BLK = G.black, HEMP = D.hemp;
@@ -160,7 +160,7 @@ function paint(st, f) {
   if (p.pv && !pvBack) st.part((L) => { const q = P(p.pv); pavise(L, q[0], q[1]); if (p.dust) for (const [dx, w] of [[-6 - p.dust * 2, 4], [12 + p.dust * 2, 4], [-3, 2], [11, 2]]) L.rect(R(q[0]) + dx, R(q[1]) - (w > 2 ? 2 : 4), w, 2, WHT[2]); }, { sep: BLK[0] });
 
   st.aim(wB(27, -1.6));
-  return st.done({ body: [p.hip[0] - 6, p.low ? -42 : -54, 14, p.low ? 42 : 54], keep: (c) => GLOW.has(c), anch });
+  return st.done({ body: [p.hip[0] - 6, p.low ? -42 : -54, 14, p.low ? 42 : 54], keep: (c) => eyes(c) || GLOW.has(c), anch });
 }
 // the end of him: on his face, the pavise fallen flat behind, the kettle helm at his head, the bow sprung beside him
 function heap(st, f) {
@@ -174,7 +174,7 @@ function heap(st, f) {
   st.part((L) => { const m = sculpt(L, [[-31, -1], [-31, -6], [-28, -9], [-6, -12 * s], [-3, -9 * s], [-6, -5 * s]].map(P), WHT, { bevel: 1.6, base: 0.56, contrast: 0.6 }); inlay(L, m, (M) => { const a = P([-30, -5]), b = P([-5, -9 * s]); M.line(R(a[0]), R(a[1]), R(b[0]), R(b[1]), WINE[3]); M.line(R(a[0]), R(a[1]) - 1, R(b[0]), R(b[1]) - 1, WINE[3]); M.line(R(a[0]), R(a[1]) + 1, R(b[0]), R(b[1]) + 1, WINE[2]); }); }, { sep: BLK[0] });   // the pavise fallen across him
   st.part((L) => { const g = head('down', 0), q = P([14, -1]); L.blit(g, R(q[0]) - g.pivot[0] + 3, R(q[1]) - g.h + 3); }, { sep: BLK[0] });
   st.part((L) => bow(L, joint(P([20, -2]), 92, 3), 0, null, 0, j), { sep: BLK[0] });
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { tailN: [-12, -4], tailF: [-9, -4], scarf: [12, -5], strap: [-4, -6] } });
+  return st.done({ body: [-12, -12, 24, 12], keep: (c) => eyes(c) || GLOW.has(c), anch: { tailN: [-12, -4], tailF: [-9, -4], scarf: [12, -5], strap: [-4, -6] } });
 }
 
 // ---------------------------------------------------------------- his missiles: the bolt, the fire-bolt, the patch it leaves burning

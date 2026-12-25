@@ -3,7 +3,7 @@
 // stands over it), the white of the eye at column 12 of the row under it, the nose's tip on the next, the mouth two below that, the neck's middle under column 10.
 //   visage(id, entry, look) -> (hold, face) -> { img, g, piv, pivot }   hold: level down up;  face: n blink talk wide smile grin laugh strain squint
 // piv is the middle of the neck where it goes into the collar. A painter stamps it there and draws nothing else of the head.
-import { HEADS, makeHead } from '../../folk/heads.mjs'; import { Img } from '../../px.mjs'; import * as PAL from '../../palette.mjs';
+import { HEADS, makeHead } from '../../folk/heads.mjs'; import { C, Img } from '../../px.mjs'; import * as PAL from '../../palette.mjs';
 const pack = (q) => ({ img: q.im, g: q.im, piv: [q.px, q.py], pivot: [q.px, q.py] });
 export const visage = (id, entry, look) => {
   const r = entry.px.split('\n').map((s) => s.trim()).filter(Boolean), b = 4 + (entry.rise || 0), dx = entry.dx || 0;
@@ -12,6 +12,8 @@ export const visage = (id, entry, look) => {
 };
 // a head on its back (d -1: the face to the vault) or face down (d 1), turned by a quarter, pixel for pixel
 export const lying = (h, d = -1) => { const { img: s, piv: [px, py] } = h, o = new Img(s.h, s.w); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const q = s.get(x, y); if (q >>> 24) o.px(d < 0 ? y : s.h - 1 - y, d < 0 ? s.w - 1 - x : x, q); } const p = d < 0 ? [py, s.w - 1 - px] : [s.h - 1 - py, px]; return { img: o, g: o, piv: p, pivot: p }; };
+// the white of the eye and its pupil are a pixel each: a painter's `keep` must spare them, or its clean-up takes them for dirt
+const W0 = C('#f4f0ff'), P0 = C('#1b1024'); export const eyes = (v) => v === W0 || v === P0;
 const { HERO, PHOBOS: PH, FOLK, ENV, FOES_GARRISON: FG } = PAL, SK = HERO.skin, HR = HERO.hair;
 export const LOOKS = { SK, tan: FOLK.skinT || SK, dark: FOLK.skinD.slice(1) };
 const eye = { brow: HR[0], lip: SK[1] };

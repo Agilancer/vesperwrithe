@@ -7,7 +7,7 @@
 // drag, and only the bunch of them is outlined, never each one. The habit's hanging sleeve is cloth the game
 // hangs on him (src/foes/redo/flagellant.js): this painter gives its hoist.
 import { clip, joint, sculpt, drape, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, INK, hash, min, max, hypot, sin, PI, mix } from '../_kit.mjs';
-import { FLAGELLANT, poses } from '../_visages.mjs';
+import { FLAGELLANT, poses, eyes } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const SKIN = D.skin, HABIT = D.sack, HEMP = D.hemp, IRON = G.steel, BLOOD = ENV.blood, WOOD = ENV.wood, BLK = G.black, LINEN = G.linen, BONE = D.bone, BRASS = G.brass;
@@ -242,7 +242,7 @@ function paint(st, f) {
     st.hit([b[0] + r, cy], [max(b[0] + r, b[2] - r), cy], r);
   }
   st.aim(tipH);
-  const d = st.done({ body: [p.hip[0] - 6, name === 'death' && j > 2 ? -42 : -52, 14, name === 'death' && j > 2 ? 42 : 52], keep: (c) => GLOW.has(c), anch });
+  const d = st.done({ body: [p.hip[0] - 6, name === 'death' && j > 2 ? -42 : -52, 14, name === 'death' && j > 2 ? 42 : 52], keep: (c) => eyes(c) || GLOW.has(c), anch });
   if (p.bd) beads(d.F.img, st, farHand, p.bd[0], p.bd[1], farHand[0] < p.hip[0] + 2);   // (a hand behind him: they hang behind him)
   if (p.c) cords(d.F.img, st, { ...p.c, at: tipH });
   return d;

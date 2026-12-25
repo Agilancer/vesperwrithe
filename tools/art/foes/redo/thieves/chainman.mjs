@@ -3,6 +3,7 @@
 // black beard caught in gold studs; two chains crossed on him under a steel boss; an ochre hide hanging in tatters down his back;
 // ochre breeches on a belt with a great gold ring; tall dark boots. On his chain arm a polished gold bracer and a steel glove, and
 // out of the glove a length of blue-steel chain with an iron ball at the end of it: always the same links of it, always held by the same one.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, bodyOf, frameAt, shape, tube, rag, strip, legOf, armTo, finish, stamp, add, sub, dir, len, clamp, lerp, R, INK, PAL, SKIN, BOOT, GOLD, HAIR, OCHRE, LEATHER, Img, at, down, leg, hands, strand, bent, parse, mk, key, DUST, headOn, glint, springs, k, stride, bakeClips, finishTable, SMEAR, LIGHT } from './_thieves.mjs';
 import { CHAIN as V } from '../_visage.mjs';
 export const K = { w: 8, h: 54 };
@@ -185,7 +186,7 @@ function turned(st, p, g) {
 const about = (d) => { const { img: I, ox } = d.F, was = I.d.slice(); I.d.fill(0); for (let y = 0; y < I.h; y++) for (let x = 0; x < I.w; x++) { const c = was[y * I.w + x], q = 2 * ox - 1 - x; if (c >>> 24 && q >= 0 && q < I.w) I.d[y * I.w + q] = c; } return d; };
 function end(st, p, g, P, tip) {
   const { ox, oy } = st.frame;
-  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), anch: { tat: [g.nape[0] - ox - 3, g.nape[1] - oy + 5] }, keep: (c) => STEEL.slice(2).includes(c) || GOLD.slice(3).includes(c), tip, after: p.fx ? (im) => p.fx(im, g, p, P) : 0, air: p.air || p.dust ? (L) => { if (p.air) p.air(L, st, g, p); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, bright: 99, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), anch: { tat: [g.nape[0] - ox - 3, g.nape[1] - oy + 5] }, keep: (c) => eyes(c) || STEEL.slice(2).includes(c) || GOLD.slice(3).includes(c), tip, after: p.fx ? (im) => p.fx(im, g, p, P) : 0, air: p.air || p.dust ? (L) => { if (p.air) p.air(L, st, g, p); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 export function paint(st, f, pose) {
   const p = { ...IDLE, ...pose }, P = st.P, g = rig(p, P), { m, aN, aF } = g, ox = st.frame.ox, oy = st.frame.oy, tl = p.tails || TAIL0;

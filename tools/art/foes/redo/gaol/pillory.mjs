@@ -6,7 +6,7 @@
 // with it, swings it and dies in it. The broken chain off its foot, a lock of his hair and the tail of his rag are
 // cloth the game hangs on him (src/foes/redo/pillory.js).
 import { clip, joint, sculpt, smear, ikp, add, dir, lerp, dim, grid, Img, R, INK, PAL } from '../_kit.mjs';
-import { PILLORY, poses } from '../_visages.mjs';
+import { PILLORY, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 9, h: 42 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -159,7 +159,7 @@ function paint(st, f, p) {
   if (f.live && p.box) { const [x0, y0, x1, y1] = p.box; st.hit([x0 + 4, y0 + 4], [x1 - 4, y1 - 4], 4); }
   const up = ([x, y]) => [x, Math.min(y, -3)];   // what hangs starts above the floor
   st.aim(wF(-HALF, 4));
-  return st.done({ keep: (c) => KEEP.has(c), anch: { chain: up(wF(-HALF + 1, 0)), hair: add(hq, [-1, 3]), rag: add(tail, [1, 0]), mid: wT(10, 0) } });
+  return st.done({ keep: (c) => eyes(c) || KEEP.has(c), anch: { chain: up(wF(-HALF + 1, 0)), hair: add(hq, [-1, 3]), rag: add(tail, [1, 0]), mid: wT(10, 0) } });
 }
 
 // ---------------------------------------------------------------- the keys

@@ -7,7 +7,7 @@
 import { clip, joint, sculpt, angOf, ikp, add, dir, mix, grid, Img, R, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 import { T, walkFeet, neckOf, hang, sheet, surface, swept, swivel } from './_body.mjs';
-import { MAID, poses } from '../_visages.mjs';
+import { MAID, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV, PHOBOS: PH, ARMS } = PAL;
@@ -200,7 +200,7 @@ function paint(st, f, p, ps) {
     if (n < q.length) for (const [dx, dy, w, h] of [[-3, -3, 5, 3], [-2, -4, 3, 1], [-4, 2, 4, 3], [2, 1, 4, 3], [4, -5, 3, 2]]) { L.rect(R(e[0] + dx), R(e[1] + dy), w, h, WATER[3]); L.rect(R(e[0] + dx), R(e[1] + dy), w - 1, 1, WATER[4]); } /* its far third is already breaking up */ for (const [dx, dy] of [[4, -3], [6, 1], [3, 4], [8, -1]]) L.rect(R(e[0] + dx), R(e[1] + dy), 2, 2, WATER[4]); wisp(L, add(q[1], [0, -3]), j, 6); }, { sep: WATER[0] });
   if (f.live) { const h = headAt(BL)(p), g0 = headAt(42)(p), r = 7, u = Math.hypot(h[0] - g0[0], h[1] - g0[1]), e = mix(g0, h, Math.max(0, (u - r) / u)); st.hit(g0, e, r); st.hit(headAt(p.gs + 12)(p), g0, 5); }
   st.aim(p.aim || headAt(BL)(p));
-  return st.done({ keep: (x) => x === HP.i || x === HP.E });
+  return st.done({ keep: eyes });
 }
 function played(name, n, dur, loop) {
   const ps = Array.from({ length: n }, (_, j) => poseOf(name, j)), rest = poseOf('idle', 0), run = (tops, o) => hang(ps.map(tops), dur, { loop, start: loop ? undefined : tops(rest), ...o });
