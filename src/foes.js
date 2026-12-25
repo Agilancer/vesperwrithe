@@ -75,6 +75,7 @@ import { slabCatch } from './spellfx.js';
 import { burnFoe, burstFoe, stepFlames, drawFlames } from './flames.js';
 import { wearCloth, drawCloth } from './foecloth.js';
 import { codexKill, bossSays, bossFalls } from './lore.js';
+import { veilTick, unveil, unseen } from './veil.js';   // who is in the glass before he is in the room
 
 export { KINDS, BOSSES };
 const famOf = (e) => (e.boss ? BOSSES[e.area] : FAMILIES[e.fam]);
@@ -845,7 +846,7 @@ export function hitFoe(e, a, p, onDown) {
 function land(e, a, p, onDown) {
   if (e.dead || e.dying || e.untargetable) return;
   const fluid = F.fluid(e);
-  const st = fst(e), fam = famOf(e), down = reeling(e), crit = sureBlow(a) || (!a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit')), m =   // core: + gift('crit') (arms and harness)
+  const st = fst(e), fam = famOf(e), read = unveil(e), down = reeling(e), crit = read || sureBlow(a) || (!a.echo && Math.random() * 100 < stat('lck') * 1.5 + gift('crit')), m =   // core: + gift('crit') (arms and harness)
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
   const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) || down ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
   const raw = a.echo ? Math.max(1, a.dmg) : raw0 && !a.quiet ? raw0 + struck(e, raw0, a) : raw0;   // an echo is a set number (its blow's crit, weakness, curse and armour are in it already) and never shatters   // a blow on a foe frozen solid shatters it
@@ -941,7 +942,7 @@ function raid(e, st) {
   if (Math.abs(dx) > at) {   // on its way: its walk, at the clip's own pace, hopping what a walker hops
     e.face = Math.sign(dx) || e.face; e.state = 'walk'; const wa = pickAnim(e, ['walk', 'run', 'move']); if (wa) setAnim(e, wa);
     e.at += RAID_HASTE - 1;   // it hurries: its walk played faster, so the feet keep their footing at the faster pace
-    const an = animOf(e, wa), r = F.navStep(e, e.face * clamp(((an && an.speed) || 0.9) * RAID_HASTE, 0.6, 2), { mayDrop: true, drop: false });
+    const an = animOf(e, wa), r = F.navStep(e, e.face * clamp(((an && an.speed) || 0.9) * RAID_HASTE, 0.6, 2), { mayDrop: true, drop: false, up: Math.max(climbOf(e, st), 52) });
     if (r && !e.mv) { if (++e.rStuck > 90) { e.calm = G.tick + 300; unraid(e); } } else e.rStuck = 0;
     return true;
   }
@@ -1042,6 +1043,7 @@ export function updateFoes(onDown) {
       if (e.dead && !e.severed && WHOLE.test(e.atlas)) { e.dead = false; e.melt = 1; }
       continue;
     }
+    if (e.veil && !(ab && p.atk && !p.atk.hits.has(e) && overlap(ab, box(e))) && veilTick(e, st, setAnim)) continue;
     if (!e.untargetable && ab && p.atk && e.born !== G.tick && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (!e.boss && !e.scen && G.tick < (G.graceT || 0)) { e.at--; e.t--; continue; }   // the first moment in a room (src/world.js enterRoom): none moves or touches him yet, though he may strike
     if (afflictTick(e) || e.dead || e.dying) { if (e.boss && !e.dead && !e.dying) e.at--; continue; }   // burning, poisoned, frozen solid or stone (src/afflict.js)
@@ -1143,7 +1145,7 @@ function drawMelting(ctx, e, cx, cy, paint) {
 }
 export function drawFoes(ctx, cx, cy) {
   for (const e of G.enemies) {
-    if (!e.fam || e.dead || e.severed || !ART.atlases[e.atlas]) continue;
+    if (!e.fam || e.dead || e.severed || !ART.atlases[e.atlas] || unseen(e)) continue;
     const fam = famOf(e); twoTone(e.atlas, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(e.atlas, 'hit2', '#ff7a6a', '#981020', 50); if (e.turnT > 0) twoTone(e.atlas, 'turned', '#ffffff', '#7c8ca8', 50); if (e.tg) tints(e.atlas);
     const held = heldTint(e); if (fam.pages) for (const at of fam.pages) { twoTone(at, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(at, 'hit2', '#ff7a6a', '#981020', 50); twoTone(at, 'turned', '#ffffff', '#7c8ca8', 50); if (held) twoTone(at, held, ...HELD_TONES[held]); }   // a lord whose body is in more than one atlas
     if (held) { twoTone(e.atlas, held, ...HELD_TONES[held]); if (e.tech && ART.atlases[e.atlas].orders && ART.atlases[ART.atlases[e.atlas].orders]) twoTone(ART.atlases[e.atlas].orders, held, ...HELD_TONES[held]); }
@@ -1178,6 +1180,9 @@ export function drawFoes(ctx, cx, cy) {
 }
 // what of a lord stands before the hero: a warning that would be lost behind his legs (a lord's module gives it as `front`)
 export function drawFoesFront(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.front) fam.front(ctx, e, e.x - cx, e.y - cy, F); } }
+// one of them as a glass has it (src/glassair.js), its origin at (x, y)
+export function drawLikeness(ctx, e, x, y) { const fam = famOf(e); if (!ART.atlases[e.atlas] || e.melt || e.severed) return; if (fam.draw) fam.draw(ctx, e, x, y, F); else F.drawAnim(ctx, e, x, y); }
+export function likenessOf(kind) { const fam = FAMILIES[KINDS[kind].family], atlas = atlasOf(fam); if (!need(atlas)) return null; const e = { fam: fam.id, kind, atlas, x: 0, y: 0, vx: 0, vy: 0, face: 1, state: 'idle', anim: 'walk', at: 0, t: 0, flash: 0, ground: true, figure: true }; if (!animOf(e, 'walk')) e.anim = 'idle'; return e; }
 export function drawFoeShots(ctx, cx, cy) {
   for (const s of G.foeShots || []) {
     if (!s.token && !s.own) drawWake(ctx,s,cx,cy);   // (own: its picture has a trail of its own)

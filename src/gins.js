@@ -4,10 +4,10 @@
 // a rotten board. docs/GAMEPLAY_BIBLE.md has the rules for laying them; `node tools/check_gins.mjs` holds every one to them.
 //
 //   RIDDEN   (x: the left column of the deck, y: the row its top is level with, w: how many tiles wide)
-//   lift     { x, y, w, dx, dy, sp = 1, hold = 40, wait, top, rail, raft }   goes to (x + dx, y + dy) and back; wait: only when he
+//   lift     { x, y, w, dx, dy, sp = 1, hold = 40, wait, top, rail, raft } or { x, w, stops, call }: the second he works by its lever (src/lever.js)   goes to (x + dx, y + dy) and back; wait: only when he
 //            stands on it (and home again when he leaves it); top: the row its chains go up to (else the vault over it), which is
 //            the foot of something the picture has there: a wall plate, a gallery; sling: 1, its blocks are lashed to a yard or a great chain;
-//            rail: a trolley on a rail at that row; raft: it floats (no chains)
+//            rail: a trolley on a rail at that row; raft: it floats (no chains); hull: what the raft is: 'tilt' or 'casks', a river barge and her load (tools/art/packs/barges.mjs: its widths)
 //   swing    { x, y, len, arc = 32, w = 3 }   a deck hung from (x, y) on a chain `len` tiles long, always level
 //   wheel    { x, y, r = 5, n = 4, w = 3, T = 720, dir = 1 }   n decks carried round a hub at (x, y)
 //   scale    { x, y, x2, y2, w = 3, drop = 6 }   two decks on one chain: his weight on one sends the other up
@@ -35,6 +35,10 @@
 //   bell     { x, y, big, R = 190, rest = 420 }   (x: its middle, y: the row of its lip) struck, kicked or shot at, it tolls: a gold ring goes out R px and
 //            every foe it passes stands stock still (src/toll.js), every lamp on a rope is shaken loose. Then it hums for `rest` ticks before it will toll
 //            again; the Heel springs him off it, ringing or not
+//   engine   { x, y, dir = 1, aim, lo, hi, load }   a great ballista to man, lay and loose; breach { x, y }: the bad wall its bolt brings down (src/engines.js has both)
+//   flier    { x, y, dx = 8, dy = 0, look, n = 1, sp }   (out of doors) what goes by overhead and bears one kick: the Heel (down + jump) springs him off it, and it sinks
+//            under him and comes up again. look: 'rook' or 'gull', out from (x, y) to (x + dx, y + dy) and home again `up` = 3 rows higher; 'lantern', paper ones the city lets up, one way, n of them
+//            on the line, each gone at its end. No blade harms them and none of them bears his weight
 // OUT OF DOORS, or where there is no vault: a lift, a swing or a bob may hang from a derrick: mast: [column, row], a mast that stands on the floor or roof
 // whose top row is `row`, a jib from its head out to over the gin (14 tiles at most, 5 rows or more over any floor it crosses, no stone in its way), a
 // strut under it, a windlass at its foot and stones on its short arm, which reaches three tiles the other way. The jib's underside is a lift's `top`
@@ -54,6 +58,8 @@ import { sfx } from './audio.js';
 import { held } from './input.js';
 import { tollOut } from './toll.js';
 import { teach } from './magic.js';
+import { workLift, callLift, drawCar, drawCalls } from './lever.js';   // the lifts with a lever
+import { workEngine, drawEngine, drawBreach, drawBolts, setBreaches, letGo } from './engines.js';
 
 const { sin, cos, round, floor, ceil, abs, min, max, PI, sign } = Math, GRAV = 0.215;
 export { SKIN, rides, vaultOver, ginsOf, turnOf, pressOf, paneOf };
@@ -65,7 +71,9 @@ const toneOf = (g) => TONE[g.skin] || TONE.iron;
 const HURT = { bob: 0.12, jet: 0.1, spikes: 0.12, stakes: 0.12, press: 0.18, darts: 0.08, roll: 0.12, drop: 0.2 };   // of his whole life
 const FOE = { bob: 0.3, jet: 0.16, stakes: 0.25, press: 0.8, roll: 0.35, drop: 0.85, darts: 0.2 };                  // of a foe's
 
-export function makeGins() { G.gins = ginsOf(G.room); if (G.player) G.player.gin = null; if (G.gins.length) need('gins'); if (G.gins.some((g) => g.k === 'bed')) need('gardenbeds'); if (G.gins.some((g) => g.k === 'bell')) need('bells'); }
+// the small packs a room's gins are drawn from: asked for at its door, and again at every frame while he is in it, or a crowd of foes on the screen crowds them out of memory
+const packsOf = (L) => ['gins', L.some((g) => g.k === 'bed') && 'gardenbeds', L.some((g) => g.k === 'bell') && 'bells', L.some((g) => g.k === 'flier') && 'fliers', L.some((g) => g.hull) && 'barges', L.some((g) => g.k === 'engine') && 'engines', L.some((g) => g.stops) && 'cars'].filter(Boolean);
+export function makeGins() { for (const g of G.gins || []) letGo(g); G.gins = ginsOf(G.room); setBreaches(G.gins); G.gins.packs = packsOf(G.gins); if (G.player) G.player.gin = null; if (G.gins.length) G.gins.packs.forEach(need); }
 
 // ---- before he moves: every deck goes on, and takes him with it (src/main.js, ahead of updatePlayer)
 export function stepGins() {
@@ -73,7 +81,8 @@ export function stepGins() {
   const on = p.onGround && p.gin ? p.gin : null;
   for (const g of L) {
     g.t++; const ridden = on && on.g === g;
-    if (g.k === 'lift' && g.wait) { const go = ridden ? 1 : g.go > 0 && (g.idle = (g.idle || 0) + 1) > 70 ? -1 : 0; if (ridden) g.idle = 0; if (go && !(go > 0 && g.go >= g.trav) && g.go % 40 === 0) sfx('chainrun'); g.go = clamp(g.go + go, 0, g.trav); }
+    if (g.stops) workLift(g, ridden, p);
+    else if (g.k === 'lift' && g.wait) { const go = ridden ? 1 : g.go > 0 && (g.idle = (g.idle || 0) + 1) > 70 ? -1 : 0; if (ridden) g.idle = 0; if (go && !(go > 0 && g.go >= g.trav) && g.go % 40 === 0) sfx('chainrun'); g.go = clamp(g.go + go, 0, g.trav); }
     if (g.k === 'scale') { const want = ridden ? (on.k === 0 ? 1 : -1) * g.drop * TILE : 0, d = want - g.s, v = ridden ? 1.1 : 0.45; if (abs(d) > 0.01) { g.s += clamp(d, -v, v); if (ridden && G.tick % 34 === 0) sfx('chainrun'); } }
     if (g.k === 'bed') swayBed(g, ridden, p);
     if (g.k === 'slab') for (let k = 0; k < g.w; k++) { const q = g.st[k];
@@ -110,7 +119,7 @@ export function deckAt(p, bottom = p.y) {
 export function landOn(d) {
   const g = d.g, p = G.player;
   if (g.k === 'bed') { g.dv = min(2.6, 1.1 + max(0, p.vy) * 0.3); g.v += clamp(p.vx, -2.4, 2.4) * 0.3; sfx('creak'); if (g.look !== 'pool') spawnFx('dust', p.x, d.y); }
-  else if (g.k === 'lift' || g.k === 'swing') { g.dv = 1.3; sfx(g.raft ? 'step' : 'clank'); }
+  else if (g.k === 'lift' || g.k === 'swing') { g.dv = g.hull ? 0.9 : 1.3; sfx(g.raft ? 'step' : 'clank'); }
   else if (g.k === 'bounce' && !p.dead && p.state !== 'hurt') { p.vy = -g.v * (held.jump ? 1.12 : 1); p.onGround = false; p.gin = null; p.leapUp = true; p.airJumps = 0; p.coyote = 0; p.landT = 0; if (!p.atk) p.state = 'jump'; g.sq = 14; sfx('dash'); spawnFx('dust', p.x, d.y); }
 }
 // is this floor one of the pits' stakes (no footing to be set back on)
@@ -157,6 +166,9 @@ export function updateGins(ab) {
       case 'bounce': if (g.sq > 0) g.sq--; break;
       case 'drop': lamp(g, p, hb, ab, live); break;
       case 'bell': bellAt(g, p, ab); break;
+      case 'lift': if (g.stops) callLift(g, p, ab, live); break;
+      case 'flier': flyBy(g, p, live); break;
+      case 'engine': workEngine(g, p, live); break;
     }
   }
 }
@@ -199,6 +211,22 @@ function bellAt(g, p, ab) {
 }
 // his boot on a bell (src/player.js, the Heel): it springs him, and rings if it will
 export function heelBell(p) { for (const g of G.gins || []) if (g.k === 'bell' && overlap([p.x + (p.face > 0 ? -6 : -20), p.y - 16, 26, 20], bronze(g))) { strikeBell(g, p.x); if (humming(g) && g.k0 !== g.t) sfx('thud'); return true; } return false; }
+// What flies by: trodden on, it drops under his boot and labours up again (b.sink, on a spring); a bird shouts and sheds a feather or two, a lantern gutters
+const GOES = { rook: ['#2d355f', '#161837'], gull: ['#e2dccc', '#80808c'], lantern: ['#ffc23c', '#c83a0c'] };
+function flyBy(g, p, live) {
+  let by = 0;
+  for (const b of g.birds) { b.v += -b.sink * 0.012; b.v *= 0.94; b.sink += b.v; if (abs(b.sink) < 0.05 && abs(b.v) < 0.02) b.sink = b.v = 0; if (b.on > 0.9 && abs(p.x - b.x) < 110 && p.y > b.y - 40 && p.y < b.y + 120) by = 1; }
+  if (by && live && g.t % 20 === 0 && !G.msg) teach('flier', g.look === 'lantern' ? 'A SKY LANTERN BEARS ONE KICK. LEAP, THEN DOWN + JUMP ABOVE IT, AND ON TO THE NEXT.' : 'A FAT BIRD BEARS ONE KICK. LEAP, THEN DOWN + JUMP ABOVE IT, AND UP YOU GO.');
+}
+// his boot on one (src/player.js, the Heel). Each bears one kick, and none again till it has come up
+export function heelFlier(p) {
+  const box = [p.x + (p.face > 0 ? -8 : -20), p.y - 14, 28, 20];
+  for (const g of G.gins || []) if (g.k === 'flier') for (const b of g.birds) {
+    if (b.on < 0.9 || g.t - b.k0 < 26 || !overlap(box, [b.x - 13, b.y - 8, 26, 18])) continue;
+    b.k0 = g.t; b.v = 2.1; G.freeze = max(G.freeze || 0, 2); const c = GOES[g.look]; sfx(g.look === 'lantern' ? 'thud' : 'caw'); spawnFx(g.look === 'lantern' ? 'spark' : 'dust', b.x, b.y - 4); debris(b.x, b.y, g.look === 'lantern' ? 4 : 5, c); return true;
+  }
+  return false;
+}
 // how far it leans, in the painter's steps
 const leanOf = (g) => { const t = g.t - g.k0, n = g.knock ? g.t - g.knock : 999; return clamp(round((t < 300 ? 5.2 * Math.exp(-t / 88) * sin(t * (g.big ? 0.105 : 0.14)) : 0) * g.away + (n < 40 ? 1.4 * Math.exp(-n / 14) * sin(n * 0.4) * g.away : 0)), -5, 5); };
 
@@ -255,14 +283,14 @@ function deck(c, g, x, y, w, n = 'deck') { if (put(c, `${n}_${g.skin}_${w}`, x, 
 function pulley(c, g, x, y, turn = 0) { if (put(c, `pulley_${g.skin}_${((round(turn / 5) % 4) + 4) % 4}`, x, y)) return; const t = toneOf(g); R(c, t[0], x - 7, y, 14, 12); R(c, t[2], x - 6, y, 12, 10); R(c, t[4], x - 6, y, 12, 1); R(c, t[0], x - 1, y + 4, 2, 2); }
 // the pass behind him: what he rides and what hangs over it
 export function drawGins(c, cx, cy) {
-  const L = G.gins; if (!L || !L.length) return; need('gins'); cx = round(cx); cy = round(cy);
+  const L = G.gins; if (!L || !L.length) return; for (const n of L.packs || ['gins']) need(n); cx = round(cx); cy = round(cy);
   for (const g of L) {
-    const D = g.decks.map((d) => [round(d.x0) - cx, round(d.y) - cy, (d.x1 - d.x0) / TILE, d]);
+    const D = g.decks.map((d) => [round(d.x0) - cx, round(d.y) - cy, round(((d.x1 - d.x0) / TILE) * 2) / 2, d]);   // (a width is whole or a half: a deck's x is not)
     switch (g.k) {
-      case 'lift': { const [x, y, w] = D[0], W = w * TILE; if (!vis(x - 40, 0, W + 80, G.wh)) break;
+      case 'lift': { const [x, y, w] = D[0], W = w * TILE; if (g.stops) drawCalls(c, g, cx, cy); if (!vis(x - 40, 0, W + 80, G.wh)) break;
         if (g.mast) derrick(c, g, cx, cy, g.y * TILE - D[0][3].y); if (g.rail) { const ry = g.rail * TILE - cy; railway(c, g, cx, cy); for (const X of w > 1 ? [x + 6, x + W - 6] : [x + W / 2]) { chain(c, g, X, ry + 12, X, y - 1); if (!put(c, 'trolley_' + g.skin, X, ry)) pulley(c, g, X, ry + 2, x); } }
-        else if (!g.raft) (w > 1 ? [x + 6, x + W - 6] : [x + W / 2]).forEach((X, k) => { const top = (g.top !== undefined ? round(g.top * TILE) : g.vault[k]) - cy, slant = g.dx ? (g.x + g.dx / 2 + (k ? g.w - 0.4 : 0.4)) * TILE - cx : X; if (g.top !== undefined && !g.mast) hang(c, g, slant + cx, g.top * TILE, cx, cy); chain(c, g, slant, top + 12, X, y - 1); pulley(c, g, slant, top, d0(g)); if (g.sling) put(c, LINK[g.skin] === 'rope' ? 'knot' : 'shackle_' + g.skin, slant, LINK[g.skin] === 'rope' ? top : top - 4); });
-        deck(c, g, x, y, w, g.raft ? 'raft' : 'deck'); break; }
+        else if (!g.raft) (w > 1 ? [x + 6, x + W - 6] : [x + W / 2]).forEach((X, k) => { const top = (g.top !== undefined ? round(g.top * TILE) : g.vault[k]) - cy, slant = g.dx ? (g.x + g.dx / 2 + (k ? g.w - 0.4 : 0.4)) * TILE - cx : X; if (g.top !== undefined && !g.mast) hang(c, g, slant + cx, g.top * TILE, cx, cy); chain(c, g, slant, top + 12, X, y - (g.stops ? 93 : 1)); pulley(c, g, slant, top, d0(g)); if (g.sling) put(c, LINK[g.skin] === 'rope' ? 'knot' : 'shackle_' + g.skin, slant, LINK[g.skin] === 'rope' ? top : top - 4); });
+        if (g.hull && ART.atlases.barges?.frames[`${g.hull}_${w}`]) draw(c, 'barges', `${g.hull}_${w}`, x, y); else { if (g.stops) drawCar(c, g, x, y, w); deck(c, g, x, y, w, g.raft ? 'raft' : 'deck'); if (g.stops) drawCar(c, g, x, y, w, 1); } break; }
       case 'swing': { const [x, y, w] = D[0], W = w * TILE, px = g.x * TILE - cx, py = g.y * TILE - cy; if (!vis(px - g.len * TILE, py - 10, g.len * TILE * 2, g.len * TILE + 30)) break; const h = w > 2 ? W / 2 - 6 : W / 2 - 4; if (g.mast) derrick(c, g, cx, cy); else if (g.beam) crossbeam(c, g, cx, cy); else hang(c, g, g.x * TILE, g.y * TILE - 2, cx, cy); for (const s of [-h, h]) chain(c, g, px + s, py + 9, x + W / 2 + s, y - 1, true); if (!put(c, 'yoke_' + g.skin + '_' + w, px, py)) { const t = toneOf(g); R(c, t[0], px - h - 4, py - 1, h * 2 + 8, 9); R(c, t[2], px - h - 3, py, h * 2 + 6, 7); R(c, t[4], px - h - 3, py, h * 2 + 6, 1); } deck(c, g, x, y, w); break; }
       case 'bob': if (g.mast) derrick(c, g, cx, cy); break;
       case 'bed': { const [x, y, w] = D[0], W = w * TILE; if (!vis(x - 60, min(...g.vault) - cy, W + 120, g.y * TILE + 60 - min(...g.vault))) break; [0, 1].forEach((k) => chain(c, g, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE - cx, g.vault[k] - cy, k ? x + W - 5 : x + 5, y - 7, true));
@@ -286,6 +314,11 @@ export function drawGins(c, cx, cy) {
       case 'bell': { const x = g.x * TILE, z = g.big ? 1 : 0, w = g.r + 6; if (!vis(x - g.r - 20 - cx, g.pin - 20 - cy, g.r * 2 + 40, g.h + 50)) { for (const s of [-1, 1]) hang(c, g, x + s * w, g.pin - 10, cx, cy); break; } for (const s of [-1, 1]) hang(c, g, x + s * w, g.pin - 10, cx, cy);
         if (ART.atlases.bells?.frames.bell_0_0) { draw(c, 'bells', `bell_${z}_${leanOf(g) + 5}`, x - cx, g.pin - cy); draw(c, 'bells', `bellstock_${g.skin}_${z}`, x - cx, g.pin - cy); } else need('bells');
         if (!humming(g)) { const t = (g.t + g.i * 37) % 150; if (t < 16) { const n = [1, 2, 3, 2][t >> 2], sx = x - cx + round(g.r * 0.5), sy = g.pin - cy + round(g.h * 0.36); R(c, '#dcbf6c', sx - n, sy, n * 2 + 1, 1); R(c, '#dcbf6c', sx, sy - n, 1, n * 2 + 1); R(c, '#fff7d6', sx, sy, 1, 1); } } break; }
+      case 'engine': drawEngine(c, g, cx, cy); break;
+      case 'breach': drawBreach(c, g, cx, cy); break;
+      case 'flier': { const A = ART.atlases.fliers?.frames; if (!A) break; const one = g.look === 'lantern';
+        g.birds.forEach((b, i) => { const x = round(b.x) - cx, y = round(b.y) - cy, k = g.t - b.k0; if (!b.on || !vis(x - 30, y - 40, 60, 80)) return; const n = k < 9 ? 'k0' : k < 20 ? 'k1' : one ? floor(g.t / 13 + i * 3) % 8 : floor(g.t / (b.sink > 1 ? 3 : 5) + i * 2) % 6;
+          if (b.on < 1) { c.save(); c.globalAlpha *= ceil(b.on * 4) / 4; } draw(c, 'fliers', `${g.look}_${n}`, x, y, b.face < 0); if (b.on < 1) c.restore(); }); break; }
       case 'drop': { const x = g.x * TILE - cx, y = round(g.y * TILE + g.oy) - cy, top = g.vault - cy, jog = g.st === 'shake' ? ((g.t >> 1) & 1 ? 1 : -1) : 0; if (g.st === 'hung' || g.st === 'shake') chain(c, g, x, top + 12, x + jog, y - 46); if (g.cleat) { const X = g.cleat[0] * TILE + 8 - cx, Y = g.cleat[1] * TILE - cy; const Yt = g.vault - cy, s = X > x ? 1 : -1, tX = over(g, g.cleat[0] * TILE + 8, g.cleat[1] * TILE) - cy, rope = { skin: 'oak' }; if (g.st === 'hung') { chain(c, rope, x + 6 * s, Yt + 7, X - 6 * s, tX + 7, true); chain(c, rope, X, tX + 12, X, Y - 3); } pulley(c, g, X, tX, 0); if (!put(c, g.st === 'hung' ? 'cleat_0' : 'cleat_1', X, Y)) { R(c, '#140d1f', X - 5, Y - 3, 10, 7); R(c, '#93a3b8', X - 4, Y - 2, 8, 2); } }
         pulley(c, g, x, top, 0); const n = (g.st === 'wreck' ? 'wreck_' : 'lamp_') + (g.stuff || (g.skin === 'gilt' || g.skin === 'brass' ? 'gilt' : 'iron')) + (g.st === 'wreck' ? '' : '_' + ((g.t >> 3) % 3)); if (!put(c, n, x + jog, y)) { const t = toneOf(g); R(c, t[0], x - g.w * 8, y - 14, g.w * 16, 10); R(c, t[3], x - g.w * 8 + 1, y - 13, g.w * 16 - 2, 8); if (g.st !== 'wreck') for (let i = 0; i < g.w; i++) R(c, '#ffc23c', x - g.w * 8 + 6 + i * 16, y - 20, 3, 6); } break; }
     }
@@ -305,6 +338,7 @@ export function drawGinsFront(c, cx, cy) {
         if (hz) clipped(c, left ? x - body : x, y - 16, body, 32, () => { for (let q = 0; q < body; q += 48) put(c, `jeth_${g.stuff}_${run}`, x + s * q, y, left); }); else clipped(c, x - 16, s < 0 ? y - body : y, 32, body, () => { for (let q = 0; q < body; q += 48) put(c, `jet_${g.stuff}_${s < 0 ? run : 5 - run}`, x, s < 0 ? y - q : y + q + 48); });
         put(c, `tip_${g.stuff}_${D}_${q3 % 4}`, X, Y, left); continue; }
       for (let i = 0; i < n; i += 5) { const u = i / max(1, n), w = round((st === 'tell' ? 2 : 4 + 6 * u) + sin(i * 0.9 + g.t * 0.7) * 2), o = round(sin(i * 0.31 - g.t * 0.5) * (1 + 3 * u)), col = C[u < 0.25 ? 3 : u < 0.55 ? 2 : u < 0.8 ? 1 : 0]; if (st === 'tell' && (i + g.t) % 3) continue; if (hz) { R(c, C[0], x + s * i - 1, y + o - w - 1, 6, w * 2 + 2); R(c, col, x + s * i, y + o - w, 5, w * 2); } else { R(c, C[0], x + o - w - 1, y + s * i - 1, w * 2 + 2, 6); R(c, col, x + o - w, y + s * i, w * 2, 5); } } }
+    else if (g.k === 'engine') drawBolts(c, g, cx, cy);
     else if (g.k === 'darts') for (const s of g.fly) { const x = round(s.x) - cx, y = round(s.y) - cy; if (!put(c, 'dart', x, y, g.dir < 0)) { R(c, '#140d1f', x - 8, y - 2, 16, 4); R(c, '#93a3b8', x - 7, y - 1, 14, 2); } }
     else if (g.k === 'roll') for (const s of g.run) { const x = round(s.x) - cx, y = round(s.y) - cy, f = ((floor((s.a * 8) / (2 * PI)) * g.dir) % 8 + 8) % 8; if (!put(c, `roll_${g.stuff}_${f}`, x, y)) { const t = g.stuff === 'barrel' ? TONE.oak : TONE.iron; for (let j = -10; j <= 10; j++) { const w = round(Math.sqrt(104 - j * j)); R(c, t[0], x - w - 1, y - 11 + j, w * 2 + 2, 1); R(c, t[2], x - w, y - 11 + j, w * 2, 1); } R(c, t[4], x + round(cos(s.a) * 6) - 1, y - 11 + round(sin(s.a) * 6) - 1, 3, 3); } }
     else if (g.k === 'draught' && (!g.off || turnOf(g)[0] !== 'off')) { const x0 = g.x * TILE - cx, w = g.w * TILE, y0 = g.y0 * TILE - cy, y1 = g.y1 * TILE - cy, H = y1 - y0; if (!vis(x0, y0, w, H)) continue; const C = JET[g.stuff || 'steam'], n = min(26, round((w * H) / 900)); for (let i = 0; i < n; i++) { const u = ((g.t * (2.2 + (i % 5) * 0.35) + i * 61) % H) / H, x = x0 + 3 + ((i * 37) % (w - 6)) + round(sin(g.t * 0.06 + i) * 2), y = round(y1 - u * H); R(c, C[u > 0.75 ? 0 : u > 0.4 ? 1 : 2], x, y, 1 + (i % 2), 5 + (i % 4) * 2); } }

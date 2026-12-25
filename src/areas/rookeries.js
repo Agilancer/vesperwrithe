@@ -79,9 +79,9 @@ const ROOM = {
   rookeries_5(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.74, y: 58 }, up: 60, roofs: 240 }); K.air(1, 0, 118, 22);
     flight(K, 15, 22, 6, 1); K.solid(21, 17, 38, 22).plat(39, 59, 17).solid(60, 17, 74, 22); flight(K, 44, 22, 6, -1); flight(K, 71, 16, 4, 1); K.solid(75, 13, 84, 22).plat(85, 94, 13).solid(95, 13, 103, 14); flight(K, 113, 22, 10, -1);
-    K.plat(63, 68, 13).plat(28, 33, 13);                                             // the water butt's stand; a chimney's pots
+    K.plat(63, 68, 12).plat(28, 33, 13);                                             // the water butt's stand; a chimney's pots
     K.candles(23, 8, 90); K.candles(17, 24, 62); K.candles(13, 80, 100);
-    K.ent('chest', 66, 13, { item: 'gold', id: r.id }).ent('chest', 92, 23, { item: 'arms', id: r.id + ':yard' });
+    K.ent('chest', 66, 12, { item: 'gold', id: r.id }).ent('chest', 92, 23, { item: 'arms', id: r.id + ':yard' });
     K.foe('bravo', 34, 17).foe('roofrunner', 64, 17).foe('knifeman', 80, 13).foe('snatcher', 94, 23).foe('roofrunner', 100, 13);
     r.scen = { type: 'snuff', title: 'THE ROOF KING\'S LAMPS', text: 'A WARD BURNS ON THE LAMPS OF THE WALKS. PUT OUT EVERY ONE.', pool: ['snatcher', 'knifeman'], points: [P(30, 17), P(68, 17), P(99, 13)], max: 3, every: 110 };
   },

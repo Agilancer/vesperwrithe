@@ -82,7 +82,7 @@ async function drive({ n, end, kind }) {
   for (let i = 0; i < n; i += 2) {
     const S = G.scen, p = G.player, w = {}; B.t++;
     if (G.save.hp < (B.hp ?? G.save.hp)) B.lost += B.hp - G.save.hp;
-    if (end === 'lose' && MORTAL[kind] && S && S.phase === 'run' && S.t > 200) G.save.hp = Math.min(G.save.hp, 1); else if (!p.dead) G.save.hp = G.save.hpMax; B.hp = G.save.hp;
+    if (end === 'lose' && S && S.phase === 'run' && S.t > (MORTAL[kind] ? 200 : kind === 'ward' ? 1500 : 1e9)) G.save.hp = Math.min(G.save.hp, 1); else if (!p.dead) G.save.hp = G.save.hpMax; B.hp = G.save.hp;
     for (const [e, s] of B.fresh || []) if (!e.kid) B.near.push(s); B.fresh = [];   // (what a foe calls up or bursts into is its own doing, not the scenario's: known by the next tick)
     for (const e of G.enemies) if (!B.seen.has(e)) { B.seen.add(e); const d = Math.abs(e.x - p.x); if (S && S.phase === 'run' && d < 144 && Math.abs(e.y - p.y) < 100 && !e.kid) B.fresh.push([e, e.kind + ' ' + Math.round(d) + (e.scen ? '' : ' (not the scenario\'s)')]); }
     if (!B.ran && S && S.phase === 'run') { B.ran = G.tick; B.deadline = 1; }
