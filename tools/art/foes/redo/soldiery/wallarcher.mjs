@@ -13,9 +13,9 @@ HEADS.wallarcher = { rise: 1, px: `
   ..344554smmmweL..
   ..344553asmmllLl.
   ..234554asmmlll..
-  .2334543.asmNMl..
-  .234544..asmmjm..
-  .23443...aasmm...
+  .2334543.smmNMl..
+  .234544..smmmjm..
+  .23443...asmmm...
   ..2332...aas.....
   ...22............` };
 const LOOK = { id: 'wallarcher', skin: PAL.HERO.skin, hair: PAL.FOLK.blonde.slice(1), hat: STEEL.slice(1), trim: [GD[4], GD[3]], brow: PAL.FOLK.blonde[1] };

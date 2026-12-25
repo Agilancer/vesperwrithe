@@ -6,6 +6,7 @@
 // with it, swings it and dies in it. The broken chain off its foot, a lock of his hair and the tail of his rag are
 // cloth the game hangs on him (src/foes/redo/pillory.js).
 import { clip, joint, sculpt, smear, ikp, add, dir, lerp, dim, grid, Img, R, INK, PAL } from '../_kit.mjs';
+import { PILLORY, poses } from '../_visages.mjs';
 
 const K = { w: 9, h: 42 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -17,51 +18,7 @@ const KEEP = new Set([SKIN[0], D.bone[5]]);
 const INKS = { k: HAIR[0], h: HAIR[2], H: HAIR[3], G: HAIR[4], 2: SKIN[1], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], 6: SKIN[5], m: SKIN[0], W: D.bone[5], r: RED[2] };
 // his head, out through the board (pivot: the nape, col 1, row 7): he looks ahead, brows drawn up, mouth hanging; the
 // same with his eyes shut; sunk on his chest; thrown back in a howl
-const LEVEL = (shut) => grid(`
-  ...kkkkkk...
-  .khhGHhhhk..
-  khGHhhHhhhk.
-  hGHhkhhhkhh.
-  hHhkh5hh6k6.
-  hHk${shut ? '445556655' : '452256225'}
-  hhk34${shut ? 'mm56mm5' : 'mW56mW5'}
-  .hk334556665
-  khh33444m56.
-  kHhk3344556.
-  .khhk3mm55..
-  .kHhhh2r3h..
-  ..khkhhhk...
-  ...k.hkhk...`, INKS);
-const SUNK = grid(`
-  ...kkkkkk...
-  .khhGHhhhk..
-  khGHhhHhhhk.
-  hGHhhGHhhHhk
-  hHhhHhhhhhhh
-  hHhhhhhkh5h6
-  Hhhkhhhh4566
-  hhkhhk3mm5mm
-  hkkhk3344456
-  khhhk.334466
-  kHhkhk33mm5.
-  .khh.hhk33h.
-  ..kk..khhhk.
-  ...k...hk...`, INKS);
-const HOWL = grid(`
-  .....khhkh...
-  ...khh45566h.
-  ..khh4mW5566.
-  ..khh4455mW5.
-  .khGhk344556.
-  khGHhk334mm6.
-  hGHhhk33mrrm.
-  hHhhhhk3mrr5.
-  HhhGhhk34m4..
-  hhhHhhhk33...
-  khhhhhhhh....
-  .khkhhkhk....
-  ..h.kh..k....`, INKS);
-const HEADS = { level: LEVEL(0), shut: LEVEL(1), sunk: SUNK, howl: HOWL }, NAPE = { level: [2, 9], shut: [2, 9], sunk: [2, 6], howl: [2, 7] };
+const V = PILLORY(SKIN, { hair: HAIR, beard: HAIR.slice(1), brow: HAIR[1] }), HEADS = Object.fromEntries(Object.entries(poses(V, { level: ['level', 'talk'], shut: ['level', 'blink'], sunk: ['down', 'blink'], howl: ['up', 'laugh'] })).map(([k, h]) => [k, h.g])), NAPE = { level: [5, 10], shut: [5, 10], sunk: [6, 8], howl: [5, 10] };
 // his hands, out of their holes (pivot: the wrist, the middle of the top row): hung limp, clenched, flung out behind
 const HANDS = {
   limp: grid(`

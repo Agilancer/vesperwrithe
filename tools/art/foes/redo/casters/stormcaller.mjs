@@ -5,6 +5,7 @@
 // hangs on him and lifts (src/foes/redo/stormcaller.js): this painter gives their hoists (anch).
 import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
+import { STORMCALLER, poses } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_ELEMENTS: E, FOES_DEAD: D, ENV } = PAL;
@@ -14,18 +15,7 @@ const GLOW = new Set([BOLT[1], BOLT[2], BOLT[3]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
 // his head (pivot: the top of the neck): hair and beard blown about it, a heavy brow, the lit eye; v how bright
-const HEADS = [0, 1, 2].map((v) => grid(`
-  .HHhHHhH..
-  HhH4455H..
-  hH445555..
-  .h4mmmm5..
-  .h4mEW555.
-  .h4455545.
-  .hb445544.
-  .bbB4m44..
-  ..bBbb4b..
-  ..bBBbb...
-  ...bBb....`, { H: FEATH[5], h: FEATH[3], b: FEATH[3], B: FEATH[5], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], E: [SKIN[1], BOLT[1], BOLT[2]][v], W: [SKIN[3], BOLT[2], BOLT[3]][v] }));
+const V = STORMCALLER(SKIN, { hair: FEATH.slice(1), beard: FEATH.slice(2), brow: FEATH[1], eye: [BOLT[3], BOLT[1]] }), HEADS = Object.values(poses(V, { a: ['level', 'blink'], b: ['level'], c: ['level', 'strain'], d: ['level', 'blink', 0, 1] }, [0, 0]));
 
 // ---------------------------------------------------------------- parts
 // a crawl of lightning from a to b (frame px): a crooked line, white at its joints
@@ -104,7 +94,7 @@ function paint(st, f, p) {
   const N = add(wT(24.2, 2.4), [p.nod * 0.12, 0]);
   st.part((L) => {
     for (const [dx, dy, l, a] of [[-3, -9, 7, 196], [-1, -10, 8, 180], [1.6, -10, 6, 166], [-4.4, -6, 7, 226], [-4.6, -3, 6, 250]]) { const b = P(add(N, [dx, dy])), w = ((hash(j, dx + 9, 3) * 2 - 1) * 10) | 0, t = add(b, dir(a + w + p.hair), l + (p.arc > 2 ? 2 : 0)); L.poly([add(b, [-1.6, 0]), add(b, [1.6, 0]), t], FEATH[4]); L.line(b[0], b[1], t[0], t[1], FEATH[5]); }
-    tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [4, 10], N);
+    tube(L, [P(wT(22.6, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes].g, HEADS[p.eyes].piv, N);
   }, { sep: FEATH[1] });
   // ---- the near arm; a stake in it; arcs to his fingers
   let JHd = null; st.part((L) => { JHd = arm(L, SN, TN, p.nk, false); if (p.stake) tube(L, [JHd.at(1, -5), JHd.at(2, 6)], [1.6, 1], COPPER, 4); }, { sep: ROBE[0] });
@@ -122,7 +112,7 @@ function heap(st, f, w, h, o) {
     drape(L, top, hem, ROBE, { folds: 4, depth: 0.34, base: 0.5, trim: dim(COPPER, 1), trimW: 2 });
     const m = sculpt(L, [[x0 + w * 0.06, -h * 0.6], [x0 + w * 0.28, -h], [x0 + w * 0.56, -h * 0.84], [x0 + w * 0.72, -h * 0.4], [x0 + w * 0.64, -2], [x0 + w * 0.1, -3]].map(P), dim(FEATH, 1), { bevel: 3, base: 0.5, contrast: 0.6 });
     for (let r = 0; r < 3; r++) for (let u = 0.12 + (r & 1) * 0.05; u < 0.7; u += 0.1) { const q = P([x0 + w * u, -h * (0.78 - r * 0.26)]); if (m.a(R(q[0]), R(q[1])) && m.a(R(q[0]) + 2, R(q[1]) + 4)) { L.poly([[q[0] - 1.6, q[1]], [q[0] + 1.6, q[1]], [q[0] + 0.6, q[1] + 4.4]], FEATH[(r + R(u * 10)) & 1 ? 3 : 4]); L.px(R(q[0] + 0.6), R(q[1] + 4), FEATH[5]); } }
-    st.stamp(L, HEADS[0], [4, 10], [x0 + w + 3, -1]); hand(L, P([x0 + w * 0.5, -1.6]), 98, 'claw', SKIN);
+    st.stamp(L, HEADS[3].g, HEADS[3].piv, [x0 + w - 1, -7]); hand(L, P([x0 + w * 0.5, -1.6]), 98, 'claw', SKIN);
   }, { sep: ROBE[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 12, -1]), 6, f.j + 4, DUSTC); });
   return st.done({ keep: (c) => GLOW.has(c), anch: { cloakN: [x0 + 1, -3], cloakF: [x0 + 4, -2], hairA: [x0 + w + 1, -8], hairB: [x0 + w, -5] } });

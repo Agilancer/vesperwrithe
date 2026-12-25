@@ -5,6 +5,7 @@
 // the game hangs on him (src/foes/redo/apprentice.js): this painter gives their hoists (anch).
 import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
+import { APPRENTICE, poses } from '../_visages.mjs';
 
 const K = { w: 7, h: 46 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -14,20 +15,7 @@ const GLOW = new Set([FIRE[3], FIRE[4], STARC[5]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
 // his head (pivot: the top of the neck): a fringe, one wide eye turned on him, ink on his nose; v 0 shut, 1 open, 2 startled
-const HEADS = [0, 1, 2].map((v) => grid(`
-  ....hh.......
-  ...hHhhhh....
-  ..hH4555555..
-  ..h455555555.
-  ..h45${['555', 'WWW', 'WWW'][v]}5555.
-  .hh45${['5555', 'WmmW', 'WWmW'][v]}5nn.
-  .hh45${['mmmm', 'WmmW', 'WmWW'][v]}5nin
-  ..h45${['555', 'WWW', 'WWW'][v]}55nn.
-  ..h455555555.
-  ..34555${v === 2 ? 'rr' : 'r5'}55..
-  ...3455555...
-  ....34444....
-  .....333.....`, { n: SKIN[5], h: HAIR[2], H: HAIR[4], 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], W: LINEN[4], i: ROBE[0], r: SKIN[1] }));
+const V = APPRENTICE(SKIN, { hair: HAIR.slice(0, 5), jewel: [ROBE[0], ROBE[0]], brow: HAIR[1] }), HEADS = Object.values(poses(V, { a: ['level', 'blink'], b: ['level'], c: ['level', 'wide'] }, [0, 0]));
 
 // ---------------------------------------------------------------- parts
 function puff(L, q, r, seed, Rp) {
@@ -88,7 +76,7 @@ function paint(st, f, p) {
   }, { sep: ROBE[0] });
   // ---- the head and the hat that will not stay up
   const N = add(wT(14.2, 2), [p.nod * 0.12, 0]), JH = joint(P(add(N, [-1.8 + p.hatDown * 0.3, -9.6 + p.hatDown])), 202 - p.hat, 3);   // (slumped back over one ear)
-  st.part((L) => { tube(L, [P(wT(13.2, 1.8)), P(add(N, [0, -1]))], 2, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes], [5, 12], N); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(13.2, 1.8)), P(add(N, [0, -1]))], 2, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.eyes].g, HEADS[p.eyes].piv, N); }, { sep: SKIN[0] });
   st.part((L) => hat(L, JH), { sep: ROBE[0] });
   // ---- the wand arm
   st.part((L) => {

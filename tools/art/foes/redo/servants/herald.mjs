@@ -7,6 +7,7 @@
 import { clip, joint, sculpt, smear, add, mix, dir, ikp, grid, Img, R, INK, PAL } from '../_kit.mjs';
 import { tube, T, walkFeet, figure, neckOf, hang, sheet, surface, swept } from './_body.mjs';
 import { LIGHT } from '../../../rig.mjs';
+import { HERALD, HERALD_BLOW, poses } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV, PHOBOS: PH, HERO, ARMS } = PAL;
@@ -14,167 +15,20 @@ const GOLD = ENV.gold, OCHRE = PH.ochre, RED = PH.blood, HIDE = PH.leather, SKIN
 const OCHRE_F = OCHRE.map((_, i) => OCHRE[Math.max(0, i - 1)]), HIDE_F = HIDE.map((_, i) => HIDE[Math.max(0, i - 1)]), GLOVE_F = GLOVE.map((_, i) => GLOVE[Math.max(0, i - 1)]);
 
 // ---------------------------------------------------------------- his head, by hand, at each tilt it is seen at
-const HP = { k: HIDE[0], Q: OCHRE[1], q: OCHRE[2], o: OCHRE[3], O: OCHRE[4], Z: OCHRE[5], Y: GOLD[4], y: GOLD[2], S: SKIN[2], L: SKIN[3], D: SKIN[1], d: SKIN[0], c: RED[4], C: RED[5], r: RED[4], w: BONE[5], E: INK, H: FUR[3], h: FUR[2] };
-const CAP = `
-...kkkkkkkkkk....
-..kOOOOOOOZZZkk..
-.kOOoOOOoOOOOZZk.
-kOooOOooOOOooOOk.
-kooqOooqOOoqOook.
-kqoqqoqqooqqoqk..
-.kkqkYYYYYYYYYYk.
-...kkyyyyyyyyyyk.`, UPCAP = `
-.......kkkkkk.....
-.....kkOOZZZZk....
-...kkOOOOOOZZOk...
-..kOOOOOOoOOZOk...
-.kOOOoOOOoOOOok...
-kOOoOOOqOOoqoYYk..
-kOOoOoOqooYYYyyk..
-kOoqOqoqYYyyykk...
-.koqqoYYyyLLLk....
-.kkqkkyyhHHHLLk...`;
-const face = (cap, rows, piv, tilt) => ({ g: grid(cap + '\n' + rows, HP), piv, tilt });
-const HEADS = {
-  // level: his eye down his nose at you, the mouth pursed; v: he blinks
-  calm: face(CAP, `
-...khhSSSLLLLk...
-...kHhSShHHHHk...
-...khhSSSwEdLLk..
-...khHDSSSSSLLLk.
-...kHhSCCSSSDLLk.
-...khHSCcCSkddk..
-...kkhDSSSDSSLk..
-...kDDDSSSSDDk...
-....kkdDDDDkk....`, [7, 16], 0),
-  blink: face(CAP, `
-...khhSSSLLLLk...
-...kHhSSShHHHk...
-...khhSSddddLLk..
-...khHDSSSSSLLLk.
-...kHhSCCSSSDLLk.
-...khHSCcCSkddk..
-...kkhDSSSDSSLk..
-...kDDDSSSSDDk...
-....kkdDDDDkk....`, [7, 16], 0),
-  // blowing: the cheek out past the line of the jaw, lit on its crown, the eye screwed shut
-  blow: face(CAP, `
-...khhSSSSLLLk...
-...kHhShHHHHHk...
-...khhSSddddLLk..
-...khHDCCCCSLLLk.
-...kHhCCLLCCkLk..
-..kkhHCLCCCcd....
-..kDhDCCCCcckk...
-...kDDcCCccDk....
-....kkkddddk.....`, [7, 16], 0),
-  // ... and emptying: the cheek fallen in, one eye open to see how it was taken
-  spent: face(CAP, `
-...khhSSSLLLLk...
-...kHhSShHHHHk...
-...khhSSSwEdLLk..
-...khHDSSSSSLLLk.
-...kHhSCCSSSkLk..
-...khHSDCcScd....
-...kkhDDcDSSk....
-...kDDDSSSSDk....
-....kkdDDDDk.....`, [7, 16], 0),
-  // thrown back: breathing in, then full to bursting; and struck, crying out
-  up: face(UPCAP, `
-..k.khhShSwEdLLkk.
-....khHSSSSSSDLLLk
-....khhSSSSSSDDLk.
-....kHhDSCCSkkkk..
-.....khHSCcSdLk...
-.....kkhDSSDSSk...
-......kDDDDDDk....
-.......kkkkkk.....`, [9, 17], 20),
-  full: face(UPCAP, `
-..k.khhShddddLLkk.
-....khHSSSSSSDLLLk
-....khhSCCCCCDLLk.
-....kHhCCLLCCckk..
-.....khCLCCCcd....
-.....kkCCCCcckk...
-......kDcCccDk....
-.......kkddkk.....`, [9, 17], 20),
-  cry: face(UPCAP, `
-..k.khhShddddLLkk.
-....khHSSSSSSDLLLk
-....khhSSSSSDDDLk.
-....kHhDSCCkkkkk..
-.....khHSCckrrk...
-.....kkhDSSkkkk...
-......kDDDDSSk....
-.......kkkkkk.....`, [9, 17], 20),
-  // pitched forward over a swing or a stumble, and going down
-  down: face(`
-.....kkkk.........
-...kkOOOOkkkk.....
-..kOOOOOOOOOOkk...
-.kOoOOoOOOOOOZZk..
-.kooqOOoOOoOOZZk..
-.kqoqqooqoOOOOZk..
-..kkYYqooqqoOOOk..
-..khyyYYqqooqOOOk.
-..khhSyyYYqoqoOok.`, `
-..kHhSSLyyYYoqok..
-.khhSShHHLyyYYk...
-.khHDSSSwHHHyyk...
-kkhHSCCSEdHLkk....
-kdhHSCcSSSLLLk....
-.kDDSSSSDDLLLk....
-..kDDSSSkddLk.....
-...kDDSSSSSk......
-....kkkkkkk.......`, [4, 17], -20),
-  fall: face(`
-........kkkk.......
-......kkOOOOkk.....
-.....koOOOOOOOk....
-.....kqoOoOOOOOk...
-.....kkqooqOOOOOk..
-....kkYqqooOoOOOOk.
-..kkhhyYYqooqOOOZk.
-.khhHhSyyYYqooOOZZk`, `
-.khHhSSLLyyYoqoOOZk
-kkhhDSShHHyyYooOOk.
-kdDSCCSdhHHyYYqok..
-kDDSCcSSddLLyyYk...
-.kDDSSSSSSSLkkk....
-.kkDSSSkkDSLLk.....
-...kDSSkrkDLLk.....
-....kkSSkkkLk......
-......kkkk.kk......`, [2, 12], -50),
-  // on his face on the floor, the cap still on
-  floor: face(`
-...........kkkkk...
-.........kkqooOOk..
-.........kqqooOOOk.
-...kkkkkkyYqoOOOOk.
-.kkhHhhHhyYqooOOOk.
-kkhHhHhhSyYqqoOOOOk
-kdDDSSDSSyYqoOOOOOk`, `
-kDDSCCSShyYqqoOOOZk
-kDDScCSdHyYqooOOOZk
-.kSSDSSdHyYqoOOOZZk
-.kDSSDSdSyYqqoOOZZk
-..kSkkDSSyYqoOOZZk.
-..kkkkDLLyYqooOZk..
-.....kLLLkkkkkkk...
-......kkk..........`, [0, 7], -90),
-};
+const LK = { hair: FUR.slice(0, 5), hat: OCHRE.slice(1), trim: [GOLD[4], GOLD[2]], nose: RED[5], brow: FUR[1] }, V = HERALD(SKIN, LK), VB = HERALD_BLOW(SKIN, LK), AT = [0, 2];
+const HEADS = { ...poses(V, { calm: ['level'], blink: ['level', 'blink'], spent: ['level', 'talk'], up: ['up', 'talk', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], fall: ['down', 'strain', -20], floor: ['level', 'blink', -90, 1] }, AT), ...poses(VB, { blow: ['level', 'blink'], full: ['up', 'blink', 20] }, AT) };
 // where the lips meet the mouthpiece, from the foot of the neck
-const LIPS = { calm: [5, -3], blink: [5, -3], blow: [5, -4], spent: [5, -4], up: [4, -4], full: [4, -4], cry: [4, -4], down: [6, -2], fall: [7, 4], floor: [5, 6] };
+const LIPS = { calm: [4, -5], blink: [4, -5], blow: [4, -5], spent: [4, -5], up: [4, -5], full: [4, -5], cry: [4, -5], down: [3, -5], fall: [3, -5], floor: [5, 6] };
 const turnBy = ([x, y], a) => { const c = Math.cos((a * Math.PI) / 180), s = Math.sin((a * Math.PI) / 180); return [x * c + y * s, -x * s + y * c]; };   // + : thrown back
 // the plume: rooted in the band before his brow, over the crown and down behind; lag bends it (it follows his head)
 function plume(L, c, id, lag) {
   const h = HEADS[id], N = add(c.N, c.p.nod || [0, 0]), q = [];
-  let p = add(N, turnBy([1, -10], h.tilt)), a = 172 + h.tilt - lag * 0.25;
+  let p = add(N, turnBy([1, -13], h.tilt)), a = 172 + h.tilt - lag * 0.25;
   for (let i = 0; i <= 8; i++) { q.push(c.P([p[0], Math.min(p[1], -2)])); a += 4 + i * 3 + lag * (0.35 + i * 0.12) * 0.5; if (c.p.flop) a = [126, 118, 104, 90, 76, 66, 62, 76, 88][i]; p = add(p, dir(a), 2.9); }   // (flop: fallen forward over the crown to the floor)
   const w = [1.6, 1.8, 2.4, 4.4, 5.8, 6, 5.4, 4, 2];
   const I = (s, u) => { const e = Math.abs(s); if (e > 0.62 && ((u + (s > 0 ? 1 : 0)) % 4 | 0) === 0) return 0; return e < 0.2 ? FUR[2] : s > 0 ? (e > 0.7 ? FUR[3] : FUR[4]) : e > 0.62 ? FUR[1] : FUR[3]; };
   rib(L, q, w, I);
-  const b = c.P(add(N, turnBy([1, -10], h.tilt))).map(R); L.rect(b[0] - 1, b[1] - 1, 3, 3, RED[4]); L.rect(b[0], b[1] - 1, 2, 1, RED[5]);   // the brooch it is pinned with
+  const b = c.P(add(N, turnBy([1, -13], h.tilt))).map(R); L.rect(b[0] - 1, b[1] - 1, 3, 3, RED[4]); L.rect(b[0], b[1] - 1, 2, 1, RED[5]);   // the brooch it is pinned with
 }
 import { ribbon as rib } from '../../../rig.mjs';
 
@@ -321,7 +175,7 @@ function paint(st, f, p, ps) {
     st.hit(at(3), at(24), 6);
   }
   st.aim(at(30));
-  return st.done({ keep: (x) => x === HP.w || x === HP.E });
+  return st.done({ keep: (x) => x === BONE[5] || x === INK });
 }
 // the blast: three bars of noise, swelling as it goes
 function blastShot(v) {

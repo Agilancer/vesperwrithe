@@ -6,6 +6,7 @@
 // jack's skirt tails, the scarf's end and the quiver's strap are cloth the game hangs on him
 // (src/foes/redo/boltwarden.js): this painter gives their hoists.
 import { clip, joint, sculpt, drape, inlay, haft, ikp, add, dir, dim, grid, Img, R, PAL, min, max } from '../_kit.mjs';
+import { BOLTWARDEN, poses } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const JACK = G.mustard, HOSE = G.nightblue, WINE = G.wine, WHT = G.linen, STEEL = G.steel, IRON = ENV.iron, WOOD = ENV.wood, FIRE = ENV.flame, SKIN = D.skin, HIDE = G.hide, BLK = G.black, HEMP = D.hemp;
@@ -15,28 +16,9 @@ const GLOW = new Set([FIRE[2], FIRE[3], FIRE[4], STEEL[6]]);
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: h H the kettle helm and its broad brim (u its shadowed underside), n the nasal; s S the face, k the eye
 // (e its glint), m the set mouth; c C the scarf
-const HEAD = [
-  '.....hHHHh',
-  '....hHHHHHh',
-  '...hHHHHHHHh',
-  '...hHHHHHHHH',
-  'hhhHHHHHHHHHHHH',
-  '.uuuuuuuuunuuuu',
-  '....ssSSkenS',
-  '....ssSSSSnS',
-  '....sssSSSSS',
-  '.....ssSmmS',
-  '...ccCCCCCC',
-  '..cccCCCCCC'];
-const TILT = { level: 0, down: 1, up: -1 };
+const V = BOLTWARDEN(SKIN, { hair: BLK, hat: STEEL.slice(1), beard: [WINE[1], WINE[2], WINE[3], WINE[4]] });
 const cache = new Map();
-function head(tilt, eye) {
-  const id = tilt + eye; let g = cache.get(id); if (g) return g;
-  const n = HEAD.length, t = TILT[tilt], off = (i) => (i >= 10 ? 0 : R((6 - i) * 0.3 * t));
-  g = grid(HEAD.map((r, i) => ('.'.repeat(3 + off(i)) + r).padEnd(22, '.')).join('\n'), { h: STEEL[2], H: STEEL[4], u: STEEL[1], n: STEEL[5], s: SKIN[1], S: SKIN[3], k: SKIN[0], e: eye > 1 ? FIRE[3] : eye ? WHT[4] : SKIN[0], m: SKIN[0], c: WINE[1], C: WINE[3] });
-  g.pivot = [3 + 6, n - 2]; g.tail = [3 + 2, 10];
-  cache.set(id, g); return g;
-}
+const HEADS = {}, head = (tilt, eye) => (HEADS[tilt + eye] ||= (() => { const T = { down: ['down'], up: ['up'] }[tilt] || ['level'], h = poses(V, { h: [T[0], eye > 1 ? (T[1] || 'strain') : eye ? (T[1] || 'n') : 'blink', 0, T[2] || 0] }, [0, 1]).h, g = h.g; g.pivot = h.piv; g.tail = [g.pivot[0] - 5, g.pivot[1]]; return g; })());
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] ?? S[4] });
 const BOOT = `

@@ -7,6 +7,7 @@
 import { clip, joint, sculpt, angOf, ikp, add, dir, mix, grid, Img, R, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 import { T, walkFeet, neckOf, hang, sheet, surface, swept, swivel } from './_body.mjs';
+import { MAID, poses } from '../_visages.mjs';
 
 const K = { w: 8, h: 52 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV, PHOBOS: PH, ARMS } = PAL;
@@ -16,148 +17,7 @@ const BLUE_F = down(BLUE), SKIN_F = down(SKIN), CLOG_F = down(CLOG);
 const TL = 17;
 
 // ---------------------------------------------------------------- her head, by hand, at each tilt it is seen at
-const HP = { k: SKIN[0], S: SKIN[5], s: SKIN[4], d: SKIN[3], D: SKIN[2], e: SKIN[1], H: IRONGREY[5], h: IRONGREY[4], g: IRONGREY[3], u: IRONGREY[2], W: LINEN[5], w: LINEN[4], v: LINEN[3], V: LINEN[2], B: BLUE[3], b: BLUE[2], i: LINEN[5], E: INK, M: PAL.FOES_BEASTS.pink[3] };
-const face = (rows, piv, tilt) => ({ g: grid(rows, HP), piv, tilt });
-const HEADS = {
-  // level: a black eye on whatever has walked over her floor; the jaw working; the lid down; and the brow come down over it.
-  // Under the hook of her nose there is a whole row of lit skin, and the mouth is a short dull red, never dark: dark, it is a moustache
-  calm: face(`
-....wWWWWw.....
-...WWWWWWWWw...
-..vWWWWWWWWWw..
-..bbbBBBBBBBb..
-.VvwWvwWvwWvw..
-gHhhuvhsSSSS...
-HHHhuhdsuuuS...
-hHhguhdDiESs...
-ghggu.ddsddSSS.
-.gu...DddssSSSS
-......DddsSsSSS
-......dDddssSs.
-.......DdsMMMS.
-.......DDdssSs.
-........kDdsss.`, [7, 13], 0),
-  mutter: face(`
-....wWWWWw.....
-...WWWWWWWWw...
-..vWWWWWWWWWw..
-..bbbBBBBBBBb..
-.VvwWvwWvwWvw..
-gHhhuvhsSSSS...
-HHHhuhdsuuuS...
-hHhguhdDiESs...
-ghggu.ddsddSSS.
-.gu...DddssSSSS
-......DddsSsSSS
-......dDddssSs.
-.......DdsMeMS.
-.......DDdMMSs.
-........kDdsss.`, [7, 13], 0),
-  shut: face(`
-....wWWWWw.....
-...WWWWWWWWw...
-..vWWWWWWWWWw..
-..bbbBBBBBBBb..
-.VvwWvwWvwWvw..
-gHhhuvhsSSSS...
-HHHhuhdssSSs...
-hHhguhdDDDDs...
-ghggu.ddsddSSS.
-.gu...DddssSSSS
-......DddsSsSSS
-......dDddssSs.
-.......DdsMMMS.
-.......DDdssSs.
-........kDdsss.`, [7, 13], 0),
-  hard: face(`
-....wWWWWw.....
-...WWWWWWWWw...
-..vWWWWWWWWWw..
-..bbbBBBBBBBb..
-.VvwWvwWvwWvw..
-gHhhuvhsSSuu...
-HHHhuhduuuuD...
-hHhguhdDiEDs...
-ghggu.ddsddSSS.
-.gu...DddssSSSS
-......DddsSsSSS
-......dDddssSs.
-.......DdsMMMS.
-.......DDdssSs.
-........kDdsss.`, [7, 13], 0),
-  // thrown back, screeching
-  cry: face(`
-.....WWWw........
-...WWWWWWw.......
-..WWWWWWWBb......
-.wWWWWWBBBww.....
-wWWWBBBwWvSS.....
-vbbbwwvsSSSSS....
-VvwWvhsuuSSSs....
-.vhhuhddDDdSSSS..
-HHHhuhddssSSSSSS.
-HHHgu.ddDssdd.S..
-hhhg..udDMe......
-.ggu...dDDeMSS...
-........dDDMMSs..
-.........dDddSs..
-...........DDd...`, [9, 13], 20),
-  // pitched forward over her work
-  down: face(`
-.....WWWw.....
-...vWWWWWWw...
-...vWWWWWWWWw.
-..vbbbBWWWWWw.
-.HHvwWvBBBBWw.
-hHHhhuvwWvwBb.
-hHhguhhsSvwWw.
-ggggudsuuuSw..
-.ggu.ddDiESs..
-.....DddsdSSSs
-.....DdsdSSSSS
-.....DddsssSSS
-.....DdddssSs.
-......DdsMMS..
-......DDdssSs.
-.......kDdsss.`, [5, 13], -20),
-  // bowed right down: the cap first
-  bow: face(`
-...VvWWWw.....
-..HHVvwWWWw...
-.hHHHwbbWWWw..
-.hHHhhWBBWWWw.
-.ggghuvwBBWWW.
-..gguhhhWBBWWw
-.....hdsSvBWWw
-....ddDuSSwWBw
-...dDdDEiSSwb.
-..dDdssdSSS...
-..DdssSSSs....
-.DddsSSSS.....
-.DdMsSSs......
-.DdMMSS.......
-.ddssSS.......
-..sSs.........`, [1, 11], -48),
-  // on her face on the floor
-  floor: face(`
-......ghHh.....
-.....ghHHHV....
-.....gghHhvbv..
-......gghhwbWW.
-.......uuvWbWWW
-.......hhhvBWWW
-...dDdddhwBWWWW
-.DDDdddDssWBWWW
-kDdddssDuSvBWWW
-DdMsssdDuSwBWWw
-dsMsSSdSSSWBWWw
-.sMSsSSssSwbww.
-.sSSSSSs.......
-....SS.........`, [2, 7], -90),
-};
-// going down, the eye shut
-const lidded = (h) => { const g = Img.from(h.g); for (let i = 0; i < g.d.length; i++) if (g.d[i] === HP.E) for (const n of [i, i - 1, i + 1]) if (n === i || g.d[n] === HP.i) g.d[n] = SKIN[1]; return { ...h, g }; };
-HEADS.downs = lidded(HEADS.down); HEADS.bows = lidded(HEADS.bow);
+const V = MAID(SKIN, { hair: IRONGREY.slice(1), hat: LINEN.slice(1), trim: [BLUE[3], BLUE[2]], brow: IRONGREY[2] }), HEADS = poses(V, { calm: ['level'], mutter: ['level', 'talk'], shut: ['level', 'blink'], hard: ['level', 'strain'], cry: ['up', 'wide', 20], down: ['down', 'n', -20], bow: ['down', 'strain', -48], floor: ['level', 'blink', -90, 1], downs: ['down', 'blink', -20], bows: ['down', 'blink', -48] }, [0, 1]);
 
 // ---------------------------------------------------------------- the besom and the pail, each in a frame of its own
 const BL = 59;   // the besom from its butt to the tips of the twigs

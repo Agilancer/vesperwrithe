@@ -7,6 +7,7 @@
 // drag, and only the bunch of them is outlined, never each one. The habit's hanging sleeve is cloth the game
 // hangs on him (src/foes/redo/flagellant.js): this painter gives its hoist.
 import { clip, joint, sculpt, drape, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, INK, hash, min, max, hypot, sin, PI, mix } from '../_kit.mjs';
+import { FLAGELLANT, poses } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
 const SKIN = D.skin, HABIT = D.sack, HEMP = D.hemp, IRON = G.steel, BLOOD = ENV.blood, WOOD = ENV.wood, BLK = G.black, LINEN = G.linen, BONE = D.bone, BRASS = G.brass;
@@ -18,83 +19,10 @@ const GLOW = new Set([LINEN[4], BLOOD[3], IRON[6]]);
 // the head, four ways: h the ring of hair about the tonsure (H where the light finds it), s S the gaunt face, k the
 // brow, W the eyes rolled up (r: come down, red), n the nose, o the open mouth, c C the throat; i I t the iron collar
 // and its spikes. A head's pivot is the pit of the throat.
-const COLLAR = [
-  '..t.iiIIIIII.t',
-  '....iiIIIIIIi',
-  '..t..iiIIII..t'];
-const HEADS = {
-  // telling his prayers: the lips barely part
-  level: { px: [
-    '.....hSSSSh',
-    '...hHSSSSSSh',
-    '..hHhsSSSSShh',
-    '..hhhssSSSSSS',
-    '..hhssSkkSkkS',
-    '...sssSWrSWrn',
-    '...ssssSSSSnn',
-    '...sssSssSSS',
-    '....sssSooS',
-    '.....ccSSS'], at: [7, 11] },
-  // set on the hero: the jaw dropped on the breath of the stroke
-  open: { px: [
-    '.....hSSSSh',
-    '...hHSSSSSSh',
-    '..hHhsSSSSShh',
-    '..hhhssSSSSSS',
-    '..hhssSkkSkkS',
-    '...sssSWrSWrn',
-    '...ssssSSSSnn',
-    '...sssSSoooS',
-    '....sssSoooS',
-    '....sssSSoS',
-    '.....ccCSS'], at: [7, 12] },
-  // thrown back, howling at the vault: the throat bared, the crown behind him
-  back: { px: [
-    '.......SSSS',
-    '....SSSSSSS.n',
-    '..hHSSSSSkkSnn',
-    '.hSSSSSSSkWSSn',
-    '.hSSSSSSSSWrS.S',
-    '.hhSSSSSSSSSooSS',
-    '.hhhsSSSSSoooooS',
-    '..hhssSSSSooooSS',
-    '..hhhssSSSSooSS',
-    '...hhsssSSSSS',
-    '.....sssSCC',
-    '......cccCC'], at: [8, 13] },
-  // bowed: the bare crown toward the hero, the eyes under the brow
-  down: { px: [
-    '.......hhhhh',
-    '.....hHHSSSSh',
-    '....hHhSSSSSSh',
-    '...hhhhSSSSSSh',
-    '...hhhssSSSSSh',
-    '...hhsssSSSSkS',
-    '...hssssSSkkWr',
-    '....ssssSSWrSS',
-    '....csssSSSSnn',
-    '.....csssoooSn',
-    '......ccssSS'], at: [7, 12] },
-};
-const PRONE = [   // down on his face, the crown away from him; the collar stands on edge behind it
-  '..t...hhhhh',
-  '..i.hhHHHHhh',
-  't.iihhhHHHHSS',
-  '.iIIshhhhhSSSSh',
-  '.iIIsshhhsSSSSSh',
-  '.iIIssssssSSSSSh',
-  '.iIIcsssSSSSSSh',
-  't.iIcssSkkSSSh',
-  '..i.csSSSSkSh',
-  '..t..cooSnnS'];
+const V = FLAGELLANT(SKIN, { hair: BLK.slice(0, 5), trim: [ENV.iron[4], ENV.iron[2]] });
 const cache = new Map();
 const HK = (eye) => ({ h: BLK[1], H: BLK[3], s: SKIN[1], S: SKIN[3], k: SKIN[0], W: eye ? LINEN[4] : SKIN[2], r: eye > 1 ? BLOOD[3] : eye ? LINEN[3] : SKIN[1], n: SKIN[4], o: BLOOD[0], i: ENV.iron[1], I: ENV.iron[3], t: ENV.iron[5], c: SKIN[1], C: SKIN[2] });
-function head(which, eye) {
-  const id = 'head_' + which + eye; let g = cache.get(id); if (g) return g;
-  if (which === 'prone') { g = grid(PRONE.map((r) => r.padEnd(17, '.')).join('\n'), HK(eye)); g.pivot = [2, 6]; }
-  else { const h = HEADS[which], off = h.at[0] - 7, rows = [...h.px, ...COLLAR.map((r) => '.'.repeat(off) + r)]; g = grid(rows.map((r) => r.padEnd(20, '.')).join('\n'), HK(eye)); g.pivot = h.at; }
-  cache.set(id, g); return g;
-}
+const HEADS = {}, head = (tilt, eye) => (HEADS[tilt + eye] ||= (() => { const T = { down: ['down', 'talk'], open: ['level', 'wide'], back: ['up', 'laugh'], prone: ['level', 0, 1] }[tilt] || ['level'], h = poses(V, { h: [T[0], eye > 1 ? (T[1] || 'strain') : eye ? (T[1] || 'n') : 'blink', 0, T[2] || 0] }, [0, 1]).h, g = h.g; g.pivot = h.piv;  return g; })());
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] ?? S[4] });
 const FOOT = `

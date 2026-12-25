@@ -7,6 +7,7 @@
 // coat's two tails, the jabot at his throat and the rosary of garnets at his hip are cloth the game hangs on him
 // (src/foes/redo/haemomancer.js): this painter gives their hoists.
 import { clip, joint, sculpt, smear, inlay, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
+import { HAEMO, poses } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, FOES_BEASTS: Z, ENV } = PAL;
 const COAT = Z.vamp, VEST = G.rose, BLK = G.black, SKIN = D.porcelain, GOLD = ENV.gold, BLOOD = ENV.blood, HOT = ENV.carpet, STEEL = G.steel, LINEN = G.linen;
@@ -18,28 +19,9 @@ const GLOW = new Set([BLOOD[3], HOT[4], HOT[5], LINEN[4], STEEL[6], GOLD[5]]);
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: h H the black hair, q its ribbon, s S T the bled face, k the brow and the hollow of the eye, e E the eye,
 // n the nose's edge, o the mouth
-const HEAD = [
-  '...hhHHh',
-  '..hhHHHHHh',
-  '.hhHHHsSSTT',
-  'qhhHHsSSSTTT',
-  'qqhHssSkkkTT',
-  '.qhhssSSkeTT',
-  '.qhhsSSSSSTTn',
-  '..hhscSSSSTn',
-  '..hhssccSSS',
-  '...hsSoooS',
-  '....ssSSs',
-  '.....sss'];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
+const LOOK = { hair: BLK.slice(0, 5), jewel: [COAT[4], COAT[2]], brow: BLK[1], eye: [HOT[5], BLOOD[2]] }, VS = [HAEMO(SKIN, LOOK), HAEMO([SKIN[1], ...SKIN.slice(2), SKIN[5]], LOOK)];
 const cache = new Map();
-function head(tilt, eye, pale) {
-  const id = tilt + eye + (pale ? 'p' : ''); let g = cache.get(id); if (g) return g;
-  const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(20, '.'));
-  g = grid(rows.join('\n'), { h: BLK[1], H: BLK[3], q: COAT[4], s: SKIN[pale ? 3 : 2], S: SKIN[pale ? 4 : 3], T: SKIN[pale ? 5 : 4], k: BLK[1], c: SKIN[1], e: eye > 1 ? HOT[5] : eye ? BLOOD[3] : BLK[1], n: SKIN[5], o: COAT[2] });
-  g.pivot = [8 + off[10], 11]; g.throat = [10 + off[11], 11];
-  cache.set(id, g); return g;
-}
+const HEADS = {}, head = (tilt, eye, pale) => (HEADS[tilt + eye + (pale ? 'p' : '')] ||= (() => { const h = poses(VS[pale ? 1 : 0], { h: [tilt, eye > 1 ? 'talk' : eye ? 'n' : 'blink'] }).h, g = h.g; g.pivot = h.piv; g.throat = [h.piv[0] + 1, h.piv[1]]; return g; })());
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] });
 const BOOT = `

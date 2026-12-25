@@ -140,8 +140,8 @@ export function guard(s) {
 // ---------------------------------------------------------------- what a blow leaves in the air: a hard crescent of whole tones between the
 // way his point went and a line inside it, widest behind the steel, gone at its tail. in: where on the weapon its inner line runs
 const PALE = [RED[2], RED[3], RED[5], H.steel[4]];   // (their own blood red behind a white edge: never taken for the steel)
-// (slim, and it stops a finger short of the steel: the weapon and its wake are two things)
-export const cres = (o = {}) => (rig, fr, i) => { const s1 = o.s1 ?? rig.suit.wlen, m = sweep(rig.sk, fr.slice(Math.max(0, i - (o.back ?? 1)), i + 1).map((q) => q.p), o.in ?? Math.max(s1 * 0.62, s1 - (o.slim ?? 9)), s1, { n: 16, from: o.from ?? 0, R: PALE, front: o.front ?? 9, ...o }), k = o.clear ?? 2; return { ...m, a: m.a.slice(0, -k), b: m.b.slice(0, -k) }; };
+// (slim, and it runs right down to the steel, which is drawn over it)
+export const cres = (o = {}) => (rig, fr, i) => { const s1 = o.s1 ?? rig.suit.wlen, m = sweep(rig.sk, fr.slice(Math.max(0, i - (o.back ?? 1)), i + 1).map((q) => q.p), o.in ?? Math.max(s1 * 0.62, s1 - (o.slim ?? 9)), s1, { n: 16, from: o.from ?? 0, R: PALE, front: o.front ?? 9, ...o }), k = o.clear ?? 0; return k ? { ...m, a: m.a.slice(0, -k), b: m.b.slice(0, -k) } : m; };
 // a clip's keys with his face put on: narrowed as he takes his mark, shouting as it lands
 export const faces = (C) => { for (const c of Object.values(C)) for (const [, p, x = {}] of c.keys || c.raw) { if (p.face || p.eye) continue; if (x.tell) p.face = 'squint'; else if (x.hit) p.face = 'wide'; } return C; };
 // a cut that comes round him level: the near side of a flat ring, its tail behind him. x0 x1: how far it goes behind and before him, y: how high, w: its breadth where it is broadest
