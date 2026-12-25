@@ -136,7 +136,7 @@ export const HUNTBOOK = {
     yokewife: ["heel",2,142,0,92,86],
     duellistduke: ["sore",2,493,0,83,69],
     greatbow: ["break",2,235,0,58,86],
-    livingstair: ["heel",2,0,87,92,65],
+    livingstair: ["heel",2,0,87,92,64],
   },
   gardens: {
     gallwing: ["heel",2,348,0,43,60],
