@@ -234,7 +234,7 @@ export default {
   // (it does not lie there for ever: the hunters are waiting next door, and they have it, src/scenes/folk.js)
   // its death: all three heads cry out; the goat's legs go, then the lion's; and the three of them lie down together
   dieThink(e, F) {
-    e.dt++; tickPatches(e, F); unwedge(F); if (e.y < e.floor && !e.ground) { e.at = Math.min(e.at, 4); }
+    e.dt++; tickPatches(e, F); unwedge(F); if (e.y < e.floor) { e.vy = Math.min(7, Math.max(0, e.vy) + 0.3); e.y = Math.min(e.floor, e.y + e.vy); e.at = Math.min(e.at, 4); if (e.y >= e.floor) { e.ground = true; e.vy = 0; F.sfx('thud'); F.shake(6); dustAt(e, F); } }   // killed in its leap: the house lets a dying lord hang, so it comes down by itself
     const fr = F.frame(e), first = fr !== e.lf, at = (n) => first && fr === K(e, F, n), dust = (...X) => { for (const x of X) F.spawnFx('dust', e.x + e.face * x, e.y - 4); }; e.lf = fr;
     if (e.dt === 2) F.sfx('groan'); if (e.dt < 10 && e.dt % 4 === 0) F.shake(6);
     if (at('legs')) { F.sfx('thud'); F.shake(5); dust(-50, -24); } if (at('down')) { F.sfx('thud'); F.shake(8); dust(-30, 60, 100); } if (at('look')) F.sfx('groan'); if (at('lay')) { F.sfx('step'); dust(80); } if (at('still')) F.sfx('step');
@@ -244,6 +244,7 @@ export default {
 };
 
 // ---------------------------------------------------------------- helpers
+function dustAt(e, F) { for (const x of [-40, 10, 60]) F.spawnFx('dust', e.x + e.face * x, e.floor - 4); }
 function quiet(e, fn) { const c = e.liveCycle; e.liveCycle = true; const r = fn(); e.liveCycle = c; return r; }   // a blow with no spray of the house's sparks over it
 const LIM = 140;   // how near a wall its middle comes at the gallop: the lion's head meets the wall's face
 const OUT = '#140d1f', RAKE = [92, -114, 58, 76], ARM = [62, -76, 34, 38], FLAMES = ['ma', 'mb', 'mc', 'md', 'me'];   // where the raking paw goes, ahead and over the floor: from over a standing man down to 38, over a crouching one; and the foreleg behind it
