@@ -8,7 +8,7 @@
 import './_headless.mjs';
 import { readFileSync } from 'node:fs';
 const { G, newSave } = await import('../src/state.js'), { ROOMS, TILE, T } = await import('../src/rooms.js'); await import('../src/castle.js'); await import('../src/phobos.js');
-const { makePlayer, updatePlayer } = await import('../src/player.js'), { makeGins, stepGins, updateGins } = await import('../src/gins.js'), IN = await import('../src/input.js'), { ART } = await import('../src/assets.js');
+const { RACES } = await import('../src/races.js'), { makePlayer, updatePlayer } = await import('../src/player.js'), { makeGins, stepGins, updateGins } = await import('../src/gins.js'), IN = await import('../src/input.js'), { ART } = await import('../src/assets.js');
 ART.atlases = JSON.parse(readFileSync(new URL('../assets/art.json', import.meta.url))).atlases; for (const a of Object.values(ART.atlases)) a.img = { width: 2048, height: 2048 };
 const WAIT = 240, HAUL = 640, V = process.argv.includes('-v'), keys = {}; IN.force(new Proxy({}, { get: (_, k) => !!keys[k] })); let faults = 0, done = 0;
 const press = (...k) => { for (const q of Object.keys(keys)) delete keys[q]; for (const q of k) keys[q] = true; }, say = (ok, ...s) => { done++; if (!ok) faults++; if (!ok || V) console.log(ok ? 'ok   ' : 'FAULT', ...s); };
@@ -17,6 +17,8 @@ const enter = (r) => { G.save = newSave(); G.save.room = r.id; G.room = r; G.roo
 const put = (x, y, more) => Object.assign(G.player, { x, y, vx: 0, vy: 0, onGround: true, gin: null, state: 'idle', atk: null, dead: 0, inv: 0, jumpBuf: 0, coyote: 6, dropT: 0, hurtT: 0, face: 1, safe: [x, y], ...more });
 const hurtNow = () => { const h = G.save.hpMax - G.save.hp; G.save.hp = G.save.hpMax; G.player.inv = 0; return h; };
 const board = (P, g) => { press(); put(g.at.x, g.at.y - 6); for (let i = 0; i < 4; i++) tick(); press('up'); tick(); press(); };
+// every barred way: is the side it is drawn from come to by the road to the irons (src/races.js), which goes through none of them? (one that only shuts what is under the boards is left by whoever fell in)
+for (const r of Object.values(ROOMS)) if (r.area === 'mines') for (const g of (r.at(0, 0), r.gins || [])) if (g.k === 'drawbar' && !(r.gins.some((q) => q.k === 'rot' && !q.lip))) { const L = (r.links || []).filter((l) => (g.side > 0 ? l.dir === 'E' : l.dir === 'W') && Math.abs(l.j * 25 + l.f - g.y) < 2).map((l) => l.to), via = RACES.mines.via; say(via.includes(r.id) && (g.side < 0 ? via[via.length - 1] === r.id : L.includes(via[via.length - 1])), r.id, `barred way at ${g.x},${g.y}: its bar is come to without drawing any (${via.join(' ')})`); }
 for (const r of Object.values(ROOMS)) {
   if (r.area !== 'mines') continue; r.at(0, 0); const L = r.gins || [];
   for (const d of L.filter((g) => g.k === 'cart')) {
