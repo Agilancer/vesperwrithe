@@ -239,6 +239,15 @@ frame('dukesrow', (P, f, t, J) => { const S = S_(B2.vellum, 3.6), S2 = S_(B2.vel
   // the lamp by the door, lit
   glyph(P, J - 9, t + 24, ['..4..', '.345.', '34555', '3...4', '3...4', '3...4', '23444', '.234.', '..3..'], br, { z: 12 }); P.ink(({ px }) => { for (const [x, y, i] of [[-8, 27, 3], [-7, 27, 4], [-6, 27, 3], [-8, 28, 3], [-7, 28, 5], [-6, 28, 4], [-8, 29, 2], [-7, 29, 4], [-6, 29, 3]]) px(J + x, t + y, E.flame, i, 1); }); });
 
+// the Drowned Quarter's: a house's stone jamb with a flood door's cast frame let into it, the high-water marks cut one over another, the half of a salvor's bell for a hood
+frame('sunken', (P, f, t, J) => { const S = mossed(S_(PH.grey, 3), MOSS, 0.8), S2 = mossed(S_(PH.grey, 3.6), MOSS, 0.88), CU = metal(PH.grave, 3), CU2 = metal(PH.grave, 3.6), br = FG.brass; way(P, J - 11, PH.drowned);
+  jamb(P, J - 13, 12, S, { ch: [11, 9], step: 3, seed: 8 }); P.slab(quad(J - 15, f - 8, 15, 8), S2, { z: 8, bev: 2, h: 2.2 }); P.slab(quad(J - 4, t - 2, 4, f - t + 2), CU, { z: 11, bev: 1.4, h: 1.6 }); nails(P, [J - 3], [t + 8, t + 26, t + 44, t + 62], br, { z: 14 });
+  P.ink(({ px }) => { for (const [y, n] of [[t + 20, 6], [t + 31, 4], [t + 37, 7], [t + 50, 5]]) for (let i = 0; i < n; i++) { px(J - 12 + i, y, PH.grey, 0); px(J - 12 + i, y + 1, PH.grey, 5); } });
+  P.slab(quad(0, t - 7, 34, 7), S2, { z: 9, bev: 1.6, h: 1.8 }); P.slab(quad(0, t - 9, 35, 3), CU2, { z: 12, bev: 1.2, h: 1.2 }); P.glow((x, y) => y > t - 6 && y < t - 1 && x > 2 && x < 30 && (x - 3) % 7 < 4, [2, t - 6, 30, t - 1], E.lampstone, (x, y) => (y < t - 4 ? 7 : 6), 0.4);
+  // the bell: its shoulder, its lip, its two bands, the ring it hung by
+  P.field([0, t - 36, 23, t - 9], (x, y) => { const v = (t - 9 - y) / 26; return v > 0 && v < 1 && x + 0.5 < (v < 0.14 ? 22 - v * 18 : 19 * sqrt(max(0, 1 - ((v - 0.14) / 0.9) ** 2.6))); }, (x, y) => 5 + 5 * sqrt(max(0, 1 - ((x + 0.5) / 22) ** 2)), CU, { t: (x, y) => (abs(y - t + 17) < 1.2 || abs(y - t + 26) < 1.2 ? 1.1 : 0) + (vnoise(x / 4, y / 5, 7) - 0.5) * 1.6 }); P.slab(quad(0, t - 13, 23, 4), CU2, { z: 11, bev: 1.4, h: 1.4 }); nails(P, [3, 9, 15, 20], [t - 11], br, { z: 14 }); P.slab(disc(0, t - 38, 4), IRON, { box: [0, t - 43, 5, t - 33], z: 9, bev: 1.4, h: 1.4 });
+  P.ink(({ over }) => { const W = [PH.drowned[0], PH.forest[1], PH.grave[3], PH.grave[4]]; for (const [x0, n, sd] of [[J - 6, 15, 1], [J - 11, 9, 2], [J - 15, 18, 3], [J - 21, 7, 4]]) for (let i = 0; i < n; i++) { const X = round(x0 + sin(i / 3 + sd) * 1.1); over(X, t + 1 + i, W, i > n - 3 ? 3 : 2); if (i < n - 4) over(X + 1, t + 1 + i, W, 1); } }); });
+
 // the Hanging Gardens': a garden wall's pier under a flat hood, a stone basket of roses over it, ivy down the jamb
 frame('gardens', (P, f, t, J) => { const S = S_(B2.vellum, 3.2), S2 = S_(B2.vellum, 4), LF = E.leaf, R = [PH.blood[0], PH.blood[1], PH.blood[3], PH.blood[4], PH.blood[5] || PH.blood[4]]; way(P, J - 11, B2.vellum);
   jamb(P, J - 13, 12, S, { ch: [12, 9], step: 3, seed: 5 }); P.slab(quad(J - 15, f - 9, 15, 9), S2, { z: 9, bev: 2, h: 2.4 }); P.slab([[J - 14, t], [J + 1, t], [J - 2, t + 6], [J - 11, t + 6]], S2, { z: 9, bev: 1.6, h: 1.8 });

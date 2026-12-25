@@ -25,9 +25,10 @@ const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-mo
 // at a room's door: where it stands (src/gins.js makeGins, before anything that floats is laid on it)
 export function layTide() { M = []; const r = G.room, l = seaOf(r); G.sea = l || null; if (!l) { G.tide = null; return; } const e = G.save.ebb ? 1 : 0; G.tide = { u: e, to: e }; l.y0 = lineOf(r, e); setWeirs(1); }
 export const ebbing = () => !!(G.tide && G.tide.u !== G.tide.to);
-export function turnTide() { const t = G.tide; if (!t) return; t.to = t.to ? 0 : 1; t.from = t.u; t.t = 0; G.save.ebb = t.to; storeSave(); sfx('grind'); sfx('flood'); G.shake = max(G.shake, 4); G.msg = { text: t.to ? 'THE TIDE GOES OUT OF THE WHOLE QUARTER.' : 'THE TIDE COMES IN OVER THE WHOLE QUARTER.', t: 0, x: G.player.x, y: G.player.y }; }
+export function turnTide() { const t = G.tide; if (!t) return; t.to = t.to ? 0 : 1; t.from = t.u; t.t = -26; G.save.ebb = t.to; storeSave(); sfx('grind'); sfx('flood'); G.shake = max(G.shake, 4); G.msg = { text: t.to ? 'THE TIDE GOES OUT OF THE WHOLE QUARTER.' : 'THE TIDE COMES IN OVER THE WHOLE QUARTER.', t: 0, x: G.player.x, y: G.player.y }; }
 // before the gins are moved each tick: what floats goes with it
-export function stepTide() { motes(); const l = G.sea, t = G.tide; if (!l || !t || t.u === t.to) return; t.t++; const k = min(1, t.t / TURN); t.u = t.from + (t.to - t.from) * ease(k); if (k >= 1) t.u = t.to; l.y0 = lineOf(G.room, t.u); if (t.t % 34 === 5) sfx('hiss'); if (t.t < TURN - 20) G.shake = max(G.shake, 1); if (k >= 1) setWeirs(); }
+export function stepTide() { motes(); const l = G.sea, t = G.tide; if (!l || !t || t.u === t.to) return; t.t++; const k = clamp(t.t / TURN, 0, 1); t.u = t.from + (t.to - t.from) * ease(k); if (k >= 1) t.u = t.to; l.y0 = lineOf(G.room, t.u); if (t.t % 34 === 5) sfx('hiss'); if (t.t < TURN - 20) G.shake = max(G.shake, 1); if (k >= 1) setWeirs();
+  for (const e of G.enemies) if (!e.dead && e.tide && (e.tide === 'hi' ? t.u > 0.35 : t.u < 0.65)) { spray(e.x, min(e.y, l.y0 * TILE)); sfx('plunge'); e.dead = true; } }   // (what can only be here with the water goes with it)
 export const inBell = (l, x, y) => { for (const b of l.bells || []) if (x >= b[0] && x < b[2] && y >= b[1] && y < b[3]) return b; return null; };
 const under = (x, y) => { const l = G.sea; return !!l && y > l.y0 * TILE && y < (l.y1 + 1) * TILE && x >= l.x0 * TILE && x < (l.x1 + 1) * TILE && !inBell(l, x, y); };
 export { under };
@@ -72,7 +73,7 @@ export const layWeirs = () => setWeirs(1);
 export function workTide(g, p, live) {
   if (g.k === 'sluice') {
     const x = g.x * TILE; if (g.spin > 0) g.spin--; if (!live || !p.onGround || p.atk || p.state === 'hurt' || G.rite || G.cine || G.cut || abs(p.x - x) > 22 || abs(p.y - g.y * TILE) > 6 || ebbing()) return;
-    G.prompt = { x, y: g.y * TILE - 74, text: G.save.ebb ? '↑ LET IT IN' : '↑ LET IT OUT' }; if (pressed.up) { g.spin = TURN; g.way = G.save.ebb ? -1 : 1; turnTide(); } return;
+    G.prompt = { x, y: g.y * TILE - 34, text: G.save.ebb ? '↑ LET IT IN' : '↑ LET IT OUT' }; if (pressed.up) { g.spin = TURN; g.way = G.save.ebb ? -1 : 1; turnTide(); } return;
   }
   if (g.k === 'stream') { if (!live || p.dead || p.state === 'dive' || !under(p.x, p.y - 20) || p.x < g.x0 * TILE || p.x > (g.x1 + 1) * TILE || p.y - 10 < g.y0 * TILE || p.y - 10 > (g.y1 + 1) * TILE) return; if (g.vx) { const v = way(g) * (p.onGround ? 0.8 : 1), nx = p.x + v; if (!solid(nx + 6 * sign(v), p.y - 8) && !solid(nx + 6 * sign(v), p.y - 40)) p.x = nx; }
     if (g.vy < 0) { if (p.onGround) { p.onGround = false; p.y -= 1; p.gin = null; } p.vy = max(g.vy, p.vy - 0.34); p.leapUp = true; if (!p.atk && p.state !== 'jump' && p.state !== 'hurt') p.state = 'jump'; } return; }

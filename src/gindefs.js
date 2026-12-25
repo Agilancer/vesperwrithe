@@ -88,7 +88,7 @@ export function place(g, first) {
   else if (g.k === 'slab') D = g.st.map((q, k) => put((g.x + k) * TILE, g.y * TILE, 1, !q.down));
   else if (g.k === 'bounce') D = [put((g.x - g.w / 2) * TILE, g.y * TILE, g.w)];
   else if (g.k === 'pane') D = [put(g.x * TILE, g.y * TILE, g.w, paneOf(g)[0] !== 'gone')];
-  else if (g.k === 'punt') D = [put(g.x * TILE, floatOf(g, g.sea ? g.sea.y0 : g.y0) * TILE + g.dip + (g.sea && g.sea.y0 > g.y0 && g.sea.y0 < g.y1 ? round(sin(g.t * 0.04 + g.i) * 1.2) : 0), g.w)];
+  else if (g.k === 'punt') { const l = g.sea ? g.sea.y0 : g.y0, f = floatOf(g, l); D = [put(g.x * TILE, f * TILE + g.dip + (f === l - 0.25 ? round(sin(g.t * 0.04 + g.i) * 1.2) : 0), g.w)]; }
   else if (g.k === 'dbell') { const h = 150, t = g.t % g.T, m = (g.T - 2 * h) / 2, u = t < h ? 0 : t < h + m ? (t - h) / m : t < 2 * h + m ? 1 : 1 - (t - 2 * h - m) / m; g.bx = (g.x0 + (g.x1 - g.x0) * u) * TILE; if (g.ride) D = [put(g.bx - 32, g.y * TILE - 72, 4)]; }
   else if (g.k === 'back') D = [g.at(put)];   // a thing that is a stair while it lies still (src/foes/redo/livingstair.js)
   if (g.k === 'bob') { const a = (g.arc * PI) / 180 * sin((2 * PI * g.t) / g.T), L = g.len * TILE; g.a = a; g.bx = g.x * TILE + L * sin(a); g.by = g.y * TILE + L * cos(a); }

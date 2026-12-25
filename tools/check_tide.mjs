@@ -2,14 +2,14 @@
 // in by, a tile at a time, always with the most breath he could have there, and turns the tide wherever he comes to a wheel with any left. It fails a way or a thing he cannot come to, and one
 // he comes to with less than a fifth of his breath. -v: every way and thing, and what he has left at each tide. No browser. His figures in the water: src/player.js, src/tide.js.
 import { ROOMS, built, T } from './_rooms.mjs';
-import { lineOf, seaOf } from '../src/tidelaw.js';
+import { lineOf, seaOf, floatOf } from '../src/tidelaw.js';
 const { floor, round, abs, max, min, sign, hypot } = Math, BREATH = 840, LEAST = BREATH * 0.2, AREA = 'sunken', TILE = 16, P = 16, verbose = process.argv.includes('-v');
 const WALK = 8, WADE = 11;   // ticks to a tile, dry and in it
 const rooms = Object.values(ROOMS).filter((r) => r.area === AREA).map(built), by = Object.fromEntries(rooms.map((r) => [r.id, r]));
 const field = (r, u) => {   // a room at a tide: what is stone, what is floor, where there is air
   const W = r.w, H = r.h, over = new Map(), run = (a, b, y) => { for (let x = floor(a); x < b; x++) if (y >= 0 && y < H && r.at(x, y) === T.AIR) over.set(y * W + x, T.PLAT); }, line = lineOf(r, u), sea = seaOf(r), G = r.gins || [], up = [], bells = [...((sea && sea.bells) || [])];
   for (const g of G) {
-    if (g.k === 'punt') run(g.x, g.x + (g.w || 4), round(min(max(line, g.y0), g.y1))); if (g.k === 'wheel') run(g.x - g.r, g.x + g.r, round(g.y)); if (g.k === 'scale') { run(g.x, g.x + g.w, g.y + (g.drop || 0)); run(g.x2, g.x2 + g.w, g.y2 - (g.drop || 0)); }
+    if (g.k === 'punt') run(g.x, g.x + (g.w || 4), round(floatOf(g, line))); if (g.k === 'wheel') run(g.x - g.r, g.x + g.r, round(g.y)); if (g.k === 'scale') { run(g.x, g.x + g.w, g.y + (g.drop || 0)); run(g.x2, g.x2 + g.w, g.y2 - (g.drop || 0)); }
     if (g.k === 'dbell') { if (g.ride) run(g.x0 - 2, g.x1 + 2, round(g.y - 4.5)); bells.push([(g.x0 - 2) * P, (g.y - 4.4) * P, (g.x1 + 2) * P, g.y * P]); } if (g.k === 'weir' && ((g.on || 'hi') === 'lo') === !!u) for (let y = g.y0; y <= g.y1; y++) over.set(y * W + g.x, T.SOLID); if (g.k === 'stream' && g.vy < 0) up.push(g);
     if (g.k === 'swing') { const s = (g.len * Math.sin((g.arc * Math.PI) / 180)); run(g.x - s - g.w / 2, g.x + s + g.w / 2, round(g.y + g.len)); }
   }

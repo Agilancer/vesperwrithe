@@ -10,7 +10,7 @@ export default {
     foes: [['tidepriest', 60, 21], ['drowned', 30, 23], ['drowned', 80, 23], ['sluicecrab', 62, 48], ['gillwretch', 45, 48], ['barnacleknight', 104, 48], ['angler', 78, 73], ['drowned', 100, 73], ['angler', 36, 73]],
     gins: [{ k: 'punt', x: 75, w: 5, y0: 9, y1: 23, look: 'stall' }, { k: 'punt', x: 40, w: 5, y0: 9, y1: 23, look: 'punt' }, { k: 'weir', x: 37, y0: 44, y1: 47, on: 'hi' }] },
   sunken_4: { why: 'clear: the wheel, and what has the keeping of it: a warden in the race under the mill, a merrow on the bridge of it, and the tide in his hand when they are done with',
-    foes: [['merrow', 17, 23], ['weirwarden', 28, 40], ['drowned', 56, 48], ['lamprey', 36, 48], ['dockhook', 63, 23]],
+    foes: [['merrow', 17, 23], ['weirwarden', 28, 40, { opt: { tide: 'hi' } }], ['drowned', 56, 48], ['lamprey', 36, 48], ['dockhook', 63, 23]],
     gins: [{ k: 'sluice', x: 12, y: 23 }, { k: 'wheel', x: 27.5, y: 26, r: 5, n: 4, w: 3, T: 900 }] },
   sunken_5: { why: 'climb: the great scales over the water: one pan goes down as the other comes up, and on the beam-loft what nobody weighed; a crab on the weighing floor, and under it an angler among the weights',
     foes: [['sluicecrab', 54, 23], ['cistocto', 38, 25], ['angler', 36, 48], ['gillwretch', 56, 48]],
@@ -34,6 +34,6 @@ export default {
     gins: [{ k: 'punt', x: 15, w: 5, y0: 28, y1: 48, look: 'swan' }, { k: 'punt', x: 24, w: 5, y0: 28, y1: 48, look: 'gondola' }, { k: 'punt', x: 34, w: 5, y0: 28, y1: 48, look: 'gondola' }, { k: 'sluice', x: 66, y: 23 }] },
   sunken_c: { why: 'cross: the only way in the quarter with no air in it: he keeps under the salvors\' bell and goes at its pace, over three sills and past three lights that are not lamps',
     foes: [['angler', 30, 23], ['angler', 68, 23], ['lamprey', 100, 23], ['angler', 132, 23]],
-    gins: [{ k: 'dbell', x0: 7, x1: 150, y: 20, T: 5400 }] },
+    gins: [{ k: 'dbell', x0: 14, x1: 144, y: 20, T: 5100 }] },
   sunken_d: { why: 'rest: the cobbler\'s, and what is in the window; up the warm spring into the market with them on', calm: 1, foes: [], gins: [{ k: 'stream', x0: 17, y0: 0, x1: 22, y1: 21, vy: -2.2 }] },
 };

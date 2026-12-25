@@ -417,7 +417,10 @@ export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
   if (!rise && kind !== 'guard') setState(z, z.state);
   G.enemies.push(z); return z;
 }
+// one that is here only while the tide is in, or only while it is out (opt.tide, 'hi' or 'lo'): it waits for its water, and src/tide.js takes it off with it
+export const atTide = (o) => { if (!o || !o.tide) return true; const u = G.tide ? G.tide.u : G.save.ebb ? 1 : 0; return o.tide === 'hi' ? u < 0.35 : u > 0.65; };
 function fillSlot(s) {
+  if (!atTide(s.opt)) return;
   const earth = s.sp === 'earth', e = spawnAt(s.kind, s.x, s.y, s.lv, { spawned: s.sp, ...(s.opt || {}) }, s.zone, earth); if (!e) { s.armed = false; s.wait = -1e9; return; }
   e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); if (!G.save.kills && !G.msg) teach('strike', label('attack') + ': STRIKE.   ' + label('dash') + ': STEP BACK.'); }
 }
