@@ -64,7 +64,7 @@ function lychGate(r) {
   // the lych roof's own timbers, on posts worn by a great many shoulders
   beams(K, 16, 624, 80, [98, 562], { foot: f }); B.dusk(16, 624, 98, 150, 1); B.dusk(640, 1152, 32, 100, 1.1);
   // the coffin stone, where the bearers set down and wait for the watch to open; on it, somebody nobody has come out for
-  Y.tomb(K, 262, 398, f, 34, { n: 4, face: 'flint' }); K.slab(quad(270, f - 42, 120, 8), M.oak, { z: 17, bev: 1.6 }); Y.coffinOn(K, 276, f - 42, 104, 23, 0, { z: 16 });
+  Y.tomb(K, 256, 400, f, 32, { n: 4, face: 'flint' }); K.slab(quad(270, f - 42, 120, 8), M.oak, { z: 17, bev: 1.6 }); Y.coffinOn(K, 276, f - 42, 104, 23, 0, { z: 16 });
   K.field([318, f - 68, 356, f - 24], (a, b) => b < f - 30 + 3 * sin(a / 4), (a, b) => 24 + 1.5 * sin(a * 0.55 + b / 9), PALL, { t: (a, b) => (b < f - 64 ? 1.2 : 0) + (abs(a - 337) < 2 || abs(b - f + 48) < 2 ? 2.4 : 0) });
   bench2(K, 130, f, 70); spade(K, 548, f, -6); spade(K, 530, f, 5);
   // within: the watch's side of it, the board of what it costs, and their lamps
@@ -128,7 +128,7 @@ function lychRow(r) {
   // the bank behind the path, and the rows on it: the far one on its crest, the nearer below
   Y.bank(K, 16, 1040, crest, f, { z: -44 }); Y.bank(K, 1560, 2544, crest, f, { z: -44 }); for (const [a, b] of [[30, 1010], [1600, 1890], [2320, 2540]]) for (let x = a, i = 0; x < b; x += 26 + 22 * hash(i, a), i++) if (hash(i, a, 3) > 0.18 && abs(x - 848) > 90) Y.stone(K, round(x), crest(x) + 4, floor(hash(i, a, 1) * 8), { z: -34, s: 0.86, seed: i + a, t: -0.3 });
   K.tint((x, y, z) => (z < -24 ? -0.35 - 0.4 * clamp((y - 300) / 50) : 0)); Y.house(K, 420, 338, 104, 150, 0, { z: -30, b: 2.3 }); Y.stoop(K, 420, 338, f, 122); Y.house(K, 1812, 338, 92, 120, 2, { z: -30, b: 2.3 }); Y.stoop(K, 1812, 338, f, 112);
-  for (const [a, b, sd] of [[190, 330, 1], [360, 640, 2], [1650, 1880, 5], [2330, 2500, 6]]) Y.rowOf(K, a, b, f, sd, { z: -8, step: 38, gap: 0.24 }); Y.tomb(K, 556, 650, f, 38, { n: 3, face: 'arch', z: -2 });
+  for (const [a, b, sd] of [[190, 330, 1], [360, 640, 2], [1650, 1880, 5], [2330, 2500, 6]]) Y.rowOf(K, a, b, f, sd, { z: -8, step: 38, gap: 0.24 }); Y.tomb(K, 560, 656, f, 48, { n: 3, face: 'arch', z: -2 });
   charnelHouse(K, P, 1056, 1552, PF); towerFoot(K, 1912, 2296, 0, f);
   // the bone-hole: its stair goes down under a hood at the charnel house's end
   { const q = hole(848, f, 128, 116, 0.55), X0 = 762, X1 = 1040; Y.yardWall(K, X0, 214, X1, f, { in: solidIn([q]), gap: 0, dado: 32, z: -10 }); chequerBand(K, X0, 220, X1, 236, -9, solidIn([q])); dark(K, q, -30); Y.ossuary(K, q.G, [782, 290, 914, f], { heap: (a, b) => b > f - 22 - 0.021 * abs(a - 848) ** 1.9 + 14 * (hash(floor(a / 9), 4) - 0.5), z: -26, seed: 3, dim: 0.9 }); frame(K, q, { sill: false }); K.rows((a, b) => b >= 176 && b < 212 && a > X0 - 8 && a < X1, [X0 - 8, 176, X1, 212], M.slate, { rh: 7, w: [8, 13], z: -12, seed: 9, sag: (a) => 1.2 * vnoise(a / 40, 1, 3), lost: 0.03, rag: 1.2 }); K.slab(quad(X0 - 10, 208, X1 - X0 + 10, 7), TRIMF, { z: 1, bev: 2, h: 3 }); Y.pilF(K, X0 + 6, 214, f, 14); Y.skull(K, 848, 246, 0, 8); tablet(K, 984, 276, 64, 34, { word: ['SORTED', 'WITH CARE'] }); }
@@ -151,7 +151,7 @@ function yewWalk(r) {
   // the terrace overhead, on two arches of its own; the stair goes up through it
   { const Q = [hole(1300, d, 108, 200, 0.6), hole(1610, f, 96, 268, 0.6)], IN = (x, y) => (x >= 1230 && x < 1368) || (x >= 1552 && x < 1672); Y.yardWall(K, 1230, 0, 1368, d, { gap: 60, dado: 24, z: -20, in: solidIn(Q) }); Y.yardWall(K, 1500, 0, 1672, f, { gap: 60, dado: 0, z: -20, in: solidIn(Q) }); for (const q of Q) frame(K, q, { sill: false, z: -10 }); for (const x of [1236, 1362, 1506, 1666]) Y.pilF(K, x, 32, x < 1616 ? d : f, 14, { z: -8 }); }
   // the tiers' own dead, and the walk's
-  Y.rowOf(K, 884, 1220, d, 3, { z: -6, step: 40, gap: 0.2 }); Y.tomb(K, 1080, 1176, d, 40, { face: 'flint', n: 3 }); Y.rowOf(K, 470, 640, f, 7, { z: -6, step: 40 }); Y.rowOf(K, 1712, 1880, f, 8, { z: -6, step: 44 });
+  Y.rowOf(K, 884, 1220, d, 3, { z: -6, step: 40, gap: 0.2 }); Y.tomb(K, 1088, 1184, d, 48, { face: 'flint', n: 3 }); Y.rowOf(K, 470, 640, f, 7, { z: -6, step: 40 }); Y.rowOf(K, 1712, 1880, f, 8, { z: -6, step: 44 });
   hollowYew(K, 240, f); soil(B, f, 400, { x0: 16, x1: 850, bones: [[620, 392, 5], [700, 390, 1]], roots: [[330, 370, 26], [380, 370, 22], [150, 370, 26, -1], [560, 372, 24]] });
   // the tiers' face: a wall to keep them where they were put. It has had to be built up twice
   B.first.push((T) => { const x0 = 864, x1 = 1616, y1 = 400; T.erase((x, y) => x >= x0 && x < x1 && y >= d && y < y1, [x0, d, x1, y1]); Y.flint(T, (x, y) => x >= x0 && x < x1 && y >= d && y < y1 && (x < 1600), [x0, d, x1, y1], { z: 0, seed: 77, mt: { ...FL, b: 1.9 } }); Y.lace(T, x0, x1, 318, { z: 0 }); Y.chequer(T, x0, 352, x1, 384, { z: 0.6, b: 2.7 }); T.slab(quad(x0, 346, x1 - x0, 6), TRIMF, { z: 6, bev: 2, h: 3, t: (a) => (a % 34 === 0 ? -1.4 : 0) }); for (let x = x0 + 9; x < x1; x += 122) { T.stones(inRect(x - 9, d, 18, y1 - d), [x - 9, d, x + 9, y1], TRIMF, { ch: [12, 18], cl: [18, 18], z: 4, seed: x, tone: 0.6, calm: 0.7, gone: 0, jit: 0 }); } Y.loculi(T, 1010, 300, 3, 1, { w: 32, h: 28, z: 2 }); Y.loculi(T, 1376, 300, 3, 1, { w: 32, h: 28, z: 2 }); T.tint((x, y) => (x >= x0 && x < x1 && y > 384 ? -1 : 0)); });

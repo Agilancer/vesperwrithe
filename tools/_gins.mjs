@@ -26,7 +26,7 @@ export function reachOf(g) {
   return [...out.values()];
 }
 const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach']);
+const KNOWN = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach']);
 const PULL = 100, UP = 62;   // (an engine: how far out its bolt's point is, how high its pivot)
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {

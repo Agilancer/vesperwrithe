@@ -39,7 +39,7 @@ export default {
     grid: (r, K) => { K.solid(46, 21, 53, 22).solid(58, 21, 64, 22); }, gins: [{ k: 'press', x: 51, w: 3, y0: 13, y1: 21 }, { k: 'spikes', x0: 54, x1: 57, y: 23 }] },
   foundry_6k: { why: 'rest: the founders\' hall, and nobody pouring', calm: 1, foes: [] },
   foundry_ci: { why: 'rest: the wayring', calm: 1, foes: [] },
-  foundry_a6: { why: 'cross: the packing hall, its belts running down to two open pits that they carry a slow man into; an alchemist throws across the first, and a saw cart comes down the second belt at whoever has leapt the other; an anvilhead stands by the first belt', foes: [['lanternbat', 22, 8], ['alchemist', 46, 23], ['lanternbat', 72, 7], ['sawcart', 92, 23], ['anvilhead', 16, 23]],
+  foundry_a6: { why: 'cross: the packing hall, its belts running down to two open pits that they carry a slow man into; an alchemist throws across the first, and a saw cart comes down the second belt at whoever has leapt the other; an anvilhead stands by the first belt', foes: [['lanternbat', 22, 8], ['alchemist', 47, 21], ['lanternbat', 72, 7], ['sawcart', 92, 23], ['anvilhead', 16, 23]],
     grid: (r, K) => { K.air(51, 23, 54, 23).air(101, 23, 104, 23); },
     gins: [{ k: 'belt', x0: 55, x1: 67, y: 23, v: -0.8 }, { k: 'belt', x0: 86, x1: 98, y: 23, v: -0.8 }, { k: 'spikes', x0: 51, x1: 54, y: 24 }, { k: 'spikes', x0: 101, x1: 104, y: 24 }] },
   foundry_6o: { why: 'rest: the Forge Tyrant\'s own', calm: 1, foes: [] },

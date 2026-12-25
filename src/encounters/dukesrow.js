@@ -3,7 +3,8 @@
 // kitchen onto the Black Knight, whom nothing else hurts so. Out of doors the rich climb nothing, so he climbs what they own: fountain, hedges, limes and balconies.
 const thing = (r, type, x, y, far) => { const c = r.ents.find((e) => e.type === type); c.x = x * 16 + 8; c.y = y * 16; if (far) c.far = true; };
 export default {
-  dukesrow_1: { why: 'cross: the garden gatehouse: a lantern of the Quiet Watch by the porter\'s press, and past the gate one of the red guard warming himself at the fire', foes: [['watchman', 28, 23], ['redsword', 56, 23]] },
+  dukesrow_1: { why: 'cross: the garden gatehouse: a lantern of the Quiet Watch going through the trunks of nine households, heaped where they were stopped: over them; and past the gate one of the red guard warming himself at the fire, with the last house\'s trunks still in the way behind him', foes: [['watchman', 37, 23], ['redsword', 56, 23]],
+    grid: (r, K) => { K.own(24, 21, 34, 22).own(27, 19, 32, 20).plat(46, 49, 21, 'own').own(69, 21, 72, 22).own(70, 19, 71, 20); } },   // the households' trunks; the porter's commode
   dukesrow_2: { why: 'choose: the Lower Garden: along the walk past a bravo alone on the parterre and the red guard at the fountain; or up the fountain\'s bowls and back west along the clipped hedges, over all their heads, to the box he saw from the parterre. An acolyte keeps the terrace arches, a lantern the topiary',
     foes: [['bravo', 34, 23], ['redsword', 84, 23], ['bloodacolyte', 104, 23], ['watchman', 143, 20], ['watchman', 47, 21], ['redsword', 98, 23]],
     grid: (r, K) => { K.plat(69, 80, 21, 'own').plat(71, 77, 17, 'own').plat(73, 75, 14, 'own').plat(67, 81, 12, 'own').plat(65, 66, 10, 'own').plat(61, 62, 12, 'own').plat(44, 60, 14, 'own'); thing(r, 'chest', 46, 14); } },
@@ -43,7 +44,8 @@ export default {
   dukesrow_3: { why: 'hold: the Redoubt\'s gate hall: the red guard as they were drilled, the shield before and the sword behind it, under the gilded gate', foes: [['redshield', 15, 23], ['redsword', 24, 23]] },
   dukesrow_o: { why: 'rest: behind the glass', calm: 1, foes: [] },
   dukesrow_i: { why: 'rest: the duke\'s clocks', calm: 1, foes: [] },
-  dukesrow_4: { why: 'cross: the parade\'s back gate: a shield of the red guard under the stone knights, with a blinker out of the niche behind him', foes: [['redshield', 48, 23], ['blinker', 59, 23]] },
+  dukesrow_4: { why: 'cross: the parade\'s back gate: a shield of the red guard under the stone knights, a coach drawn across the way behind him, and a blinker on its roof', foes: [['redshield', 47, 23], ['blinker', 59, 19]],
+    grid: (r, K) => { K.own(52, 21, 54, 22).own(56, 19, 62, 22).own(64, 21, 65, 22); } },
   dukesrow_l: { why: 'rest: the wayring in the Redoubt', calm: 1, foes: [] },
   dukesrow_g: { why: 'hunt: the duke\'s postern: a shield on the private side of the grille, and one who watches the street from behind the curtain', foes: [['redshield', 14, 48], ['blinker', 30, 23]] },
 };

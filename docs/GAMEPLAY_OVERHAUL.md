@@ -82,6 +82,11 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   in three rooms there is one who is only there. He draws nearer while the Lord's back is turned, and steps out beside him; struck first, where he must be standing, he takes a critical blow and is held. In the
   ballroom, where nobody dances, the glass is full of dancers (`r.figures`).
 - **Lifts with a lever** (`stops` on a `lift`, `src/lever.js`; pictures `node tools/art/packs/cars.mjs`): four towers have a car that goes floor by floor, up or down, stays where he leaves it, and comes when it is called.
+- **The great machines run** (`src/machines.js`; pictures `node tools/art/packs/machines.mjs`): the library's orrery is climbed from world to world to a hole in the walk over it (`orrery`, stacks_23); the cellar's wine press, a whole oak on a pin, is
+  crossed while it is hauled up (`press` with `look: 'beam'`, undercroft_o); the armoury's drop hammer falls between him and the hearth (`look: 'hammer'`, armoury_4c).
+- **Painted goods he can get up on** (`src/encounters/goods.js`): coaches, a beast wagon, bales, tombs, long tables, plan chests and crates in some twenty rooms, their lids painted to whole tiles. And six rooms that were corridors have
+  something in the way: the great households' trunks (dukesrow_1), a coach drawn across the parade's back gate (dukesrow_4), tombs with stakes between them (ossuary_a5), a broken landing (aqueduct_3c), stone stacked in the wind (ramparts_82),
+  and the watch's pay on a shelf over their supper (ramparts_8g).
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room

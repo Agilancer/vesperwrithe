@@ -17,12 +17,14 @@
 //            he stands at, gives under him when he lands and keeps the way he came with, so that walking it to and fro swings it farther
 //            and farther (as far as `cap` px); the wind moves it too. It knows no clock: it moves only when something moves it
 //   bounce   { x, y, w = 3, v = 7.4 }   (x: its middle) throws him up: an awning, a great cap, a bellows
+//   orrery   { x, y, arms: [[row, reach, T, ph, world], ...] }   the great orrery: a dish to stand on at the end of every arm that goes round its post (src/machines.js)
 //   HURTS    (a share of his whole life, whatever he wears: src/player.js hurtPlayer o.share)
 //   bob      { x, y, len, arc = 38, r = 13 }   a weight that swings on a chain from (x, y)
 //   jet      { x, y, dir = 'up', len = 4, off = 95, tell = 32, on = 46 }   stuff: steam, fire, frost or acid, from a grate or a spout
 //   spikes   { x0, x1, y }   the foot of a pit (y: the row of the floor they stand on): it sets him back on his last sound footing
 //   stakes   { x0, x1, y, off = 90, tell = 26, on = 44 }   that come up out of the floor
-//   press    { x, w = 4, y0, y1, rest = 92, tell = 30, hold = 36, up = 60 }   its foot at row y0 at rest, on the floor row y1 when it falls
+//   press    { x, w = 4, y0, y1, rest = 92, tell = 30, hold = 36, up = 60 }   its foot at row y0 at rest, on the floor row y1 when it falls;
+//            look: 'hammer', a drop hammer, or 'beam', the wine press, its great beam hauled up over column `haul` (src/machines.js)
 //   darts    { x, y, dir = 1, every = 170, plate }   a slit in a wall; plate: [column, row] of the flag that looses it
 //   roll     { x, y, dir = 1, every = 280, life = 520 }   barrels or iron balls sent down a floor and its stairs
 //   MOVES HIM
@@ -58,6 +60,7 @@ import { sfx } from './audio.js';
 import { held } from './input.js';
 import { tollOut } from './toll.js';
 import { teach } from './magic.js';
+import { drawOrrery, drawPress, pressLands, toneFor, PACK as MACHINE } from './machines.js';   // the castle's great machines
 import { workLift, callLift, drawCar, drawCalls } from './lever.js';   // the lifts with a lever
 import { workEngine, drawEngine, drawBreach, drawBolts, setBreaches, letGo } from './engines.js';
 
@@ -72,7 +75,7 @@ const HURT = { bob: 0.12, jet: 0.1, spikes: 0.12, stakes: 0.12, press: 0.18, dar
 const FOE = { bob: 0.3, jet: 0.16, stakes: 0.25, press: 0.8, roll: 0.35, drop: 0.85, darts: 0.2 };                  // of a foe's
 
 // the small packs a room's gins are drawn from: asked for at its door, and again at every frame while he is in it, or a crowd of foes on the screen crowds them out of memory
-const packsOf = (L) => ['gins', L.some((g) => g.k === 'bed') && 'gardenbeds', L.some((g) => g.k === 'bell') && 'bells', L.some((g) => g.k === 'flier') && 'fliers', L.some((g) => g.hull) && 'barges', L.some((g) => g.k === 'engine') && 'engines', L.some((g) => g.stops) && 'cars'].filter(Boolean);
+const packsOf = (L) => ['gins', L.some((g) => g.k === 'bed') && 'gardenbeds', L.some((g) => g.k === 'bell') && 'bells', L.some((g) => g.k === 'flier') && 'fliers', L.some((g) => g.hull) && 'barges', L.some((g) => g.k === 'engine') && 'engines', L.some((g) => g.stops) && 'cars', L.some((g) => g.k === 'orrery' || g.look === 'hammer') && 'machines', L.some((g) => g.look === 'beam') && MACHINE.beam].filter(Boolean);
 export function makeGins() { for (const g of G.gins || []) letGo(g); G.gins = ginsOf(G.room); setBreaches(G.gins); G.gins.packs = packsOf(G.gins); if (G.player) G.player.gin = null; if (G.gins.length) G.gins.packs.forEach(need); }
 
 // ---- before he moves: every deck goes on, and takes him with it (src/main.js, ahead of updatePlayer)
@@ -146,10 +149,11 @@ export function updateGins(ab) {
       case 'stakes': { const [st, k] = turnOf(g), x0 = g.x0 * TILE + 2, w = (g.x1 - g.x0 + 1) * TILE - 4, y = g.y * TILE; if (!near(g, x0 + w / 2, y)) break;
         if (st === 'tell' && k === 0) sfx('grind'); if (st === 'on' && k === 0) sfx('clang'); if (st !== 'on' || k > g.on - 6) break; const b = [x0, y - 14, w, 14]; if (live && overlap(hb, b)) blow(HURT.stakes, p.x - p.face); strikeFoes(g, b, x0 + w / 2); break; }
       case 'press': { const [st, k, u] = pressOf(g), x0 = g.x * TILE, w = g.w * TILE, y0 = g.y0 * TILE, y1 = g.y1 * TILE, y = y0 + (y1 - y0) * u, was = g.py ?? y; g.py = y; const seen = near(g, x0 + w / 2, y1, 40);
-        if (st === 'tell' && seen) { if (k === 0) sfx('grind'); if (k % 7 === 0) debris(x0 + rnd(4, w - 4), y0 + 2, 2, toneOf(g).slice(1, 4)); }
-        if (st === 'fall' && k === 8 && seen) { sfx('slam'); G.shake = max(G.shake, 5); for (let i = 0; i < 4; i++) spawnFx('dust', x0 + (w * (i + 0.5)) / 4, y1, { front: true }); }
+        if (st === 'tell' && seen) { if (k === 0) sfx('grind'); if (k % 7 === 0) debris(x0 + rnd(4, w - 4), y0 + (g.look === 'beam' ? 56 : 2), 2, toneFor(g) || toneOf(g).slice(1, 4)); }
+        if (st === 'fall' && k === 8 && seen && !pressLands(g, x0 + w / 2, y1)) { sfx('slam'); G.shake = max(G.shake, 5); for (let i = 0; i < 4; i++) spawnFx('dust', x0 + (w * (i + 0.5)) / 4, y1, { front: true }); }
         const top = y - 40, b = [x0 + 2, st === 'fall' ? was - 10 : top, w - 4, st === 'fall' ? y - was + 10 : y - top];
-        if (live && overlap(hb, b)) { const side = p.x < x0 + w / 2 ? -1 : 1; if (st === 'fall') blow(HURT.press, p.x - side * 10, { heavy: true }); p.x = side < 0 ? min(p.x, x0 - 7) : max(p.x, x0 + w + 7); p.vx = 0; }   // what is down is a wall
+        if (live && overlap(hb, b)) { if (st !== 'fall' && !p.onGround && y1 - y >= 58 && p.y - y > 20) { p.y = max(p.y, y + 55); p.vy = max(p.vy, 0); break; }   // he has jumped up under it: a bump on the head, not a shove aside
+          const side = p.x < x0 + w / 2 ? -1 : 1; if (st === 'fall') blow(HURT.press, p.x - side * 10, { heavy: true }); p.x = side < 0 ? min(p.x, x0 - 7) : max(p.x, x0 + w + 7); p.vx = 0; }   // what is down is a wall
         if (st === 'fall') strikeFoes(g, b, x0 + w / 2); break; }
       case 'darts': { const x = g.x * TILE + (g.dir > 0 ? 16 : 0), y = g.y * TILE + 8;
         if (g.plate) { const at = [g.plate[0] * TILE, g.plate[1] * TILE], down = live && p.onGround && p.x > at[0] - 4 && p.x < at[0] + 20 && abs(p.y - at[1]) < 3; if (down && !g.down && !(g.cool > 0)) { g.arm = 26; g.cool = 100; sfx('clank'); } g.down = down; if (g.cool > 0) g.cool--; }
@@ -236,6 +240,7 @@ const R = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); }
 const put = (c, n, x, y, flip) => { if (!pic(n)) return false; draw(c, 'gins', n, x, y, flip); return true; };
 // what each stuff's chains are forged of (its rope, of oak), what its long timbers are, and what throws him in a place that leaves it unsaid
 const LINK = { oak: 'rope', stone: 'iron', iron: 'iron', brass: 'brass', gilt: 'gilt', green: 'green' }, ARM = { stone: 'oak' }, THROWS = { woods: 'cap', conservatory: 'leaf', foundry: 'bellows', cinder: 'bellows', barracks: 'bellows' };
+const ROPE = { skin: 'oak' };
 const clipped = (c, x, y, w, h, fn) => { if (w <= 0 || h <= 0) return; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); fn(); c.restore(); };
 // a chain (or a rope) from (x0, y0) down to (x1, y1), link by link along its line, counted from its foot, so that it runs up over
 // its wheel as what hangs from it is raised (ph: px it has run up from its foot). fit: it hangs between two rings, and its links are spread to meet them both
@@ -293,6 +298,7 @@ export function drawGins(c, cx, cy) {
         if (g.hull && ART.atlases.barges?.frames[`${g.hull}_${w}`]) draw(c, 'barges', `${g.hull}_${w}`, x, y); else { if (g.stops) drawCar(c, g, x, y, w); deck(c, g, x, y, w, g.raft ? 'raft' : 'deck'); if (g.stops) drawCar(c, g, x, y, w, 1); } break; }
       case 'swing': { const [x, y, w] = D[0], W = w * TILE, px = g.x * TILE - cx, py = g.y * TILE - cy; if (!vis(px - g.len * TILE, py - 10, g.len * TILE * 2, g.len * TILE + 30)) break; const h = w > 2 ? W / 2 - 6 : W / 2 - 4; if (g.mast) derrick(c, g, cx, cy); else if (g.beam) crossbeam(c, g, cx, cy); else hang(c, g, g.x * TILE, g.y * TILE - 2, cx, cy); for (const s of [-h, h]) chain(c, g, px + s, py + 9, x + W / 2 + s, y - 1, true); if (!put(c, 'yoke_' + g.skin + '_' + w, px, py)) { const t = toneOf(g); R(c, t[0], px - h - 4, py - 1, h * 2 + 8, 9); R(c, t[2], px - h - 3, py, h * 2 + 6, 7); R(c, t[4], px - h - 3, py, h * 2 + 6, 1); } deck(c, g, x, y, w); break; }
       case 'bob': if (g.mast) derrick(c, g, cx, cy); break;
+      case 'orrery': drawOrrery(c, g, cx, cy); break;
       case 'bed': { const [x, y, w] = D[0], W = w * TILE; if (!vis(x - 60, min(...g.vault) - cy, W + 120, g.y * TILE + 60 - min(...g.vault))) break; [0, 1].forEach((k) => chain(c, g, (g.x + (k ? g.w - 0.5 : 0.5)) * TILE - cx, g.vault[k] - cy, k ? x + W - 5 : x + 5, y - 7, true));
         const A = ART.atlases.gardenbeds?.frames, n = `${g.look}_${w}`, t = `trail_${n}_${clamp(2 - round(g.v * 1.5), 0, 4)}`; if (!A || !A['bed_' + n]) need('gardenbeds'); if (A?.[t]) draw(c, 'gardenbeds', t, x, y + 21); if (A?.['bed_' + n]) draw(c, 'gardenbeds', 'bed_' + n, x, y); else deck(c, g, x, y, w); break; }
       case 'wheel': { const px = g.x * TILE - cx, py = g.y * TILE - cy, Q = g.r * TILE + 30; if (!vis(px - Q, py - Q, Q * 2, Q * 2)) break; if (g.r >= 3.5) put(c, 'rim_' + g.skin, px, py); for (const [x, y, w] of D) beam(c, g, px, py, x + (w * TILE) / 2, y - 14); if (!put(c, 'hub_' + g.skin + '_' + (((floor((g.t * g.dir * 32) / g.T) % 4) + 4) % 4), px, py)) { const t = toneOf(g); R(c, t[0], px - 10, py - 10, 20, 20); R(c, t[2], px - 9, py - 9, 18, 18); R(c, t[4], px - 9, py - 9, 18, 1); }
@@ -304,7 +310,7 @@ export function drawGins(c, cx, cy) {
       case 'belt': { const f = (((floor(g.t * g.v / 4)) % 4) + 4) % 4; put(c, `beltend_${g.skin}_${f}`, (g.x1 + 1) * TILE - cx, g.y * TILE - cy); put(c, `beltend_${g.skin}_${3 - f}`, g.x0 * TILE - cx, g.y * TILE - cy, true); for (let i = g.x0; i <= g.x1; i++) { const x = i * TILE - cx, y = g.y * TILE - cy; if (x < -16 || x > G.ww) continue; if (!put(c, `belt_${g.skin}_${f}`, x, y)) { const t = toneOf(g), o = ((round(g.t * g.v) % 16) + 16) % 16; R(c, t[0], x, y, 16, 7); R(c, t[1], x, y + 1, 16, 4); R(c, t[4], x + o, y + 1, 2, 1); R(c, t[3], x + ((o + 8) % 16), y + 1, 2, 1); } } break; }
       case 'spikes': for (let i = g.x0; i <= g.x1; i++) { const x = i * TILE - cx, y = g.y * TILE - cy; if (x < -16 || x > G.ww) continue; if (!put(c, `spikes_${g.skin}_${(i * 7 + g.i) % 3}`, x, y)) { const t = TONE.iron; for (let k = 0; k < 2; k++) { for (let h = 0; h < 14; h++) { const w = max(1, round((h / 14) * 6)); R(c, t[h < 3 ? 4 : 2], x + 4 + k * 8 - (w >> 1), y - 14 + h, w, 1); } } } } break;
       case 'stakes': { const [st, k] = turnOf(g), up = st === 'off' ? 0 : st === 'tell' ? 1 : k < 3 ? 3 : k > g.on - 8 ? 2 : 4; for (let i = g.x0; i <= g.x1; i++) { const x = i * TILE - cx, y = g.y * TILE - cy; if (!put(c, `stakes_${up}`, x, y)) { const t = TONE.iron, h = [0, 3, 8, 13, 16][up]; R(c, t[0], x + 3, y, 3, 2); R(c, t[0], x + 10, y, 3, 2); if (h) for (const q of [3, 10]) { R(c, t[2], x + q, y - h, 3, h); R(c, t[4], x + q, y - h, 1, h); } } } break; }
-      case 'press': { const [st, k, u] = pressOf(g), x = g.x * TILE - cx, y0 = g.y0 * TILE, y = round(y0 + (g.y1 * TILE - y0) * u) - cy + (st === 'tell' && (k >> 1) & 1 ? 1 : 0), top = g.vault - cy, m = x + (g.w * TILE) / 2; if (!vis(x - 20, top, g.w * TILE + 40, g.y1 * TILE - g.vault)) break; const t = toneOf(g);
+      case 'press': { const [st, k, u] = pressOf(g), x = g.x * TILE - cx, y0 = g.y0 * TILE, y = round(y0 + (g.y1 * TILE - y0) * u) - cy + (st === 'tell' && (k >> 1) & 1 ? 1 : 0), top = g.vault - cy, m = x + (g.w * TILE) / 2; const wide = g.look === 'beam' ? 190 : 20; if (!vis(x - wide, top, g.w * TILE + wide * 2, g.y1 * TILE - g.vault)) break; if (g.look && drawPress(c, g, u, st === 'tell' && (k >> 1) & 1 ? 1 : 0, cx, cy, (a, b, p, q) => chain(c, ROPE, a, b, p, q))) break; const t = toneOf(g);
         put(c, 'collar_' + g.skin, m, top); if (pic('ram_' + g.skin)) { c.save(); c.beginPath(); c.rect(m - 14, top, 28, max(0, y - 36 - top)); c.clip(); for (let Y = y - 38; Y > top - 16; Y -= 16) put(c, 'ram_' + g.skin, m, Y); c.restore(); } else { R(c, t[0], m - 6, top, 12, y - 38 - top); R(c, t[2], m - 5, top, 10, y - 38 - top); R(c, t[4], m - 5, top, 1, y - 38 - top); }
         if (!put(c, `press_${g.skin}_${g.w}`, x, y)) { R(c, t[0], x, y - 40, g.w * TILE, 40); R(c, t[2], x + 1, y - 39, g.w * TILE - 2, 38); R(c, t[4], x + 1, y - 39, g.w * TILE - 2, 1); R(c, t[1], x + 1, y - 7, g.w * TILE - 2, 6); } break; }
       case 'darts': { const x = g.x * TILE - cx, y = g.y * TILE - cy; if (!put(c, g.arm > 0 ? 'slit_1' : 'slit_0', x + 8, y + 8, g.dir < 0)) { R(c, '#0a0814', x + (g.dir > 0 ? 10 : 2), y, 4, 16); if (g.arm > 0) R(c, '#ffc23c', x + (g.dir > 0 ? 11 : 3), y + 7, 2, 2); } if (g.plate) { const X = g.plate[0] * TILE - cx, Y = g.plate[1] * TILE - cy; if (!put(c, g.down || g.arm > 0 ? 'plate_1' : 'plate_0', X, Y)) R(c, g.down ? '#4a2a3c' : '#b07e66', X + 1, Y - (g.down ? 0 : 2), 14, 2); } break; }

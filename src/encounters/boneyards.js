@@ -7,7 +7,7 @@ export default {
   boneyards_1: { why: 'cross: the lych gate: two of the gate\'s old watch, one before the bearers\' wall and one behind', foes: [['boneguard', 28, 23], ['boneguard', 59, 23]] },
   boneyards_h: { why: 'rest: the wayring in the watch loft', calm: 1, foes: [] },
   boneyards_2: { why: 'cross: Lych Row: the bearers\' choir at the first tomb with one already up, bone soldiers on the charnel house steps, then a pair of hounds among the stones, and the first sleeper under the yews',
-    foes: [['pallchoir', 29, 23], ['boneguard', 74, 20], ['boneguard', 83, 20], ['gravehound', 110, 23], ['risen', 145, 23], ['gravehound', 105, 23], ['risen', 35, 23]],
+    foes: [['pallchoir', 29, 23], ['boneguard', 74, 20], ['boneguard', 83, 20], ['gravehound', 110, 23], ['risen', 145, 23], ['gravehound', 105, 23], ['risen', 32, 23]],
     grid: (r) => { if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'flier', x: 100, y: 17.5, dx: 16, n: 4, from: [93, 20], to: [120, 20] }] },
   boneyards_7: { why: 'choose: the bone-hole\'s floor, past a bone soldier and the digger and over the pit he fills, to the one on the far lip who raises what he digs; and over the next to the Range; or back up by the coffin loft over them all, what is left of its boards laid for coffins and not for him, one of the bone lamps let swing across it, to what is at the end',
