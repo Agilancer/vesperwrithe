@@ -5,6 +5,7 @@
 // Faces right, soles on y = 0. Painted on the redo stage with the forge; nothing is turned or scaled as a bitmap (the
 // lances are drawn at each of their sixteen angles). The beard, the long scarf and the gown's two tippets are cloth the
 // game hangs on him (src/foes/redo/rimescholar.js): this painter gives their hoists.
+import { SCHOLAR, eyes } from '../_visages3.mjs';
 import { clip, joint, sculpt, drape, smear, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, FOES_ELEMENTS: E, ENV } = PAL;
@@ -16,32 +17,11 @@ const GLOW = new Set([FROST[4], FROST[5], ICE[6], SNOW[5]]);
 const ICED = [ICE[1], ICE[2], ICE[3], ICE[4], ICE[5], ICE[6]];
 
 // ---------------------------------------------------------------- hand-pixelled parts
-// the head: a-d the cap, I J the icicles on its brim, s S T the frost-bitten face, r the nose, k e the eye, w W the
-// beard's root (the rest of it is cloth)
-const HEAD = [
-  '..JJabbbbbcccdd',
-  '.Jabbbbbbccccddd',
-  '.aabbbbbbccccddd',
-  '..aabbbbcccddd',
-  '.fFFFFFFFFFFFFf',
-  '.fFfFFfFFfFFfFF',
-  'J.I.kkkkkkkk.J',
-  'J...ssSkeESTTr',
-  '....sSSSSSTTrr',
-  '....wWSSooSWW',
-  '....wWWWWWWWW',
-  '.....wWWWWWW',
-  '......oooooo',];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 2, 1, 1, 1, 1, 0, 0, 0, -1, -1, -2], up: [-2, -2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
-const cache = new Map();
-function head(tilt, eye, iced) {
-  const id = tilt + eye + (iced ? 'i' : ''); let g = cache.get(id); if (g) return g;
-  const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(26, '.'));
-  const pal = iced ? { a: ICE[1], b: ICE[2], c: ICE[3], d: ICE[4], f: ICE[4], F: ICE[5], I: ICE[5], J: ICE[6], s: ICE[2], S: ICE[3], T: ICE[4], r: ICE[4], k: ICE[1], e: ICE[5], E: ICE[5], w: ICE[4], W: ICE[5], o: ICE[1] }
-    : { a: WINE[0], b: WINE[1], c: WINE[2], d: WINE[3], I: FROST[4], J: FROST[5], f: FUR[3], F: FUR[5], s: SNOW[1], S: SNOW[2], T: SNOW[3], r: WINE[4], k: STOLE[0], e: eye ? FROST[3] : STOLE[0], E: eye > 1 ? FROST[5] : eye ? FROST[4] : STOLE[1], w: SNOW[3], W: SNOW[5], o: STOLE[0] };
-  g = grid(rows.join('\n'), pal); g.pivot = [10 + off[11], 11]; g.chin = [12 + off[12], 12]; g.mouth = [17 + off[9], 9];
-  cache.set(id, g); return g;
-}
+// his head, on Lord Straker's skull (../_visages3.mjs): the cap, its fur brim and icicles, a frost-bitten face with a red nose and
+// the root of his beard (the rest of it is cloth). eye 0 shut, 1 open, 2 lit; iced: all of it gone to ice
+const cache = new Map(), LOOK = { hat: WINE.slice(0, 5), trim: [FUR[5], FUR[3]], beard: [SNOW[2], SNOW[3], SNOW[4], SNOW[5]], jewel: [FROST[5], FROST[4]], nose: WINE[4], brow: STOLE[0] };
+const FACE = SCHOLAR(SNOW.slice(0, 5), LOOK), LITF = SCHOLAR(SNOW.slice(0, 5), { ...LOOK, eye: [FROST[5], FROST[3]] }), FROZEN = SCHOLAR(ICE.slice(1, 6), { hat: ICE.slice(1, 6), trim: [ICE[5], ICE[4]], beard: ICE.slice(2, 6), jewel: [ICE[6], ICE[5]], nose: ICE[4], brow: ICE[1], eye: [ICE[5], ICE[1]] });
+function head(tilt, eye, iced) { const h = (iced ? FROZEN : eye > 1 ? LITF : FACE)(tilt, eye ? 'n' : 'blink'), g = h.g, y = h.piv[1]; g.pivot = [11, y - 1]; g.chin = [12, y]; g.mouth = [16, y - 3]; return g; }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] });
 const BOOT = `
@@ -138,7 +118,7 @@ const T = {
   },
   hurt: {
     hip: [[-2, 0], [-4, 1], [-3, 1], [-1, 0]], lean: [-6, -12, -3, 9], head: ['up', 'up', 'level', 'level'],
-    nh: [[16, -42], [18, -44], [16, -40], [15, -37]], ang: [156, 147, 156, 162], fh: [[-6, -34], [-9, -38], [-4, -34], [5, -32]], eye: [2, 2, 2, 1], chips: [1, 2, 0, 0],
+    nh: [[16, -42], [18, -44], [16, -40], [15, -37]], ang: [156, 147, 156, 162], fh: [[-6, -34], [-9, -38], [-4, -34], [5, -32]], eye: [1, 1, 1, 1], chips: [1, 2, 0, 0],
     ff: [[-9, 0], [-11, 0], [-10, 0], [-8, 0]], nf: [[3, 2], [1, 0], [1, 0], [3, 0]],
   },
   // struck, the cold he keeps takes him: it climbs him from the feet, he stands a moment a statue of ice, tips, and
@@ -148,7 +128,7 @@ const T = {
     lean: [-12, -6, -3, 6, 36, 72], head: ['up', 'up', 'up', 'level', 'level', 'level'],
     nh: [[16, -44], [15, -46], [15, -46], [16, -44], [22, -30], [26, -12]], ang: [153, 150, 150, 147, 117, 96], fh: [[-8, -36], [-9, -40], [-9, -40], [-8, -40], [4, -34], [14, -22]],
     nf: [[3, 0], [3, 0], [3, 0], [3, 0], [0, 0], [-6, 0]], ff: [[-9, 0], [-9, 0], [-9, 0], [-9, 0], [-11, 0], [-14, 0]],
-    iced: [0, 1, 2, 3, 3, 3], eye: [2, 2, 1, 0, 0, 0], glint: [2, 2, 3, 4, 2, 1], creep: [0, 1, 2, 0, 0, 0], low: [0, 0, 0, 0, 1, 1], chips: [0, 0, 0, 0, 0, 2],
+    iced: [0, 1, 2, 3, 3, 3], eye: [1, 1, 1, 0, 0, 0], glint: [2, 2, 3, 4, 2, 1], creep: [0, 1, 2, 0, 0, 0], low: [0, 0, 0, 0, 1, 1], chips: [0, 0, 0, 0, 0, 2],
   },
   jump: { hip: [[0, 6], [0, -2], [0, 0]], lean: [27, 9, 6], head: ['level', 'up', 'down'], nf: [[5, 0], [3, 5], [6, 2]], ff: [[-8, 0], [-7, 3], [-5, 5]], nh: [[15, -31], [14, -42], [13, -44]], ang: [159, 171, 177], fh: [[9, -27], [2, -34], [-5, -44]] },
   land: { hip: [[0, 7], [0, 3]], lean: [30, 21], head: ['down', 'level'], nf: [[6, 0], [5, 0]], ff: [[-9, 0], [-8, 0]], nh: [[16, -30], [15, -34]], ang: [156, 162], fh: [[10, -25], [9, -29]] },
@@ -211,7 +191,7 @@ function paint(st, f) {
   if (p.block >= 2 && p.block <= 5) {
     st.part((L) => iceBlock(st, L, p, j));
     st.aim([p.hip[0], -30]);
-    return st.done({ body: [p.hip[0] - 15, -62, 34, 62], keep: (c) => GLOW.has(c), anch: { beard: [p.hip[0] + 8, -44], scarf: [p.hip[0] - 2, -46], tipN: [p.hip[0] - 4, -40], tipF: [p.hip[0] - 3, -40] } });
+    return st.done({ body: [p.hip[0] - 15, -62, 34, 62], keep: (c) => GLOW.has(c) || eyes(c), anch: { beard: [p.hip[0] + 8, -44], scarf: [p.hip[0] - 2, -46], tipN: [p.hip[0] - 4, -40], tipF: [p.hip[0] - 3, -40] } });
   }
   const arm = (L, sh, hand, far, kind) => {
     const C = p.iced >= 2 ? ICED : far ? GOWN_F : GOWN, S = p.iced >= 2 ? ICED : far ? dim(HIDE, 1) : HIDE, el = ikp(sh, hand, 9, 9.5, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2.5 / l);
@@ -285,7 +265,7 @@ function paint(st, f) {
   if (p.chips) st.part((L) => chips(L, P(name === 'hurt' ? tipS : [p.hip[0] + 14, -8]), 3 + p.chips * 2, j, 8 + p.chips * 5));
   if (p.block === 6) st.part((L) => { chips(L, P([p.hip[0] + 2, -34]), 13, 7, 34); chips(L, P([p.hip[0] + 2, -30]), 7, 3, 20); });
   st.aim(tip);
-  return st.done({ body, keep: (c) => GLOW.has(c), anch });
+  return st.done({ body, keep: (c) => GLOW.has(c) || eyes(c), anch });
 }
 // the end of him: broken ice, low on the floor; his cap on it, the staff's shard lying before it
 function heap(st, f) {
@@ -303,7 +283,7 @@ function heap(st, f) {
   const JS = joint(P([-24 + (k < 2 ? 0 : 0), -2]), 90, 3);
   st.part((L) => staff(L, JS, { glint: [3, 2, 1, 4][k] }, false), { sep: WOOD[0] });
   if (k < 3) st.part((L) => breath(L, P([4, -12 - k * 5]), k));
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { beard: [8, -3], scarf: [-10, -6], tipN: [-14, -4], tipF: [-2, -4] } });
+  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c) || eyes(c), anch: { beard: [8, -3], scarf: [-10, -6], tipN: [-14, -4], tipF: [-2, -4] } });
 }
 
 // ---------------------------------------------------------------- his missiles

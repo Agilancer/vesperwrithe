@@ -72,7 +72,7 @@ plan('javelineer',1,'ivory','forest','raven','claw','sail',26,7,'poke 119 90','p
 
 function palette(s,far){
  const metal=metals[s.metal], cloth=P[s.dye]||HERO[s.dye];
- const map={k:INK,'*':s.metal==='gild'||s.face==='headsman'?P.plate[6]:s.dye==='blood'?ENV.flame[4]:ENV.gold[5]};
+ const map={k:INK,B:HERO.hair[0],W:HERO.shirt[3],M:HERO.skin[0],'*':s.metal==='gild'||s.face==='headsman'?P.plate[6]:s.dye==='blood'?ENV.flame[4]:ENV.gold[5]};
  for(const [keys,values] of [['pqrst',HERO.skin],['0123456',metal],['abcdef',cloth],['ghij',ENV.gold.slice(1)],['mno',P.leather.slice(1)]])
   [...keys].forEach((k,i)=>map[k]=values[Math.max(0,Math.min(values.length-1,i-(far?1:0)))]);
  if(s.role){
@@ -334,7 +334,7 @@ export function harness(F,g,p,T){
   }
   if(s.crown==='bun')stamp(L,q,c,-7,-h-4,main);
   if(s.role&&c&&['brim','diadem','tiara','spire','coif','crescent'].includes(s.crown)){
-   stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main);
+   stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK,...(s.face==='sibyl'||s.face==='sage'?{W:main.q,k:main.p}:{})}:main);
    if(s.id==='witch'){
     witchHat(L,stamp,q,h,main,wind);
     return;
@@ -343,7 +343,7 @@ export function harness(F,g,p,T){
    stamp(L,q,c,x,y-h,main,-wind*.18);return;
   }
   if(c&&s.crown!=='bun'&&s.crown!=='horns'&&s.crown!=='fork')stamp(L,q,c,s.crown==='comet'?-17:s.crown==='veil'?-10:-Math.floor(Math.max(...c.map(l=>l.length))*.72),-h-(s.crown==='veil'?0:5),main,-wind*.5);
-  stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK}:main,Math.max(-2,Math.min(2,-(p.lean||0)*.08)));
+  stamp(L,q,m,-6,1-h,art.dead?{...main,'*':INK,...(s.face==='sibyl'||s.face==='sage'?{W:main.q,k:main.p}:{})}:main,Math.max(-2,Math.min(2,-(p.lean||0)*.08)));
  }
  function arm(L,j,far){
   if(!j)return;
@@ -722,14 +722,14 @@ plan('duellistduke',1,'gild','violet','greatsword','wing','comet',44,6,'riposte 
 // Cloth turns with the spine. Split train, trailing stole and bishop sleeves
 // have their own pivots. Sockets stay in the original rig's coordinate space.
 Object.assign(visor,{
- sibyl:rows('...45554432/..4554332321/.45433345432/354325543qrr/343243rqsst/23432qrsqkk*/23232prrsqrt/13232pqrsss/132321ppqqr/123321pqqs/123321pprr/12321..pp'),
+ sibyl:rows('...45554432/..4554332321/.4543334543/354325543rsst/34324qrrrBBBB/23432qsrrWkt/23232qrrrssts/13232pqrrrst/13232ppqrqMr/123321pqrrs/123321ppqr/12321..pp'),
  cowl:rows('....eefed/...deeeddcb/..deedccdcc/.deccbaabbdc/cdccbaakkabc/ccbaakk***kk/cbcaakkkkka/bcdbakkkabb/abcdcbaaba/abbcdedcb/baabcdec/..abbcc'),
  mask:rows('....cdedcc/...ddccdcba/..ddcgiiiihg/.ccdcihhgghi/cdcbhgkkgkk*/cccbgg*khgih/cbbahhggiijhg/bacbgihhgggihg/abcbghgg..ghhg/.abcggg.....hg/..abbg'),
  crone:rows('...4333221/..454321232/.34433225433/3432234qrrqq/231232qppkk*/23323pqrrqsp/13232pqrqprrs/123231prqppp/123213ppkqqr/1223121prqq/2132211.pprr/112321..pp'),
  seer:rows('....ccdddcb/..cdeccbaaba/.cdcbbrssrrq/cdcbbqrsstsr/cdcghiiiihhh/bcbabbccdcbb/bacbiihhghii/bbcbrqrrrsst/abcbqppprqs/.bacbqrpqrr/.bacbpppqqq/..abb..ppp'),
  skull:rows('....455543/...45655443/..4554333454/.35434555544/.34334555433/23443211kkk2/2323k**1k**k/12342134k155/12234454k134/.11223k3232/..112132323/...11233433'),
  mitre:rows('....efedc/...edcdcccb/..dcggghhhg/.ceghhiiighg/.ddhghhhgghg/cdchkg**k**g/ccchghghhihg/bcbhghhghhhg/bcahgggighg/abbhghhghhg/.abgggghgg/..agggggg'),
- sage:rows('..44566543/.3545443432/3443232pqrss/3422321qrsst/232321p43332/13232pqkk**/1232qprqrqrs/13232455445/12334542132/.2343323443/..13233232/...1234322/....12332/.....132/.....12'),
+ sage:rows('..44566543/.3545443432/3443232rssst/3422321rrsst/232321qrrBBBB/13232qsrrWkt/1232qrrrrssts/123324rr4556/.23433443kk4/..1323344543/...12344543/....123443/.....1343/......132/......12'),
 });
 Object.assign(atlas,{
  brim:rows('.....eddccba/...cddcbbb/..dccedccb/..bceddccba/...cdeedccbb/....deccdcbba/....cdccbbaaa/....ghiihhhggg/...hiihhgggghhg/...cdeeedddcccbba/.cdeedccbbbaabcdeedcba/efedccbbbaaaabbbbbccccc/bcccbaaa'),

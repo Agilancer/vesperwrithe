@@ -28,6 +28,10 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 4. **The Carnival of Ash**: a burnt fair outside the walls, where the scenarios live: wagers, races, masks, a wheel to ride.
 5. **The Inverted Keep**, after the ending: the castle's great rooms again from the other side, foes and ways laid anew.
 
+## Places for the foes who had none
+DONE for twenty-five kinds, 47 posts (the Executioner, the Anvilhead, the Iron Golem, the Snow Golem, the Basilisk, the Twin Hound, the Rat King, the Champion of the Chain and others: `git log -- src/encounters`).
+Still in no room, because their pictures are older than the game's now and want remaking first: `hanged` `firefiend` `auroraserpent`, and `greyfang` `nightmane` `ashback` `ashlycan`, the old wolves.
+
 ## Ways to play
 1. **A boss rush** and **a time trial** for each area's main way, with his own ghost to race.
 2. **A hunter's book**: a bounty for each kind of foe (fell it unhurt, with its own weapon, by the Heel), a small gift for each page filled.

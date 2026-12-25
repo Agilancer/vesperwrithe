@@ -5,14 +5,14 @@ const put = (r, type, x, y) => { const e = r.ents.find((q) => q.type === type); 
 // what is left standing in a channel: its steps gone, stones [x0, x1] in it, and the water between them only
 const stones = (r, K, ends, spans) => { const y = 23, S = [...ends.map((x) => [x, x]), ...spans]; for (const [a, b] of S) K.solid(a, y, b, y); r.liquids = r.liquids.flatMap((l) => { let L = [l]; for (const [a, b] of S) L = L.flatMap((q) => (b < q.x0 || a > q.x1 ? [q] : [{ ...q, x1: a - 1 }, { ...q, x0: b + 1 }].filter((p) => p.x1 >= p.x0))); return L; }); };
 export default {
-  undercroft_j: { why: 'hunt: under the cistern wall on his belly, and two runs of rats about the first tun, one of them up on its head: the first pack, on flat ground, with the wall behind him',
-    foes: [['rat', 56, 23], ['rat', 60, 19]] },
+  undercroft_j: { why: 'hunt: under the cistern wall on his belly, and two runs of rats about the first tun, one of them up on its head: the first pack, on flat ground, with the wall behind him; a wretch still in his pillory',
+    foes: [['rat', 56, 23], ['rat', 60, 19], ['pillory', 14, 23]] },
   undercroft_k: { why: 'choose: three ways and a chest over the tun; one dusk bat asleep in the roof over the trap, met alone', foes: [['duskbat', 21, 2]] },
   undercroft_l: { why: 'climb: down by the stairs, and up again over what has fallen out of the top landing; the first slime at the end of the racks, a rat before the chest, a bat under its boards, a rat at the tuns',
     foes: [['slime', 37, 10], ['rat', 32, 34], ['duskbat', 27, 36], ['rat', 34, 48]],
     grid: (r, K) => { K.air(18, 10, 21, 11); } },
-  undercroft_m: { why: 'ride: down the tun shaft by the stairs, where casks come off the second landing at his heels; and up again on the hoist, two floors at a pull. The slime keeps the tun',
-    foes: [['duskbat', 30, 2], ['slime', 28, 48], ['rat', 34, 61], ['duskbat', 26, 63], ['slime', 10, 98], ['rat', 18, 98]],
+  undercroft_m: { why: 'ride: down the tun shaft by the stairs, where casks come off the second landing at his heels; and up again on the hoist, two floors at a pull. The slime keeps the tun; the rat king has the shaft\'s foot',
+    foes: [['duskbat', 30, 2], ['slime', 28, 48], ['rat', 34, 61], ['duskbat', 26, 63], ['slime', 10, 98], ['rat', 18, 98], ['ratking', 20, 73]],
     grid: (r) => { if (r.scen) r.scen.gins = 1; }, gins: [{ k: 'lift', x: 21, y: 60.7, w: 3, dx: 0, dy: -37.7, wait: 1, sp: 1.4 }, { k: 'roll', x: 37, y: 36, dir: -1, every: 250, life: 420 }] },
   undercroft_as: { why: 'rest: a font under the tun', calm: 1, foes: [] },
   undercroft_n: { why: 'cross: the floor is gone at two of the piers: leap it among the rats, or keep to the bottle racks over it, by the boards under the pier where a bat hangs, to the chest',

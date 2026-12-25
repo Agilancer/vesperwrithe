@@ -3,6 +3,7 @@
 // crooked hat with a fixed brim, striped stockings and curled boots. She faces right; the broom's seat rides about
 // 15 px over y = 0 (the foot of her box). The cloak's two tails and the hat's ribbon are cloth the game hangs on her
 // (src/foes/redo/witch.js): this painter gives their hoists (anch) and the smouldering twigs' wicks (fl).
+import { WITCH, eyes, W0 } from '../_visages3.mjs';
 import { clip, joint, sculpt, smear, angOf, ikp, add, dir, mix, dim, grid, Img, R, sin, PI, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
@@ -19,40 +20,8 @@ function knuckle(L, c, r, Rp, i = 4) {
 }
 
 // ---------------------------------------------------------------- her head, pixelled by hand (pivot: the nape)
-// 1-5 skin, h H g hair, m the dark of socket and mouth, e the hex-light in her eye, w a wart, t a tooth
-const HP = { 1: SKIN[1], 2: SKIN[2], 3: SKIN[3], 4: SKIN[4], 5: SKIN[5], h: HAIR[3], H: HAIR[4], g: HAIR[2], m: SKIN[0], e: HEX[4], E: HEX[5], w: D.skinR[2], t: HAIR[5] };
-const HEADS = [grid(`
-  .....34444443....
-  ....3444444443...
-  ...g344mmmm443...
-  ..Hg3mmEEm4444...
-  ..hg33mmm33455...
-  .Hhg3334432345543
-  .hgg2334432.23455
-  .Hhg223m33...234.
-  ..hg2233443......
-  ..Hhg22mmm3......
-  ...hg2233344.....
-  ...hg22233w45....
-  ....g22223345....
-  .....g2223344....
-  .......2233......`, HP), grid(`
-  .....34444443....
-  ....3444444443...
-  ...g34mmmm4443...
-  ..Hg3mmEEm4444...
-  ..hg33mmm33455...
-  .Hhg3334432345543
-  .hgg2334432.23455
-  .Hhg223m33...234.
-  ..hg22334t3......
-  ..Hhg22mmmm......
-  ...hg22mmmm......
-  ...hg222mmt4.....
-  ....g2223344.....
-  ....g22233w45....
-  .....g2223345....
-  .......22334.....`, HP)];
+// on Lord Straker's skull (../_visages3.mjs), with a longer nose than his, a wart on it and a chin to match; 1: she cackles
+const FACE = WITCH(SKIN, { hair: [HAIR[1], HAIR[2], HAIR[2], HAIR[3], HAIR[4]], eye: [W0, HEX[2]] }), HEADS = [FACE('level', 'n').g, FACE('level', 'wide').g];
 const CP = { c: CROW[3], d: CROW[5], y: STRAW[4], k: CROW[1] };
 const CROWS = [grid(`
   dd.........dd
@@ -227,7 +196,7 @@ function paint(st, f, p) {
   }, { sep: CLOAK[0] });
   // ---- the head and the hat
   const crown = p.hatAt || add(hd, [1.6, -12.6]), JH = joint(P(crown), p.hatA ?? 192 + p.hat, 3);
-  st.part((L) => { tube(L, [P(wT(16, 1.6)), P(add(hd, [1, -2]))], 3, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.head], [5, 12], hd); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(16, 1.6)), P(add(hd, [1, -2]))], 3, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.head], [8, 14], hd); }, { sep: SKIN[0] });
   st.part((L) => hat(L, JH), { sep: DRESS[0] });
   // ---- the near arm
   st.part((L) => arm(L, SN, TN, p.near ? p.nk : 'grip', false), { sep: DRESS[0] });
@@ -237,7 +206,7 @@ function paint(st, f, p) {
     if (f.j >= 6 && f.j <= 8) st.under((L) => { for (const [s, t, l, w] of [[30, -2, 30, 6], [-42, 0, 26, 7], [8, -26, 22, 5]]) { const q = W(JB.at(s, t)), v = dir(90 + bq.pitch); smear(L, [add(q, v, -l), add(q, v, -l * 0.66), add(q, v, -l * 0.33), q].map(P), w, s < 0 ? [FIRE[1], FIRE[2], FIRE[3], FIRE[4]] : [DRESS[2], DRESS[3], DRESS[4], HAIR[4]], { side: -1 }); } });
     st.hit(W(JB.at(2, 0)), W(JB.at(31, -1)), 7); st.hit(add(hd, [-4, -2]), add(hd, [9, -2]), 7); st.aim(W(JB.at(30, -1)));
   } else st.aim(p.orb || f.name === 'cast' ? add(TN, [2, -2]) : hd);
-  return st.done({ keep: (c) => GLOW.has(c), fl: wicks, anch: { cloakN: wT(-4, -7.4), cloakF: wT(-3.4, -4.6), ribbon: W(JH.at(4, -6.4)), mid: wT(8, 0) } });
+  return st.done({ keep: (c) => GLOW.has(c) || eyes(c), fl: wicks, anch: { cloakN: wT(-4, -7.4), cloakF: wT(-3.4, -4.6), ribbon: W(JH.at(4, -6.4)), mid: wT(8, 0) } });
 }
 // gone into crows: smoke where she sat, the birds beating outward, feathers coming down (p.burst: 0 the first of it)
 function burst(st, f, p) {
@@ -251,7 +220,7 @@ function burst(st, f, p) {
   });
   if (b === 0) st.part((L) => hat(L, joint(P([4, -53]), 206, 3)), { sep: DRESS[0] });   // her hat, a moment longer than she
   st.part((L) => { for (let i = 0; i < 8; i++) { const a = -1.3 + i * 0.44, r = 10 + b * 8 + (i % 3) * 5, q = add(c, [Math.cos(a) * r * (i & 1 ? -1 : 1), -Math.abs(sin(a)) * r * 0.7 - b * 2 + (i - 4) * 3]), big = i < 3; st.stamp(L, CROWS[(big ? 2 : 0) + ((b + i) & 1)], big ? [9, 4] : [6, 4], q, q[0] < 0); } });
-  return st.done({ keep: (c2) => GLOW.has(c2), anch: { cloakN: [0, -300], cloakF: [0, -300], ribbon: [0, -300], mid: c } });
+  return st.done({ keep: (c2) => GLOW.has(c2) || eyes(c2), anch: { cloakN: [0, -300], cloakF: [0, -300], ribbon: [0, -300], mid: c } });
 }
 // brought down: a heap of cloak on the floor, her boots out of it, the hat come to rest on top, the besom beside
 function heap(st, f, w, h, o) {
@@ -273,7 +242,7 @@ function heap(st, f, w, h, o) {
   let rb = [0, -h];
   if (o.hat) { const J = joint(P(o.hat.at), o.hat.a, 3); st.part((L) => hat(L, J), { sep: DRESS[0] }); rb = [o.hat.at[0] - 4, o.hat.at[1] - 3]; }
   if (o.dust) st.part((L) => { puff(L, P([-w / 2 - 6, -1]), 8, f.j, [BARK[3], BARK[4], HAIR_D[2]]); puff(L, P([w / 2 + 8, -1]), 7, f.j + 4, [BARK[3], BARK[4], HAIR_D[2]]); });
-  return st.done({ keep: (c) => GLOW.has(c), fl: wicks, anch: { cloakN: [-w / 2 + 1, -3], cloakF: [-w / 2 + 3, -2], ribbon: rb, mid: [0, -h / 2] } });
+  return st.done({ keep: (c) => GLOW.has(c) || eyes(c), fl: wicks, anch: { cloakN: [-w / 2 + 1, -3], cloakF: [-w / 2 + 3, -2], ribbon: rb, mid: [0, -h / 2] } });
 }
 
 const T = (v, j) => v[j];

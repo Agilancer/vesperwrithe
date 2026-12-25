@@ -21,7 +21,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **Every person's face is built the way Straker's is** (the owner's order, given three times; a new character is not done without it): brow, eye, nose, mouth and
   jaw in his columns, laid out with `visage()` (`tools/art/foes/redo/_visage.mjs`, foes) or `HEADS` (`tools/art/folk/heads.mjs`, townsfolk and castle folk), never
   drawn from nothing; what makes somebody himself is what is ON the skull. The rule whole is "Faces" in `docs/ART_BIBLE.md`. Put the head beside his at 6x before it is
-  baked, and tell the critics to hold it to that.
+  baked, and tell the critics to hold it to that; `node tools/check_faces.mjs` must report 0 faults (a new kind goes in one of its three lists: a face, a covered face, or none to build).
 - The hero's animations can be re-keyed by hand in the animator (`tools/animator/`, see `docs/ANIMATOR.md`). A `.json`
   with `"format": "vesperwrithe-hero-anim"` is a save from it: apply it with `node tools/anim_import.mjs <file>`, then
   bake, test and commit `tools/art/hero_poses.mjs` with `assets/`.

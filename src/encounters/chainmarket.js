@@ -4,8 +4,8 @@
 const chest = (r, x, y, far) => { const c = r.ents.find((e) => e.type === 'chest'); c.x = x * 16 + 8; c.y = y * 16; if (far) c.far = true; };
 export default {
   chainmarket_1: { why: 'cross: the toll passage: the first of the curfew\'s men, alone past the bar with his lantern', foes: [['watchman', 61, 23]] },
-  chainmarket_2: { why: 'choose: the paving, over the mast\'s own footing and the pit of the Duke\'s wagon scale, with the watch at each; or up the goods hoist and from stall to hanging stall, a runner on one and a thief in the next, the best of the takings on the mast between them',
-    foes: [['snatcher', 33, 23], ['watchman', 41, 48], ['roofrunner', 94, 24, { sp: 'edge' }], ['watchman', 119, 24], ['watchman', 111, 48], ['redbow', 122, 36], ['snatcher', 134, 48], ['cestusknight', 139, 23], ['redsword', 73, 48], ['snatcher', 105, 27], ['watchman', 145, 48]],
+  chainmarket_2: { why: 'choose: the paving, over the mast\'s own footing and the pit of the Duke\'s wagon scale, with the watch at each; or up the goods hoist and from stall to hanging stall, a runner on one and a thief in the next, the best of the takings on the mast between them; the champion of the chain walks the paving',
+    foes: [['snatcher', 33, 23], ['watchman', 41, 48], ['roofrunner', 94, 24, { sp: 'edge' }], ['watchman', 119, 24], ['watchman', 111, 48], ['redbow', 122, 36], ['snatcher', 134, 48], ['cestusknight', 139, 23], ['redsword', 73, 48], ['snatcher', 105, 27], ['watchman', 145, 48], ['chainchampion', 40, 36]],
     grid: (r, K) => { K.solid(79, 45, 84, 47).air(138, 48, 141, 49); r.liquids.push({ kind: 'water', look: 'woods', x0: 138, x1: 141, y0: 48, y1: 49 }); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'lift', x: 63, y: 47.7, w: 4, dx: 0, dy: -23.7, sp: 2, wait: 1, top: 9.5, sling: 1 }] },
   chainmarket_d: { why: 'climb: the curfew\'s bell tower by its three turns, a guard a storey; or behind the first of them, up the west wall on the bell\'s own dead weight, two floors at a pull, to the clock-winder\'s gallery and his savings',
@@ -23,8 +23,8 @@ export default {
   chainmarket_m: { why: 'rest: what the clock-winder walled up', calm: 1, foes: [] },
   chainmarket_3: { why: 'hold: the curfew gate: one great knight of chains in the middle of the lane, room to fight him in, and nobody else', foes: [['chainback', 23, 23]] },
   chainmarket_k: { why: 'rest: a locked store', calm: 1, foes: [] },
-  chainmarket_9: { why: 'cross: the clerks\' hall, one of the watch among the desks, to the stairhead a chain covers; then the Duke\'s vault, his auditors on the floor of it and another chain at the end, and over their heads, from the strongbox hoist, the hanging racks he keeps the best of it on',
-    foes: [['watchman', 43, 23], ['chainman', 57, 23], ['bravo', 33, 48], ['watchman', 42, 48], ['chainman', 70, 48]],
+  chainmarket_9: { why: 'cross: the clerks\' hall, one of the watch among the desks, to the stairhead a chain covers; then the Duke\'s vault, his auditors on the floor of it and another chain at the end, and over their heads, from the strongbox hoist, the hanging racks he keeps the best of it on; the champion of the chain stands before the desks',
+    foes: [['watchman', 43, 23], ['chainman', 57, 23], ['bravo', 33, 48], ['watchman', 42, 48], ['chainman', 70, 48], ['chainchampion', 16, 23]],
     grid: (r, K) => { K.plat(31, 43, 37, 'boards').plat(18, 24, 38, 'chain').plat(6, 12, 36, 'chain'); chest(r, 8, 36, 1); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'lift', x: 28, y: 47.7, w: 3, dx: 0, dy: -10.7, sp: 1.4, wait: 1 }] },
   chainmarket_g: { why: 'rest: the wayring nobody pays toll for', calm: 1, foes: [] },

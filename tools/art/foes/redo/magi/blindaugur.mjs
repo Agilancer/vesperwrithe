@@ -3,6 +3,7 @@
 // of light open on his brow, bare feet, one hand always reaching ahead of him, and a staff that bears a great eye in
 // a gold ring. He faces right, soles on y = 0. The sleeves' ends, the blindfold's long tails and the stole are cloth
 // the game hangs on him (src/foes/redo/blindaugur.js): this painter gives their hoists (anch).
+import { BLIND, over, eyes } from '../_visages3.mjs';
 import { clip, joint, sculpt, drape, angOf, ikp, add, dir, mix, dim, grid, Img, R, hypot, hash, INK, PAL } from '../_kit.mjs';
 import { ribbon, band } from '../../../rig.mjs';
 
@@ -13,19 +14,14 @@ const GOWN_F = dim(GOWN, 1), SKIN_F = dim(SKIN, 2);
 const GLOW = new Set([HOLY[3], HOLY[4]]);
 const tube = (L, pts, w, Rp, i = 3, o = {}) => ribbon(L, pts, Array.isArray(w) ? w : pts.map(() => w), band(Rp, i, { hi: 0.3, lo: 0.3 }), o);
 
-// his head (pivot: the top of the neck): shaven, the eyes bound, the third eye on his brow; v its light
-const HEADS = [0, 1, 2].map((v) => grid(`
-  ...45554..
-  ..4555555.
-  .45555T55.
-  .rRRRRRRRr
-  rrRRRRRRRr
-  .34555554.
-  .3445553455
-  ..3435554.
-  ..344mmm4.
-  ...34455..
-  ....3344..`, { 3: SKIN[2], 4: SKIN[3], 5: SKIN[4], m: SKIN[0], r: SILK[1], R: SILK[3], T: [SKIN[2], HOLY[3], HOLY[4]][v] }));
+// his head, on Lord Straker's skull (../_visages3.mjs): shaven, the eyes bound over, the third eye on his brow; v its light
+const HEADS = [0, 1, 2].map((v) => over(BLIND(SKIN)('level', 'n'), 3, 1, `
+  .........o..
+  ........oTo.
+  .........o..
+  .............
+  .rRRRRRRRRRRRR
+  rrRRRRRRRRRRRr`, { r: SILK[1], R: SILK[3], o: v ? SKIN[2] : SKIN[3], T: [SKIN[1], HOLY[3], HOLY[4]][v] }).g);
 // the great eye on the staff: v 0 its lid down, 1 open, 2 blazing
 // (9 x 13, larger than his hand: it is the whole of him), looking back, ahead and on
 function eyeImg(v, look) {
@@ -86,12 +82,12 @@ function paint(st, f, p) {
   }, { sep: GOWN[0] });
   // ---- the head
   const N = add(wT(25.4, 2.2), [p.nod * 0.12, 0]);
-  st.part((L) => { tube(L, [P(wT(24, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.third], [4, 10], N); }, { sep: SKIN[0] });
+  st.part((L) => { tube(L, [P(wT(24, 2)), P(add(N, [0, -1]))], 2.4, SKIN, 2, { flat: true }); st.stamp(L, HEADS[p.third], [11, 11], N); }, { sep: SKIN[0] });
   // ---- the hand that reaches ahead
   st.part((L) => { wN = arm(L, SN, TN, false); }, { sep: GOWN[0] });
   if (p.dust) st.part((L) => { puff(L, P([-12, -1]), 6, j, DUSTC); puff(L, P([12, -1]), 5, j + 3, DUSTC); });
   st.aim(eyeAt);
-  return st.done({ keep: (c) => GLOW.has(c), anch: { sleeve: wN, band: add(N, [-4, -7]), band2: add(N, [-4, -6]), stole: wT(2.4, 5.2) } });
+  return st.done({ keep: (c) => GLOW.has(c) || eyes(c), anch: { sleeve: wN, band: add(N, [-8, -7]), band2: add(N, [-8, -6]), stole: wT(2.4, 5.2) } });
 }
 // fallen: the pale gown in a long heap, the silk band come loose across it, the staff down, its eye shut
 function heap(st, f, w, h, o) {
@@ -103,9 +99,9 @@ function heap(st, f, w, h, o) {
     tube(L, [P([x0 + w * 0.2, -h * 0.9]), P([x0 + w * 0.36, -h * 0.5]), P([x0 + w * 0.3, -1])], 3, SILK, 2, { flat: true }); for (const v of [0.8, 0.5, 0.2]) { const q = P([x0 + w * 0.3, -h * v]).map(R); L.rect(q[0], q[1], 3, 1, GOLD[4]); }
     tube(L, [P([x0 + w * 0.6, -h * 0.8]), P([x0 + w * 0.8, -h * 0.5]), P([x0 + w + 8, -2])], [2, 2, 1], dim(SILK, -1), 3, { flat: true });
   }, { sep: GOWN[0] });
-  st.part((L) => st.stamp(L, HEADS[0], [4, 10], o.head), { sep: SKIN[0] });
+  st.part((L) => st.stamp(L, HEADS[0], [11, 11], o.head), { sep: SKIN[0] });
   if (o.dust) st.part((L) => { puff(L, P([x0 - 6, -1]), 7, f.j, DUSTC); puff(L, P([x0 + w + 12, -1]), 6, f.j + 4, DUSTC); });
-  return st.done({ keep: (c) => GLOW.has(c), anch: { sleeve: [x0 + w * 0.5, -2], band: add(o.head, [-4, -6]), band2: add(o.head, [-3, -5]), stole: [x0 + w * 0.3, -2] } });
+  return st.done({ keep: (c) => GLOW.has(c) || eyes(c), anch: { sleeve: [x0 + w * 0.5, -2], band: add(o.head, [-8, -7]), band2: add(o.head, [-7, -6]), stole: [x0 + w * 0.3, -2] } });
 }
 
 const T = (v, j) => v[j], STEP = [2, 1, 0, -1, -2, -1.4, 0.1, 1.5], LIFT = [0, 0, 0, 0, 0, 2, 3, 1], STRIDE = 2.5;
