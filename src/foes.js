@@ -1117,7 +1117,7 @@ function updateShots(p, ab, pb) {
 // A body whose picture of death ends with it lying there whole (the repainted kinds: WHOLE) goes the way the older kinds'
 // painted deaths go, in three steps of five ticks, eaten away in 2 px flecks; otherwise it would vanish between one tick
 // and the next. e.melt counts the ticks (its think has ended by then), and its cloth goes with it.
-const WHOLE = /^(foe_(rd|procession)_|boss_aqueduct)/, MELT = 15, MW = 480, MH = 320, MX = 240, MY = 250;
+const WHOLE = /^(foe_(rd|procession)_|boss_aqueduct|boss_ossuary)/, MELT = 15, MW = 480, MH = 320, MX = 240, MY = 250;
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let meltX = null; const eaten = [];
 function eat(i) {
   if (eaten[i]) return eaten[i];

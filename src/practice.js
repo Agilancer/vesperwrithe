@@ -30,7 +30,7 @@ export function prepareFight(id, weapon, spell) {
   const kit = {
     armour: nearest(ALL_ARMOUR, item => !item.thorns),
     helm: nearest(HELMS, item => !item.thorns),
-    weapon: Object.hasOwn(WEAPONS,weapon) ? weapon : nearest(WEAPONS, item => item.type === 'sword'),
+    weapon: Object.hasOwn(WEAPONS,weapon) ? weapon : nearest(WEAPONS, item => item.type === 'sword' && !(boss.immune || []).includes(item.el)),   // (never one it cannot be hurt with: the Colossus was met with a dark sword)
     spell: ['ember','stormcall','sanctus'].includes(spell) ? spell : 'ember'
   };
   for (const [slot,item] of Object.entries(kit)) { grant(item,true); equip(slot,item); }

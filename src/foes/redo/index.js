@@ -88,6 +88,7 @@ import garrotter from './garrotter.js';
 import gazehead from './gazehead.js';
 import gearspider from './gearspider.js';
 import gillwretch from './gillwretch.js';
+import gorehide from './gorehide.js';
 import gorgon from './gorgon.js';
 import gravehound from './gravehound.js';
 import gremlin from './gremlin.js';
@@ -210,6 +211,7 @@ import wickeft from './wickeft.js';
 import willowisp from './willowisp.js';
 import witch from './witch.js';
 import wolf from './wolf.js';
+import woodwraith from './woodwraith.js';
 import wyvernling from './wyvernling.js';
 
 export const REDONE = [
@@ -220,8 +222,8 @@ export const REDONE = [
   centipede, chainback, chainman, chair, chameleon, chatterskull, cherub, chorister, cistocto, claygolem, clockowl,
   clocksoldier, coil, convict, corpsecandle, creeper, crow, crownhead, crystalspider, cultist, dockhook, doll,
   dressform, drowned, duskbat, dustdevil, emberadept, emberskull, falcon, fettered, firenewt, flagellant, flitter,
-  folio, footman, footpad, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gillwretch, gorgon,
-  gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headsman, hedgeknife, herald, hexer,
+  folio, footman, footpad, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gillwretch, gorehide,
+  gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headsman, hedgeknife, herald, hexer,
   homunculus, hound, icewraith, illusionist, imp, inkblot, inkshade, inquisitor, ironwidow, jackbox, jester,
   kilnbadger, kiterider, knifeman, knitbones, lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern,
   lichpriest, lizardman, lizjavelin, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul,
@@ -232,5 +234,5 @@ export const REDONE = [
   snatcher, spider, sporepod, stag, stagreeve, starveling, starwisp, stormcaller, stormeel, stormharpy, stormmagus,
   thistle, thornling, thornreeve, thurifer, tick, tithepurse, turnkey, valet, vampbat, wailmask, wallarcher,
   waltzer, wardweaver, wasp, watchman, waylayer, weaponrack, weirwarden, wickeft, willowisp, witch, wolf,
-  wyvernling,
+  woodwraith, wyvernling,
 ];
