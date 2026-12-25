@@ -227,7 +227,7 @@ function drawCaption(ctx, m, safe) {
   const x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : G.boss && !G.boss.asleep && !G.boss.dead && !G.boss.noBar ? 14 : 0);   // (clear of a lord's life, too)
   // over his head; where the head of the screen leaves no room for that, under his feet
   const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
-  let y = over - 4 - h, tail = true; if (y < top || fray) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b ? under : top; }   // on a phone the foot of the screen is the pad's and the keys'
+  let y = over - 4 - h, tail = true; if (y < top || fray || m.low) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b + (m.low ? 12 : 0) ? Math.min(under, G.vh - 2 - safe.b - h) : top; }   // on a phone the foot of the screen is the pad's and the keys'
   const k = inOut(m.t, 8, m.life || MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
   if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
 }

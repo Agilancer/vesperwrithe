@@ -16,9 +16,10 @@ export function depths(area) {
   if (!q.length) for (const r of inArea(area)) if (nexts(r).some((t) => ROOMS[t] && ROOMS[t].area !== area)) { d.set(r.id, 0); q.push(r.id); }
   while (q.length) { const id = q.shift(); for (const t of nexts(ROOMS[id])) if (ROOMS[t] && ROOMS[t].area === area && !d.has(t)) { d.set(t, d.get(id) + 1); q.push(t); } }
   return d; }
-// he can walk to tile x along floor row y from a doorway of the room: solid under every step, and room for him over it
+// he can walk to tile x along floor row y from a doorway of the room: solid under every step, and room for him over it; or it is the prize behind a bad wall (tools/check_gins.mjs sees to it that an engine brings that down)
 export function walked(r, x, y) {
   const free = (i) => r.at(i, y) === T.SOLID && [1, 2, 3, 4].every((k) => r.at(i, y - k) !== T.SOLID);
+  if ((r.gins || []).some((g) => g.k === 'breach' && Math.abs(g.x - x) < 9 && Math.abs(g.y + (g.h || 4) - y) < 1)) return free(x);
   return (r.doors || []).some((d) => { if (Math.abs((d.y + d.h) / TILE - y) > 0.6) return false; const a = Math.max(0, Math.min(r.w - 1, Math.floor((d.x + d.w / 2) / TILE))), s = a < x ? 1 : -1; for (let i = a; i !== x; i += s) if (i > 1 && i < r.w - 2 && !free(i)) return false; return free(x); }); }
 const PLAIN = new Set([undefined, 'room', 'vest']);
 export function chartFault(area, q, deep = depths(area)) {

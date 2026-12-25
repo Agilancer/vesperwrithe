@@ -172,7 +172,7 @@ function chestDrop(e) {
 let mechHeld = false;
 const placeName = () => { const r = G.room; return (r.area && AREA[r.area] && AREA[r.area].name) || r.name || ''; };
 const poseT = (anim, k) => { const d = ART.atlases.hero.anims[anim].dur; let t = 0; for (let i = 0; i < k; i++) t += Array.isArray(d) ? d[i] : d; return t; };
-const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand', k) }; };
+export const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand', k) }; };
 export const MECH_TOP = { winch: 76, sluice: 83 };   // how high the winch's pawl post and the sluice's gearbox stand
 function mechDone(e, p) {
   e.work = null; e.done = true; mechHeld = false; force(null); p.pose = null;

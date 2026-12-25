@@ -70,6 +70,19 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
 - **Louder warnings.** The heavy tell's low note could not be heard on a phone's speaker: it has a horn over it now; its crimson rim stands for its first seven ticks before it pulses, four sparks draw in to the
   steel, and the light glint is brighter and twice as loud. A heavy blow held back for fairness's sake gets the crimson tell too (the Great Knight's cleave had only the glint).
 
+- **What flies over the city bears a kick** (`flier` in `src/gins.js`; pictures `tools/art/gins/fliers.mjs`, baked by `tools/art/packs/fliers.mjs`). Fat rooks over the Rookeries and the Bone Yards, gulls over the
+  fish quay, paper sky lanterns over the Tanners' Steps, Mages' Rise and Dukes' Row: the Heel springs him off one and on to the next, and it sinks and comes back up. Each road is a second way (over the foes, or to a
+  prize), never the only one; a fall sets him down in the room as it was. `node tools/check_fliers.mjs [-v]` crosses every one with his own body.
+- **Barges that move** (`lift` with `raft` and `hull`; `tools/art/packs/barges.mjs`): two of the three in the Barge Basin have slipped their lines and go to and fro between quay, dolphin and pier; the hook-man's own is
+  still made fast.
+- **A ballista he can loose** (`engine` in `src/gins.js`, `src/engines.js`; pictures `node tools/art/packs/engines.mjs`): UP takes the crank, UP and DOWN lay it, a strike looses it, and it is wound again as long as
+  he stays at it. The bolt goes through everyone on its line and sticks in the stone. On the Outer Ramparts (`ramparts_7z`) it brings kite-riders down and opens a bad wall, chalked for the gun (`breach`: once a journey),
+  with the surveyor's map behind it; another looks down the Barbican's stair (`barbican_1`).
+- **The glass shows who is not in the room yet** (`src/veil.js`, a place in the encounter book with `opt: { veil: 1 }`; drawn by `folk` in `src/glassair.js`): everyone in the Gallery of Mirrors is in its glasses now, and
+  in three rooms there is one who is only there. He draws nearer while the Lord's back is turned, and steps out beside him; struck first, where he must be standing, he takes a critical blow and is held. In the
+  ballroom, where nobody dances, the glass is full of dancers (`r.figures`).
+- **Lifts with a lever** (`stops` on a `lift`, `src/lever.js`; pictures `node tools/art/packs/cars.mjs`): four towers have a car that goes floor by floor, up or down, stays where he leaves it, and comes when it is called.
+
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room
-as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`.
+as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`, `check_fliers` (what he kicks across on).

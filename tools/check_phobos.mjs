@@ -12,8 +12,8 @@ import { DISTRICTS, EXTRAS, LORDS_NEEDED } from '../src/phobos.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
-// the Hanging Gardens' beds are floor to him, and he walks one out: as far as it swings, less a tile (tools/check_rides.mjs rides each with his own body)
-const beds = (r) => { if (!(r.gins || []).some((g) => g.k === 'bed')) return null; const S = new Set(); for (const g of ginsOf(r)) if (g.k === 'bed') { const [a, b] = [g.lo, g.hi].map((v) => Math.max(0, Math.floor(v / TILE))); for (let x = g.x - a; x < g.x + g.w + b; x++) S.add(Math.floor(x) + ',' + Math.round(g.y)); } return S; };
+// what he rides across the open: a barge or a raft is floor to him all along its way (it comes back for him); the Hanging Gardens' beds are floor to him, and he walks one out: as far as it swings, less a tile (tools/check_rides.mjs rides each with his own body)
+const beds = (r) => { if (!(r.gins || []).some((g) => g.k === 'bed' || g.raft)) return null; const S = new Set(); for (const g of r.gins) if (g.raft) for (let x = Math.min(g.x, g.x + (g.dx || 0)); x < Math.max(g.x, g.x + (g.dx || 0)) + g.w; x++) S.add(Math.floor(x) + ',' + Math.round(g.y)); for (const g of ginsOf(r)) if (g.k === 'bed') { const [a, b] = [g.lo, g.hi].map((v) => Math.max(0, Math.floor(v / TILE))); for (let x = g.x - a; x < g.x + g.w + b; x++) S.add(Math.floor(x) + ',' + Math.round(g.y)); } return S; };
 function check(r, from) {
   const W = r.w, H = r.h, B = beds(r), at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : B && B.has(x + ',' + y) && r.at(x, y) === T.AIR ? T.PLAT : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
