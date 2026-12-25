@@ -5,11 +5,11 @@
 //   guard    the mantle dragged round before him: one light blow is lost in the feathers
 import { own, play, rest, begin, set } from './_own.js';
 import { pays, open } from '../_beats.js';
-import { warned } from '../_elements.js';
-const RUN = set('drakeshaman', 'run', 4), CIN = ['#f47a18', '#ffc23c', '#c83a0c'];
+const PIL = set('drakeshaman', 'pillar', 10), RUN = set('drakeshaman', 'run', 4), CIN = ['#f47a18', '#ffc23c', '#c83a0c'];
 const clip = (e, F, name) => { if (e.anim !== name) F.anim(e, name); };
 const along = (s, F) => { if (s.t % 7 === 0) F.debris(s.x - s.vx * 3, s.y + 4, 1, CIN); if (F.floorAt(s.x, s.y - 10, s.y + 24) === null) s.life = Math.min(s.life, s.t + 2); };
-const fire = (e, F, x, y) => warned(e, F, 'pillar', x, y, { live: [4, 7], up: 36, r: 13 });
+// the glow in the floor, and then all of it at once: it can only hurt him from its fifth picture to its eighth. (The core strikes with where a thing IS: till then, and after, that is above the room.)
+const LONG = 5, fire = (e, F, x, y) => F.shoot(e, { x, y: -150, gx: x, gy: y, ghost: true, pierce: true, token: true, frames: PIL, dur: LONG, life: LONG * 10 - 1, r: 13, think: (q) => { const f = Math.floor(q.t / LONG); q.x = q.gx; q.y = f >= 4 && f <= 7 ? q.gy - 36 : -150; }, draw: (ctx, q, sx, sy, FF) => FF.drawFrame(ctx, q, PIL[Math.min(9, Math.floor(q.t / LONG))], q.gx - (q.x - sx), q.gy - (q.y - sy), false, null) });
 export default own('drakeshaman', {
   ring: 'thud', fell: 'groan', lands: 'thud', wide: 14, guard: { odds: 0.28, r: 62 }, steady: (e) => e.state === 'spent',
   each(e) { e.liveCycle = true; e.harmless = /^(attack|scrape|spent)$/.test(e.state); },

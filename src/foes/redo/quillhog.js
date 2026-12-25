@@ -30,9 +30,9 @@ export default own('quillhog', {
   free(e, F) {
     const p = F.p, d = Math.abs(F.dx(e)); if (!e.ground) return; F.face(e);
     if (e.cd <= 0 && Math.abs(p.y - e.y) < 80) {
-      if (e.ncd <= 0 && d < 40 && Math.abs(p.y - e.y) < 30 && begin(e, F, 'burst', 'melee', 200, F.irnd(360, 560))) return;
+      if (e.ncd <= 0 && d < 33 && Math.abs(p.y - e.y) < 30 && begin(e, F, 'burst', 'melee', 200, F.irnd(360, 560))) return;
       if (d < 116) { if (begin(e, F, 'curl', 'melee', 220)) return; } else if (d < 210 && begin(e, F, 'bristle', 'ranged')) { e.face = -sgn(F.dx(e)); return; }
     }
-    if (d > 40 && F.walk(e, F.st(e).speed || 0.5)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
+    if (d > 28 && F.walk(e, F.st(e).speed || 0.5)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');
   },
 });

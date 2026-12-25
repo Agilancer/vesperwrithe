@@ -25,7 +25,7 @@ export default own('embertortoise', {
   free(e, F) {
     if (!e.ground) return; const d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); F.face(e);
     if (e.cd <= 0) {
-      if (d < 58 && d > 14 && dy < 20 && e.ncd <= 0 && begin(e, F, 'snap', 'melee', 200, F.irnd(300, 460))) return;
+      if (d < 52 && d > 14 && dy < 20 && e.ncd <= 0 && begin(e, F, 'snap', 'melee', 200, F.irnd(300, 460))) return;
       if (d < 44 && dy < 30 && !(e.stop > e.t)) { play(e, F, 'hide'); return; }
       if (d > 40 && d < 240 && F.seen(e) && begin(e, F, 'attack', 'ranged', 160)) return;
     }
