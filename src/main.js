@@ -34,6 +34,7 @@ import { updateHunt } from './hunt.js';
 import { beginTrial, tickTrial, drawTrial, drawTrialHud, trialsOf } from './trials.js';
 import { updateFeats, drawFeats } from './feats.js';
 import { nextNight, nightfall, updateNight, drawNight } from './night.js';
+import { drawBreath } from './tide.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
 import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
@@ -414,6 +415,7 @@ function paint(bare) {
   drawLiquids(w, cx, cy);
   if (film && film.o.top) film.o.top(w, cx, cy, film);       // and before him
   drawFx(w, cx, cy, true);
+  drawBreath(w, cx, cy);        // his breath, in the Drowned Quarter (src/tide.js)
   drawShrineFront(w, cx, cy);   // the rites' motes and light, in front of him
   drawTownFront(w, cx, cy);     // Bellmourn: the smithy's steam
   drawWoodNear(w, cx, cy);         // a leaf or two close to the eye

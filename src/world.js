@@ -518,6 +518,9 @@ export function drawLayer(ctx, k, cx, cy) {
   const im = G.art.img[k]; for (let i = 0; i < G.art.layers[k].length; i++) { if (!im[i]) continue; const R = G.art.layers[k][i].runs;
     if (R) { for (const [X, Y, w, h, u, v] of R) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > 0) ctx.drawImage(im[i], u, v, w, h, x, y, w, h); } continue; }   // a layer kept in cells (tools/bake_rooms.mjs)
     const x = i * 1024 - cx; if (x > G.ww || x + im[i].width < 0) continue; ctx.drawImage(im[i], Math.round(x), Math.round(-cy)); }
+  const wet = G.art.img.wet && G.art.img.wet[k], sea = G.sea;   // a room that is painted twice, dry and drowned: drowned from the water's face down (src/tide.js)
+  if (wet && sea && sea.y0 < G.room.h) { const top = Math.max(0, Math.round(sea.y0 * TILE) - Math.round(cy)); if (top < G.wh) { ctx.save(); ctx.beginPath(); ctx.rect(0, top, G.ww, G.wh - top); ctx.clip();
+    G.art.wet[k].forEach((q, i) => { if (!wet[i]) return; if (q.runs) { for (const [X, Y, w, h, u, v] of q.runs) { const x = Math.round(X - cx), y = Y + Math.round(-cy); if (x < G.ww && x + w > 0 && y < G.wh && y + h > top) ctx.drawImage(wet[i], u, v, w, h, x, y, w, h); } } else { const x = Math.round(i * 1024 - cx); if (x < G.ww && x + wet[i].width > 0) ctx.drawImage(wet[i], x, Math.round(-cy)); } }); ctx.restore(); } }
   if (gave) ctx.restore();
   drawFlags(ctx, k, cx, cy);   // the flags of this layer, in the wind (src/flags.js)
   if (!alternate) return;
