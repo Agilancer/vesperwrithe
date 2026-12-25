@@ -84,8 +84,9 @@ const kindOf = (e) => (e.boss ? BOSSES[e.area] : KINDS[e.kind]);
 // a kind's numbers at a depth
 const scaled = new Map();
 export function fst(e) {
-  const k = (e.boss ? '!' + e.area : e.kind) + ':' + (e.lv || 0); let st = scaled.get(k); if (st) return st; const b = kindOf(e), lv = e.lv || 0, hb = e.boss ? 0.6 : 0.5;
+  const k = (e.boss ? '!' + e.area : e.kind) + ':' + (e.lv || 0) + (G.night ? G.night.key : ''); let st = scaled.get(k); if (st) return st; const b = kindOf(e), lv = e.lv || 0, hb = e.boss ? 0.6 : 0.5;
   st = { ...b, hp: e.boss ? Math.round(b.hp * (1 + hb * lv)) : (b.named ? Math.round(b.hp * (1 + hb * lv)) : toughness(b.hp * (1 + hb * lv), lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * (e.boss ? 1 : HARD.atk) * depthOf(lv)), xp: Math.round((b.xp || 5) * (1 + 0.7 * lv) * (e.boss ? 1 : HARD.xp)), gold: (b.gold || [0, 3]).map((g) => Math.round(g * (1 + 0.4 * lv))), w: b.w || 8, h: b.h || 40 };
+  if (G.night) { st.hp = Math.round(st.hp * G.night.life(lv)); if (!e.boss) st.xp = G.night.xp(b.xp || 5, lv); }   // (a second night: src/night.js)
   scaled.set(k, st); return st;
 }
 // where it can be struck (blade, spell, familiar, art): e.box, or the box of its stats. Where it hurts to touch is the same,
@@ -130,7 +131,7 @@ export const F = {
   done: (e) => { const an = F.an(e); return !an || e.at >= animLen(an); },
   len: (e, name) => { const A = ART.atlases[e.atlas], an = A && A.kinds && A.kinds[e.kind] && A.kinds[e.kind][name]; return an ? animLen(an) : 30; },
   // ground: walk a step if the way is clear (no wall, and ground ahead unless it may drop); true if it moved
-  walk(e, sp, mayDrop = false) { const k = F.step(e, e.face * sp, mayDrop); return k === 0; },
+  walk(e, sp, mayDrop = false) { if (e.sworn === 'q') { sp *= 1.25; const an = F.an(e); if (an && an.loop && !(G.tick & 3)) e.at++; } const k = F.step(e, e.face * sp, mayDrop); return k === 0; },
   // one step along the ground by dx: 0 it moved, 1 a wall (or the room's end), 2 the ground ends. Footing for every
   // family: a kerb or a step of one tile is walked up, a bank of two rows is walked down, and a wide body is tested at
   // its middle, so nothing hangs on a root, a tread or the lip of a slope. Only a wall over 20 px or a real drop stops it.
@@ -302,7 +303,8 @@ export const F = {
   // marks on the floor at (o.x, o.y) before something comes out of it (o.to: a sightline to there instead)
   telegraph(e, kind = 'glint', ticks = 6, o = {}) {
     if (kind === 'rune') return F.rune(o.x ?? G.player.x, o.y ?? G.player.y, ticks, o);
-    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip: o.tip || null, socket: o.socket, ring: o.ring };
+    const tip = o.tip && o.tip.length === 2 ? [o.tip[0], o.tip[1], 0, 0] : o.tip || null;   // a tip may be a point: without a width and a height the star was never drawn
+    e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip, socket: o.socket, ring: o.ring };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
     if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
@@ -833,7 +835,7 @@ export function spawnBoss(area, x, y, lv) {
 // anything, it is set the same way until it has)
 // (what a blow has made of its body is never put back either: a slime halved is two slimes)
 const KEEPS = {}; for (const k of 'hp flash softHit turnT pz hs hsT esc calm ember sz suf bead n kids'.split(' ')) KEEPS[k] = 1;
-const steady = (e, a, m) => !!e.fam && !e.did && a.cls !== 'heavy' && !(m > 1 && a.el) && (e.mv ? e.mv.k === 'act' : e.roused || e.wu > 0 && !limp(e) && !e.untargetable && (F.isAttack(e, e.anim || '') || !!e.tg || F.hasToken(e)));
+const steady = (e, a, m) => !!e.fam && a.cls !== 'heavy' && e.sworn === 'i' && !G.byHeel && !(G.tick - a.sureAt < 8) || !!e.fam && !e.did && a.cls !== 'heavy' && !(m > 1 && a.el) && (e.mv ? e.mv.k === 'act' : e.roused || e.wu > 0 && !limp(e) && !e.untargetable && (F.isAttack(e, e.anim || '') || !!e.tg || F.hasToken(e)));
 const MULT = (K, tags) => { let m = 1; for (const t of tags) { if (!t) continue; if (K.immune && K.immune.includes(t)) return 0; if (K.weak && K.weak.includes(t)) m *= 1.5; if (K.resist && K.resist.includes(t)) m *= 0.5; } return m; };
 // a: { cls, el, dmg, hits, soft, id, kind } ; p: where the blow came from ({ x, y, face })
 // While it lands, whatever it knocks or bursts out of the foe (a rat king's rats) is born already in its hits: the same blow,
@@ -843,6 +845,7 @@ export function hitFoe(e, a, p, onDown) {
   const was = landing; landing = a.hits || null;
   try { land(e, a, p, onDown); } finally { landing = was; }
 }
+const BURNS = [['burn', 'fire'], ['frozen', 'ice'], ['chill', 'ice'], ['zap', 'storm'], ['flares', 'holy']];   // what an affliction that ticks on it counts as
 function land(e, a, p, onDown) {
   if (e.dead || e.dying || e.untargetable) return;
   const fluid = F.fluid(e);
@@ -867,6 +870,7 @@ function land(e, a, p, onDown) {
   if (!(down && dmg < e.hp && !a.quiet) && ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false)) { turned(); if (!e.boss) shakeBlow(e, st, a, 0); return; }   // a guard, a shell, a parry
   if (was && set && (!e.mv || e.mv === m0) && dmg < e.hp && limp(e) && !LIMP.test(was.state || '')) { for (const k in was) if (!KEEPS[k]) e[k] = was[k]; F.claimToken(e, 1, 120); }
   if (e.numb > 24 && !a.quiet) e.numb = e.stun = Math.max(24, e.numb - 20);   // (a blow brings a man who stands stunned by a bell nearer to himself)
+  e.sore = !!st.weak && (a.quiet ? BURNS.some(([k, t]) => e.af && e.af[k] && st.weak.includes(t)) : [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el].some((t) => t && st.weak.includes(t))); e.whole = !a.quiet && dmg >= e.hpMax * 0.7;   // (for the Hunter's Book)
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   if (a.quiet) { number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
@@ -902,6 +906,7 @@ function deathKit(fluid) {
 function kill(e, dir, onDown, struck, fluid) {
   const st = fst(e), fam = famOf(e); e.hp = 0;
   if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), e.boss ? undefined : e.lv || 0); onKill();
+  if (G.deeds) G.deeds(e, (e.sore ? 1 : 0) | (reeling(e) || e.whole ? 2 : 0) | (G.byHeel ? 4 : 0));   // the Hunter's Book and the gold corners (src/hunt.js)
   codexKill(e.kind);   // one of the Unquiet Wake or the Forty Portents goes into the book (src/lore.js)
   const g = st.gold, gm = 1 + gift('gold') / 100, y = e.y - Math.min(30, st.h / 2);
   if (!e.noSpoils) {   // what a scenario keeps sending (src/scenario.js) leaves nothing: no farm

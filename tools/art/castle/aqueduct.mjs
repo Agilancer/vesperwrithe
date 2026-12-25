@@ -249,7 +249,7 @@ const BM = { ...IRO, b: 2.9, amp: 3.6 }, H = (u) => 10 + 20 * (1 - u * u) ** 0.8
     // the shaft the chains run in, and at its foot the sluice
     const q = C.bow(20, 192, 330, 236), In = (x, y) => y < g && q.at(x, y)[0] < 0; W.blocks(K, (x, y) => x >= 16 && x < 212 && y >= 192 && y < g && q.at(x, y)[0] > 5, [16, 192, 212, g], { z: -4 }); W.blocks(K, In, [16, 200, 212, g], { z: -34, mt: HWD, seed: 6 }); W.ring(K, q, { z: 0, w: 16, dw: 6 }); W.sluice(K, 106, g, 116, 172, { z: -12, head: 540, jw: 14, up: 0 }); air.falls = [[58, 640, g, 5, 'spring'], [160, 676, g, 4, 'spring']]; W.tide(K, 30, 182, 690, g);
     for (const x of [75, 137]) chain(K, x, 192, 512, { big: 1 }); for (const x of [75, 137]) K.slab(quad(x - 7, 186, 14, 12), W.BRONZE, { z: 12, bev: 2 });
-    W.drum(K, 46, 170, f, 21, { z: 4, wound: [[62, 90], [124, 152]], at: 194, wheel: 36 }); lamps(B, air, [[250, 60], [520, 288], [540, 660]]);
+    W.drum(K, 46, 170, f, 21, { z: 4, wound: [[62, 90], [124, 152]], at: 194, wheel: 36 }); lamps(B, air, [[250, 60], [520, 288], [602, 660]]);
     stairs(B); return fin(B, air); },
 
   // ---------------------------------------------------------------- the Sluice-Keeper's Stair: the calm before the lord

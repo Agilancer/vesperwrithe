@@ -147,11 +147,14 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   **The Rootmaw** (the great centipede asleep in Rootfall Hollow, `woods_4`, `src/foes/rootmaw.js`) is the owner's favourite: he is never taken out, and the hollow is his alone (`node tools/check_rootmaw.mjs`; `named: true` in a
   kind's stats keeps its life from being bent by `toughness`). A lord who waits on open ground (`BOSSES[id].field`: Caldris, the Procession's eight great ones, the road's, the hall's, the alpha) has that floor whole and to himself: anyone else
   who stands there gets `{ after: '<his id>' }`. `check_muster` holds both; after a change to a room run its old checks too (`check_sallowrun`, `check_procession`, `check_vigil`).
+  Painted goods he can stand on (a coach's roof, a table, a tomb's lid) are listed in `src/encounters/goods.js`, in tiles, and painted to those very tiles (`tools/art/goods.mjs` has chests and squared stone): change one, change both. What stands in the way
+  is `K.own(x0, y0, x1, y1)` in the room's `grid`: solid, with no masonry laid over it.
   A gap is never cut under a painted pier, hearth, shelf or candle: look at the baked room. What was changed and why: `docs/GAMEPLAY_OVERHAUL.md`.
 - **The gins** (`src/gins.js`, its header lists the kinds and their numbers; `src/gindefs.js` what they are; pictures `tools/art/packs/gins.mjs`, `node tools/bake_packs.mjs gins`): what moves by itself, to
   ride (`lift swing wheel scale slab pane bounce bed`), to mind (`bob jet spikes stakes press darts roll`), to be moved by (`belt draught gust`) and to use (`drop`: cut a lamp down on them; `bell`: struck, kicked or shot at, it stuns every foe
   its gold ring passes and shakes lamps loose: `src/toll.js`, which holds the Bell-ringer's red ring too; pictures `node tools/art/packs/bells.mjs`; `flier`: a fat rook or gull, or a paper sky lantern, that bears one kick of the Heel and is
   never the only way: `node tools/check_fliers.mjs` crosses each and must report 0 faults; pictures `node tools/art/packs/fliers.mjs`). A `lift` with `raft` and `hull` is a river barge (`node tools/art/packs/barges.mjs`), and one with `stops: [rows]` and `call: <column>` a car he works by its lever (`src/lever.js`, `node tools/art/packs/cars.mjs`).
+  `orrery` and a `press` with a `look` (`'beam'`, `'hammer'`) are the castle's great machines (`src/machines.js`, `node tools/art/packs/machines.mjs`).
   `engine`: a ballista he mans (`src/engines.js`, `node tools/art/packs/engines.mjs`), with `breach`, a bad wall only its bolt brings down (cut the hole in the grid: it is stopped up when he comes in). A foe with
   `opt: { veil: 1 }` in the encounter book is in the glass before he is in the room (`src/veil.js`): only in a room whose picture has glass (`air.glass`). Each area owns one.
   `node tools/check_gins.mjs` must report 0 faults, and `node tools/check_rides.mjs [area|room] [-v]` (every ride leapt at with his own body, no browser: can he get on it, and where does it let him off); ride one with `node tools/gin_room.mjs <room> <out.png> "<route>"`.
@@ -341,6 +344,16 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `?play=new&scene=<id>` (`&from=-1` from the east; a plain `?play=new` has none), see it with `node tools/film_sheets.mjs <out.png> "scene=<id>"`;
   `node tools/check_scenes.mjs` must report 0 faults, and be run again after a change to a room that holds one. Their people: `tools/art/castle_people.mjs`, their faces built on Straker's own skull (`tools/art/folk/heads_castle.mjs`; keep them so), their things `tools/art/scene_props.mjs`,
   baked by `node tools/bake_packs.mjs castlefolk`.
+- **The Hunter's Book and the gold corners** (`src/hunt.js`, `src/feats.js`; their heads have the rules and the prizes). The book's data and portraits (`src/huntbook.js`, `assets/hunt/`) are made from the foes and their atlases by
+  `node tools/bake_hunt.mjs`: run it again when a kind is added, repainted, renamed or moved to another area (`--check` must report 0 faults). Every kill goes through `G.deeds` (`src/foes.js`, `src/enemies.js`). A corner is CLEAN (every foe of the
+  room down, not a blow taken) or ALOFT (from one winged post to the other, never a foot on the floor): where the posts stand is `src/featrooms.js`, laid by `node tools/check_feats.mjs --write` for the rooms in its `ROOMS_ALOFT`;
+  after a change to one of those rooms' grids `node tools/check_feats.mjs` must report 0 faults.
+- **The Trials** (`src/trials.js`, its head has the rules; on a journey's own page on the title once he has felled two lords or come to the end of a place): the lords again, one after another on one life, each grown as he has (`src/match.js`), and a race
+  through each place against the ghost of his own best run. Played on a COPY of the journey (`G.practice`, `G.trial`): nothing in one may write to the save, and nothing that talks or springs (scenarios, films, the ending) may start in one.
+  The races' roads are `src/races.js`, made by `node tools/bake_races.mjs` (`--check` must report 0 faults; run it again after a change to the rooms of a main way).
+- **The Second Night** (`src/night.js`, its head has the rules and the numbers; begun on a finished journey's own page on the title, into an empty one, and again after that): he keeps what he is and carries, loses the relics, and everyone is as strong
+  against him as the first time and a little over (`save.night`, `G.night`; null in a trial). Who stands where is `src/nightcast.js`, made from the encounter book by `node tools/bake_night.mjs` (`--check` must report 0 faults; run it again after a change to a room's foes or a new kind);
+  one of a company may be SWORN (flames over its head: two gold, one blue, three red). The lords' new words are its `LINES`, the opening film `again()` in `src/prologue.js`. Try it: `?play=new&name=666&night`.
 - **Secrets** (`src/secrets.js`): a name typed for a new journey may start it otherwise (`SECRETS`, one function of the
   fresh save each). `666` starts him on the warp stone nearest Velscour's throne room with every stone, relic, vessel
   and screen of the map, good arms and harness of that depth, and about the level he would have reached, every lord

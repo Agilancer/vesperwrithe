@@ -82,7 +82,21 @@ behind them is `docs/research/`; what is still owed is in `docs/HANDOFF.md`.
   in three rooms there is one who is only there. He draws nearer while the Lord's back is turned, and steps out beside him; struck first, where he must be standing, he takes a critical blow and is held. In the
   ballroom, where nobody dances, the glass is full of dancers (`r.figures`).
 - **Lifts with a lever** (`stops` on a `lift`, `src/lever.js`; pictures `node tools/art/packs/cars.mjs`): four towers have a car that goes floor by floor, up or down, stays where he leaves it, and comes when it is called.
+- **The great machines run** (`src/machines.js`; pictures `node tools/art/packs/machines.mjs`): the library's orrery is climbed from world to world to a hole in the walk over it (`orrery`, stacks_23); the cellar's wine press, a whole oak on a pin, is
+  crossed while it is hauled up (`press` with `look: 'beam'`, undercroft_o); the armoury's drop hammer falls between him and the hearth (`look: 'hammer'`, armoury_4c).
+- **Painted goods he can get up on** (`src/encounters/goods.js`): coaches, a beast wagon, bales, tombs, long tables, plan chests and crates in some twenty rooms, their lids painted to whole tiles. And six rooms that were corridors have
+  something in the way: the great households' trunks (dukesrow_1), a coach drawn across the parade's back gate (dukesrow_4), tombs with stakes between them (ossuary_a5), a broken landing (aqueduct_3c), stone stacked in the wind (ramparts_82),
+  and the watch's pay on a shelf over their supper (ramparts_8g).
+- **The Hunter's Book** (the Hunt page; `src/hunt.js`, `src/huntbook.js`): a page for every kind of foe, 436 of them in 32 places, with its picture, what it cannot bear and three bounties: so many felled, one felled unhurt, and one its own way
+  (broken, by the Heel, with what it cannot bear, or right after a blow slipped at the last moment). A page filled pays; every tenth is a rank and two of his figures go up by one.
+- **Gold corners** (`src/feats.js`): a room's square on the map gets its left corner gold when every foe there goes down and he has not been touched, its right when he goes from one winged post to the other with no foot on the floor
+  between (21 rooms, each gone over by the tool with his own body). The corner map's own frame shows what the room he is in can still win him. Every tenth corner adds a little life and mana.
+- **The Trials** (`src/trials.js`): from a journey's page on the title, the lords he has felled again (the city's, the castle's, or all thirty-three), one after another on one life, each as strong against him as it was when he first came; and thirty
+  races, one a place, from its first door to its lord's, against a gold ghost of his own best run. The journey itself is not touched.
+- **The Second Night** (`src/night.js`): on the page of a journey that has been brought to its end. The bell strikes midnight again and none of it has happened: he wakes at the Tolling Bell with all he carried and all he had learned, but not one relic, and every
+  lord is back. Other foes stand in 421 rooms, everyone is a little stronger against him than the first time, about a hundred of them are sworn (gold flames: quick; blue: only a heavy blow stops it; red: it bursts where it falls), chests hold the
+  best things, and all but two of the lords have something new to say. After it comes a third, and so on. The finished journey stays where it was.
 
 ## New tools
 `check_muster` (who stands where), `check_gins`, `check_rides` (every ride leapt at with his own body), `room_flow` (where the way jumps), `room_map` (a room
-as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`, `check_fliers` (what he kicks across on).
+as letters), `foe_duel`, `foe_pressure`, `balance`, `gin_room`, `scen_play`, `check_fliers` (what he kicks across on), `bake_hunt` (the Hunter's Book), `check_feats` (the winged posts), `bake_races` (the races' roads), `bake_night` (who stands where on a second night).

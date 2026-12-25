@@ -1,0 +1,44 @@
+// Who stands in each room on the second night (src/night.js): the same places, other people. Written into src/nightcast.js.
+//   node tools/bake_night.mjs            makes it anew        node tools/bake_night.mjs --check [-v]   is it still good? (run it after a change to a room or to who stands in it)
+// It goes room by room through the encounter book as it stands. Most of a room's foes are changed for others of the same way of going (one that walks for one that walks, a flier for
+// a flier, what hangs for what hangs), out of the place's own kinds and those of the places NEAR it, and no change is kept that breaks a law of the bible (tools/_laws.mjs). Left alone:
+// what stands there for a reason of its own (a lord's man, one behind a glass or on a bough, the Procession, the Vigil, the Portents, and the Rootmaw). One foe in a room of three or
+// more may be SWORN (src/night.js).
+import { writeFileSync } from 'node:fs';
+import { ROOMS, KINDS, ZOMBIES, allRooms, areaOf, wayOf, elite, foesOf, built } from './_rooms.mjs';
+import { faultsOf, shapeOf, restful, screensOf } from './_laws.mjs';
+const check = process.argv.includes('--check'), loud = process.argv.includes('-v');
+const NEAR = { barbican: 'barracks cinder rookeries', chainmarket: 'dukesrow barracks tanners', cinder: 'boneyards rookeries tanners', rookeries: 'cinder chainmarket gardens', barracks: 'barbican approach dukesrow', boneyards: 'cinder tanners ossuary', wharf: 'tanners chainmarket aqueduct',
+  tanners: 'wharf cinder boneyards', magesrise: 'observatory lab dukesrow', dukesrow: 'mirrors barracks approach', approach: 'barracks dukesrow ramparts', gardens: 'conservatory rookeries', woods: '',
+  cloister: 'chapel ossuary undercroft', undercroft: 'aqueduct oubliette keep', chapel: 'cloister ossuary spire', stacks: 'observatory mirrors lab', lab: 'stacks foundry magesrise', aqueduct: 'undercroft wharf oubliette', ossuary: 'oubliette boneyards chapel', armoury: 'keep foundry barracks',
+  conservatory: 'gardens menagerie lab', menagerie: 'conservatory ramparts oubliette', mirrors: 'clock keep dukesrow', foundry: 'armoury clock oubliette', clock: 'foundry observatory mirrors', observatory: 'clock stacks ramparts', ramparts: 'armoury keep observatory', oubliette: 'ossuary undercroft foundry', keep: 'armoury spire mirrors', spire: 'keep observatory chapel' };
+const STAY = new Set(['rootmaw', 'bellringer', 'kiteknight', 'chestmimic', 'grindylow']), own = (k) => STAY.has(k) || /^(procession_|vigil_)/.test(k) || (KINDS[k] && (KINDS[k].room || KINDS[k].named || (KINDS[k].was || KINDS[k].family) === 'merfolk'));
+const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const rooms = allRooms(), plain = (s) => !s.after && !s.opt && !s.type && !own(s.kind), way = (k) => { const w = wayOf(k); return w === 'air' ? 'air:' + ((KINDS[k] && KINDS[k].spawn) || '') : w; };
+const lives = {}; for (const r of rooms) for (const s of r.spawns || []) if (!own(s.kind)) (lives[areaOf(r)] ||= new Set()).add(s.kind);
+const pool = (a) => { const o = []; for (const k of lives[a] || []) o.push([k, 1]); for (const b of (NEAR[a] || '').split(' ').filter(Boolean)) for (const k of lives[b] || []) if (!o.some((q) => q[0] === k)) o.push([k, 0.8]); return o; };
+// the two worst things a change may do that the laws do not see: bring a third great one in where there is no room for it, or leave a room with none but shooters
+const lay = (r, cast) => { const was = r.spawns; r.spawns = (was || []).map((s, i) => (cast[i] ? { ...s, kind: cast[i] } : s)); return () => { r.spawns = was; }; };
+const VOW = ['e', 'i', 'q'], vows = { q: 0, i: 0, e: 0 }, CAST = {}, SWORN = {}, tally = {}; let foes = 0, changed = 0, sworn = 0, faults = 0;
+if (check) { const N = await import('../src/nightcast.js'); for (const r of rooms) { const C = N.CAST[r.id]; if (!C && N.SWORN[r.id] === undefined) continue; const n = (r.spawns || []).length; for (const i in C || {}) if (+i >= n || !(KINDS[C[i]] || ZOMBIES[C[i]])) { faults++; console.log(`${r.id} there is no place ${i} for ${C[i]}`); }
+  const before = new Set(faultsOf(r)), back = lay(r, C || {}); for (const f of faultsOf(r)) if (!before.has(f)) { faults++; console.log(`${r.id.padEnd(16)} ${f}`); } back(); if (N.SWORN[r.id] && N.SWORN[r.id][0] >= n) { faults++; console.log(r.id + ' nobody stands where the sworn one should'); } }
+  for (const id of [...Object.keys(N.CAST), ...Object.keys(N.SWORN)]) if (!ROOMS[id]) { faults++; console.log(id + ' is no room'); }
+  console.log(`${Object.keys(N.CAST).length} rooms cast anew, ${Object.keys(N.SWORN).length} with a sworn one; ${faults} fault(s)`); process.exit(faults ? 1 : 0); }
+for (const r of rooms) {
+  const S = r.spawns || [], a = areaOf(r); foes += S.length; if (!S.length || r.kind === 'boss' || !NEAR[a] && a !== 'woods' || r.id === 'woods_4') continue; const P = pool(a), R = rng(hash(r.id + ':night')), before = new Set(faultsOf(r)), cast = {}, great = Math.max(1, Math.round(screensOf(r) / 1.6));
+  const kindAt = (i) => cast[i] || S[i].kind, fits = () => { const back = lay(r, cast), bad = faultsOf(r).some((f) => !before.has(f)), big = foesOf(r).filter((f) => elite(f.kind)).length; back(); return !bad && big <= Math.max(great, S.filter((s) => elite(s.kind)).length); };
+  // kind by kind, so that a company stays a company: all of one sort in a room become one other sort, if they can, and now and then two
+  const kinds = [...new Set(S.filter(plain).map((s) => s.kind))].sort((x, y) => (hash(r.id + x) % 97) - (hash(r.id + y) % 97)); let left = Math.max(1, Math.ceil(kinds.length * 0.7));
+  for (const k of kinds) { if (!left) break; const at = S.map((s, i) => (plain(s) && s.kind === k ? i : -1)).filter((i) => i >= 0), here = new Set(S.map((_, i) => kindAt(i))), C = P.filter(([q]) => q !== k && !here.has(q) && way(q) === way(k)); let done = false;
+    for (let t = 0; t < 26 && C.length && !done; t++) { let n = R() * C.reduce((s, q) => s + q[1] / (1 + (tally[q[0]] || 0) * 0.05), 0), j = 0; while (j < C.length - 1 && (n -= C[j][1] / (1 + (tally[C[j][0]] || 0) * 0.05)) > 0) j++; const q = C.splice(j, 1)[0][0]; for (const i of at) cast[i] = q; if (fits()) done = true; else for (const i of at) delete cast[i]; }
+    if (done) { left--; for (const i of at) tally[cast[i]] = (tally[cast[i]] || 0) + 1; } }
+  if (Object.keys(cast).length) { CAST[r.id] = cast; changed += Object.keys(cast).length; }
+  if (S.length >= 3 && !restful(r) && !r.scen && R() < 0.55) { const back = lay(r, cast), L = foesOf(r).slice(0, S.length).map((f, i) => ({ ...f, i })).filter((f) => plain(r.spawns[f.i]) && wayOf(f.kind) === 'ground' && !elite(f.kind) && !/^cand|taper|wick|sconce/.test(f.kind)); back(); const beside = (f) => foesOf(r).slice(0, S.length).some((g, i) => i !== f.i && wayOf(g.kind) === 'ground' && Math.abs(S[i].x - S[f.i].x) <= 160 && Math.abs(S[i].y - S[f.i].y) <= 40), VOWS = { q: () => true, i: (f) => KINDS[f.kind] && !KINDS[f.kind].armour, e: beside }; const v = VOW.filter((q) => L.some(VOWS[q])).sort((x, y) => vows[x] - vows[y])[0], M = v ? L.filter(VOWS[v]) : [];   // the sort there are fewest of yet, of those that can be here (a red one only with company to burst on)
+    if (M.length) { vows[v]++; SWORN[r.id] = [M[Math.floor(R() * M.length)].i, v]; sworn++; } }
+}
+// no two rooms joined to each other peopled alike
+for (const r of rooms) if (CAST[r.id]) { const b1 = lay(r, CAST[r.id]); for (const l of r.links || []) { const q = ROOMS[l.to]; if (!q || q.id < r.id) continue; built(q); const b2 = lay(q, CAST[q.id] || {}); if (foesOf(r).length > 2 && shapeOf(q) === shapeOf(r)) { console.log(`${r.id} and ${q.id} are peopled alike`); faults++; } b2(); } b1(); }
+writeFileSync(new URL('../src/nightcast.js', import.meta.url), '// Made by tools/bake_night.mjs, never edited by hand: who stands in each room on the second night (src/night.js). CAST: room: { its place in the encounter book: who stands there instead }. SWORN: room: [the place of its sworn one, how it is sworn].\nexport const CAST = {\n' +
+  Object.entries(CAST).map(([id, c]) => `  ${id}: {${Object.entries(c).map(([i, k]) => `${i}:'${k}'`).join(',')}},`).join('\n') + '\n};\nexport const SWORN = {\n  ' + Object.entries(SWORN).map(([id, [i, v]]) => `${id}: [${i},'${v}']`).join(', ').replace(/(.{150,190}?), /g, '$1,\n  ') + ',\n};\n');
+console.log(`${Object.keys(CAST).length} of ${rooms.length} rooms, ${changed} of ${foes} foes, ${sworn} sworn; ${faults} fault(s)`); if (loud) console.log(Object.entries(tally).sort((x, y) => y[1] - x[1]).map(([k, n]) => k + ' ' + n).join(', ')); process.exit(faults ? 1 : 0);

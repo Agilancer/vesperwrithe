@@ -47,9 +47,10 @@ export function tintedZombies(key) {
 const scaled = new Map();
 // a kind's numbers at a depth: lv 0 is the cloister, 17 the throne spire
 export function zst(z) {
-  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
+  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0) + (G.night ? G.night.key : ''); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
   st = { ...b, hp: Math.round(b.hp * (1 + 0.5 * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * HARD.atk * depthOf(lv)), xp: Math.round(b.xp * (1 + 0.7 * lv) * HARD.xp), gold: [Math.round(b.gold[0] * (1 + 0.4 * lv)), Math.round(b.gold[1] * (1 + 0.4 * lv))] };
   if (z.boss) Object.assign(st, { hp: Math.round(150 * (1 + 0.6 * lv)), atk: Math.round(14 * (1 + 0.22 * lv)), xp: Math.round(160 * (1 + 0.8 * lv)), gold: [40 + lv * 20, 90 + lv * 40], speed: b.speed * 1.5, reach: b.reach + 6 });
+  if (G.night) { st.hp = Math.round(st.hp * G.night.life(lv)); st.xp = G.night.xp(b.xp * (z.boss ? 6 : 1), lv); }
   scaled.set(k, st); return st;
 }
 // the locked things: shut means its cells are solid
@@ -151,7 +152,7 @@ export function heelHit(p) {
   if (!hit) return false;
   if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
   hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
-  smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); return true;
+  G.byHeel = true; try { smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); } finally { G.byHeel = false; } return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
 dropWith(drop);
@@ -364,7 +365,7 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
-  for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+  for (const [i, s0] of (r.spawns || []).entries()) { const s = G.night ? G.night.at(r, i, s0) : s0; if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
  sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, near: s.near, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
@@ -495,7 +496,7 @@ function hitZombie(z, a, p) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, heavy ? 5 : a.thump ? 3 : 2); }
   }
   if (z.hp <= 0) {
-    if (z.boss) bossDown(z);
+    if (z.boss) bossDown(z); if (G.deeds) G.deeds(z, G.byHeel ? 4 : 0);
     z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), z.lv || 0); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down

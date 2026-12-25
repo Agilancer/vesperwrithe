@@ -97,7 +97,7 @@ export function scenOf(r) {
 export function armScenario() {
   dropScenario(); G.sobj = null;
   const r = G.room, def = scenOf(r), p = G.player; G.scenIn = p ? { x: p.x, y: p.y } : null;   // where he came in: nothing comes out near it
-  if (!def) return;
+  if (!def || G.trial) return;   // (nothing is sprung on him in a trial: src/trials.js)
   const s = G.save; s.scen = s.scen || {}; const rec = s.scen[r.id], won = rec === 1 || rec === true, kept = def.type === 'ward';   // (the thing kept waits to be lit again: rest)
   const again = !kept && rec === 2 && ((s.scenT || {})[r.id] || 0) < TRIES;   // lost before it was won: its prize still waits, and it comes at him again
   const live = !G.boss && (!rec || again || ((won || !kept) && Math.random() < SCEN_ODDS) || !!G.forceScen);
@@ -287,7 +287,7 @@ export function struck(o) {
 // ---- the marks (src/marks.js): { x, y: the middle of the thing, top: where the point of its mark stands (three pixels
 // over the top of what is painted, two over any bar of its own), k: 'kill' | 'do', main: the one that matters, on: only
 // while it is in sight (what keeps coming, in a kind whose goal is something else) }
-function foeTop(e) {   // the head of what is painted (a crest, a plume, a crescent): its height over its feet eased so a frame's bob does not jitter it, the body itself followed exactly (a drop, a hop, a step back)
+export function foeTop(e) {   // the head of what is painted (a crest, a plume, a crescent): its height over its feet eased so a frame's bob does not jitter it, the body itself followed exactly (a drop, a hop, a step back)
   const h = e.y - (topOf(e) ?? (e.fam ? foeBox(e)[1] : e.y - zst(e).h));
   if (e.markT !== G.tick) { e.markH = e.markH === undefined ? h : e.markH + Math.max(-2, Math.min(2, h - e.markH)); e.markT = G.tick; }
   return e.y - e.markH;

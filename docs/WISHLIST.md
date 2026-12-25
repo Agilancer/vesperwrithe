@@ -9,8 +9,8 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 4. **A ballista he can loose** (DONE, the Ramparts and the Barbican): turn it, let it go, and it opens a wall or nails a flier.
 5. **A mirror that shows a foe before he is there** (DONE, three rooms of the Mirrors): the room is read in the glass.
 6. **Lifts that stop at stages** (DONE: the Barbican's gate tower, the water-gate tower, the Gardens' shaft, the tun shaft), with a lever he pulls: a shaft becomes a choice of floors.
-7. **Climbable goods**: trunks, coaches, tombs and casks painted to be stood on.
-8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery.
+7. **Climbable goods**: trunks, coaches, tombs and casks painted to be stood on. (DONE: `src/encounters/goods.js`, `tools/art/goods.mjs`)
+8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery. (DONE: `src/machines.js`)
 
 ## New foes, each for a question nothing asks now
 1. **The Bell-ringer** (DONE, Barracks Ward, Foundry, Clock Tower): harmless alone; every toll hastens the others. Whom do you go for first?
@@ -33,8 +33,8 @@ DONE for twenty-five kinds, 47 posts (the Executioner, the Anvilhead, the Iron G
 Still in no room, because their pictures are older than the game's now and want remaking first: `hanged` `firefiend` `auroraserpent`, and `greyfang` `nightmane` `ashback` `ashlycan`, the old wolves.
 
 ## Ways to play
-1. **A boss rush** and **a time trial** for each area's main way, with his own ghost to race.
-2. **A hunter's book**: a bounty for each kind of foe (fell it unhurt, with its own weapon, by the Heel), a small gift for each page filled.
+1. **A boss rush** and **a time trial** for each area's main way, with his own ghost to race. (DONE: the Trials, on a journey's page on the title, `src/trials.js`.)
+2. **A hunter's book** (DONE: the Hunt page of the book, `src/hunt.js`): a bounty for each kind of foe (fell it unhurt, with its own weapon, by the Heel), a small gift for each page filled.
 3. **Heel upgrades** found late: a kick that breaks cracked floors, one that skips along water.
-4. **A harder journey** after the first: other casts in the same rooms, from a second line in the encounter book.
-5. **Room challenges marked on the map**: a gold corner on a room crossed without touching the floor or taking a blow.
+4. **A harder journey** after the first: other casts in the same rooms, from a second line in the encounter book (DONE: the Second Night, `src/night.js`).
+5. **Room challenges marked on the map** (DONE: `src/feats.js`): a gold corner on a room crossed without touching the floor or taking a blow.
