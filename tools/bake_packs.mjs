@@ -63,7 +63,8 @@ export async function bakePacks(data, out = 'assets', filter = '') {
     }
   }
   const d = new URL('./art/packs/', import.meta.url);
-  if (fs.existsSync(d)) for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
+  // a family, or one remade kind of it, asked for by its whole name and baked above: none of the other packs need be painted to find it
+  if (fs.existsSync(d) && !(saved && (owned.has(filter) || filter.startsWith('foe_rd_')))) for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).sort()) {
     const m = await import(new URL(f, d)); if (!m.bakePack) continue;
     const made = new Set();
     for (const p of await m.bakePack({ filter })) if (!filter || p.name.includes(filter) || f.includes(filter)) { save(p.name, p.atlas, p.meta, p.lazy !== false); made.add(p.name); }

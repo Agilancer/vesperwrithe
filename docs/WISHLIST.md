@@ -5,7 +5,7 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 ## What the rooms themselves asked for (small to middling; mostly new painting for places that exist)
 1. **City fliers to kick across**: a slow lantern-kite or a fat carrion bird that crosses a gap on a fixed line, so that the Heel is a way over as well as a blow.
 2. **Barges that move** on the wharf: the painted ones, live, to ride from quay to quay as they load and settle.
-3. **A bell he can strike** (the Foundry, the Clock): its note stuns what stands under it and shakes loose what hangs.
+3. **A bell he can strike** (DONE, the Foundry, the Clock): its note stuns what stands under it and shakes loose what hangs.
 4. **A ballista he can loose** (the Ramparts): turn it, let it go, and it opens a wall or nails a flier.
 5. **A mirror that shows a foe before he is there** (the Mirrors): the room is read in the glass.
 6. **Lifts that stop at stages**, with a lever he pulls: a shaft becomes a choice of floors.
@@ -13,7 +13,7 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 8. **Big machines alive**: the cellar's beam press, the armoury's drop hammer, the stacks' orrery.
 
 ## New foes, each for a question nothing asks now
-1. **The Bell-ringer**: harmless alone; every toll hastens the others. Whom do you go for first?
+1. **The Bell-ringer** (DONE, Barracks Ward, Foundry, Clock Tower): harmless alone; every toll hastens the others. Whom do you go for first?
 2. **The Tether pair**: two gaolers with a chain between them. Jump it, duck it, or make them wind it round a pillar.
 3. **The Ferryman**: poles a raft and fights from it, and his raft is the only way over.
 4. **The Glazier**: sets panes of glass in the air that stop your blows and carry your weight.
@@ -27,6 +27,10 @@ Ideas from the gameplay overhaul (December 2026), for the owner to choose from. 
 3. **The Whispering Mines**, under the Gallowswood: ore carts, falling roofs, a light he carries that both shows and draws.
 4. **The Carnival of Ash**: a burnt fair outside the walls, where the scenarios live: wagers, races, masks, a wheel to ride.
 5. **The Inverted Keep**, after the ending: the castle's great rooms again from the other side, foes and ways laid anew.
+
+## Places for the foes who had none
+DONE for twenty-five kinds, 47 posts (the Executioner, the Anvilhead, the Iron Golem, the Snow Golem, the Basilisk, the Twin Hound, the Rat King, the Champion of the Chain and others: `git log -- src/encounters`).
+Still in no room, because their pictures are older than the game's now and want remaking first: `hanged` `firefiend` `auroraserpent`, and `greyfang` `nightmane` `ashback` `ashlycan`, the old wolves.
 
 ## Ways to play
 1. **A boss rush** and **a time trial** for each area's main way, with his own ghost to race.

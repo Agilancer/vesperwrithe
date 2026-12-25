@@ -57,6 +57,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { G, storeSave, WEAPONS, HARD, depthOf, toughness, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
+import { stepTolls, drawTolls, tollOut } from './toll.js';   // what a bell sends out
 import { reeling, shakeBlow, shakeSlip, staggerTick, reelBite, drawStagger } from './stagger.js';   // what does not flinch, broken
 import { afflictTick, afflictMult, armourGone, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T as TT, deckHead } from './rooms.js';
@@ -94,6 +95,7 @@ export const box = (e) => e.box || statBox(e);
 // ---------------------------------------------------------------- the helpers a family works with
 export const F = {
   lordFalls: (e) => bossFalls(e),   // a lord's last words (src/lore.js BOSS_LINES: fall), said from his module's die
+  toll: (e, x, y, kind, R) => tollOut(x, y, kind, R, e),   // a bell's ring, red or gold (src/toll.js)
   teach, label,   // told once a journey, with the button's own name (src/magic.js, src/input.js)
   G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
@@ -720,6 +722,7 @@ function standOff(e, st) {
 // every tick, for every foe of a family: spacing, a stuck walker set free, the pack's flanker sent over
 function choreo(e, st) {
   if (e.anchored) return;
+  if (e.redT > G.tick && !(e.trail > 0) && G.tick % 4 === 0) F.afterimage(e, 'ghostR', 9);
   if (e.trail > 0) { e.trail--; if (e.trail % 2 === 0) F.afterimage(e, e.trailTint || 'ghost', 10); } else e.gx = undefined;
   if (e.hyper > 0) e.hyper--;
   if (st.fly && !e.boss && !e.hang) airSpace(e, st);
@@ -862,6 +865,7 @@ function land(e, a, p, onDown) {
   const was = (set || start) && { ...e };
   if (!(down && dmg < e.hp && !a.quiet) && ((!a.quiet && e.counterArt && defend(e,a,F)) || fam && fam.hit && fam.hit(e, dmg, a, F) === false)) { turned(); if (!e.boss) shakeBlow(e, st, a, 0); return; }   // a guard, a shell, a parry
   if (was && set && (!e.mv || e.mv === m0) && dmg < e.hp && limp(e) && !LIMP.test(was.state || '')) { for (const k in was) if (!KEEPS[k]) e[k] = was[k]; F.claimToken(e, 1, 120); }
+  if (e.numb > 24 && !a.quiet) e.numb = e.stun = Math.max(24, e.numb - 20);   // (a blow brings a man who stands stunned by a bell nearer to himself)
   e.hp -= dmg; if (a.onHit && dmg > 0) a.onHit(e, dmg, crit);   // core: the weapon's special (src/player.js)
   if (a.quiet) { number(e.x + rnd(-6, 6), b[1] - 4, dmg, a.col || '#ffffff', a.big); if (e.hp <= 0) kill(e, dir, onDown, b, fluid); return; }   // a burn, a venom, an arc: a number in its colour, nothing else
   number(e.x, b[1] - 8, dmg || 'NO', crit ? '#ffd84a' : a.col || (m > 1 ? '#ffb35a' : m < 1 ? '#8f98b5' : '#ffffff'), crit);
@@ -905,7 +909,7 @@ function kill(e, dir, onDown, struck, fluid) {
     { const it = loot(e); if (it) drop('weapon', e.x, y, { item: it, vx: 0, vy: -3.2 }); }
   }
   if (e.boss && onDown) onDown(e);
-  scatter(struck,dir,fluid,e.boss);
+  if (!st.gentle) scatter(struck,dir,fluid,e.boss);   // (nothing comes off the bell-ringer: he only sits down)
   // The detached body is a visual replacement. Still run family death hooks
   // (stolen coins, summons, lingering hazards and the boss's own timeline).
   e.severed = dismember(e,dir,fluid);
@@ -1019,8 +1023,8 @@ const REELS = { fam: famOf, head: headOf, has: (e, n) => !!animOf(e, n), box: (e
 // a blow of its own that he has just slipped at the last moment (src/player.js): it goes on its bar, once a step
 function slipFrom(e) { const p = G.player; if (!e || p.slipAt !== G.tick || p.slipPaid === G.tick) return; p.slipPaid = G.tick; if (!kindOf(e)) e = activeFoe; if (e) shakeSlip(e, fst(e)); }   // (a city lord strikes through a stand-in, src/bosses/_phobos.js zap: it is his)
 export function updateFoes(onDown) {
-  const p = G.player, ab = attackBox(p), pb = hbox(p);
-  for (const e of G.enemies) {
+  const p = G.player, ab = attackBox(p), pb = hbox(p); stepTolls();
+  for (const e of hurried()) {
     if (!e.fam || e.dead) continue;
     const fam = famOf(e); if (!fam) { e.dead = true; continue; }
     const st = fst(e); e.t++; if (e.flash > 0) e.flash--; if (e.turnT > 0) e.turnT--; e.at++;
@@ -1041,7 +1045,7 @@ export function updateFoes(onDown) {
     if (!e.untargetable && ab && p.atk && e.born !== G.tick && !p.atk.hits.has(e) && overlap(ab, box(e))) { hitFoe(e, p.atk, p, onDown); if (e.dead || e.dying) continue; }
     if (!e.boss && !e.scen && G.tick < (G.graceT || 0)) { e.at--; e.t--; continue; }   // the first moment in a room (src/world.js enterRoom): none moves or touches him yet, though he may strike
     if (afflictTick(e) || e.dead || e.dying) { if (e.boss && !e.dead && !e.dying) e.at--; continue; }   // burning, poisoned, frozen solid or stone (src/afflict.js)
-    if (e.stun > 0) { e.stun--; if (e.boss) e.at--; continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) { if (e.boss) e.at--; continue; }   // a lord wades a fifth slower, a foe half (a lord's picture waits with him: his moves count from it, and a tick skipped was a blow that never landed)
+    if (e.stun > 0) { e.stun--; if (e.boss || e.numb) e.at--; if (e.numb && --e.numb <= 0) { e.numb = 0; e.cd = Math.max(e.cd || 0, 24); if (e.wu > 0 && !st.harmless) F.telegraph(e, tellOf(e), FLOOR, { hold: true }); } if (e.numb && e.mv) { if (e.mv.boxed) e.box = null; e.mv = null; F.releaseToken(e); } if (e.numb && !st.fly && !e.hang) fall(e, st); continue; } if (e.slow > 0 && (e.slow--, e.boss ? G.tick % 5 === 0 : G.tick & 1)) { if (e.boss) e.at--; continue; }   // a lord wades a fifth slower, a foe half (a lord's picture waits with him: his moves count from it, and a tick skipped was a blow that never landed)
     if (staggerTick(e, st, F, REELS)) { if (!e.boss && !st.fly && !e.hang) fall(e, st); continue; }   // broken: it stands reeling (src/stagger.js)
     const tg = e.tg; if (tg && ++tg.t >= tg.n) e.tg = null;
     if (e.tech && (e.mv || e.reel > 0)) { e.tech = null; e.tg = null; F.releaseToken(e); e.nextTech = e.t + 96; }
@@ -1079,6 +1083,8 @@ export function updateFoes(onDown) {
   stepFlames();
   if (G.ghosts) G.ghosts = G.ghosts.filter((g) => ++g.t < g.life);   // afterimages age with the game, not the frame rate
 }
+// whoever a red bell has hurried (src/toll.js) takes one tick in four over again, one in three when it was rung twice: its walk, its blow and its rests, but never its tell
+function hurried() { const L = G.enemies; if (!L.some((e) => e.redT > G.tick)) return L; const out = []; for (const e of L) { out.push(e); if (e.redT > G.tick && !e.boss && !(e.stun > 0) && !e.tg && !(e.wu > 0 && e.wu < FLOOR) && G.tick % (e.redN > 1 ? 3 : 4) === 0) out.push(e); } return out; }
 // gravity and the floor, for everything that does not fly
 // a hop that comes up a little short of a ledge: the lip within 12 px above its feet, room over it, it steps up onto it
 function mantle(e, st, nx, s) {
@@ -1147,7 +1153,8 @@ export function drawFoes(ctx, cx, cy) {
       twoTone(page, 'hit1', '#ffffff', '#ff7a6a', 50); twoTone(page, 'hit2', '#ff7a6a', '#981020', 50); if (e.turnT > 0) twoTone(page, 'turned', '#ffffff', '#7c8ca8', 50);
       if (e.tg) tints(page);
     }
-    const one = (ox, oy) => { if (page && ART.atlases[page]) draw(ctx, page, e.tech.clip.frames[e.tech.frame], e.x-cx+ox, e.y+ty-cy+oy, e.face<0, flashOf(e));
+    const jar = e.numb > 0 && e.stun > 0 ? (e.numb >> 1) & 1 : 0;   // (humming)
+    const one = (ox, oy) => { ox += jar; if (page && ART.atlases[page]) draw(ctx, page, e.tech.clip.frames[e.tech.frame], e.x-cx+ox, e.y+ty-cy+oy, e.face<0, flashOf(e));
       else if (fam.draw) fam.draw(ctx, e, e.x - cx + ox, e.y + ty - cy + oy, F); else F.drawAnim(ctx, e, e.x - cx + ox, e.y + ty - cy + oy); };
     if (e.melt) {
       const st = fst(e), sewn = e.cloth && st.cloth;
@@ -1167,7 +1174,7 @@ export function drawFoes(ctx, cx, cy) {
     if (e.counterArt) drawResponse(ctx,e,cx,cy);
   }
   drawFlames(ctx, cx, cy);   // the fire off the burning kinds, under every tell
-  drawTells(ctx, cx, cy); drawStagger(ctx, cx, cy, headOf);
+  drawTells(ctx, cx, cy); drawStagger(ctx, cx, cy, headOf); drawTolls(ctx, cx, cy, headOf);
 }
 // what of a lord stands before the hero: a warning that would be lost behind his legs (a lord's module gives it as `front`)
 export function drawFoesFront(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.front) fam.front(ctx, e, e.x - cx, e.y - cy, F); } }

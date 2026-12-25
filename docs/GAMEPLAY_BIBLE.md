@@ -145,7 +145,7 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 | boneyards | tomb slabs that give way (`slab`) | conservatory | hot air and great leaves (`draught`, `bounce`) |
 | wharf | rafts and crane hooks (`lift`) and loose casks (`roll`) | menagerie | cages on chains (`swing`, `lift` with `rail`) |
 | tanners | vats that spit (`jet` of acid), hide hoists | mirrors | floors of light, by turns (`pane`) |
-| magesrise | floors of light (`pane`) and brass lifts | foundry | belts and presses (`belt`, `press`) |
+| magesrise | floors of light (`pane`) and brass lifts | foundry | belts and presses (`belt`, `press`), and bells to strike (`bell`, the Clock's too) |
 | dukesrow | lamps to cut down (`drop`) | clock | wheels and pendulums to ride (`wheel`, `swing`) |
 | approach | the wind on the causeway (`gust`), loose cornices | observatory | the orrery's arms (`wheel`) |
 | road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`) |
