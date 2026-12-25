@@ -7,12 +7,15 @@
 // 3. With every relic of the castle his as well (coming back), every vessel and every secret of the city is reached.
 import { ROOMS, T, TILE, flightAt } from '../src/rooms.js';
 import { AREA, NEEDS, ABILITIES, CW, CH } from '../src/castle.js';
-import { DISTRICTS, LORDS_NEEDED } from '../src/phobos.js';
+import { ginsOf } from '../src/gindefs.js';
+import { DISTRICTS, EXTRAS, LORDS_NEEDED } from '../src/phobos.js';
 
 const floorT = (t) => t === T.SOLID || t === T.PLAT || t === T.UP || t === T.DOWN;
 const passT = (t) => t !== T.SOLID;
+// the Hanging Gardens' beds are floor to him, and he walks one out: as far as it swings, less a tile (tools/check_rides.mjs rides each with his own body)
+const beds = (r) => { if (!(r.gins || []).some((g) => g.k === 'bed')) return null; const S = new Set(); for (const g of ginsOf(r)) if (g.k === 'bed') { const [a, b] = [g.lo, g.hi].map((v) => Math.max(0, Math.floor(v / TILE))); for (let x = g.x - a; x < g.x + g.w + b; x++) S.add(Math.floor(x) + ',' + Math.round(g.y)); } return S; };
 function check(r, from) {
-  const W = r.w, H = r.h, at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : r.at(x, y));
+  const W = r.w, H = r.h, B = beds(r), at = (x, y) => (y >= H ? T.AIR : y < 0 ? T.AIR : B && B.has(x + ',' + y) && r.at(x, y) === T.AIR ? T.PLAT : r.at(x, y));
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
   const climbs = (x, y, d) => { const t = at(x, y); return (t === T.UP ? 1 : t === T.DOWN ? -1 : 0) === d && flightAt(r, x, y) === 'bridge'; };   // a bridge flight that climbs the way he walks (src/rooms.js)
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
@@ -55,7 +58,7 @@ function check(r, from) {
     for (const e of r.ents) if (['relic', 'vessel', 'chest', 'save', 'warp'].includes(e.type) && !(r.kind === 'secret') && !e.far) { const x = Math.floor(e.x / TILE), y = Math.round(e.y / TILE); let ok = false; for (let dx = -2; dx <= 2; dx++) if (S.has(x + dx + ',' + y)) ok = true; if (!ok) bad.push(e.type + ' at ' + x + ',' + y + ' out of reach'); } }
   return bad;
 }
-const rooms = DISTRICTS.flatMap((D) => AREA[D.id].rooms);
+const rooms = [...DISTRICTS, ...EXTRAS].flatMap((D) => AREA[D.id].rooms);
 let n = 0, fails = 0;
 // a shut gate stops him: with its leaf down there is no way round it or over it inside its own room, and no stair runs through it
 let gates = 0; for (const r of rooms) { r.at(0, 0); for (const b of r.bars || []) { if (b.y1 - b.y0 < 4) continue; gates++; const inB = (x, y) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1, cut = [];
@@ -72,7 +75,7 @@ for (const r of rooms) {
 }
 // every district is one piece: from its first room every other room of it is reached through the district's own rooms
 // (a hand-laid plan can drop a link: the Rookeries once lost its way to the Low Road Gate to a stray comment)
-for (const D of DISTRICTS) { const rs = AREA[D.id].rooms, ids = new Set(rs.map((r) => r.id)), hub = rs.find((r) => r.hub) || rs[0], seen = new Set([hub.id]), q = [hub];
+for (const D of [...DISTRICTS, ...EXTRAS]) { const rs = AREA[D.id].rooms, ids = new Set(rs.map((r) => r.id)), hub = rs.find((r) => r.hub) || rs[0], seen = new Set([hub.id]), q = [hub];
   while (q.length) for (const l of q.pop().links) if (ids.has(l.to) && !seen.has(l.to)) { seen.add(l.to); q.push(ROOMS[l.to]); }
   const cut = rs.filter((r) => !seen.has(r.id)); if (cut.length) { fails++; console.log(D.id, 'rooms cut off from the rest of the district:', cut.map((r) => r.id).join(' ')); } }
 console.log(n, 'rooms of the city checked,', fails, 'with a way he cannot reach');

@@ -404,6 +404,17 @@ leaf('dukesrow', (P, D, H) => { const G = { R: PH.forest, b: 1.9, amp: 3, tex: '
   glyph(P, 10, 34, ['5.......5', '45.....54', '.4455544.', '.4505054.', '..45554..', '..34443..', '.5.343.5.', '.4.....4.', '.34...43.', '..34443..'], br, { z: 4 }); P.slab(quad(1, H - 7, D - 2, 6), BRASS, { z: 2, bev: 1, h: 0.4 });
   for (const y of [9, 40, 62]) { P.slab(quad(1, y - 2, 3, 5), BRASS, { z: 2, bev: 0.8 }); barrel(P, y, 7, BRASS); } P.slab(disc(27, 40, 2.4), BRASS, { box: [23, 36, 30, 44], z: 4, bev: 1.6, h: 1.2 }); P.ink(({ px }) => { px(27, 38, br, 6); px(28, 39, br, 6); }); P.lock = { y: 40, R: br }; });
 
+// the Hanging Gardens': boards painted garden green under a lattice, a rose grown through it that nobody has had the heart to cut
+leaf('gardens', (P, D, H) => { const V = { R: PH.forest, b: 3.1, amp: 3, tex: 'none', rim: PH.forest[4] }, V2 = { ...V, b: 3.7 }, LF = E.leaf, RS = [PH.blood[1], PH.blood[3], FB.rose ? FB.rose[4] : PH.blood[5], F.cream[3]];
+  P.slab(quad(0, 0, D, H), { ...V, b: 0.4 }, { z: -1.4, bev: 0.5, h: 0 }); boards(P, 2, 36, H - 38, [7, 6, 7, 6], { ...V, tex: 'wood' }, { seed: 9, vary: 0.8 });
+  for (let k = -5; k < 9; k++) { P.timber(k * 7, 34, k * 7 + 30, 4, 1.7, V, { z: -0.2, wob: 0, sq: 1 }); P.timber(k * 7, 4, k * 7 + 30, 34, 1.7, V2, { z: 0.4, wob: 0, sq: 1 }); }
+  P.erase((x, y) => x < 0 || x >= D, [-40, 0, 70, 40]); stile(P, 0, 0, 4, H, V2, 1.6); stile(P, D - 4, 0, 4, H, V2, 1.6); rail(P, 0, 0, D, 4, V2, 1.6); rail(P, 0, 33, D, 5, V2, 1.6); rail(P, 0, H - 7, D, 7, V2, 1.6); P.timber(4, H - 8, D - 5, 40, 3.4, V2, { z: 1.4, wob: 0.2, sq: 1 });
+  strap(P, 12, 14, { end: 'leaf', w: 3, mt: BLACK }); strap(P, H - 15, 18, { end: 'leaf', w: 4, mt: BLACK }); nails(P, [2, 27], [35, H - 4], IR);
+  // the rose: up out of the foot of the hinge side, in and out of the lattice, over the top rail
+  P.ink(({ px }) => { let x = 6; for (let y = H - 9; y > 3; y--) { x += sin(y / 6) * 0.55 + (y < 40 ? 0.28 : 0.02); const X = round(x); px(X, y, E.bark || LF, 2); px(X + 1, y, LF, 3); if (y % 4 === 1) { const s = y % 8 === 1 ? 1 : -1; for (const [a, b, c] of [[1, 0, 2], [2, 0, 3], [2, -1, 3], [3, -1, 2], [1, 1, 1]]) if (X + s * a + (s > 0 ? 1 : 0) >= 0 && X + s * a + 1 < D) px(X + s * a + (s > 0 ? 1 : 0), y + b, LF, c); } } });
+  for (const [x, y] of [[8, 45], [5, 28], [13, 22], [19, 9], [23, 17]]) glyph(P, x, y, ['.23.', '2343', '1232', '.11.'], [PH.blood[0], PH.blood[1], PH.blood[3], PH.blood[4], PH.blood[5] || PH.blood[4]], { z: 3 });
+  pull(P, 26, 42, 3, BLACK, { plate: quad(24, 38, 5, 11) }); P.lock = { y: 44, R: IR }; grime(P, D, H, { up: 6 }); });
+
 // ---------------------------------------------------------------- a lord's
 leaf('dread', (P, D, H, o) => { const I = metal(PH.black, 2.6, { tex: 'iron', rim: 5 }), I2 = metal(PH.black, 3.1), Bd = stuff(PH.blood, 1.8, 3, 'cloth');
   P.slab(quad(0, 0, D, H), I, { z: 0, bev: 1.6, h: 1 }); P.slab(quad(4, 5, D - 8, H - 12), Bd, { z: 1.2, bev: 1, h: 0.2 });
