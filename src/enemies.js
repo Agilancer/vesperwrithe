@@ -47,9 +47,10 @@ export function tintedZombies(key) {
 const scaled = new Map();
 // a kind's numbers at a depth: lv 0 is the cloister, 17 the throne spire
 export function zst(z) {
-  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
+  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0) + (G.night ? G.night.key : ''); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
   st = { ...b, hp: Math.round(b.hp * (1 + 0.5 * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * HARD.atk * depthOf(lv)), xp: Math.round(b.xp * (1 + 0.7 * lv) * HARD.xp), gold: [Math.round(b.gold[0] * (1 + 0.4 * lv)), Math.round(b.gold[1] * (1 + 0.4 * lv))] };
   if (z.boss) Object.assign(st, { hp: Math.round(150 * (1 + 0.6 * lv)), atk: Math.round(14 * (1 + 0.22 * lv)), xp: Math.round(160 * (1 + 0.8 * lv)), gold: [40 + lv * 20, 90 + lv * 40], speed: b.speed * 1.5, reach: b.reach + 6 });
+  if (G.night) { st.hp = Math.round(st.hp * G.night.life(lv)); st.xp = G.night.xp(b.xp * (z.boss ? 6 : 1), lv); }
   scaled.set(k, st); return st;
 }
 // the locked things: shut means its cells are solid
@@ -364,7 +365,7 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
-  for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+  for (const [i, s0] of (r.spawns || []).entries()) { const s = G.night ? G.night.at(r, i, s0) : s0; if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
  sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, near: s.near, e: null, wait: 0, armed: true }); }
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
