@@ -18,7 +18,7 @@ export default own('skylancer', {
   },
   stuck(e, F) { e.vx = e.vy = 0; if (e.tm > 54) { e.low = !e.low; e.pass = false; rest(e, F, 40); } },
   mount(e, F) { const p = F.p, s = e.tm; if (s < 26) { e.tx = F.clamp(p.x + (p.vx || 0) * 4, p.x - 24, p.x + 24); e.ty = floorBy(F, e.tx); } if (s === 4) F.rune(p.x, floorBy(F, p.x), 34, { w: 26 }); F.fly(e, e.tx - e.face * 6, ceil(F, e.ty - 74), 0.2, 4.4); if (F.done(e)) { play(e, F, 'plunge'); F.sfx('dash'); } },
-  plunge(e, F) { e.vx = 0; e.vy = Math.min(7, 2.4 + e.tm * 0.7); const f = F.floorAt(e.x + e.face * 6, e.y - 4, e.y + e.vy + 2); if (f !== null) { e.y = f; e.vy = 0; F.releaseToken(e); play(e, F, 'planted'); F.shake(4); F.sfx('slam'); F.debris(e.x + e.face * 8, f - 2, 6, DUST); return; } e.y += e.vy; if (e.tm > 60) rest(e, F, 40); },
+  plunge(e, F) { e.vx = 0; e.vy = Math.min(7, 2.4 + e.tm * 0.7); const f = F.floorAt(e.x + e.face * 6, e.y - 4, e.y + e.vy + 2); if (f !== null && (f >= e.ty - 4 || F.solid(e.x + e.face * 6, f + 4))) { e.y = f; e.vy = 0; F.releaseToken(e); play(e, F, 'planted'); F.shake(4); F.sfx('slam'); F.debris(e.x + e.face * 8, f - 2, 6, DUST); return; } e.y += e.vy; if (e.tm > 60) rest(e, F, 40); },
   planted(e, F) { e.vx = e.vy = 0; if (e.tm > 56) { e.low = false; e.pass = false; rest(e, F, 50); } },
   free(e, F) {
     const p = F.p, y = floorBy(F, p.x) - (e.low ? 2 : 24), side = Math.sign(e.x - p.x) || 1; F.face(e);
