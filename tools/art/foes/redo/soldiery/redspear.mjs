@@ -1,21 +1,39 @@
-// The spearman of the red line: a broad kettle hat, a long ash spear, a blood-red pennon under its head.
-import { soldier, LIVERY, coif, glint, haft, edgeOf, facet, metal, lum, nq, clamp, add, tone, VOID, GD, WD, BRIGHT } from './_soldier.mjs';
-const L = LIVERY.red, HT = L.hat;
-const KETTLE = { square: 0.95, rows: [[-2.4, 4, 4.4, 4.6], [0.4, 4, 4.4, 4.2], [4, 4.6, 4.8, 4.5], [6, 4.8, 5, 4.7], [5.7, 8.7, 8.3, 7.8], [6.6, 8.8, 8.4, 7.9], [8.1, 5.2, 5.4, 5], [10.6, 4.6, 4.9, 4.5], [12.4, 2.9, 3.2, 2.9], [13.2, 0.2, 0.3, 0.2]],
-  paint(c, q) { const { h, th, a, n, w } = q; if (h < 6 && w < 4.9) return coif(c, L, q, { eye: 3.7 }); if (w > 5.6) { return n[1] > 0.2 ? HT[0] : w > 7.3 ? HT[5] : HT[lum(n) > 0.7 ? 4 : 3]; } if (h < 8.9) return HT[1]; if (h > 9.2 && h < 11.6 && th > 8 && th < 34) return HT[6]; if (Math.abs(th) < 6) return HT[5]; return metal(HT, n, a > 100 ? -1 : 0); }, extra(c, J) { glint(c, J, L, 3.9); } };
+// The spearman of the red line: a broad kettle hat over a hood of mail, a brown moustache, his lord's surcoat to the knee with the
+// V on its breast, a long ash spear with a pennon under its head.
+import { guard, V3, PAL, M, GD, RED, STEEL, HIDE, GLOVE, MAIL, clamp, lum, HEADS, SKIRT, PENNON, fold, drawRings, FG, pin, haft, flatOf, board, VEE7, VGOLD, crest, flat, laid, faces } from './_guard.mjs';
+const { add } = V3;
+HEADS.redspear = { rise: 2, px: `
+  ......BCDDCB.....
+  .....BCDEDDCB....
+  ....BCDEEDDDCB...
+  ....ABBBBBBBBA...
+  .BCDDEEEEDDDDDCB.
+  AABBBBBBBBBBBBBBA
+  ....TTTTTasmrrrr.
+  ....tTtTtasmweL..
+  ....TTTTTaslllLl.
+  ....tTtTtas2344..
+  ....TTTTTs23NM4..
+  ....tTtTtTsmjm2..
+  .....TTTTTTsmm...
+  .....tTtTtTt.....
+  ......TTTTT......` };
+const LOOK = { id: 'redspear', skin: PAL.HERO.skin, hair: PAL.HERO.hair, hat: STEEL.slice(1), trim: [STEEL[3], STEEL[2]], brow: PAL.HERO.hair[1] };
 export const LONG = 52;
 // p.gs: how far his fists have slid up the haft towards its head
-const spear = (c, h0, U, p) => { const W = edgeOf(U, p.wr || 0), k = c.k, s0 = 38, h = add(add(h0, U, -(p.gs || 0) * k), [0, 0, 1], -(p.behind || 0)); haft(c, h, U, -26, s0 + 1, 1.05, { ramp: WD, base: 2, wrap: [[-4, 3, L.leather], [s0 - 5.4, s0 - 4.6, GD]], cap: L.metal }); c.tube([add(h, U, (s0 - 1.6) * k), add(h, U, (s0 + 1.4) * k)], [1.7, 1.3], (q) => tone(GD, lum(nq(q)), [0.1, 0.6], 2), 'weapon', { flat0: true });
-  const P = [[0, -1], [2, -2.2], [4.4, -3], [8, -2.3], [14, 0], [8, 2.3], [4.4, 3], [2, 2.2], [0, 1]].map(([a, b]) => [(a + s0 + 0.6) * k, b * k]); c.V.panel(h, U, W, P, (a, b, n) => { const x = a / k - s0 - 0.6, y = Math.abs(b / k), H = x < 4.4 ? 1 + x * 0.46 : 3 * (1 - (x - 4.4) / 9.6); if (y < 0.4 && x < 11) return BRIGHT[3]; if (H - y < 0.85 || x > 11) return BRIGHT[6]; return BRIGHT[b < 0 ? 5 : 4]; }, c.G('weapon'), { lift: 0.5, edge: 0.4 }); };
-const PENNON = { zone: 'arm', id: 'pennon', kn: 6, g: 0.5, damp: 0.88, flare: 0.1, body: false, su: 3, sv: 3, len: 11, wide: 7, when: (p) => p.wn !== null, pins: (g) => Array.from({ length: 4 }, (_, j) => ({ p: add(add(g.armN.hand, g.U, (35.4 - (g.p.gs || 0) - j * 2.3) * g.k), [0, 0, 1], 1.4), len: (11 - j * 1.4) * g.k })),
-  paint(c, q, m) { const R = L.cloth, t = q.i / (m.rows - 1), a = q.j / (m.cols - 1); if (Math.abs(a - 0.5) * 1.5 < (t - 0.62) * 1.7) return 0; return R[clamp((lum(nq(q)) > 0.4 ? 3 : 2) + (a < 0.4 ? 1 : 0) - (t < 0.12 ? 1 : 0), 0, 5)]; } };
-export const RIG = soldier({ id: 'redspear', helm: KETTLE, weapon: spear, wlen: LONG, cloth: [PENNON], body: { tails: { a0: -58, a1: 58, n: 8, len: 16.5 } },
-  stand: { hip: [0, 31.8], lean: 4, curl: 3, yaw: 48, hyaw: 42, pn: [-1, 0.35, 0.3], hn: [1, 29.6, 12], w: 114, both: 13, fn: [9.8, 0, 0], ff: [-8.4, 0, 0] } }, L);
+const S0 = 38, spear = (c, h0, U, p) => { const W = flatOf(U, p.wr || 0), h = add(add(h0, U, -(p.gs || 0)), [0, 0, 1], -(p.behind || 0)); haft(c, h, U, -26, S0 + 1, 1.1, M.brown, { wrap: [[-4, 3, M.hide], [-26, -24, M.steel]] });
+  haft(c, h, U, S0 - 3, S0 + 1.4, 1.5, M.gold); board(c, h, U, W, [[0, -1], [2, -2.2], [4.4, -3], [8, -2.3], [14, 0], [8, 2.3], [4.4, 3], [2, 2.2], [0, 1]].map(([a, b]) => [a + S0 + 0.6, b]), (a, b) => { const x = a - S0 - 0.6, y = Math.abs(b), e = (x < 4.4 ? 1 + x * 0.46 : 3 * (1 - (x - 4.4) / 9.6)) - y; return x > 11 || e < 0.9 ? STEEL[5] : y < 0.5 ? STEEL[2] : STEEL[b < 0 ? 4 : 3]; }, { lift: 0.5 }); };
+const trunk = ({ u, s, as, v }) => { if (u < 1.8) return M.red(v, -1); if (u < 4) return as < 1.6 ? GD[u > 2.8 ? 5 : 3] : M.hide(v, u > 3 ? 1 : 0); const f = as > 3 && as < 3.9 && u < 10 ? -1 : 0; return M.red(v + 0.06, f); };
+export const RIG = guard({ id: 'redspear', head: LOOK, neck: 0, weapon: spear, wlen: LONG, trunk, build: { torso: 17, shr: 8 },
+  legs: { R: M.hose, boot: M.brown, kind: 'tall' }, arm: { kind: 'mail', hand: GLOVE, cuff: M.brown, cuff0: 0.42, cop: M.steel },
+  cloth: [SKIRT('coat', { a0: -150, a1: 140, n: 10, kn: 6, u: 2.6, rf: 5.2, rs: 6.8, len: 17.5, flare: 0.5, paint: fold(M.red, { hem: [1.4, GD], pl: 2.2, off: 0.5 }) }), PENNON({ at: 35.4, len: 13, wide: 8, R: RED, taper: 1.3 })],
+  over: (c) => { pin(c, 9.4, 180, VEE7, VGOLD); drawRings(c.V, c.gf, [[13.2, 5.8, 9.4, 0.2], [14.8, 5.6, 8.6, 0.2], [16.6, 4.6, 6, 0.2], [18.6, 3.6, 4.2, 0]], (q) => (q.back ? 0 : q.i < 0.4 ? STEEL[1] : MAIL(q.i * 3, q.v)), FG.collar, { bias: 5 }); },
+  stand: { hip: [0, 33], lean: 3, curl: 2, yaw: 48, hyaw: 42, pn: [-1, 0.35, 0.3], hn: [1, 30.6, 12], w: 114, both: 13, fn: [8, 0, 0], ff: [-7, 0, 0] } });
 export const P = RIG.P;
 export const POSES = { IDLE: P(), ATTACK: P({ pn: [-0.6, 0.75, 0.45], hip: [-5, 30], lean: -3, curl: 2, yaw: 62, hn: [-13, 34, 12], w: 92, both: 17, fn: [11, 1.4, -10], ff: [-10, 0, 0], ha: 2 }) };
 
 // ---------------------------------------------------------------------------------------------- what he does
-import { flat, dart, crest, blow, march, backOf, mx, maker } from './_clips.mjs';
+import { blow, march, backOf, mx, dart, maker } from './_clips.mjs';
 const T = POSES.ATTACK, LOWT = P({ hip: [1, 33.4], lean: 12, curl: 5, yaw: 66, hyaw: 36, hn: [-2, 53, 13], w: 58, both: 14, pn: [-0.4, 0.9, 0.3], fn: [6.4, 0, 0], ff: [-7, 1.2, 14], ha: 4 });
 const UPT = P({ hip: [-3, 23.4], lean: 34, curl: 12, yaw: 50, hyaw: 32, hn: [-1, 13, 13], w: 84, both: 14, fn: [13, 0, 0], ff: [-15, 1.4, 34], ha: 20 }), CHK = P({ hip: [-7, 28.4], lean: -13, curl: -4, yaw: 30, hyaw: 40, hn: [0, 27, 11], w: 172, both: 13, fn: [9, 0, -8], ff: [-16, 0, 0], ha: 8 });
 const BUTT = P({ behind: 24, hip: [1, 33.6], lean: -5, curl: -4, yaw: 58, hyaw: 44, hn: [1, 61, 12], w: 267, both: -13, gs: 10, pn: [-0.5, 0.6, 0.6], fn: [6, 1.2, -8], ff: [-6.4, 0, 0], ha: 6 });
@@ -54,4 +72,4 @@ export const CLIPS = {
   // killed: his legs go from under him; he sits, and goes over flat on his back, his spear across him
   death: { keys: [[4, P({ hip: [-4, 31], lean: -20, curl: -11, yaw: 64, hyaw: 30, hn: [2, 40, 13], w: 164, both: 11, fn: [11, 5, -26], ff: [-9, 0, 0], ha: -20, eye: 1 }), {}], [5, P({ hip: [-8, 22], lean: -10, curl: 4, yaw: 50, wn: null, hn: [6, 32, 13], hf: [14, 30, -8], handF: 'open', fn: [9, 3, -24], ff: [-3, 0, 0], ha: 6, eye: 2, floorW: [6, 34, 128, 9] }), {}], [5, P({ hip: [-11, 8.4], lean: -8, curl: 14, yaw: 44, wn: null, hn: [-2, 14, 13], hf: [8, 16, -8], handF: 'open', fn: [15, 1, -40], ff: [11, 1, -36], ha: 18, eye: 3, floorW: [4, 20, 108, 10] }), { ev: 'sit', pt: [-11, 0] }], [5, P({ hip: [-12, 7.4], lean: -36, curl: 6, yaw: 42, wn: null, hn: [-20, 12, 13], hf: [-2, 20, -10], handF: 'open', fn: [16, 1, -58], ff: [12, 1, -60], ha: 12, eye: 3, floorW: [-6, 12, 95, 11] }), {}], [4, P({ hip: [-13, 6.8], lean: -68, curl: -4, yaw: 40, wn: null, hn: [-32, 9, 13], hf: [-22, 12, -11], handF: 'open', fn: [16, 1, -72], ff: [13, 1, -70], ha: -8, eye: 4, floorW: [-12, 7.5, 88, 12] }), {}], [4, P({ hip: [-13.4, 6.2], lean: -87, curl: -3, yaw: 38, wn: null, hn: [-34, 2.6, 13], hf: [-38, 3, -10], handF: 'open', fn: [16, 1, -76], ff: [13, 1, -70], ha: -4, eye: 4, floorW: [-14, 1.4, 89, 13], legs: BACK }), { ev: 'heap', pt: [-28, 0] }], [5, P({ hip: [-13.4, 6.8], lean: -84, curl: -7, yaw: 38, wn: null, hn: [-34, 3, 13], hf: [-38, 3, -10], handF: 'open', fn: [16, 1.6, -72], ff: [13, 1, -66], ha: 3, eye: 4, floorW: [-14, 1.4, 89, 13], legs: BACK }), {}], [28, P({ hip: [-13.4, 6.2], lean: -87, curl: -4, yaw: 38, wn: null, hn: [-34, 2.6, 13], hf: [-38, 3, -10], handF: 'open', fn: [16, 1, -76], ff: [13, 1, -70], ha: 2, eye: 4, floorW: [-14, 1.4, 89, 13], legs: BACK }), {}]], after: (a) => { for (const [i, h] of [[5, 14.4], [6, 13.8], [7, 13.4]]) a.frames[i].p = { ...a.frames[i].p, cloth: { ...a.frames[i].p.cloth, tails: OVERHIP(h) } }; } },
 };
-export const { cooked, ALL, clipOf, bakeKind } = maker(RIG, CLIPS);
+export const { cooked, ALL, clipOf, bakeKind } = maker(RIG, faces(CLIPS));

@@ -1,55 +1,64 @@
-// The lantern watchman: a man on his night round. A kettle hat with a face under it, a black cloak lined with red and hemmed with
-// gold, a bill in his right hand, and in his left the lantern: brass, lit, and the first thing one sees of him.
-import { soldier, LIVERY, coif, haft, edgeOf, facet, metal, lum, nq, clamp, lerp, add, tone, step, VOID, GD, WD, BRIGHT, PAL } from './_soldier.mjs';
-import { Img } from '../../../px.mjs'; import { spike } from '../../panoply/arms.mjs';
-export const L = { ...LIVERY.red, id: 'watchman' }; const R = L.cloth, HT = L.hat, SK = PAL.HERO.skin, HR = PAL.HERO.hair, BK = PAL.PHOBOS.black, FL = PAL.ENV.flame;
-const rad = Math.PI / 180;
-// his face, set by hand under the brim, three-quarters on: eyes in the shadow of it, a broad nose, a shaven chin
-const FACE = (() => { const T = ['hh1111111', 'hh1ee12e1', 'h12233443', 'h12233444', 'h1223300.', '.1222333.', '..11222..'], im = new Img(9, 7), M = { h: HR[1], e: HR[0], 0: SK[0], 1: SK[1], 2: SK[2], 3: SK[3], 4: SK[4] }; T.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M[e]); })); return im; })();
-// his head as it lies at the last, the hat off it: the crown ahead, the cheek on the flags, the eyes shut
-const HEAD = (() => { const T = ['...hhhhh..', '..hhHHhhh.', '.12hhHHhhh', '1232ehhhhh', '13m443hhhh', '12m343hhhh', '1232ehhhhh', '.11122hhh.', '...111hh..'], im = new Img(10, 9), M = { h: HR[1], H: HR[2], e: HR[0], m: SK[0], 1: SK[1], 2: SK[2], 3: SK[3], 4: SK[4] }; T.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M[e]); })); return im; })();
+// The watchman of the red line: an old hand with a hooked nose and grey hair to his shoulders under a broad black hat with a red band, a white
+// collar, a long blood-red coat with gilt buttons and a black cloak, a bill in his right hand, and in his left the lantern: brass, lit, and the first thing one sees of him.
+import { Img } from '../../../px.mjs'; import { guard, V3, PAL, M, GD, RED, STEEL, WD, HIDE, GLOVE, clamp, lerp, step, lum, HEADS, SKIRT, CAPE, PLUME, fold, drawRings, FG, shiftTone, haft, flatOf, board, off, smooth, arc, crest, flat, laid, faces } from './_guard.mjs';
+import { GREY } from '../../../folk/look.mjs';
+const { add } = V3, F0 = PAL.FOLK, BK = PAL.PHOBOS.black, FL = PAL.ENV.flame, rad = Math.PI / 180, BLK = [F0.black[0], F0.black[1], F0.black[2], F0.black[3], F0.black[4], F0.grey[4]];
+const HAIR = `
+  ...34455smmrrrr.
+  ..344554amsmweL.
+  ..344543amsmlLLl
+  .2344554.asmmsLl
+  .234454..asNMs..
+  .234543..aasjml.
+  ..23443..aassml.
+  ..2343.....sm...
+  ...22...........`;
+HEADS.watchman = { rise: 3, fold: 0, px: `
+  .....BCCDCB......
+  ....BCDDDDCCB....
+  ....BCDEDDDCB....
+  ....ABCCCCCBA....
+  ....TTTTTTJJT....
+  ABCDDEEDDDDDDCCB.
+  .AABBBBBBBBBBBBAA` + HAIR };
+HEADS.watchbare = { px: `
+  .....34454.......
+  ...345554443.....
+  ..34555544433....
+  ..3455544433sm...` + HAIR };
+const LOOK = { id: 'watchman', skin: PAL.HERO.skin, hair: GREY, hat: BLK.slice(1), trim: [RED[3], RED[2]], jewel: [GD[4], GD[3]], brow: GREY[0], lip: PAL.HERO.skin[1] };
 // and the hat, on its rim beside him
-const HAT = (() => { const T = ['......45566......', '.....3455666.....', '....234556664....', '....233455654....', '....122334443....', '....111111111....', '.234445566666554.', '23444555555555443', '.11222222222221..'], im = new Img(17, 9); T.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, HT[+e]); })); return im; })();
-const KETTLE = { square: 0.95, rows: [[-2.4, 4, 4.4, 4.6], [0.4, 4.4, 4.4, 4.2], [2.6, 4.7, 4.6, 4.4], [4.4, 4.6, 4.8, 4.5], [6, 4.8, 5, 4.7], [5.7, 8.4, 8.2, 7.6], [6.6, 8.5, 8.3, 7.7], [8.1, 5.2, 5.4, 5], [10.6, 4.6, 4.9, 4.5], [12.4, 2.9, 3.2, 2.9], [13.2, 0.2, 0.3, 0.2]],
-  bump: (h, th) => { const a = Math.abs(th - 2); return a < 26 && h > 1.4 && h < 4.4 ? (1 - a / 26) * 2 * (h < 3 ? 1 : 0.6) : 0; },
-  paint(c, q) { const { h, th, a, n, w } = q; if (h < 6 && w < 4.9) return a > 60 ? HR[h > 3 ? 0 : lum(n) > 0.4 ? 1 : 0] : h < -0.6 ? R[2] : SK[h > 3.6 ? 1 : lum(n) > 0.3 ? 3 : 2];
-    if (w > 5.6) return n[1] > 0.2 ? HT[0] : w > 7.3 ? HT[5] : HT[lum(n) > 0.7 ? 4 : 3]; if (h < 8.9) return HT[1]; if (h > 9.2 && h < 11.6 && th > 8 && th < 34) return HT[6]; if (Math.abs(th) < 6) return HT[5]; return metal(HT, n, a > 100 ? -1 : 0); },
-  extra(c, J) { if (c.p.helmOff) return; [...SK, ...HR].forEach((v) => c.keep.add(v)); const o = J.P(1.6, 2.6, 0); c.V.sprite(FACE, Math.round(o[0]) - 4, Math.round(o[1]) - 3, o[2] + 6 * c.k, c.G('helm')); } };
+const HAT = (() => { const T = ['.....BCCDCB......', '....BCDDDDCCB....', '....BCDEDDDCB....', '....ABCCCCCBA....', '....TTTTTTJJT....', 'ABCDDEEDDDDDDCCB.', '.AABBBBBBBBBBBBAA'], M0 = { A: BLK[1], B: BLK[2], C: BLK[3], D: BLK[4], E: BLK[5], T: RED[3], J: GD[4] }, im = new Img(19, 9); T.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x + 1, y + 1, M0[e]); })); return im; })();
 // the bill: a broad blade whose point curls over into a hook, a spike above, a fluke behind
-export const AT = 36; const bill = (c, h, U, p) => { const W = edgeOf(U, p.wr || 0), k = c.k, o = add(h, U, AT * k); haft(c, h, U, -(p.foot || 26), AT + 1, 1.1, { ramp: WD, base: 2, wrap: [[-3, 3, L.leather], [AT - 6, AT - 5, GD]], cap: p.foot ? null : L.metal }); c.tube([add(o, U, -2.4 * k), add(o, U, 1.4 * k)], [1.7, 1.5], (q) => tone(GD, lum(nq(q)), [0.1, 0.6], 1), 'weapon', { flat0: true, flat1: true });
-  c.V.panel(o, U, W, [[0, -1.6], [6, -2.2], [12, -2], [15, 0], [16.4, 4], [15.4, 8.4], [12.4, 10], [13, 6.8], [11.6, 4.8], [8.4, 4.4], [4, 3.6], [0, 1.6]].map((q) => q.map((v) => v * k)), (a, b, n) => { const x = a / k, y = b / k; if (x > 11.4 && y > 4.4) return BRIGHT[y > 7.4 || x > 14.6 ? 6 : 5]; if (y > 2.4) return BRIGHT[6]; if (y < -1.1) return BRIGHT[3]; return BRIGHT[y > 0.4 ? 5 : 4]; }, c.G('weapon'), { lift: 0.4, edge: 0.4 });
-  c.V.panel(o, U, W, [[5.4, -1.6], [6.6, -6.6], [8.4, -1.6]].map((q) => q.map((v) => v * k)), () => BRIGHT[5], c.G('weapon'), { lift: 0.3, edge: 0.4 }); spike(c, add(o, U, 12 * k), U, W, 11, 1.7, { M: BRIGHT }); };
+export const AT = 36; const HK = [[0, 1.6], [4, 3.6], [8.4, 4.4], [11.6, 4.8], [13, 6.8], [12.4, 10]], bill = (c, h, U, p) => { const W = flatOf(U, p.wr || 0), o = add(h, U, AT); haft(c, h, U, -(p.foot || 26), AT + 1, 1.15, M.brown, { wrap: [[-3, 3, M.hide], [AT - 6.4, AT - 5, M.gold]] });
+  board(c, o, U, W, [[0, -1.6], [6, -2.2], [12, -2], [15, 0], [16.4, 4], [15.4, 8.4], [12.4, 10], [13, 6.8], [11.6, 4.8], [8.4, 4.4], [4, 3.6], [0, 1.6]], (x, y) => { if (off(HK, x, y) < 1.2) return STEEL[5]; if (x > 11.4 && y > 3) return STEEL[4]; return STEEL[y < -1 ? 2 : y > 1.2 ? 4 : 3]; }, { lift: 0.4 });
+  board(c, o, U, W, [[5.4, -1.6], [6.6, -6.6], [8.4, -1.6]], (x) => STEEL[x > 7 ? 5 : 3], { lift: 0.3 }); board(c, o, U, W, [[12, -1.5], [16, -1.4], [23, 0], [16, 1.4], [12, 1.5]], (x, y) => (y > 0.2 || x > 20 ? STEEL[5] : STEEL[3]), { lift: 0.5 }); haft(c, h, U, AT - 2.6, AT + 1.6, 1.75, M.gold); };
 // the lantern, set by hand, 11 by 17: ring, roof, four gilt bars, the flame in the glass; it hangs from his fist by its bail (p.sway: deg)
-const LT = ['....bcb....', '...b...b...', '...a...a...', '....ccc....', '...bcddb...', '..abcddcb..', '.aabccdcba.', '.b3a454a3b.', '.c4a565a4b.', '.c5a565a4b.', '.c5a666a4b.', '.c4a565a4b.', '.b3a454a3b.', '.aabbbbbaa.', '.abccddcba.', '..abbccba..', '...aaaaa...'];
-const LAMP = (() => { const im = new Img(11, 17), M = { a: GD[0], b: GD[2], c: GD[3], d: GD[4], 3: FL[3], 4: GD[4], 5: FL[4], 6: FL[5] }; LT.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M[e]); })); return im; })();
+const LT = ['....bcb....', '...b...b...', '...a...a...', '....ccc....', '...bcddb...', '..abcddcb..', '.aabccdcba.', '.b3a454a3b.', '.c4a565a4b.', '.c5a565a4b.', '.c5a666a4b.', '.c4a565a4b.', '.b3a454a3b.', '.aabbbbbaa.', '.abccddcba.', '..abbccba..', '...aaaaa...'], LN = (m) => { const im = new Img(11, 17); LT.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, m[e]); })); return im; };
+const LAMP = LN({ a: GD[0], b: GD[2], c: GD[3], d: GD[4], 3: FL[3], 4: GD[4], 5: FL[4], 6: FL[5] }), OUT = LN({ a: GD[0], b: GD[2], c: GD[3], d: GD[4], 3: BK[1], 4: GD[2], 5: BK[2], 6: BK[3] }), DIM = LN({ a: GD[0], b: GD[1], c: GD[2], d: GD[3], 3: FL[0], 4: GD[1], 5: FL[2], 6: FL[3] });   // (DIM: held in against his hip, its shutter all but to)
 // out, and fallen over on the flags: the glass dark, the bail thrown forward
 const LD = ['.....aabbbb..........', '....abaeeeba.ab......', '..aabbbbbbbbaaccb....', '.aabcaefeeabcabca.aa.', '.abcdaeeeeaccbbda...a', '.abcdafeeeaccbbda...a', '.abcdaeefeabcbbca.aa.', '..aabbbbbbbbaabb.....', '....aaeeeeaa.aa......'];
-const DARK = (() => { const im = new Img(21, 9), M = { a: GD[0], b: GD[2], c: GD[3], d: GD[4], e: BK[1], f: BK[3] }; LD.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M[e]); })); return im; })();
-const OUT = (() => { const im = new Img(11, 17), M = { a: GD[0], b: GD[2], c: GD[3], d: GD[4], 3: BK[1], 4: GD[2], 5: BK[2], 6: BK[3] }; LT.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M[e]); })); return im; })();
-// held in against his hip, its shutter all but to: the flame down
-const DIM = (() => { const im = new Img(11, 17), M = { a: GD[0], b: GD[1], c: GD[2], d: GD[3], 3: FL[0], 4: GD[1], 5: FL[2], 6: FL[3] }; LT.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M[e]); })); return im; })();
+const DARK = (() => { const im = new Img(21, 9), M0 = { a: GD[0], b: GD[2], c: GD[3], d: GD[4], e: BK[1], f: BK[3] }; LD.forEach((r, y) => [...r].forEach((e, x) => { if (e !== '.') im.px(x, y, M0[e]); })); return im; })();
 // where it hangs: from his fist by its bail, or let go of (p.lamp: [x, height] of its foot); the flame of it
 const SWING = (h, p) => { const s = Math.sin((p.sway || 0) * rad); return [Math.round(h[0] + s * 13), Math.round(h[1]) - 1 - Math.round((1 - Math.cos((p.sway || 0) * rad)) * 8)]; };
 export const lampAt = (g, p) => { if (p.out) return null; if (p.lamp) return [Math.round(p.lamp[0]), Math.round(-p.lamp[1] - 6)]; const q = SWING(g.armF.hand, p); return [q[0], q[1] + 10]; };
-const lantern = (c, A) => { [...GD, ...FL].forEach((v) => c.keep.add(v)); if (c.p.hat) { HT.forEach((v) => c.keep.add(v)); c.V.sprite(HAT, Math.round(c.p.hat[0]) - 8, Math.round(-c.p.hat[1]) - 9, 18, c.G('hat')); [...SK, ...HR].forEach((v) => c.keep.add(v)); const o = c.g.at(25, 1, 0); c.V.sprite(HEAD, Math.round(o[0]) - 5, Math.min(-9, Math.round(o[1]) - 4), 14, c.G('bare')); } if (c.p.lamp) { const [x, h] = c.p.lamp, f = c.p.out && c.p.lamp[2]; c.V.sprite(f ? DARK : c.p.out ? OUT : LAMP, Math.round(x) - (f ? 10 : 5), Math.round(-h) - (f ? 9 : 17), 16, c.G('lamp')); return; }
-  const h = A.hand, q = SWING(h, c.p); c.V.sprite(c.p.dim ? DIM : LAMP, q[0] - 5, q[1], h[2] + 6 * c.k, c.G('lamp')); };
-// what the lantern does to him: where the cop, the edge of the tabard and the arm over it face the light, one px deep and four long at
-// most: the cloth one step lighter in its own red, the steel one step lighter and warm
-const WARM = PAL.PHOBOS.bone, NEAR = ['trunk', 'kneeN', 'tails', 'farmF', 'cuffF'], up1 = (v) => { let i = R.indexOf(v); if (i >= 0) return R[Math.min(5, i + 1)]; i = L.metal.indexOf(v); if (i < 0) i = HT.indexOf(v); return i < 0 ? v : WARM[i < 3 ? 1 : i < 5 ? 2 : i < 6 ? 3 : 4]; };
-const lit = (F, c) => { if (c.p.out || c.p.dim) return; const A = lampAt(c.g, c.p), lx = A[0] + F.ox, ly = A[1] + F.oy - 2, w = F.w, D = F.img.d, S = Uint32Array.from(D), g = F.grp;
-  for (const n of NEAR) { const id = c.ids.get(n), E = []; if (!id) continue; for (let y = Math.max(1, ly - 24); y < Math.min(F.h - 1, ly + 24); y++) for (let x = Math.max(2, lx - 24); x < Math.min(w - 2, lx + 24); x++) { const i = y * w + x; if (!S[i] || g[i] !== id) continue; const dx = lx - x, dy = ly - y, r = Math.hypot(dx, dy); if (r > 23 || r < 4) continue; const s = dy > Math.abs(dx) * 0.6 ? 0 : Math.sign(dx), o = s || Math.sign(dy) * w, j = i + o; if (!S[j] || !g[j] || g[j] === c.ids.get('weapon')) E.push([r, i, x, y]); }
-    E.sort((p, q) => p[0] - q[0]); E.filter((q) => Math.max(Math.abs(q[2] - E[0][2]), Math.abs(q[3] - E[0][3])) < 4).slice(0, 4).forEach((q) => { D[q[1]] = up1(S[q[1]]); }); } };
-// the cloak: from the near shoulder round his back to the far one, to the calf; black without, red within, a gold thread at the hem
-const LEN = 38, CLOAK = { zone: 'up', id: 'cape', kn: 8, flare: 2, g: 0.62, su: 3, sv: 3, behind: 6.6, len: LEN, flip: true,
-  pins: (g) => Array.from({ length: 10 }, (_, j) => { const a = lerp(-56, 104, j / 9) * rad; return { p: g.at(15.2, -Math.cos(a) * 6.2 - 0.6, Math.sin(a) * 9.4), out: g.way(15, -Math.cos(a) * 2 - 0.8, Math.sin(a) * 1.4), len: LEN * g.k }; }),
-  paint(c, q, m) { const t = q.i / (m.rows - 1), a = q.j / (m.cols - 1), end = (1 - t) * LEN, e = (a * 5.4 + 0.2) % 1, cut = Math.abs(e - 0.5) * 5; if (end < cut) return 0; const v = lum(nq(q)); if (q.back) return R[clamp(step(v, [0.1, 0.6]) + 1, 0, 5)]; if (a > 0.955 || a < 0.03) return R[3]; if (end < cut + 1.1) return GD[1]; if (end < cut + 2.6 && end > cut + 1.6) return GD[v > 0.4 ? 3 : 2]; let i = e > 0.3 && e < 0.72 ? 4 : 3; if (v > 0.72) i++; if (e < 0.14) i = 2; return BK[clamp(i - (c.p.helmOff ? 2 : 0), 0, 5)]; } };
-export const RIG = soldier({ id: 'watchman', helm: KETTLE, weapon: bill, shield: lantern, lampAt, wlen: AT + 20, body: { cape: false, tails: { a0: -40, a1: 40, n: 7, len: 15 } }, cloth: [CLOAK],
-  stand: { hip: [0, 32.6], lean: 2, curl: 3, yaw: 40, hyaw: 38, pn: [-0.8, 0.6, 0.5], hn: [12, 33, 13], w: 173, hf: [22, 39, -6], pf: [0, 1, -0.4], fn: [6.6, 0, 0], ff: [-6, 0, 0], under: null, fx: lit } }, L);
+const lantern = (c, A) => { if (c.p.hat) c.V.sprite(HAT, Math.round(c.p.hat[0]) - 9, Math.round(-c.p.hat[1]) - 8, 18, FG.small); if (c.p.lamp) { const [x, h] = c.p.lamp, f = c.p.out && c.p.lamp[2]; c.V.sprite(f ? DARK : c.p.out ? OUT : LAMP, Math.round(x) - (f ? 10 : 5), Math.round(-h) - (f ? 9 : 17), 16, FG.small); return; }
+  const h = A.hand, q = SWING(h, c.p); c.V.sprite(c.p.dim ? DIM : LAMP, q[0] - 5, q[1], h[2] + 6, FG.small); };
+// what the lantern does to him: the edges of him that face the light, a tone up and one px deep, for two hands' breadth from it
+const FACING = new Set([FG.trunk, FG.skirt, FG.armF, FG.armN, FG.head, FG.collar, FG.legN]);
+const lit = (F, c, R = 25) => { if (c.p.out || c.p.dim) return; const A0 = lampAt(c.g, c.p), lx = A0[0] + F.ox, ly = A0[1] + F.oy - 2, w = F.w, D = F.img.d, S = Uint32Array.from(D), g = F.grp;
+  for (let y = Math.max(1, ly - R); y < Math.min(F.h - 1, ly + R); y++) for (let x = Math.max(2, lx - R); x < lx - 4; x++) { const i = y * w + x; if (!S[i] || !FACING.has(g[i])) continue; if (Math.hypot(lx - x, ly - y) > R) continue; if (!S[i + 1] || !g[i + 1] || (g[i + 1] !== g[i] && !FACING.has(g[i + 1]) && g[i + 1] !== FG.small && g[i + 1] !== FG.handF)) D[i] = shiftTone(S[i], 1); } };
+const trunk = ({ u, s, as, v }) => { if (u >= 1.8 && u < 4.4) return as < 1.8 ? GD[u > 3.1 ? 5 : 3] : M.brown(v, u > 3.4 ? 0 : -1); if (as < 0.8 && u > 4.4) return Math.floor(u) % 3 === 0 ? GD[4] : RED[1]; return M.red(v + 0.04, u < 1.8 ? -1 : 0); };
+export const RIG = guard({ id: 'watchman', head: LOOK, bare: { ...LOOK, id: 'watchbare' }, neck: 2.5, weapon: bill, shield: lantern, lampAt, wlen: AT + 20, trunk, keep: [...FL, ...GD], glow: lit, build: { torso: 17, shr: 8.1 },
+  legs: { R: M.hose, boot: M.hide, kind: 'tall' }, arm: { S: M.red, kind: 'full', cuff: M.cream, cuff0: 0.62, hand: GLOVE },
+  cloth: [CAPE('cape', { a0: 100, a1: 236, len: 26, paint: fold(M.black, { both: 1, pl: 2, hem: [1.2, RED] }) }), SKIRT('coat', { a0: -160, a1: 156, n: 12, kn: 7, u: 2.8, rf: 5.6, rs: 7.8, len: 23, flare: 0.5, paint: fold(M.red, { hem: [1.5, GD], pl: 2.2, off: 0.5 }) }), PLUME({ id: 'plume', root: [5, 0.6], a0: -58, curl: -62, len: 17, ramp: RED, stiff: 0.8, w: [1, 2.2, 2.4, 1.8, 0.6] })],
+  over: (c) => drawRings(c.V, c.gf, [[14, 6, 8.6, 0], [15.8, 5.4, 7, 0], [17.8, 4.4, 5, 0]], (q) => (q.i < 0.5 ? PAL.ARMS.linen[q.v > 0.5 ? 3 : 2] : M.cream(q.v + 0.2)), FG.collar, { bias: 4 }),
+  stand: { hip: [0, 33.4], lean: 2, curl: 3, yaw: 40, hyaw: 38, pn: [-0.8, 0.6, 0.5], hn: [12, 34, 13], w: 173, hf: [22, 40, -6], pf: [0, 1, -0.4], fn: [6.6, 0, 0], ff: [-6, 0, 0] } });
 export const P = RIG.P;
 export const POSES = { IDLE: P({ foot: 33 }), ATTACK: P({ hip: [-4, 31], lean: -3, curl: -3, yaw: 62, hyaw: 42, pn: [-0.6, 0.7, 0.5], hn: [-12, 46, 13], w: 214, hf: [18, 37, -5], fn: [11, 2, -14], ff: [-9, 0, 0], ha: 0 }) };
 
 // ---------------------------------------------------------------------------------------------- what he does
-import { blow, march, backOf, maker, arc, flat, crest, dart } from './_clips.mjs';
+import { blow, march, backOf, maker, dart } from './_clips.mjs';
 const T = POSES.ATTACK, fl = (o) => P({ wn: null, handN: 'open', handF: 'open', ...o });
 const LAID = P({ hip: [-4, 28], lean: 6, curl: 3, yaw: 88, hyaw: 46, pn: [-0.8, 0.2, 0.8], hn: [-14, 31, 11], w: -90, wz: -16, hf: [20, 40, -6], fn: [11, 0, 0], ff: [-12, 1, 22], ha: 4 });
 const TRAIL = P({ hip: [-4, 23.4], lean: 20, curl: 10, yaw: 78, hyaw: 42, hn: [-10, 23, 13], w: -60, wr: 180, hf: [18, 38, -6], fn: [11, 0, 0], ff: [-13, 1, 30], ha: 6 });
@@ -63,16 +72,10 @@ const W8 = march(P, { adv: 4, dur: 4, h: 31.7, x0: 9, turn: 4, hipTurn: 4, lift:
 // a flare: the flame thrown wide in the glass, four long rays of it and four short, a px wide and clear of the lamp (then the four long
 // ones alone, going out), no haze; and the light of it on him: the under side of his brim, his brow, nose and cheek, the edge of his collar
 const FLARE = (n) => (F, c) => { const [x0, y0] = lampAt(c.g, c.p), w = F.w, D = F.img.d, g = F.grp, put = (x, y, k, over) => { const X = Math.round(x) + F.ox, Y = Math.round(y) + F.oy; if (X < 0 || Y < 0 || X >= w || Y >= F.h) return; const i = Y * w + X; if (!D[i] || over) D[i] = k; };
-  const E = [], S = Uint32Array.from(D), helm = c.ids.get('helm'), cloth = ['cowl', 'mantle', 'drape'].map((q) => c.ids.get(q)), lx = x0 + F.ox;
-  for (let y = 2; y < F.h - 2; y++) { let done = 0; for (let x = Math.min(w - 3, lx); x > lx - 46 && x > 2 && done < 1; x--) { const i = y * w + x; if (!S[i] || !g[i]) continue; if (g[i] === helm) { const k = SK.indexOf(S[i]); if (k >= 0) { D[i] = SK[Math.min(4, k + 1)]; if (k > 0 && SK.includes(S[i - 1])) D[i - 1] = SK[Math.min(4, SK.indexOf(S[i - 1]) + 1)]; done = 1; } else if (HT.includes(S[i])) done = 1; } else if (cloth.includes(g[i])) { D[i] = up1(S[i]); done = 1; } } }
-  for (let y = 2; y < F.h - 2; y++) for (let x = Math.max(2, lx - 46); x < lx; x++) { const i = y * w + x; if (g[i] === helm && HT.includes(S[i]) && g[i + w] === helm && (SK.includes(S[i + w]) || HR.includes(S[i + w])) && HT.includes(S[i - w])) E.push(i); }
-  E.sort((a, b) => b % w - a % w).slice(0, 8).forEach((i, k) => { D[i] = k < 4 ? GD[5] : WARM[3]; });
+  lit(F, c, n === 1 ? 44 : 32);
   for (let y = -4; y <= 4; y++) for (let x = -3; x <= 3; x++) if (x * x * 1.6 + y * y <= 15) put(x0 + x, y0 + y, x * x + y * y < 7 ? FL[5] : GD[4], true);
   for (let i = 0; i < 8; i++) { if (n === 2 && i % 2) continue; const a = i * 45 * rad, u = [Math.round(Math.cos(a) * 1.4), Math.round(Math.sin(a) * 1.4)].map(Math.sign), d = u[0] && u[1], l = i % 2 ? 6 : n === 1 ? 12 : 9, r0 = (u[0] && !u[1] ? 8 : d ? 8 : 11) + (n === 2 ? 3 : 0); for (let s = 0; s < (d ? l * 0.72 : l); s++) { const X = x0 + u[0] * (r0 + s), Y = y0 + u[1] * (r0 + s); put(X, Y, n === 1 && s < (d ? 1 : 3) ? FL[5] : s < l * 0.6 ? GD[5] : GD[4]); if (s < (d ? 1 : 3)) put(X + (u[0] ? 0 : 1), Y + (u[0] ? 1 : 0), n === 1 ? FL[5] : GD[4]); } } };
-const KNEEL = { n: [[4, 4.4, 8], [-13, 3.6, 9], 150], f: [[1, 4.4, -6], [-16, 3.6, -7], 154] }, NONE = { x: 0, h: -900 }, PRONE = { curl: 4, yaw: 78, hyaw: 40, hn: [-14, 3, 17], hf: [25, 3, -4], fn: [-42, 1, 76], ff: [-44, 1, 76], ha: 0, eye: 4, legs: { n: [[-29, 4.6, 6], [-45, 3.4, 8], 164], f: [[-31, 4.4, -7], [-47, 3.2, -8], 168] } };
-// the cloak on a man who lies: ten threads across him, each from his shoulders to his calves; over the ridge of his back and down to
-// the flags on our side. t: how far down it has come
-const pall = ([hx], t) => Array.from({ length: 10 }, (_, j) => Array.from({ length: 8 }, (_, n) => { const u = n / 7, z = lerp(17, -8, j / 9), top = lerp(15.4, 8.4, clamp((u - 0.2) / 0.8) ** 0.8) - 1.6 * Math.sin(u * 9) * (1 - u) + (1 - t) * 6 * Math.sin(u * 3), e = clamp((z + 8) / 25); return [hx + 16 - u * 47 + e * 2 * (1 - u), -Math.max(0.8, top * Math.cos(e * Math.PI * 0.49) ** 0.7 + Math.sin(j * 2.1 + n * 1.4) * 0.5), z + 9]; }));
+const KNEEL = { n: [[4, 4.4, 8], [-13, 3.6, 9], 150], f: [[1, 4.4, -6], [-16, 3.6, -7], 154] }, PRONE = { curl: 4, yaw: 78, hyaw: 40, hn: [-14, 3, 17], hf: [25, 3, -4], fn: [-42, 1, 76], ff: [-44, 1, 76], ha: 0, eye: 4, legs: { n: [[-29, 4.6, 6], [-45, 3.4, 8], 164], f: [[-31, 4.4, -7], [-47, 3.2, -8], 168] } };
 const ALL0 = {
   // on his round: the bill's foot on the flags, the lantern hanging, a look over his shoulder
   idle: { loop: 1, keys: [0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * 2 * Math.PI, d = (1 - Math.cos(a)) / 2, l = (1 - Math.cos(a - 0.9)) / 2; return [8, P({ foot: 33 - l * 0.9, hip: [-d * 0.3, 32.6 - d * 0.8], curl: 3 + d, hn: [12, 33 - l * 0.9, 13], hf: [22 - l * 0.4, 39 - l * 1.2, -6], ha: d * 1.6, hyaw: 38 + (i === 3 ? 10 : i === 4 ? 12 : 0) }), {}]; }) },
@@ -106,9 +109,7 @@ const ALL0 = {
   // killed: his knees go, he sets the lantern down before him like a man putting it by, and goes on down past it: his cheek on the flags,
   // the hat off and on its rim, the cloak over all of him; the lantern rolls out of his hand and goes out
   death: { keys: [[4, P({ hip: [-4.4, 30.4], lean: -10, curl: 6, yaw: 62, hyaw: 32, hn: [6, 32, 14], w: 166, hf: [17, 50, 2], fn: [7, 3, -16], ff: [-9.4, 0, 0], ha: 16, eye: 1 }), {}], [7, P({ hip: [-6, 21], lean: 8, curl: 18, yaw: 48, hyaw: 32, hn: [10, 30, 14], w: 170, hf: [17, 28, -4], fn: [7, 0, 0], ff: [-14, 1, 44], ha: 22, eye: 2 }), {}], [8, P({ hip: [-8, 15.4], lean: 20, curl: 22, yaw: 46, hyaw: 32, hn: [12, 21, 14], w: 164, hf: [22, 19, 4], legs: KNEEL, fn: [-18, 1, 70], ff: [-20, 1, 70], ha: 26, eye: 3 }), { ev: 'sit', pt: [-4, 0] }], [5, fl({ hip: [-9, 13], lean: 50, curl: 26, yaw: 56, hyaw: 36, hn: [15, 7, 15], hf: [26, 9, 5], legs: KNEEL, fn: [-18, 1, 70], ff: [-20, 1, 70], ha: 20, eye: 4, floorW: [24, 14, 118, -8], lamp: [30, 0], out: 0 }), { ev: 'set', pt: [30, 0] }],
-    [5, fl({ ...PRONE, hip: [-13, 9], lean: 76, curl: 12, helmOff: NONE, hat: [34, 5], floorW: [12, 5, 95, -14], lamp: [38, 0], out: 1 }), { ev: 'out', pt: [38, 8] }], ...[97, 94, 97].map((l, i) => [[5, 5, 28][i], fl({ ...PRONE, hip: [-15, [6, 7, 6.2][i]], lean: l, helmOff: NONE, hat: [32, i === 1 ? 1 : 0], floorW: [12, 3.4, 89, -16], lamp: [50, 0, 1], out: 1 }), i ? {} : { ev: 'roll', pt: [50, 0] }])],
-    // the cloak comes down after him and lies over his back and his legs
-    over: (a) => { for (const [i, t] of [[4, 0.5], [5, 1], [6, 1], [7, 1]]) { const q = a.frames[i]; q.p = { ...q.p, cloth: { ...q.p.cloth, cape: pall(q.p.hip, t) } }; } } },
+    [5, fl({ ...PRONE, hip: [-13, 9], lean: 76, curl: 12, bare: 1, hat: [34, 5], floorW: [12, 5, 95, -14], lamp: [38, 0], out: 1 }), { ev: 'out', pt: [38, 8] }], ...[97, 94, 97].map((l, i) => [[5, 5, 28][i], fl({ ...PRONE, hip: [-15, [6, 7, 6.2][i]], lean: l, bare: 1, hat: [32, i === 1 ? 1 : 0], floorW: [12, 3.4, 89, -16], lamp: [50, 0, 1], out: 1 }), i ? {} : { ev: 'roll', pt: [50, 0] }])], },
 };
 // the lantern is a weight on a bail: his fist goes, and it comes after. Run over each clip tick by tick (a loop three times
 // round), and set in every key as it hangs at the middle of it
@@ -116,5 +117,5 @@ const hang = (loop) => (a) => { const n = a.frames.length, tot = a.frames.reduce
   const px = (t) => { const u = loop ? ((t % tot) + tot) % tot : t; let i = 0; while (i < n && mid[i] <= u) i++; const A = i === 0 ? (loop ? n - 1 : 0) : i - 1, B = i === n ? (loop ? 0 : n - 1) : i; if (A === B) return at[A]; const ta = i === 0 ? mid[A] - tot : mid[A], tb = i === n ? mid[B] + tot : mid[B], k = Math.max(0, Math.min(1, (u - ta) / (tb - ta))); return at[A] + (at[B] - at[A]) * k * k * (3 - 2 * k); };
   let th = 0, om = 0, v0 = 0; for (let r = 0; r < (loop ? 4 : 1); r++) for (let t = 0; t < tot; t++) { const T0 = r * tot + t, v = px(T0 + 1) - px(T0), ac = v - v0; v0 = v; om += (-0.055 * Math.sin(th) - ac * 0.075 * Math.cos(th)) ; om *= 0.955; th = Math.max(-1, Math.min(1, th + om)); mid.forEach((m, i) => { if (Math.floor(m) !== t) return; if (a.frames[i].p.sway === undefined) a.frames[i].sw = th / rad; else { th = a.frames[i].p.sway * rad; om = 0; } }); }
   a.frames.forEach((q, i) => { if (q.sw !== undefined && !q.p.lamp) q.p = { ...q.p, sway: Math.round(q.sw * 10) / 10 }; delete q.sw; }); };
-export const CLIPS = Object.fromEntries(Object.entries(ALL0).map(([n, c]) => [n, { ...c, after: (a, r) => { hang(!!c.loop)(a, r); if (c.over) c.over(a); } }]));
-export const { cooked, ALL, clipOf, bakeKind } = maker(RIG, CLIPS);
+export const CLIPS = Object.fromEntries(Object.entries(ALL0).map(([n, c]) => [n, { ...c, after: (a, r) => { hang(!!c.loop)(a, r);  } }]));
+export const { cooked, ALL, clipOf, bakeKind } = maker(RIG, faces(CLIPS));

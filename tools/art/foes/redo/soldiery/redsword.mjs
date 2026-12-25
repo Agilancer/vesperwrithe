@@ -1,22 +1,22 @@
 // The swordsman of the red line: a burgonet with its peak up and his own face under it, a long red plume laid back off the comb,
 // a bright breastplate over blood red, a sash, a curved sword with a gilt guard.
-import { guard, V3, PAL, M, GD, RED, STEEL, HIDE, clamp, lerp, step, lum, HEADS, SKIRT, CAPE, PLUME, fold, drawRings, FG, pin, haft, flatOf, board, off, smooth, strand, cres, round, BACK, faces } from './_guard.mjs';
+import { guard, V3, PAL, M, GD, RED, STEEL, HIDE, GLOVE, clamp, lerp, step, lum, HEADS, SKIRT, CAPE, PLUME, fold, drawRings, FG, pin, haft, flatOf, board, off, smooth, strand, cres, round, BACK, faces } from './_guard.mjs';
 const { add } = V3, F = PAL.FOLK;
 HEADS.redsword = { rise: 2, px: `
-  ........BCCCB....
-  ......BCDEEDDCB..
-  .....BCDEEDDDDCB.
-  ....BCDEEDDDDDCB.
-  ....BCDEDDDDDDDCB
-  ...TTTTTTTTTTTTTTt
-  ...BCDDCB1srrrr..
-  ...BCDDCB1smmweL.
-  ...BCDDCB2asmllLl
-  ...BCCCBBBaUmvv..
-  ..BCCCB.BBaUummNM
-  ..ABBB...BBuuuuv.
-  ..........aUUuu..
-  ..........asmms..` };
+  .......BCCCB.....
+  .....BCDEEDDCB...
+  ....BCDEEDDDDCB..
+  ...BCDEEDDDDDCB..
+  ...BCDEDDDDDDDCB.
+  ..TTTTTTTTTTTTTTt
+  ..BCDDCB1smmrrrr.
+  ..BCDDCB1smmweL..
+  ..BCDDCB2asmllLl.
+  ..BCCCBBBaUmvv...
+  .BCCCB.BBaUuNMv..
+  .ABBB...BBuuuuv..
+  .........aUUuu...
+  .........asmms...` };
 const LOOK = { id: 'redsword', skin: PAL.HERO.skin, hair: PAL.HERO.hair, beard: [...PAL.HERO.stubble, PAL.HERO.stubble[2]], hat: STEEL.slice(1), trim: [GD[4], GD[3]], brow: PAL.HERO.hair[0], lip: PAL.HERO.stubble[1] };
 // the sword: broad towards its point, its back clipped to it. a: along it from the guard, b: + the edge
 const S0 = 3, BK = smooth([[0, -1.5], [8, -1.5], [16, -1.9], [23, -3.3], [28, -5.6], [32, -8.6]]), ED = smooth([[32, -8.6], [30.4, -3.8], [26.6, 0.2], [21, 2.2], [13, 2.4], [6, 2], [0, 1.6]]);
@@ -31,13 +31,13 @@ const trunk = ({ u, s, as, full, v }) => { if (u < 1.6) return M.red(v, -1); if 
   if (as > full * 0.27 && as < full * 0.27 + 0.9) return HIDE[3]; if (as > full * 0.29) return M.steel(v, -1); if (u > 14.8) return GD[v > 0.4 ? 4 : 2]; const lap = 8 - as * 0.5; if (Math.abs(u - lap) < 0.45) return STEEL[1]; return M.steel(v + (s < 0 ? 0.08 : -0.12), u < lap ? -1 : 0); };
 const L_ = (R) => ({ hem: [1.3, GD], pl: 2, off: 0.6 });
 export const RIG = guard({ id: 'redsword', head: LOOK, neck: 2.6, weapon: sabre, wlen: 34, trunk,
-  legs: { R: M.wine, boot: M.steel, kind: 'greave' }, arm: { S: M.red, kind: 'full', hand: HIDE, cuff: M.steel, cuff0: 0.3, cop: M.steel, plate: M.steel, plateK: 0.86, lames: 0, trim: null },
-  cloth: [CAPE('cape', { a0: 92, a1: 236, len: (a) => 27 - Math.abs(a - 170) * 0.03, paint: fold(M.wine, { pl: 2, line: M.wine }) }),
+  legs: { R: M.wine, boot: M.steel, kind: 'greave' }, arm: { S: M.red, kind: 'full', hand: GLOVE, cuff: M.steel, cuff0: 0.3, cop: M.steel, plate: M.steel, plateK: 0.86, lames: 0, trim: null },
+  cloth: [CAPE('cape', { a0: 92, a1: 236, len: (a) => 27 - Math.abs(a - 170) * 0.03, paint: fold(M.wine, { both: 1, dv: -0.34, pl: 2, hem: [1.2, GD] }) }),
     SKIRT('coat', { a0: -128, a1: 118, n: 9, kn: 5, u: 2.6, rf: 5.2, rs: 6.6, len: 13.5, flare: 0.62, paint: fold(M.red, L_()) }),
     SKIRT('sash', { a0: 8, a1: 40, n: 3, kn: 6, u: 3, rf: 6.2, rs: 7.2, len: 17, flare: 0.1, group: FG.apron, bias: 2.2, paint: (q) => (q.end < 1.4 ? GD[4] : M.cream(q.v, q.back ? -1 : 0)) }),
     PLUME({ id: 'plume', root: [6.5, -1.4], a0: -34, curl: -128, len: 27, ramp: RED, stiff: 0.55, up: 0 })],
   before: scabbard,
-  over: (c) => drawRings(c.V, c.gf, [[15, 5.2, 6.8, 0.4], [16.8, 4.6, 5.6, 0.2], [18.2, 3.6, 4.2, 0]], (q) => (q.back ? RED[1] : M.steel(q.v, q.i > 1.3 ? 0 : -1)), FG.collar, { bias: 5 }),
+  over: (c) => drawRings(c.V, c.gf, [[15, 5.2, 6.8, 0.4], [16.8, 4.6, 5.6, 0.2], [18.2, 3.6, 4.2, 0]], (q) => (q.back ? 0 : M.steel(q.v, q.i > 1.3 ? 0 : -1)), FG.collar, { bias: 5 }),
   stand: { hip: [0, 33.2], lean: 1, curl: 2, yaw: 42, pn: [-1, 0.4, 0.3], hn: [12, 29, 12], w: 100, hf: [7, 32, -8], fn: [7.4, 0, 0], ff: [-6.6, 0, 0] } });
 export const P = RIG.P;
 export const POSES = { IDLE: P(), ATTACK: P({ hip: [-4.6, 30], lean: -2, curl: 0, yaw: 64, hyaw: 46, hn: [-14, 41, 14], w: 93, hf: [20, 40, -2], handF: 'open', pn: [-0.7, 0.9, 0.2], fn: [11, 1.4, -10], ff: [-10, 0, 0], ha: 0 }) };
