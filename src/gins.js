@@ -336,7 +336,7 @@ export function drawGins(c, cx, cy) {
         if (!humming(g)) { const t = (g.t + g.i * 37) % 150; if (t < 16) { const n = [1, 2, 3, 2][t >> 2], sx = x - cx + round(g.r * 0.5), sy = g.pin - cy + round(g.h * 0.36); R(c, '#dcbf6c', sx - n, sy, n * 2 + 1, 1); R(c, '#dcbf6c', sx, sy - n, 1, n * 2 + 1); R(c, '#fff7d6', sx, sy, 1, 1); } } break; }
       case 'engine': drawEngine(c, g, cx, cy); break;
       case 'sluice': case 'punt': case 'weir': case 'dbell': drawTidework(c, g, cx, cy); break;
-      case 'cart': case 'lintel': case 'rubble': case 'roof': case 'wick': case 'rot': case 'rack': case 'man': case 'pithead': drawMine(c, g, cx, cy); break;
+      case 'cart': case 'lintel': case 'rubble': case 'roof': case 'wick': case 'rot': case 'rack': case 'drawbar': case 'man': case 'pithead': drawMine(c, g, cx, cy); break;
       case 'breach': drawBreach(c, g, cx, cy); break;
       case 'flier': { const A = ART.atlases.fliers?.frames; if (!A) break; const one = g.look === 'lantern';
         g.birds.forEach((b, i) => { const x = round(b.x) - cx, y = round(b.y) - cy, k = g.t - b.k0; if (!b.on || !vis(x - 30, y - 40, 60, 80)) return; const n = k < 9 ? 'k0' : k < 20 ? 'k1' : one ? floor(g.t / 13 + i * 3) % 8 : floor(g.t / (b.sink > 1 ? 3 : 5) + i * 2) % 6;

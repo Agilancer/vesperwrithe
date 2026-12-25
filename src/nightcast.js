@@ -416,7 +416,7 @@ export const CAST = {
   mines_2: {0:'creeper',1:'crystalspider',2:'bonecantor',3:'screecher',4:'creeper'},
   mines_3: {0:'lashtoad',1:'bonecrawler',3:'chatterskull',5:'lashtoad',6:'bonecrawler'},
   mines_4: {0:'lanternghost',2:'bonecrawler',3:'lanternghost',4:'bonecrawler',6:'bonegiant',7:'bonecrawler'},
-  mines_5: {0:'bonegiant',1:'claygolem',3:'spider',5:'spider',6:'bonecrawler',7:'claygolem',8:'bonecrawler'},
+  mines_5: {0:'bonegiant',1:'bonelobber',3:'spider',5:'spider',6:'bonecrawler',7:'bonelobber',8:'bonecrawler'},
   mines_6: {0:'screecher',2:'gorehide',3:'screecher',4:'roller',5:'gorehide'},
   mines_7: {0:'centipede',1:'convict',2:'centipede',3:'thornling',4:'spider'},
   mines_8: {1:'slime',2:'drip',3:'ratking',4:'drip',5:'bombardier',6:'crystalspider',7:'drip'},
@@ -457,6 +457,6 @@ export const SWORN = {
   rookeries_2: [7,'e'], barracks_1: [0,'e'], dukesrow_2: [5,'q'], approach_8: [2,'e'], boneyards_4: [1,'i'], barbican_5: [4,'q'], barbican_a: [3,'e'], chainmarket_d: [2,'i'],
   cinder_f: [0,'q'], rookeries_7: [2,'i'], barracks_6: [2,'q'], barracks_7: [1,'i'], barracks_9: [0,'e'], barracks_a: [1,'q'], boneyards_6: [2,'i'], boneyards_7: [2,'e'],
   boneyards_8: [0,'q'], boneyards_b: [4,'i'], wharf_7: [1,'q'], tanners_6: [5,'e'], magesrise_9: [1,'i'], magesrise_b: [0,'e'], magesrise_o: [1,'q'], dukesrow_9: [0,'i'],
-  dukesrow_e: [0,'q'], approach_l: [1,'e'], approach_m: [1,'i'], mines_2: [5,'q'], mines_7: [2,'i'], mines_b: [4,'q'], gardens_4: [7,'i'], gardens_5: [0,'q'],
-  gardens_7: [2,'i'], gardens_8: [0,'q'], sunken_2: [6,'i'], sunken_5: [3,'q'], sunken_a: [6,'i'],
+  dukesrow_e: [0,'q'], approach_l: [1,'e'], approach_m: [1,'i'], mines_2: [5,'q'], mines_5: [1,'i'], mines_7: [2,'q'], mines_b: [4,'i'], gardens_4: [7,'q'],
+  gardens_5: [0,'i'], gardens_7: [2,'q'], gardens_8: [0,'i'], sunken_2: [6,'q'], sunken_5: [3,'i'], sunken_a: [6,'q'],
 };

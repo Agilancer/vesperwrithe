@@ -5,7 +5,7 @@ import { RESTS } from './_laws.mjs';
 import { onRail } from '../src/raillaw.js';
 import { ginsOf, mastOf, place, rides, vaultOver, flock } from '../src/gindefs.js';
 const { floor, ceil, abs, min, max, round } = Math, P = 16;
-export const ABC = (g) => ({ cart: g.path && g.path[0], lintel: [g.x, (g.rail || 0) - 3], roof: [g.x, g.y], rot: [g.x, g.y], rack: [g.x, g.y - 1], pithead: [g.x, g.y], man: [g.x, g.y], slab: [g.x, g.y], pane: [g.x, g.y], belt: [g.x0, g.y], spikes: [g.x0, g.y - 1], stakes: [g.x0, g.y - 1], press: [g.x + g.w / 2, g.y0 - 1], gust: [g.x0, g.y0], draught: [g.x + 1, g.y1 - 1], jet: [g.x, g.dir === 'up' ? g.y - 1 : g.y] }[g.k] || [g.x, g.y]);
+export const ABC = (g) => ({ cart: g.path && g.path[0], lintel: [g.x, (g.rail || 0) - 3], roof: [g.x, g.y], rot: [g.x, g.y], rack: [g.x, g.y - 1], drawbar: [g.x, g.y - 3], pithead: [g.x, g.y], man: [g.x, g.y], slab: [g.x, g.y], pane: [g.x, g.y], belt: [g.x0, g.y], spikes: [g.x0, g.y - 1], stakes: [g.x0, g.y - 1], press: [g.x + g.w / 2, g.y0 - 1], gust: [g.x0, g.y0], draught: [g.x + 1, g.y1 - 1], jet: [g.x, g.dir === 'up' ? g.y - 1 : g.y] }[g.k] || [g.x, g.y]);
 // every tile its decks, its weight or its blow pass over in a round
 export function reachOf(g) {
   const out = new Map(), add = (x0, y0, x1, y1) => { for (let y = floor(y0 / P); y <= floor((y1 - 0.01) / P); y++) for (let x = floor(x0 / P); x <= floor((x1 - 0.01) / P); x++) out.set(x + ',' + y, [x, y]); }, t0 = g.t;
@@ -31,7 +31,7 @@ export function reachOf(g) {
   return [...out.values()];
 }
 const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'sunken', 'mines', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell', 'cart', 'man', 'lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead']);
+const KNOWN = new Set(['drawbar', 'orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell', 'cart', 'man', 'lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead']);
 const PULL = 100, UP = 62;   // (an engine: how far out its bolt's point is, how high its pivot)
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {
@@ -54,6 +54,7 @@ function mineFaults(r, g, { S, FL, stand }) {
   if (g.k === 'roof') { if (!cols(g.x, g.w).every((x) => S(x, g.y - 1))) out.push('has no rock over it'); if (cols(g.x, g.w).some((x) => cols(g.y, g.fl - g.y).some((y) => S(x, y)))) out.push('has rock in its way down'); if (!cols(g.x, g.w).every((x) => FL(x, g.fl))) out.push('comes down on no floor'); if (g.prop !== undefined && (!FL(g.prop, g.fl) || !(g.prop >= g.x - 2 && g.prop <= g.x + g.w + 1))) out.push('has a prop that props nothing'); }
   if (g.k === 'wick' && (!FL(g.x, g.fl) || S(g.x, g.y) || g.fl - g.y > 5 || g.fl - g.y < 3)) out.push('is out of his reach, or over no floor');
   if (g.k === 'rot') { if (!S(g.x - 1, g.y) || !S(g.x + g.w, g.y)) out.push('is laid on nothing at one end'); if (cols(g.x, g.w).some((x) => Array.from({ length: (g.h || 1) + 1 }, (_, k) => g.y + k).some((y) => S(x, y)))) out.push('has rock under it'); }
+  if (g.k === 'drawbar') { if (![-2, -1, 1, 2].every((d) => FL(g.x + d, g.y) && !S(g.x + d, g.y - 1))) out.push('has no floor on both sides of it'); if (![1, 2, 3, 4, 5].every((d) => S(g.x, g.y - d))) out.push('is not shut in the grid of the room'); if (!S(g.x, g.y - 6)) out.push('leaves a way over it'); }
   if ((g.k === 'rack' || g.k === 'pithead') && !FL(floor(g.x), g.y)) out.push('stands on nothing'); if (g.k === 'man') { const top = g.y - 8 * (g.n - 1); if (![[g.x - 1, top], [g.x - 2, top], [g.x + 2 * g.w + g.gap, top], [g.x + 2 * g.w + g.gap + 1, top], [g.x - 1, top + 1], [g.x + 5, top + 1]].some(([x, y]) => stand(x, y))) out.push(`its top step (row ${top}) stops at no floor`); if (!FL(g.x, g.y + 1) && !FL(g.x, g.y)) out.push('its lowest step is out of reach'); }
   return out;
 }
@@ -67,7 +68,7 @@ export function ginFaults(r) {
     const say = (s) => out.push(`${g.k} ${g.i} (${ABC(g).map((v) => round(v * 10) / 10)}) ${s}`), R = reachOf(g), low = g.k === 'spikes' || g.k === 'stakes' || g.k === 'gust' || g.k === 'draught' || g.k === 'stream'; if (g.mast) mastFaults(r, g).forEach(say);
     if (R.some(([x, y]) => x < 0 || y < 0 || x >= r.w || y >= r.h)) say('leaves the room');
     if (g.k !== 'gust' && g.k !== 'stream' && R.some(([x, y]) => S(x, y) && !(g.k === 'punt' && y >= g.y1))) say('goes into the stone' + ` at ${R.find(([x, y]) => S(x, y))}`);
-    if (g.k === 'man' || g.k === 'cart') mineFaults(r, g, { S, FL, stand }).forEach(say); else if (['lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead'].includes(g.k)) { mineFaults(r, g, { S, FL, stand }).forEach(say); continue; }
+    if (g.k === 'man' || g.k === 'cart') mineFaults(r, g, { S, FL, stand }).forEach(say); else if (['lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'drawbar', 'pithead'].includes(g.k)) { mineFaults(r, g, { S, FL, stand }).forEach(say); continue; }
     if (rides(g.k) && g.k !== 'bounce' && g.k !== 'cart') { const h = R.find(([x, y]) => S(x, y - 1) || S(x, y - 2) || S(x, y - 3)); if (h) say(`leaves him no head room at ${h}`); }
     if (g.k === 'lift') { const D = g.decks[0], ends = [{ ...D }, { x0: D.x0 + g.dx * P, x1: D.x1 + g.dx * P, y: D.y + g.dy * P }]; ends.forEach((d, k) => { if (!g.mid && !footing(d)) say(`its ${k ? 'far' : 'near'} end meets no floor`); });
       if (g.stops) g.stops.forEach((y, i) => { const X = g.call[i], Y = Math.ceil(y - 0.01); if (!footing({ ...D, y: y * P })) say(`its stop at ${y} meets no floor`); if (!Number.isFinite(X) || !FL(X, Y) || S(X, Y - 1) || S(X, Y - 2)) say(`the lever for its stop at ${y} stands on nothing at ${X},${Y}`); if (X >= g.x - 0.5 && X < g.x + g.w + 0.5) say(`the lever for its stop at ${y} is in its way`); }); if (!g.wait && g.T > 460) say(`its round is ${g.T} ticks: he waits too long (460 at most, or wait: 1)`);

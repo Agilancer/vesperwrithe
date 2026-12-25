@@ -7,6 +7,8 @@
 //                                     till the prop (its column) is knocked out: on him, or on whoever has been brought to stand there. `heap`: how many tiles high it lies afterwards, to stand on
 //   wick    { x, y, fl }              a lamp on the wall (its flame's row, and the floor under it). A blow lights it for seven seconds: it shows the place, and draws whatever goes by light
 //   rot     { x, y, w, h = 1 }        rotten boards laid over a hole. They bear him. With the Breaker Irons on, the Heel goes through them (and so does the Grave Dive), for good. `lip: 1`: over a hatch, whose own lip is left
+//   drawbar { x, y, side }            a door of planks let down across a way, its bar on one side of it (1 the east, -1 the west): he draws it up from there, once, and it stays up. y: the floor's row; the
+//                                     room's own grid is solid there (`barred` in src/areas/mines.js)
 //   man     { x, y, n }               the man-engine: two rods with steps on them, going against one another; he changes from one to the other at each end of the stroke
 //   pithead { x, y }                  the headframe over the way down, in the wood (its boards are the room's)
 //   rack    { x, y }                  the lamp-rack at the pit's eye, where he is given his lamp
@@ -24,7 +26,7 @@ import { spawnFx, debris } from './fx.js';
 import { forkAt, roll, LOW } from './raillaw.js';
 import { hasLamp, hooded } from './davy.js';
 const { abs, min, max, round, floor, sign, sin, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));
-export const MINE = { cart: 1, lintel: 1, rubble: 1, roof: 1, wick: 1, rot: 1, rack: 1, man: 1, pithead: 1 };
+export const MINE = { cart: 1, lintel: 1, rubble: 1, roof: 1, wick: 1, rot: 1, rack: 1, drawbar: 1, man: 1, pithead: 1 };
 const ROCK = ['#22243e', '#353558', '#4c4f76', '#6a7095'], OAK = ['#2b1a20', '#4a2e2c', '#6d4636', '#8f6243'], BURN = 420;
 const still = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const hit = (e, share, x, y, heavy) => { e.ginT = G.tick + 45; e.awake = true; smite(e, max(1, round((e.hpMax || e.hp) * share)), x, y, { kind: 'gin', cls: heavy ? 'heavy' : 'stab', heavy, soft: true }); };
@@ -34,25 +36,29 @@ const ended = (g) => g.R[g.line].len, runs = (g) => g.st === 'run' || g.st === '
 const homeOf = (g) => g.path[0], endOf = (g, k = g.line) => (k ? g.forks[k - 1].path : g.path)[(k ? g.forks[k - 1].path : g.path).length - 1];
 function go(g, v = 1.3) { g.st = 'run'; g.v = v; g.t0 = g.t; sfx('lever'); }
 function haul(g) { g.st = 'back'; g.v = 0; sfx('chainrun'); }
+// called for, it comes empty and in a hurry; and what of its road nobody can see, it has already come
+const NEAR = 1200, unseen = (g) => !onScreen(g.at.x, g.at.y, 60);
+function fetch(g) { go(g, 3); g.called = 1; }
 // before he is carried (src/gins.js stepGins)
 export function runCart(g, ridden, p) {
   const S = g.R[g.line]; if (g.jolt > 0) g.jolt--; const o = g.at;
   if (g.st === 'set' || g.st === 'end') {
-    g.idle = ridden ? 0 : (g.idle || 0) + 1; if (g.then !== undefined && g.st === 'set') { g.line = g.then; g.then = undefined; go(g, 3); return; }
+    g.idle = ridden ? 0 : (g.idle || 0) + 1; if (g.then !== undefined && g.st === 'set') { g.line = g.then; g.then = undefined; fetch(g); return; }
     if (ridden && !p.dead && !G.cine && !G.cut && !G.rite && !p.atk) { const out = g.st === 'set'; G.prompt = { x: p.x, y: p.y - 66, text: out ? '↑ LET OFF THE BRAKE' : '↑ HAUL IT BACK' }; if (pressed.up || (g.push && out)) (out ? go : haul)(g); }
     g.push = 0; if (g.st === 'end' && g.idle > 260 && !onScreen(o.x, o.y, 80) && !onScreen(homeOf(g)[0] * TILE, homeOf(g)[1] * TILE, 80)) home(g); return;
   }
   g.push = 0; const was = g.s;
   if (g.st === 'run') {
-    const left = S.len - g.s; g.v = left < 70 && g.v > 1.5 ? max(1.4, g.v * 0.955) : roll(g, ridden || g.hop ? g.v : max(g.v, 3)); g.s = min(S.len, g.s + g.v);
+    if (ridden || g.hop) g.called = 0; if (g.called && g.s < S.len - NEAR && unseen(g)) g.s = S.len - NEAR;
+    const left = S.len - g.s; g.v = g.called ? (left < 190 ? max(1.4, g.v * 0.94) : min(12, g.v + 0.4)) : left < 70 && g.v > 1.5 ? max(1.4, g.v * 0.955) : roll(g, ridden || g.hop ? g.v : max(g.v, 3)); g.s = min(S.len, g.s + g.v);
     if (g.line === 0) for (let k = 0; k < (g.forks || []).length; k++) if (g.flip === k + 1 && was < forkAt(g.R, g.forks[k]) && g.s >= forkAt(g.R, g.forks[k])) { g.line = k + 1; g.jolt = 10; sfx('clang'); }
     if (g.v > 2) for (const e of foes()) if (!e.boss && !(e.ginT > G.tick) && overlap([o.x - 26, o.y - 32, 52, 34], foeBox(e))) { hit(e, 0.6, o.x - o.way * 20, o.y - 16, true); g.jolt = 8; G.shake = max(G.shake, 4); }
     if (g.s >= S.len) { g.st = 'end'; g.v = 0; g.jolt = 12; if (onScreen(o.x, o.y, 60)) { sfx('clang'); G.shake = max(G.shake, 4); } }
-  } else { g.v = min(ridden ? 3 : 4.6, g.v + 0.08); g.s = max(0, g.s - g.v); if (g.s <= 0) home(g); }
+  } else { if (!ridden && g.s > NEAR && unseen(g)) g.s = NEAR; g.v = g.s < (ridden ? 90 : 190) && g.v > 1.6 ? max(1.6, g.v * 0.95) : min(ridden ? 6 : 12, g.v + (ridden ? 0.1 : 0.4)); g.s = max(0, g.s - g.v); if (g.s <= 0) home(g); }
   g.roll += (g.s - was) / 6; if (o.leap !== g.air) { g.air = o.leap; if (!o.leap && onScreen(o.x, o.y, 40)) { sfx('clang'); g.jolt = 9; G.shake = max(G.shake, 3); for (const s of [-1, 1]) spawnFx('spark', o.x + s * 14, o.y); } }
   if (!o.leap && floor(g.s / 48) !== floor(was / 48) && onScreen(o.x, o.y, 120)) sfx('rails');
 }
-function home(g) { const lost = g.st === 'back'; g.st = 'set'; g.s = 0; g.v = 0; g.line = 0; g.flip = 0; if (lost) g.jolt = 8; for (const q of G.gins || []) if (q.k === 'rubble' && q.gone && !onScreen(q.x * TILE, q.y * TILE, 30)) q.gone = 0; }
+function home(g) { const lost = g.st === 'back'; g.st = 'set'; g.called = 0; g.s = 0; g.v = 0; g.line = 0; g.flip = 0; if (lost) g.jolt = 8; for (const q of G.gins || []) if (q.k === 'rubble' && q.gone && !onScreen(q.x * TILE, q.y * TILE, 30)) q.gone = 0; }
 // he has leapt from it: its way is still on him, till he comes down on something (after the decks have moved)
 export function hopOff(p, on) {
   for (const g of G.gins) { if (g.k !== 'cart') continue; const d = g.decks[0], rid = !!on && on.g === g;
@@ -64,9 +70,9 @@ export function hopOff(p, on) {
 export const inCart = (p) => !!(p && p.gin && p.gin.g.k === 'cart' && runs(p.gin.g));
 
 // ---- what is laid in the room's own grid
-const keyOf = (g) => G.room.id + '#' + g.i;
-export function setRots(L) { for (const g of L) if (g.k === 'rot') { g.open = !!(G.save.broken || {})[keyOf(g)]; lay(g); } }
-const lay = (g) => { for (let y = g.y; y < g.y + (g.h || 1); y++) for (let x = g.x; x < g.x + g.w; x++) G.room.set(x, y, g.open ? (g.lip ? T.PLAT : T.AIR) : T.SOLID); };
+const keyOf = (g) => G.room.id + '#' + (g.k === 'drawbar' ? 'bar' + g.x : g.i);
+export function setRots(L) { for (const g of L) if (g.k === 'rot' || g.k === 'drawbar') { g.open = !!(G.save.broken || {})[keyOf(g)]; g.up = g.open ? 1 : 0; lay(g); } }
+const lay = (g) => { if (g.k === 'drawbar') { for (let y = g.y - 5; y < g.y; y++) G.room.set(g.x, y, g.open ? T.AIR : T.SOLID); return; } for (let y = g.y; y < g.y + (g.h || 1); y++) for (let x = g.x; x < g.x + g.w; x++) G.room.set(x, y, g.open ? (g.lip ? T.PLAT : T.AIR) : T.SOLID); };
 // his boots, shod with the Breaker Irons, or his whole weight in the Grave Dive, come down on rotten boards (src/player.js). Is there a hole there now?
 export function breakThrough(p) {
   if (G.scen && G.scen.phase === 'run') return false;   // a room that has shut its doors shuts its floors
@@ -77,7 +83,7 @@ export function breakThrough(p) {
 
 // ---- after he has moved (src/gins.js updateGins). ab: his blade's box this tick, or null
 let DUST = []; const shed = (x, y, n, c) => { for (let i = 0; i < n && DUST.length < 46; i++) DUST.push({ x: x + (((i * 37 + G.tick * 11) % 100) / 100 - 0.5) * c, y, vy: 0.2 + (i % 4) * 0.15, t: 0, z: (i + G.tick) % 3 }); };
-export function stepMine() { if (DUST.length) DUST = DUST.filter((m) => { m.t++; m.vy = min(3.4, m.vy + (m.z ? 0.07 : 0.03)); m.y += m.vy; return m.t < 80 && !solid(m.x, m.y); }); }
+export function stepMine() { const p = G.player; if (G.room.drawn && p && !p.dead && p.onGround && G.tick > (G.graceT || 0) + 40 && !G.cine && !G.cut) { if (hasLamp()) teach('hood', 'THEY GO BY YOUR LIGHT. TAP DOWN TO COVER IT, AND THEY LOSE YOU. TAP AGAIN TO SEE.'); else teach('nolamp', 'DARK AS A BOOT. THERE WERE LAMPS ON THE RACK, UP AT THE PIT’S EYE.'); } if (DUST.length) DUST = DUST.filter((m) => { m.t++; m.vy = min(3.4, m.vy + (m.z ? 0.07 : 0.03)); m.y += m.vy; return m.t < 80 && !solid(m.x, m.y); }); }
 export const clearMine = () => { DUST = []; };
 export function workMine(g, p, hb, ab, live) {
   if (g.k === 'cart') {
@@ -86,7 +92,7 @@ export function workMine(g, p, hb, ab, live) {
     (g.forks || []).forEach((f, k) => { const x = f.lever[0] * TILE + 8, y = f.lever[1] * TILE; if (ab && p.atk && f.by !== p.atk && overlap(ab, [x - 14, y - 46, 28, 46])) { f.by = p.atk; g.flip = g.flip === k + 1 ? 0 : k + 1; sfx('lever'); spawnFx('spark', x, y - 30); } });
     if (!live || rid || !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut) return;
     const by = (q) => abs(p.x - q[0] * TILE) < 40 && abs(p.y - q[1] * TILE) < 10, H = homeOf(g); let act = null;
-    if (g.st === 'end' && by(H)) act = () => haul(g); else if (g.st === 'set' || g.st === 'end') for (let k = 0; k < g.R.length; k++) if (by(endOf(g, k)) && !(g.st === 'end' && g.line === k)) act = () => { if (g.st === 'set') { g.line = k; go(g, 3); } else { g.then = k; haul(g); } };
+    if (g.st === 'end' && by(H)) act = () => haul(g); else if (g.st === 'set' || g.st === 'end') for (let k = 0; k < g.R.length; k++) if (by(endOf(g, k)) && !(g.st === 'end' && g.line === k)) act = () => { if (g.st === 'set') { g.line = k; fetch(g); } else { g.then = k; haul(g); } };
     if (act) { G.prompt = { x: p.x, y: p.y - 66, text: '↑ CALL THE TUB' }; if (pressed.up) act(); } return;
   }
   if (g.k === 'lintel') { const x = g.x * TILE + 8, y = g.rail * TILE - LOW; if (live && inCart(p) && overlap(hb, [x - 7, y - 22, 14, 22])) { const g0 = p.gin; hurtPlayer(0, x + g0.g.at.way * 8, { share: 0.08 }); if (p.state === 'flinch' && !p.dead) { p.gin = g0; p.vx = 0; } spawnFx('spark', x, y); sfx('knock'); } return; }
@@ -96,19 +102,24 @@ export function workMine(g, p, hb, ab, live) {
     for (const q of G.gins) if (q.k === 'cart' && q.st === 'run' && !q.at.leap && overlap([q.at.x - 24, q.at.y - 24, 48, 24], b)) { burst(); q.v *= 0.55; q.jolt = 12; G.shake = max(G.shake, 5); if (live && p.gin && p.gin.g === q) { const g0 = p.gin; hurtPlayer(0, x, { share: 0.07 }); if (p.state === 'flinch' && !p.dead) { p.gin = g0; p.vx = 0; } } } return;
   }
   if (g.k === 'roof') return bad(g, p, hb, ab, live);
+  if (g.k === 'drawbar') {
+    if (g.open) { if (g.up < 1) { g.up = min(1, g.up + 1 / 32); if (g.t % 7 === 0) sfx('rails'); if (g.up >= 1) { sfx('clang'); G.shake = max(G.shake, 2); } } return; }
+    const x = g.x * TILE + 8, d = p.x - x; if (!live || !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut || abs(d) > 36 || abs(p.y - g.y * TILE) > 8) return; const own = sign(d) === g.side;
+    G.prompt = { x: p.x, y: p.y - 66, text: own ? '↑ DRAW THE BAR' : 'BARRED ON THE FAR SIDE' }; if (own && pressed.up) { g.open = true; (G.save.broken || (G.save.broken = {}))[keyOf(g)] = 1; storeSave(); lay(g); sfx('lever'); sfx('chainrun'); for (let i = 0; i < 3; i++) spawnFx('dust', x, g.y * TILE); } return;
+  }
   if (g.k === 'wick') {
     const x = g.x * TILE + 8, y = g.y * TILE; if (g.lit > 0 && --g.lit === 0) { sfx('hiss'); shed(x, y - 6, 3, 6); }
     if (ab && p.atk && g.by !== p.atk && overlap(ab, [x - 12, y - 16, 24, 30])) { g.by = p.atk; g.lit = g.burn || BURN; g.at = g.at || Object.assign(Object.create(G.player), { x, y: g.fl * TILE, vx: 0, vy: 0 }); sfx('candle'); spawnFx('spark', x, y); if (G.room.drawn) teach('wick', 'THEY GO TO THE BRIGHTER LIGHT. COVER YOUR LAMP, AND LET THEM.'); } return;
   }
   if (g.k === 'rack' && live && !G.save.davy && p.onGround && !p.atk && !G.rite && !G.cine && !G.cut && abs(p.x - g.x * TILE) < 26 && abs(p.y - g.y * TILE) < 8) {
-    G.prompt = { x: g.x * TILE, y: g.y * TILE - 70, text: '↑ TAKE A LAMP' }; if (pressed.up) { G.save.davy = 1; storeSave(); sfx('relic'); G.msg = { text: 'A MINER’S LAMP. IT SHOWS YOU THE WAY, AND SHOWS YOU TO THEM. TAP DOWN TO COVER IT.', t: 0, x: p.x, y: p.y, life: 420 }; }
+    G.prompt = { x: g.x * TILE, y: g.y * TILE - 70, text: '↑ TAKE A LAMP' }; if (pressed.up) { G.save.davy = 1; storeSave(); sfx('relic'); G.msg = { text: 'A MINER’S LAMP. IT SHOWS YOU THE WAY, AND SHOWS YOU TO THEM.', t: 0, x: p.x, y: p.y, life: 420 }; }
   }
 }
 function bad(g, p, hb, ab, live) {
   const x0 = g.x * TILE, w = g.w * TILE, y = g.y * TILE, fl = g.fl * TILE, mid = x0 + w / 2;
   if (g.st === 'up') {
     if (g.prop !== undefined) { if (ab && p.atk && overlap(ab, [g.prop * TILE - 5, y, 26, fl - y])) { g.st = 'tell'; g.k0 = g.t; g.kick = p.face; sfx('knock'); sfx('creak'); debris(g.prop * TILE + 8, fl - 30, 6, OAK); }
-      else if (live && p.x > x0 && p.x < x0 + w && p.y > y && p.y <= fl + 8) { if (g.t % 96 === 0) { sfx('whisper'); shed(p.x, y, 3, 30); } } }
+      else if (live && p.onGround && !G.room.dark && abs(p.x - g.prop * TILE - 8) < 52 && abs(p.y - fl) < 8) teach('prop', 'KNOCK OUT THE PROP, AND WHAT IT HOLDS UP COMES DOWN. ON THEM, FOR CHOICE.'); }
     else if (live && p.onGround && p.x > x0 - 2 && p.x < x0 + w + 2 && p.y > y && p.y <= fl + 8) { g.st = 'tell'; g.k0 = g.t; sfx('whisper'); teach('roof', 'THE TIMBERS WHISPER BEFORE A ROOF COMES DOWN. DO NOT STAND AND LISTEN.'); } return;
   }
   const k = g.t - g.k0;
@@ -134,6 +145,7 @@ export function drawMine(c, g, cx, cy) {
   if (g.k === 'rot') { pic(c, (g.open ? (g.lip ? 'lip_' : 'open_') : 'rot_') + g.w, g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'rack') { pic(c, 'rack_' + (G.save.davy ? 1 : 0), g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'wick') { const q = g.lit > 0 ? 1 + (still.matches ? 0 : ((g.t >> 3) + g.i) % 3) : 0; pic(c, 'wick_' + (g.lit > 0 && g.lit < 70 && (g.t >> 2) & 1 ? 0 : q), g.x * TILE + 8 - cx, g.y * TILE - cy); return; }
+  if (g.k === 'drawbar') { const x = g.x * TILE + 8 - cx, y = g.y * TILE - cy; if (x < -30 || x > G.ww + 30) return; const u = g.up || 0, off = round(74 * (u < 1 ? u * u * (3 - 2 * u) : 1)); c.save(); c.beginPath(); c.rect(x - 12, y - 80, 24, 80); c.clip(); pic(c, 'gate', x, y - off); c.restore(); pic(c, 'pull_' + (g.open ? 1 : 0), x + g.side * 17, y - 46); return; }
   if (g.k === 'roof') { const x = g.x * TILE - cx, y = g.y * TILE - cy, jog = g.st === 'tell' && !still.matches ? ((g.t >> 1) & 1 ? 1 : 0) : 0;
     if (g.st === 'down') { pic(c, `heap_${g.w}_${g.heap ? 1 : 0}`, x, g.fl * TILE - cy); } else pic(c, 'roof_' + g.w, x + jog, y + (g.oy || 0));
     if (g.prop !== undefined) { const h = g.fl - g.y; if (g.st === 'up') pic(c, 'prop_' + h, g.prop * TILE + 8 - cx, g.fl * TILE - cy); else if (g.st === 'tell' || g.st === 'fall') pic(c, 'propdown_' + (g.t - g.k0 < 8 ? 0 : 1), g.prop * TILE + 8 - cx, g.fl * TILE - cy, g.kick < 0); } }
