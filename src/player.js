@@ -31,7 +31,7 @@ import { plungeLand, crackUnder, heelHit } from './enemies.js';
 import { breakThrough } from './minework.js';
 import { wardBroke } from './familiars.js';
 import { deckAt, landOn, onSpikes, heelBell, heelFlier } from './gins.js';   // what he rides
-import { heelFair } from './fairwork.js';   // the strongman's pad
+import { heelFair, drawMask } from './fairwork.js';   // the strongman's pad
 import { CANCEL, TYPE_CANCEL, armAtk, strPart } from './heft.js';
 import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
 
@@ -512,6 +512,7 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   if (a && an.wb && an.wb[i]) wield(ctx, p, x, y, tint, bare, i, an, flip);   // hauled round behind his back: it goes down before he does
   if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, an.pack || 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
+  if (p.mask > 0 && !tint && !bare && an.ey[i]) drawMask(ctx, x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   if (a && !(an.wb && an.wb[i])) wield(ctx, p, x, y, tint, bare, i, an, flip);
 }
 // the smear and the weapon in his fist on frame i of a blow

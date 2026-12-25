@@ -85,6 +85,7 @@ export function heelFair(p) {
 
 // ---- how they are drawn
 const pic = (c, n, x, y, f) => { if (!ART.atlases.fairwork?.frames[n]) { need('fairwork'); return false; } draw(c, 'fairwork', n, round(x), round(y), f); return true; };
+export { pic as fairPic };
 const bar = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); }, HEMP = ['#140d1f', '#653c22', '#b3824a', '#dcbf6c'];
 export function drawFair(c, g, cx, cy) {
   if (g.k === 'rope') {
@@ -110,4 +111,4 @@ export function drawGreat(c, g, cx, cy, beam) {
 // before him: the near side of a car, the lip of the cannon he is in
 export function drawFairFront(c, g, cx, cy) { if (g.k === 'wheel' && g.look === 'great') g.decks.forEach((d, k) => { const x = round((d.x0 + d.x1) / 2) - cx, y = round(d.y) - cy; if (x > -60 && x < G.ww + 60 && y > -90 && y < G.wh + 60) pic(c, 'carf_' + (k % 3), x, y); }); }
 // the face he has put on (src/player.js, over his own)
-export function drawMask(c, x, y, f) { pic(c, 'mask', x, y, f); }
+export function drawMask(c, x, y, f) { const m = G.player.mask; if (m > 0 && (m > 240 || (m >> 3) & 1)) pic(c, 'mask', x, y, f); }
