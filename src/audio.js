@@ -37,6 +37,11 @@ const SFX = {
   tick: () => tone('square', 880, 0, 0.03, 0.08), glint: () => { tone('triangle', 2350, 2100, 0.09, 0.11); tone('sine', 3520, 3300, 0.07, 0.05, { at: 0.02 }); },
   tell: () => { tone('sine', 82, 74, 0.5, 0.34); tone('triangle', 164, 148, 0.4, 0.12); tone('triangle', 392, 370, 0.3, 0.13); tone('square', 784, 740, 0.1, 0.035); tone('triangle', 1568, 1480, 0.14, 0.05, { at: 0.03 }); noise(0.18, 0.12, 260, 90, 1, 'lowpass'); }, ok: () => { tone('square', 660, 0, 0.05, 0.1); tone('square', 990, 0, 0.08, 0.1, { at: 0.05 }); }, deny: () => tone('square', 140, 100, 0.15, 0.14),
   door: () => { noise(0.5, 0.3, 200, 80, 1, 'lowpass'); tone('sine', 60, 40, 0.5, 0.3); },
+  // a Heartfont (src/heartfont.js): its two-stroke beat, from across the room, beside it and in the rite; its guard drawn back and shut; the blood
+  // drawn off him; and the one great stroke in which it burns and writes
+  heartFar: () => { tone('sine', 52, 40, 0.11, 0.09); tone('sine', 46, 36, 0.12, 0.06, { at: 0.17 }); }, heartNear: () => { tone('sine', 58, 40, 0.13, 0.2); tone('sine', 50, 36, 0.14, 0.13, { at: 0.17 }); }, heartLoud: () => { tone('sine', 64, 40, 0.14, 0.32); tone('sine', 54, 36, 0.15, 0.2, { at: 0.15 }); noise(0.05, 0.05, 260, 90, 0.7, 'lowpass'); },
+  fontWake: () => { noise(0.5, 0.07, 700, 1500, 7); tone('sawtooth', 74, 112, 0.5, 0.025, { a: 0.1 }); tone('triangle', 294, 440, 0.7, 0.05, { a: 0.2, at: 0.12 }); noise(0.05, 0.12, 1800, 700, 3, 'bandpass', 0.52); }, fontShut: () => { noise(0.34, 0.05, 1300, 600, 7); tone('sine', 120, 62, 0.12, 0.12, { at: 0.34 }); },
+  heartGive: () => { noise(0.8, 0.12, 240, 900, 3); tone('sine', 196, 392, 0.85, 0.08, { a: 0.3 }); tone('triangle', 147, 294, 0.85, 0.05, { a: 0.3 }); }, heartBurn: () => { noise(0.7, 0.34, 2600, 120, 0.8, 'lowpass'); tone('sine', 88, 34, 0.6, 0.42); [294, 440, 587, 880].forEach((f, i) => tone('triangle', f, f * 1.01, 0.9, 0.07, { a: 0.02, at: 0.04 + i * 0.05 })); },
   // a Wayring (src/wayring.js): stone lifts off stone and it begins to hum; the storm winds up and shuts; and the same backwards
   wayWake: () => { noise(0.45, 0.2, 90, 190, 1, 'lowpass'); tone('sine', 98, 147, 0.7, 0.14, { a: 0.12 }); [587, 880, 1319].forEach((f, i) => tone('triangle', f, f * 1.01, 0.5, 0.035, { a: 0.05, at: 0.1 + i * 0.09 })); },
   wayNew: () => { noise(0.9, 0.3, 80, 420, 1, 'lowpass'); tone('sine', 73, 147, 1.3, 0.2, { a: 0.1 }); [294, 440, 587, 880, 1175, 1760].forEach((f, i) => tone('triangle', f, f * 1.005, 1.1 - i * 0.08, 0.05, { a: 0.03, at: 0.12 + i * 0.1 })); tone('sine', 2349, 2349, 1.2, 0.025, { a: 0.02, at: 0.74 }); },
@@ -171,7 +176,7 @@ const TRACKS = {
   phobos: ['midnight_at_phobos_gate', 0.65, 0.8], chainmarket: ['toll_of_the_chainmarket', 0.65, 0.8], cinder: ['stained_glass_vigil', 0.65, 0.85],
   rookeries: ['midnight_spires', 0.65, 0.8], barracks: ['vigil_by_the_iron_gate', 0.65, 0.8], boneyards: ['waltz_of_the_pale_hallows', 0.65, 0.8],
   tanners: ['midnight_at_the_bastion', 0.65, 0.85], magesrise: ['the_obsidian_spire', 0.65, 0.8], phobos_upper: ['midnight_in_the_gilded_hall', 0.65, 0.8],
-  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], library: ['the_librarians_lament', 0.65, 0.8],
+  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], inverted: ['the_throne_in_the_water', 0.65, 1.2], library: ['the_librarians_lament', 0.65, 0.8],
   cloister: ['beneath_the_weeping_statues', 0.65, 0.85], chapel: ['beneath_the_stained_glass', 0.65, 0.9], crypt: ['beneath_the_stone_vaults', 0.65, 0.9],
   ossuary: ['beneath_the_bone_arches', 0.65, 0.8], oubliette: ['beneath_the_cathedral_floor', 0.65, 1.0], lab: ['the_alchemists_glass_study', 0.65, 0.8],
   mirrors: ['reflections_in_cursed_silver', 0.65, 0.85], wharf: ['beneath_the_sunken_wharf', 0.65, 0.9], aqueduct: ['liturgy_of_the_flood', 0.65, 0.85],
@@ -213,7 +218,7 @@ export function dealScenSong() { dealt = openPack().shift(); try { localStorage.
 // an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
 const AREA_TRACK = {
   bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',
-  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct', mines: 'undercroft',
+  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct', mines: 'undercroft', carnival: 'mirrors', inverted: 'inverted',
   approach: 'approach', wharf: 'wharf', hall: 'hall', library: 'library', stacks: 'library', cloister: 'cloister', chapel: 'chapel', undercroft: 'crypt',
   ossuary: 'ossuary', oubliette: 'oubliette', lab: 'lab', mirrors: 'mirrors', aqueduct: 'aqueduct', conservatory: 'conservatory', menagerie: 'menagerie',
   foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',

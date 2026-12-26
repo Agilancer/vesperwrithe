@@ -25,6 +25,7 @@ import { solid, onScreen } from './world.js';
 import { spawnFx, debris } from './fx.js';
 import { forkAt, roll, LOW } from './raillaw.js';
 import { hasLamp, hooded } from './davy.js';
+import { fairPic } from './fairwork.js';   // (the fair's own paint on three of them)
 const { abs, min, max, round, floor, sign, sin, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));
 export const MINE = { cart: 1, lintel: 1, rubble: 1, roof: 1, wick: 1, rot: 1, rack: 1, drawbar: 1, man: 1, pithead: 1 };
 const ROCK = ['#22243e', '#353558', '#4c4f76', '#6a7095'], OAK = ['#2b1a20', '#4a2e2c', '#6d4636', '#8f6243'], BURN = 420;
@@ -104,8 +105,8 @@ export function workMine(g, p, hb, ab, live) {
   if (g.k === 'roof') return bad(g, p, hb, ab, live);
   if (g.k === 'drawbar') {
     if (g.open) { if (g.up < 1) { g.up = min(1, g.up + 1 / 32); if (g.t % 7 === 0) sfx('rails'); if (g.up >= 1) { sfx('clang'); G.shake = max(G.shake, 2); } } return; }
-    const x = g.x * TILE + 8, d = p.x - x; if (!live || !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut || abs(d) > 36 || abs(p.y - g.y * TILE) > 8) return; const own = sign(d) === g.side;
-    G.prompt = { x: p.x, y: p.y - 66, text: own ? '↑ DRAW THE BAR' : 'BARRED ON THE FAR SIDE' }; if (own && pressed.up) { g.open = true; (G.save.broken || (G.save.broken = {}))[keyOf(g)] = 1; storeSave(); lay(g); sfx('lever'); sfx('chainrun'); for (let i = 0; i < 3; i++) spawnFx('dust', x, g.y * TILE); } return;
+    const raise = () => { g.open = true; (G.save.broken || (G.save.broken = {}))[keyOf(g)] = 1; storeSave(); lay(g); sfx('lever'); sfx('chainrun'); for (let i = 0; i < 3; i++) spawnFx('dust', x, g.y * TILE); }, x = g.x * TILE + 8, d = p.x - x; if (g.ring) return raise(); if (!live || !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut || abs(d) > 36 || abs(p.y - g.y * TILE) > 8) return; const own = sign(d) === g.side;
+    G.prompt = { x: p.x, y: p.y - 66, text: g.by === 'bell' ? 'IT WAITS ON THE BELL' : g.look === 'stile' ? (own ? '↑ PUSH THROUGH' : 'THE WAY OUT IS NOT A WAY IN') : own ? '↑ DRAW THE BAR' : 'BARRED ON THE FAR SIDE' }; if (own && pressed.up && g.by !== 'bell') raise(); return;
   }
   if (g.k === 'wick') {
     const x = g.x * TILE + 8, y = g.y * TILE; if (g.lit > 0 && --g.lit === 0) { sfx('hiss'); shed(x, y - 6, 3, 6); }
@@ -137,15 +138,15 @@ const pic = (c, n, x, y, f) => { if (!ART.atlases.minework?.frames[n]) { need('m
 const bar = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
 const tiltOf = (g) => (g.st === 'back' ? g.at.tilt : g.at.tilt), nod = (g) => (g.jolt > 0 && !still.matches ? (g.jolt & 2 ? 1 : 0) : 0);
 export function drawMine(c, g, cx, cy) {
-  if (g.k === 'cart') { const o = g.at, x = o.x - cx, y = o.y - cy - nod(g); (g.forks || []).forEach((f, k) => pic(c, 'points_' + (g.flip === k + 1 ? 1 : 0), f.lever[0] * TILE + 8 - cx, f.lever[1] * TILE - cy)); if (x > -60 && x < G.ww + 60) pic(c, 'tubin_' + tiltOf(g), x, y); return; }
-  if (g.k === 'lintel') { pic(c, 'lintel', g.x * TILE + 8 - cx, g.rail * TILE - LOW - cy); return; }
+  if (g.k === 'cart') { const o = g.at, x = o.x - cx, y = o.y - cy - nod(g); (g.forks || []).forEach((f, k) => pic(c, 'points_' + (g.flip === k + 1 ? 1 : 0), f.lever[0] * TILE + 8 - cx, f.lever[1] * TILE - cy)); if (x > -60 && x < G.ww + 60) g.look === 'ghost' ? fairPic(c, 'gin_' + tiltOf(g), x, y) : pic(c, 'tubin_' + tiltOf(g), x, y); return; }
+  if (g.k === 'lintel') { (g.look === 'ghost' ? fairPic : pic)(c, g.look === 'ghost' ? 'duck' : 'lintel', g.x * TILE + 8 - cx, g.rail * TILE - LOW - cy); return; }
   if (g.k === 'rubble') { if (!g.gone) pic(c, 'rubble', g.x * TILE + 8 - cx, g.y * TILE - cy); return; }
   if (g.k === 'pithead') { pic(c, 'pithead', g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'man') { drawMan(c, g, cx, cy); return; }
   if (g.k === 'rot') { pic(c, (g.open ? (g.lip ? 'lip_' : 'open_') : 'rot_') + g.w, g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'rack') { pic(c, 'rack_' + (G.save.davy ? 1 : 0), g.x * TILE - cx, g.y * TILE - cy); return; }
   if (g.k === 'wick') { const q = g.lit > 0 ? 1 + (still.matches ? 0 : ((g.t >> 3) + g.i) % 3) : 0; pic(c, 'wick_' + (g.lit > 0 && g.lit < 70 && (g.t >> 2) & 1 ? 0 : q), g.x * TILE + 8 - cx, g.y * TILE - cy); return; }
-  if (g.k === 'drawbar') { const x = g.x * TILE + 8 - cx, y = g.y * TILE - cy; if (x < -30 || x > G.ww + 30) return; const u = g.up || 0, off = round(74 * (u < 1 ? u * u * (3 - 2 * u) : 1)); c.save(); c.beginPath(); c.rect(x - 12, y - 80, 24, 80); c.clip(); pic(c, 'gate', x, y - off); c.restore(); pic(c, 'pull_' + (g.open ? 1 : 0), x + g.side * 17, y - 46); return; }
+  if (g.k === 'drawbar') { const x = g.x * TILE + 8 - cx, y = g.y * TILE - cy; if (x < -30 || x > G.ww + 30) return; const u = g.up || 0, off = round(74 * (u < 1 ? u * u * (3 - 2 * u) : 1)); c.save(); c.beginPath(); c.rect(x - 12, y - 80, 24, 80); c.clip(); const fair = g.look === 'stile' || g.by === 'bell'; (fair ? fairPic : pic)(c, fair ? 'stile' : 'gate', x, y - off); c.restore(); if (g.by !== 'bell') fair ? fairPic(c, 'crank_' + (g.open ? 1 : 0), x + g.side * 20, y - 32) : pic(c, 'pull_' + (g.open ? 1 : 0), x + g.side * 17, y - 46); return; }
   if (g.k === 'roof') { const x = g.x * TILE - cx, y = g.y * TILE - cy, jog = g.st === 'tell' && !still.matches ? ((g.t >> 1) & 1 ? 1 : 0) : 0;
     if (g.st === 'down') { pic(c, `heap_${g.w}_${g.heap ? 1 : 0}`, x, g.fl * TILE - cy); } else pic(c, 'roof_' + g.w, x + jog, y + (g.oy || 0));
     if (g.prop !== undefined) { const h = g.fl - g.y; if (g.st === 'up') pic(c, 'prop_' + h, g.prop * TILE + 8 - cx, g.fl * TILE - cy); else if (g.st === 'tell' || g.st === 'fall') pic(c, 'propdown_' + (g.t - g.k0 < 8 ? 0 : 1), g.prop * TILE + 8 - cx, g.fl * TILE - cy, g.kick < 0); } }
@@ -157,7 +158,7 @@ function drawMan(c, g, cx, cy) {
 }
 // before him: the near side of the tub he stands in, its sparks, and what is coming down
 export function drawMineFront(c, g, cx, cy) {
-  if (g.k === 'cart') { const o = g.at, x = o.x - cx, y = o.y - cy - nod(g); if (x < -60 || x > G.ww + 60) return; pic(c, `tub_${tiltOf(g)}_${((floor(g.roll) % 4) + 4) % 4}`, x, y);
+  if (g.k === 'cart') { const o = g.at, x = o.x - cx, y = o.y - cy - nod(g); if (x < -60 || x > G.ww + 60) return; (g.look === 'ghost' ? fairPic : pic)(c, `${g.look === 'ghost' ? 'gcar' : 'tub'}_${tiltOf(g)}_${((floor(g.roll) % 4) + 4) % 4}`, x, y);
     if (runs(g) && g.v > 3.2 && !o.leap && !still.matches) for (let i = 0; i < 4; i++) { const k = (g.t + i * 5) % 12, s = o.way * (g.st === 'back' ? -1 : 1), X = round(x - s * (16 + k * 3 + i * 2)), Y = round(y + (o.y - (o.y - o.dip * -s * 0)) - 2 - sin(k / 3.8) * (5 + i * 2) - o.dip * (16 + k * 3)); if (k < 9) { bar(c, k < 4 ? '#fff3a8' : k < 7 ? '#ffc23c' : '#c83a0c', X, Y, k < 5 ? 3 : 2, 1); if (k < 4) bar(c, '#ffc23c', X - s, Y + 1, 2, 1); } } return; }
 }
 export function drawMineDust(c, cx, cy) { if (still.matches) return; for (const m of DUST) { const x = round(m.x) - cx, y = round(m.y) - cy; if (m.z) { bar(c, m.z > 1 ? '#8d8ca0' : '#6a7095', x, y, 2, 2); bar(c, '#4c4f76', x + 1, y + 2, 1, 1); } else { bar(c, '#4c4f76', x, y, 3, 1); bar(c, '#6a7095', x + 1, y - 1, 1, 1); } } }

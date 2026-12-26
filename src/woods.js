@@ -374,7 +374,7 @@ const BUILD = {
     for (const [x, cy] of [[11, 3], [20, 1], [28, 3], [36, 1], [52, 2], [58, 1], [66, 3]]) k.tree(x, { foot: 26, crownY: cy, crown: x !== 36 });
     k.bough(40, 55, 24, 7.5); k.bough(32, 39, 21);   // the first over the tops of the wood below him, or he walks on leaves
     k.bough(24, 31, 18); k.bough(15, 24, 15);
-    k.planks(60, 72, 17, 'deck'); k.bough(56, 61, 21);
+    k.planks(60, 72, 17, 'deck'); k.planks(73, 79, 17, 'gang'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0, dy: 0 });
     k.ent('vessel', 69.5, 17, { what: 'mana', id: 'woods_vessel_lookout' });   // the hunter's own: what the climb is for
     k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' }); k.stand('plamp', 14, { foot: 7, dx: 4, dy: 0 });

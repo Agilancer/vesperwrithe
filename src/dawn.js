@@ -36,7 +36,7 @@ function tickFolk() { for (const q of Object.values(P)) { const C = clip(q); if 
 const paint = (w, q, x, y) => { const C = clip(q); if (C) draw(w, WHO, C.frames[Math.min(q.f, C.frames.length - 1)], Math.round(x), Math.round(y), q.face < 0); };
 
 // Stairs, late of the castle: on the barrel by Mother Wren's stall. He flicks his tail, he sees to a paw, and once he looks straight at us
-const CAT = { x: 946, y: 340, look: 0 };
+const CAT = { x: 1346, y: 340, look: 0 };
 function drawCat(w, cx, cy) { if (G.roomId !== MARKET || !need('dawnvista')) return; const t = G.tick % 520; if (CAT.look > 0) CAT.look--;
   draw(w, 'dawnvista', CAT.look > 0 ? 'cat_look' : t < 40 ? 'cat_sit' + [0, 1, 2, 3][t / 10 | 0] : t > 90 && t < 98 ? 'cat_blink' : t > 260 && t < 400 ? 'cat_lick' + (t / 12 & 1) : t > 460 && t < 500 ? 'cat_sit' + [3, 2, 1, 0][(t - 460) / 10 | 0] : 'cat_sit0', CAT.x - cx, CAT.y - cy); }
 
@@ -66,17 +66,17 @@ function script(home) {
     ['do', () => { const q = P.jory; if (q) { q.face = 1; act('jory', 'idle'); } }], go(170), dark(1, 30), ['mark'],
 
     // ---- the market: they have all been up since the bell did not ring
-    ...into(MARKET, 1856, () => { P = {}; put('fortunato', 1752, 1); put('jamie', 1552, 1); put('zafir', 1290, -1); put('wren', 984, 1); put('lily', 728, 1); put('stevie', STEVIE, 1, 'stand'); put('garrick', 236, 1); }), w(10), dark(0, 40), go(1816),
+    ...into(MARKET, 2256, () => { P = {}; put('fortunato', 2152, 1); put('jamie', 1952, 1); put('zafir', 1690, -1); put('wren', 1384, 1); put('lily', 1128, 1); put('stevie', STEVIE, 1, 'stand'); put('garrick', 236, 1); }), w(10), dark(0, 40), go(2216),
     L('homunculus', 'THE LIGHT RETURNS! AS I ALWAYS SAID IT WOULD!', { off: 1, loud: 2 }), S('GOOD MORNING, HOMUNCULUS.'), L('homunculus', 'I SAID IT LOUDLY!', { off: 1, loud: 2, hold: 40 }), S('YOU DID.'),
     L('fortunato', 'FIFTY TO ONE! FIFTY TO ONE, AND IN HE WALKS IN TIME FOR BREAKFAST!', { loud: 1, as: 'gesture' }), S('YOU BET AGAINST ME?'), L('fortunato', 'EVERYTHING I OWN! I\'VE NEVER BEEN SO HAPPY TO BE RUINED!', { loud: 1 }),
-    go(1602), L('jamie', 'STRAKER! I MUST HAVE HIM FOR THE CATALOGUE. THE DARK LORD. DESCRIBE HIM. ONE WORD.'), w(14), S('SHORT.'), L('jamie', 'I KNEW IT. DID YOU BRING ME ANYTHING FOR THE COLLECTION?'), S('I BROUGHT BACK THE SUN.'), L('jamie', 'YES, VERY NICE. I MEANT SOMETHING SMALL.'),
-    go(1340), ['do', () => { act('zafir', 'gesture'); }], w(20), L('zafir', 'THIRTY YEARS I HAVE SOLD THESE STONES BY CANDLELIGHT. LOOK AT THEM! THEY ARE BLUE! ALL THIS TIME, THEY WERE BLUE!', { loud: 1, act: () => look('zafir', 1) }), S('WHAT DID YOU SELL THEM AS?'), w(16), L('zafir', '…GREEN.', { small: true, hold: 44 }),
+    go(2002), L('jamie', 'STRAKER! I MUST HAVE HIM FOR THE CATALOGUE. THE DARK LORD. DESCRIBE HIM. ONE WORD.'), w(14), S('SHORT.'), L('jamie', 'I KNEW IT. DID YOU BRING ME ANYTHING FOR THE COLLECTION?'), S('I BROUGHT BACK THE SUN.'), L('jamie', 'YES, VERY NICE. I MEANT SOMETHING SMALL.'),
+    go(1740), ['do', () => { act('zafir', 'gesture'); }], w(20), L('zafir', 'THIRTY YEARS I HAVE SOLD THESE STONES BY CANDLELIGHT. LOOK AT THEM! THEY ARE BLUE! ALL THIS TIME, THEY WERE BLUE!', { loud: 1, act: () => look('zafir', 1) }), S('WHAT DID YOU SELL THEM AS?'), w(16), L('zafir', '…GREEN.', { small: true, hold: 44 }),
     ['mark'],
-    go(1036), L('wren', 'A CAT CAME DOWN THE ROAD FROM THAT CASTLE THIS MORNING. ALL ON HIS OWN. HE SAT DOWN IN MY STALL AS IF I WERE LATE WITH HIS SUPPER.'), w(20), ['do', () => { CAT.look = 150; }], w(16), S('…THERE REALLY WAS A CAT.'), L('wren', 'I call him Stairs. It\'s where he sits.'), S('IT WOULD BE.'),
-    go(776), L('lily', 'THE DEAD HAVE ALL GONE TO SLEEP. LISTEN. IT IS SO QUIET. ONE CAN HEAR HOMUNCULUS FOR MILES.'), S('YOU COULD TAKE OFF THE VEIL.'), L('lily', 'LET US NOT DO EVERYTHING IN ONE MORNING.'),
+    go(1436), L('wren', 'A CAT CAME DOWN THE ROAD FROM THAT CASTLE THIS MORNING. ALL ON HIS OWN. HE SAT DOWN IN MY STALL AS IF I WERE LATE WITH HIS SUPPER.'), w(20), ['do', () => { CAT.look = 150; }], w(16), S('…THERE REALLY WAS A CAT.'), L('wren', 'I call him Stairs. It\'s where he sits.'), S('IT WOULD BE.'),
+    go(1176), L('lily', 'THE DEAD HAVE ALL GONE TO SLEEP. LISTEN. IT IS SO QUIET. ONE CAN HEAR HOMUNCULUS FOR MILES.'), S('YOU COULD TAKE OFF THE VEIL.'), L('lily', 'LET US NOT DO EVERYTHING IN ONE MORNING.'),
     ['mark'],
 
-    // ---- and then there is Stevie
+    // ---- and then there is Stevie, past the court with the sun in it
     go(STEVIE + 74), w(50), S('…', { hold: 40 }), w(20), T('YOU\'RE LATE.'), S('I STOPPED TO KILL THE DARK LORD.'), T('I KNOW. WE HEARD HIM FROM HERE. HE WENT ON A BIT.'), S('YOU MISSED THE PART WHERE HE WAS A HAT.'),
     ['do', () => { P.stevie.home = 'stand'; const q = P.stevie; q.to = STEVIE + 34; q.clip = 'come'; q.f = q.ft = 0; }], ['till', () => P.stevie.to === undefined, 200], w(10),
     T('HOLD STILL.', { as: 'reach', hold1: true }), w(16), T('THERE\'S A HOLE IN THIS COAT.', { as: 'reach', hold1: true, act: () => { P.stevie.f = 6; } }), S('THERE WERE FIVE OF HIM.'), T('THERE ARE ELEVEN HOLES.', { as: 'reach', hold1: true, act: () => { P.stevie.f = 6; } }), S('HE WAS VERY THOROUGH.'),

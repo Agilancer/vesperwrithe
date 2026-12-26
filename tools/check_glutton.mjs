@@ -1,17 +1,14 @@
 // Run from the repository root with node tools/check_glutton.mjs
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as palette from './art/palette.mjs';
 import { C } from './art/px.mjs';
-import { bake, clips, paint } from './art/foes/glutton.mjs';
+import { clips, paint } from './art/foes/glutton.mjs';
+import { asBaked, samePack } from './_asbaked.mjs';
 import family from '../src/foes/glutton.js';
-const { atlas, meta } = bake(), { frames, img } = atlas.build();
-const packed = JSON.parse(fs.readFileSync('assets/art.json','utf8')).atlases.foe_glutton;
-assert.deepEqual(packed.frames, frames);
-assert.deepEqual(packed.kinds, meta.kinds);
+const pack = (await asBaked('foe_glutton')).get('foe_glutton'), { now: { frames, img, ...meta }, shipped: packed } = pack;
+assert.deepEqual(samePack('foe_glutton', pack), []);
 assert.equal(packed.lazy, true);
 assert.equal(packed.src, 'packs/foe_glutton.png');
-assert.ok(fs.readFileSync('assets/'+packed.src).equals(img.png()), 'atlas out of date or PNG encoder differs, rebake foe_glutton');
 const colors = new Set(), used = new Set();
 function collect(o) {
   if (typeof o === 'number') colors.add(o);

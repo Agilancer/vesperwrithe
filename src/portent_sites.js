@@ -31,7 +31,7 @@ export const sites = {
   mirrors_5z: ['mourninglace', 2664, 314],
   observatory_7g: ['gibbetmoon', 696, 314],
   oubliette_8x: ['squidcrown', 488, 314],
-  ramparts_7y: ['glacierabbot', 760, 768],
+  ramparts_7y: ['glacierabbot', 488, 768],
   rookeries_2: ['shiverbun', 1208, 768],
   spire_9u: ['dirgeorgan', 648, 368],
   stacks_1t: ['inkray', 424, 714],

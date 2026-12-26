@@ -31,7 +31,7 @@ export default {
     gins: [{ k: 'roof', x: 41, y: 17, w: 4, fl: 23, warn: 30 }, { k: 'roof', x: 50, y: 14, w: 5, fl: 23, warn: 30 }, { k: 'roof', x: 60, y: 18, w: 4, fl: 23, warn: 26 }] },
   mines_a: { why: 'rest: the smith\'s, and who he was making it for', calm: 1, foes: [] },
   mines_b: { why: 'dig: a boarded floor with thirty years of drips in it, silver to be seen between the boards, and no way at it but down; the things that live under there have had nobody drop in',
-    foes: [['bombardier', 50, 10], ['roller', 92, 10], ['duskbat', 74, 2], ['grub', 48, 18], ['grub', 80, 18], ['grub', 112, 18], ['mole', 140, 23]],
+    foes: [['bombardier', 50, 10], ['roller', 92, 10], ['duskbat', 74, 2], ['grub', 48, 18], ['grub', 80, 18], ['grub', 112, 18], ['mole', 144, 23]],
     gins: [{ k: 'rot', x: 34, y: 10, w: 5, h: 2 }, { k: 'rot', x: 72, y: 10, w: 6, h: 2 }, { k: 'rot', x: 106, y: 10, w: 5, h: 2 }, { k: 'drawbar', x: 128, y: 23, side: -1 }] },
   mines_c: { why: 'hold: the powder, kept as far from the candles as they could', foes: [['bombardier', 60, 20], ['rat', 34, 23], ['duskbat', 80, 7], ['rat', 88, 23]] },
   mines_d: { why: 'rest: the end of the line, what was put by for whoever rode it, and the grille under the city wall', calm: 1, foes: [] },

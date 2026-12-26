@@ -284,14 +284,14 @@ const ROOM = {
     r.calm = [[1, 2, 31, 23]];   // the tower's door; under the trap
   },
   // The calm before the lord. The Approach: the scorched stair up onto the inner face of the walk and on up it to the
-  // Wyvern's door, the dragon glass and the raked stone where it has fed; the font at the stair's foot, the arms chest by it.
+  // Wyvern's door, the dragon glass and the raked stone where it has fed; the font at the stair's foot, the arms chest in under the flight.
   // Nothing lives here.
   ramparts_8d(r, K) {
     K.air(1, 2, 38, 47);
     K.solid(1, 36, 19, 47).down(20, 36, 12);   // up west onto the walk's inner face
     K.down(5, 23, 13); K.plat(1, 4, 23);   // and on up west along it to the door
     K.candles(48, 29); K.candles(36, 3);
-    K.ent('save', 33, 48, { id: r.id }).ent('chest', 35, 48, { item: 'arms', id: r.id });
+    K.ent('save', 33, 48, { id: r.id }).ent('chest', 21, 48, { item: 'arms', id: r.id });
     r.calm = [[1, 2, 38, 48]];
   },
 };

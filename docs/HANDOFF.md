@@ -14,6 +14,28 @@ The owner's order: every lord who is not a knight redone one at a time, art, ani
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
+### The five old test failures · 26 December 2026
+`check_glutton`, `check_wake`, `check_portents`, `check_carnage` (and `--vespers`) and `test_weapon_slots` pass again, and must go on passing. Nearly all of it was the checks being older than the game:
+- **The art checks** painted a sheet by themselves and missed what the bake does to it afterwards. They now go through the bake itself, `tools/_asbaked.mjs`, and compare every living kind's pictures
+  with the shipped ones pixel for pixel. No art was wrong.
+- **`check_carnage`** lets a foe that lies under the ground or the water, and a lord who has not yet woken, come up first and strikes him then; knows that the bell-ringer and the Other Straker shed nothing and that
+  an Illusionist's decoy is paper; and strikes the Hollow Champion a heavy blow (he parries three light ones in ten).
+- **One fault in the game**: the Abbot of Rime stood half in the pier of `ramparts_7y` (its yard had been built up since). He has the open floor at tile 30 now, and the javelineer who stood there is by the pier.
+- **Left as it is**: 28 family sheets still carry the old drawings of kinds remade since (a kind baked alone leaves its family's sheet alone); a whole bake would drop them. The five fliers of `redo/portent1` share one table of
+  colours (`learn` in `_sails.mjs`), so baked together the Rosary Finch comes out a pixel or two different from baked alone; the one shipped was baked alone.
+
+### The Heartfont, and the Pilgrims' Court in Bellmourn · 24 December 2026
+The owner's order: the save point done again from nothing and significantly cooler, by the same art directive as the doors; and the first one set by the
+teleporter in Bellmourn, in a place made for the two of them, a little way down the street.
+- **What it is now**: a heart of blood-glass, mended with gold, that beats over a font whose blood climbs UP to it. Its guard is shut till he comes near and then opens: the
+  castle's iron ribs (in a chapel of its own in the rest rooms), the city's gauntlet, the woods' briar, Bellmourn's leaves. He rests: his blood goes across to it, it holds a beat, it burns, the
+  signs are written round its lip, the blood comes home and the rose window of his oath opens behind him. The one that holds his place (`save.heart`) stays full and lit.
+- **The Pilgrims' Court**: the market is 25 tiles longer (145); between the smith's end and the first stall stand the footings and one broken gable of an old pilgrims' chapel, the way ring
+  under open sky, the font in the arch that still stands. The font that was in the inn's yard is gone. What was east of it moved 400 px, in the ending's morning (`src/dawn.js`) too.
+- **How it is built**: CLAUDE.md, "The Heartfont". Two critics looked at it (art; pixel craft and code), and what they asked was done.
+- Small moves made for it: `ramparts_8d`'s chest stands under its stair; the undercroft's rest rooms have their middle bay centred on the font and no carving over it; `barbican_f`'s font
+  stands in its niche, where the altar and a banner were.
+
 ### The gameplay overhaul · 23 to 24 December 2026
 The owner's order: far more fun, truly challenging, platforming a bigger part of it, never a cluster of foes at a way in, no big room empty, every
 fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; what was changed is
@@ -25,13 +47,13 @@ the last time they looked; what they asked was then done but for the list below,
   machine; ramparts_89 got its wind and brood, but no hole in its road (a trap and a weapon rack are in the way).
 - Eleven kinds that came up now and then in the old random fill stand in no room now: Broodmother, Gallowshade, Woodwraith (the Gallowswood), Red Notary, Gorehide, Wax Vicar, Twin Regent,
   Bat Cloud, Sump Puddle, Strangler Creeper, Puffball. Told to the owner; they come back when the owner says so.
-- Tests that failed before the overhaul and still do: `check_glutton` and `check_wake` (a rebake or another PNG encoder), `check_carnage` (procession_17), `check_portents`, `test_weapon_slots` (no `Image` in node).
+- The tests that failed before the overhaul (`check_glutton`, `check_wake`, `check_carnage`, `check_portents`, `test_weapon_slots`) were mended on 26 December 2026: see "The five old test failures" above. They must pass now.
 - From the encounter critic: undercroft_10, the last room before its lord, is still too light (every foe added there stood too near a way in and was taken out again).
 - **Next, agreed with the owner**: mend the rooms in these two lists, then let the critics look once more, at what changed only.
 - Small things: painted buckets hang behind the live ones (undercroft_w, ossuary_3q, keep_98); some far prizes can be had by dropping through a deck
   (mirrors_61, clock_6t, observatory_7c, observatory_7e, ramparts_87); `gibbetkey` can stand idle; a slime cannot pass a one-way floor.
 - Foes' fights: the kinds the bots still flag, and why, are in `docs/research/foe_worklist.md`. Judged by bots, traces and one critic, not by a hand on a pad.
-- The scenarios were played to a win and a loss by a bot that cannot climb. `node tools/check_portents.mjs` failed on the `sawhelix` frames.
+- The scenarios were played to a win and a loss by a bot that cannot climb.
 - Not measured on a real Xbox or iPhone. The memory walk levels off (434 MB at most in a browser that keeps everything).
 
 ### The title screen, and Velscour's new V · 23 December 2026
@@ -996,7 +1018,7 @@ listed below.
   point is a shard of blood-glass over a stone font: resting draws his blood into it and back (`G.rite`, saved at the
   flare). The warp is a rune-cut dais he stands ON (`daisLift` in the player's draw); it carries him in a column of
   cold light (`startWarp` / `arriveWarp`, `p.gone`). Castle rest and way rooms get an apse and a hung halo; Bellmourn
-  has its own stele and way-stones; the woods and Phobos use the plain pieces. (The Wayring's part of this is history: see 22 December.)
+  has its own stele and way-stones; the woods and Phobos use the plain pieces. (All of this is history: the Wayring was made again on 22 December, the Heartfont on 24 December.)
 - **Humanoid foes: begun, not done.** The owner wants every human-shaped foe redrawn on the hero's body and in his
   style, with weapon swings taken from his one-handed sword (`slash_*`) and mace (`crush_*`). The kit is ready:
   `tools/art/humanoid.mjs` `heroAnim(name)` hands his keyed frames to the folk rig (`heroIK`). The brief is
@@ -1099,7 +1121,7 @@ three iterations have passed, then a PR and a merge, then the next group. The ow
 #### Next iteration: Bellmourn (the critics' leftover notes; the level art's own are under "Level art to the environmental directive" at the top)
 - The Wayring stands in front of the tower door and reads as a trough at rest in town: move it a few tiles, keep its
   runes faintly lit, thin its rim. A small door lantern throws warm light across it; only cold light should live there.
-- The town Heartfont is cramped between the wagon lamp and the cross: give it a tile of air. The red shutters behind
+- (Done, 24 December 2026: the town's Heartfont stands in the Pilgrims' Court.) The red shutters behind
   its stele read as banners: make them banners or recolour them. During the rite Straker's back overlaps the lamp-post.
 - The HUD's level badge is still a gold bell; decide whether the bell stays as the town's emblem only.
 - Smith: no visible fist on the tongs' reins in idle and walk; the tongs do not swing with the arm; he stands on top of

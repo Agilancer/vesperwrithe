@@ -26,7 +26,7 @@ const RANK = {
   cloister: ['squire', 'crow', 'bonearcher'], undercroft: ['rat', 'grub', 'hound'], chapel: ['flagellant', 'chatterskull', 'chorister'], stacks: ['inkblot', 'scribe', 'folio'],
   lab: ['gremlin', 'quicksilver', 'imp'], barbican: ['redspear', 'knifeman', 'redsword'], chainmarket: ['watchman', 'snatcher', 'bravo'], cinder: ['burnt', 'pitchlobber', 'knifeman'],
   rookeries: ['knifeman', 'snatcher', 'bravo'], barracks: ['redspear', 'redsword', 'redbow'], boneyards: ['boneguard', 'bonewitch', 'necromancer'], wharf: ['drowned', 'sluiceguard', 'dockhook'],
-  tanners: ['watchman', 'plaguedead', 'bloodacolyte'], gardens: ['moth', 'wasp', 'bramble'], sunken: ['drowned', 'gillwretch', 'sluicecrab'], mines: ['duskbat', 'mole', 'moth'],
+  tanners: ['watchman', 'plaguedead', 'bloodacolyte'], gardens: ['moth', 'wasp', 'bramble'], sunken: ['drowned', 'gillwretch', 'sluicecrab'], mines: ['duskbat', 'mole', 'moth'], carnival: ['jester', 'doll', 'burnt'], inverted: ['footman', 'candlepage', 'valet'],
   magesrise: ['risewarden', 'blinker', 'emberadept'],
 };
 const RANGED = /bow|archer|lobber|adept|magus|mage|witch|acolyte|necromancer|scribe|alchemist|cantor|augur|weaver|javelin|spit|bubbler|chorister/;

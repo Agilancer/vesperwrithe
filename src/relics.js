@@ -29,6 +29,8 @@ export const LOOK = {
   shade: 'A HALF MASK OF BLACK LACQUER. ITS EYES ARE COLD LIGHT.', ward: 'A GOLD AMULET WITH A LIVE COAL FOR A STONE.', leap: 'A SILVER ANKLET, A SMALL WING RISING FROM IT.',
   wing: "A BAT'S WING, THREE LONG FINGERS AND THE SKIN BETWEEN.", gaolkey: 'A GREAT IRON KEY, COLD AND HEAVY.', lantern: 'A BLACK IRON LANTERN. A PALE SOUL BURNS IN IT.',
   ph_skim: 'A PAIR OF HEEL-IRONS, FLAT AND ROUND AND WORN SMOOTH AS RIVER STONES. THE COBBLER HAD BEEN MEANING TO TRY THEM.',
+  ph_tumble: 'A SASH OF RED SILK, SINGED AT ONE END. ITS OWNER WAS NEVER ONCE CAUGHT BY ANYONE PAID TO CATCH HIM.',
+  ph_twin: 'A HAND MIRROR WITH NOTHING IN THE GLASS. WHAT WAS IN IT IS STANDING BEHIND YOU, AND MEANS WELL.',
   ph_break: 'A PAIR OF HEEL-IRONS, THICK AS A HORSE\'S SHOE AND MADE BY A MAN WHO MADE HORSES\' SHOES. THE LEFT ONE HAS A FLOOR STILL ON IT.',
   ph_spring: 'A PAIR OF HEEL-IRONS, A COIL OF WATCH STEEL LET INTO EACH. A GARDENER WORE THEM WHO HAD NO LADDER LONG ENOUGH.',
   ph_curfew: "A PASS UNDER THE CHAIN DUKE'S RED SEAL. THE PENNYLESS FORGE THEM; THIS ONE IS REAL.", ph_pennyless: 'A BITTEN COPPER: THE MARK OF THE PENNYLESS, WHO HIDE THE HUNTED IN THE CINDER QUARTER.', ph_rook: 'AN IRON KEY ON A CORD, A BLACK BEAD ON IT.',
@@ -38,6 +40,8 @@ export const LOOK = {
 // how a relic that teaches a move is used, in the keys he plays on (L is input.js label)
 export const HOW = {
   ph_skim: (L) => '↓ + ' + L('jump') + ' OVER WATER',
+  ph_tumble: (L) => L('dash') + ' IN THE AIR, AND THE WAY YOU WANT TO GO',
+  ph_twin: (L) => L('attack') + ', AND IT STRIKES AFTER YOU',
   ph_break: (L) => '↓ + ' + L('jump') + ' OVER BAD BOARDS',
   ph_spring: (L) => '↓ + ' + L('jump') + ' IN THE AIR, AND HOLD IT',
   slide: (L) => '↓ + ' + L('dash'), raven: (L) => L('jump') + ' IN THE AIR', tide: (L) => L('jump') + ' UNDER WATER TO SWIM',

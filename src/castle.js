@@ -168,6 +168,7 @@ export function relink(a, b, o = {}) {
 export function join(a, ax, ay, b, bx, by, o = {}) {
   const A = ROOMS[a], B = ROOMS[b]; if (!o.more && A.links.some((l) => l.to === b && l.i === ax - A.mapX && l.j === ay - A.mapY)) return;
   link(A, ax, ay, B, bx, by, o); if (o.drop) { A.links[A.links.length - 1].drop = true; B.links[B.links.length - 1].drop = true; }
+  if (o.bare) A.links[A.links.length - 1].bare = B.links[B.links.length - 1].bare = true;   // open air: no leaf on either side
   if (o.apartA) A.links[A.links.length - 1].apart = true; if (o.apartB) B.links[B.links.length - 1].apart = true;   // a way into a part of the room that is not joined to the rest of it (a battlement seen from the yard)
 }
 // a cell of room r that may take a new link in direction dir
@@ -648,7 +649,7 @@ export function buildRoom(r) {
       else if (kick) air(e ? 0 : MID + 5, f - 4, e ? MID - 6 : W - 1, f - 1);
       else air(x, f - 4, x, f - 1);
       const tr = ROOMS[l.to], ty = tr.gen ? l.tj * CH + l.tf : l.tf;
-      r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE });
+      r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE, ...(l.bare ? { bare: true } : {}) });
       if (kick) for (let k = 0; k < 3; k++) { const sx = e ? MID - 5 + k : MID + 4 - k; if (r.at(sx, f) === T.AIR) set(sx, f, T.PLAT); }   // no door hangs out over the drop: a sill for it to open onto
     } else if (l.dir === 'N') {
       const x0 = X(l.i, l.hx); air(x0, 0, x0 + 5, 1);
@@ -764,7 +765,7 @@ export function cutLinks(r) {
     if (l.dir === 'W' || l.dir === 'E') {
       const e = l.dir === 'W', x = e ? 0 : W - 1; r.air(x, f - 4, x, f - 1);
       const tr = ROOMS[l.to], ty = tr.gen ? l.tj * CH + l.tf : l.tf;
-      r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE });
+      r.doors.push({ x: e ? 0 : (W - 1) * TILE, y: (f - 4) * TILE, w: TILE, h: 4 * TILE, to: l.to, tx: e ? tr.w * TILE - 24 : 24, ty: ty * TILE, ...(l.bare ? { bare: true } : {}) });
     } else if (l.dir === 'N') { const x0 = l.i * CW + l.hx; r.air(x0, 0, x0 + 5, 1); }
     else { const x0 = l.i * CW + l.hx, y = H - 2; for (let x = x0; x <= x0 + 5; x++) { r.set(x, y, T.PLAT); r.set(x, y + 1, T.AIR); } }
   }

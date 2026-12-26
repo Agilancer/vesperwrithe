@@ -9,6 +9,7 @@ const noop = () => {}, listeners = {}, ctx = { drawImage: noop, clearRect: noop,
 globalThis.addEventListener = (event, fn) => { listeners[event] = fn; };
 globalThis.location = { search: '' };
 globalThis.document = { addEventListener: noop, body: { classList: { add: noop, remove: noop } }, createElement: () => ({ getContext: () => ctx }) };
+globalThis.Image = class { constructor() { this.width = this.height = 8; } set src(_) { queueMicrotask(() => this.onload && this.onload()); } };   // (every picture is there at once)
 let saved, pad;
 globalThis.localStorage = { setItem: (_, value) => { saved = value; }, getItem: () => saved };
 Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => [pad] } });
@@ -21,7 +22,7 @@ const { poll, force, pressed, label } = await import('../src/input.js');
 const { T, TILE } = await import('../src/rooms.js');
 const { atlases } = JSON.parse(readFileSync('assets/art.json'));
 const lazy = Object.fromEntries(Object.entries(atlases).filter(([, a]) => a.lazy));
-globalThis.fetch = async () => ({ ok: true, json: async () => ({ atlases: lazy, sky: {}, rooms: {} }) });
+globalThis.fetch = async (url) => ({ ok: true, json: async () => (/whole\.json/.test(url) ? {} : { atlases: lazy, sky: {}, rooms: {} }) });   // (no rooms painted whole)
 await loadArt();
 ART.atlases = atlases;
 G.room = { at: (x, y) => y >= 10 ? T.SOLID : T.AIR };

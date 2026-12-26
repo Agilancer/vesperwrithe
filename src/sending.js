@@ -50,15 +50,18 @@ lay('07060c 0f0e18 1a1826 282638 3c3a50 4f4e62 6c6b80', [RED[0], RED[0], RED[0],
 lay('140a10 2c1618 4a2a22 6e4430 946642 b8a48c e2d6b6', [RED[0], RED[1], RED[2], RED[2], RED[3], RED[4], RED[4]]);   // horn
 lay('12061a 220a2e 361244 4e1c5c 6a2a74 8a3e8c ae5aa6', [RED[0], RED[0], RED[1], RED[1], RED[2], RED[3], RED[3]]);   // the cloak
 lay('22040f 480a1c 76122a a41f30 cc3c3c ec7058', [RED[1], RED[1], RED[2], RED[3], RED[3], RED[4]]);   // its lining
+// the same man in the water (src/scenes/water.js): every tone of the lens's light has a cold one
+export const COLD = { name: 'HIS REFLECTION', col: '#c2e2ff', hot: '#ffffff', rule: '#3d6cc0', rule2: '#74a8e8', dim: '#74a8e8', small: '#8cb6d8' };
+const ICE = new Map([...RED, ...HOT, [250, 182, 140]].map(([r, g, b], i) => [(r << 16) | (g << 8) | b, [[10, 16, 44], [22, 44, 92], [38, 78, 142], [84, 142, 204], [150, 204, 236], [234, 248, 255], [38, 78, 142], [61, 108, 192], [116, 168, 232], [194, 226, 255], [255, 255, 255], [194, 226, 255]][i]]));
 const PIC = new Map(); export const letGo = () => { for (const c of PIC.values()) c.width = c.height = 0; PIC.clear(); };
 function manPic(m) {
-  const c = clipOf(m.c); if (!c || !need('velscour_man')) return null; const n = c.frames[frameAt(c, m.t)], k = n + (m.flip ? '|f' : ''); let q = PIC.get(k); if (q) { PIC.delete(k); PIC.set(k, q); return q; }
+  const c = clipOf(m.c); if (!c || !need('velscour_man')) return null; const n = c.frames[frameAt(c, m.t)], k = n + (m.flip ? '|f' : '') + (m.cold ? '|c' : ''); let q = PIC.get(k); if (q) { PIC.delete(k); PIC.set(k, q); return q; }
   if (PIC.size >= 12) { const [k0, o] = PIC.entries().next().value; PIC.delete(k0); q = o; } else q = canvasOf(160, 120);
   const g = q.getContext('2d', { willReadFrequently: true }); g.clearRect(0, 0, 160, 120); draw(g, 'velscour_man', n, 80, 112, m.flip); const im = g.getImageData(0, 0, 160, 120), d = im.data, clear = (i) => i < 0 || i >= d.length || !d[i + 3], edge = [];
   for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; if (clear(i - 4) || clear(i + 4) || clear(i - 640) || clear(i + 640)) edge.push(i);
     const l = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, C = BY.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]) || RED[l > 0.7 ? 5 : l > 0.5 ? 4 : l > 0.32 ? 3 : l > 0.18 ? 2 : l > 0.08 ? 1 : 0]; d[i] = C[0]; d[i + 1] = C[1]; d[i + 2] = C[2]; d[i + 3] = 255; }
   for (const i of edge) if (d[i] < 90) { d[i] = RED[2][0]; d[i + 1] = RED[2][1]; d[i + 2] = RED[2][2]; }   // light has an edge: his outline burns a step up, and stands him off the dark
-  quill(d);
+  quill(d); if (m.cold) for (let i = 0; i < d.length; i += 4) { const q = d[i + 3] && ICE.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); if (q) { d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; } }
   for (let y = 67; y < 112; y += 3) for (let i = y * 640; i < (y + 1) * 640; i++) if (i % 4 < 3) d[i] = d[i] * (i % 4 ? 0.62 : 0.8);   // the lens's own line, every third row, a shade down; never over his face
   g.putImageData(im, 0, 0); PIC.set(k, q); return q;
 }
@@ -75,7 +78,7 @@ export function drawMan(w, m, x, y) {
   const im = m && manPic(m); if (!im) return; const T = G.tick, X = Math.round(x) - 80, Y = Math.round(y) - 112, show = Math.round(clamp(m.in, 0, 1) * 112), out = clamp(m.out || 0, 0, 1), sh = m.shake || 0;
   if (!out && m.in >= 1 && !sh) w.drawImage(im, 0, 0, 160, 114, X, Y, 160, 114);
   else for (let r = 112 - show; r < 114; r++) { if (out && r % Math.max(1, Math.round(1 + out * 8))) continue; const b = Math.floor(r / 6), j = (m.in < 1 && r < 112 - show + 10) || out > 0.3 || Math.sin(b * 91.7 + (T >> 2) * 7.3) < sh * 2 - 1 ? Math.round(Math.sin(b * 13 + T) * (5 + (out + sh) * 14)) : 0; w.drawImage(im, 0, r, 160, 1, X + j, Y + r, 160, 1); }
-  if (m.in > 0.2 && !out) veil(w, Math.round(x) - 26, Math.round(y), 52, 2, '#7a1124', 8);
+  if (m.in > 0.2 && !out) veil(w, Math.round(x) - 26, Math.round(y), 52, 2, m.cold ? '#3d6cc0' : '#7a1124', 8);
 }
 // the wrong lens's beam: from (x1, y1), its eye, to a man's height at (x, y)
 export function manRay(w, x, y, x1, y1) { const L = x1 < x, xa = L ? x1 : x + 14, xb = L ? x - 14 : x1, lv = 2; if (xb - xa < 4) return; for (let q = Math.max(0, xa); q < Math.min(G.ww, xb); q += 2) { const t = (q - xa) / (xb - xa), k = L ? t : 1 - t, a = y1 - 2 + (y - 72 - y1 + 2) * k, b = y1 + 2 + (y - y1 - 2) * k; veil(w, Math.round(q), Math.round(a), 2, Math.max(1, Math.round(b - a)), '#7a1124', lv); } }

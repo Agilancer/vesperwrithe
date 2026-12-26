@@ -174,6 +174,15 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `src/minework.js` (header: `cart lintel rubble roof wick rot rack man pithead drawbar`; a rail's figures alone are `src/raillaw.js`; pictures `node tools/art/packs/minework.mjs`). A `cart`'s line is a `path` of tiles, `'leap'` a gap it jumps, `forks` a set of points; the painter lays
   rails and trestles from the same line. A room with `dark(r)` is painted lamplit throughout (`done(B, { dark: 1, air: { glow: [] } })`) and darkened live; its foes go by light (`src/davy.js`: a tap of DOWN covers his lamp). `node tools/check_mines.mjs [-v]` rides, breaks and climbs all of it and must report
   0 faults. A `drawbar` is a plank door barred on one side (`side` says which: a way home, never the way on). Its prize, on the great wheel's shelf at the head of the man-engine (`mines_7`), is the Breaker Irons (`ph_break`: the Heel goes through `rot`, and through the cracked floors the castle keeps for its own diving relic).
+- **The Carnival of Ash** (`src/areas/carnival.js`, painted by `tools/art/phobos/carnival.mjs` and `carnival_b.mjs` with `carnivalkit.mjs`, in `EXTRAS` too): a burnt travelling fair, comic and eerie and never gruesome, between the city's west wall (`cinder_2`) and the hunter's lookout in the wood (`woods_lookout`). Its machines are
+  `src/fairwork.js` (header: `rope horses cannon striker booth masks`; their figures alone are `src/fairlaw.js`), with a `wheel` of `look: 'great'`, a `cart` and `lintel` of `look: 'ghost'`, a `drawbar` of `look: 'stile'` (the way out) or `by: 'bell'` (raised by the strongman's bell), a `swing` of `look: 'bar'` or `'lamp'` and a `bounce` of
+  `stuff: 'drum'`; pictures `node tools/art/packs/fairwork.mjs`. In a room with `r.ball` a mask makes him a guest till he strikes. A `booth` plays its room's scenario again for a stake. `node tools/check_fair.mjs [-v]` rides, rings, fires and crosses all of it with his own body and must report 0 faults. Nothing of canvas out of doors is a flag:
+  hang no pennants there unless they wave. Its prize is the Tumbler's Sash (`ph_tumble`: the dodge in the air, once a leap, the way he holds).
+- **The Inverted Keep** (`src/areas/inverted.js`, in `EXTRAS` too): the castle's great rooms as they lie in the water under the Drowned Aqueduct, by a grate in `aqueduct_3e` that opens when the journey has been to its end. A room's picture is the castle's
+  own: `OTHER` says of which room it is the reflection, and `tools/art/castle/inverted.mjs` runs that room's painter with everything turned over (`TURN`, `layTurned` in `tools/art/mason.mjs`), then lays this room's floors and stairs the right way up; so a change to a castle room that
+  has a reflection is baked twice (`node tools/bake_rooms.mjs inverted_<n>`). A painter's line that must not be turned asks `TURN.on`. Its machines are `src/turnwork.js` (header: `glass loose stander`; figures alone `src/turnlaw.js`; pictures `node tools/art/packs/turnwork.mjs`);
+  `node tools/check_turn.mjs [-v]` strikes, rides and leans on all of them with his own body and must report 0 faults. On the throne is **the Other Straker** (`src/foes/redo/other.js`: whatever he does is done again a moment after), painted from the hero's own frames: bake him again whenever the
+  hero is baked (`node tools/art/foes/redo/other/_bake.mjs`). Its prize is `ph_twin` (his blows land twice: `twin` in `src/techs.js`). The city's gates, keys and relics' icons are baked alone by `node tools/art/phobos/gates.mjs`: a new `ph_` relic needs its icon there (`check_phobos` says so).
 - **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
   flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
   `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.
@@ -254,7 +263,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   The smoke over the burning city is live too (`src/plumes.js`: billows climbing behind its roofs, painted size by size in
   `tools/art/smoke.mjs`); give another far fire its smoke with a `plumes` layer in a sky's list.
 - **Bellmourn** is painted as one relief a room (`tools/art/bellmourn.mjs` lays the six rooms out; `town_build`, `town_street`,
-  `town_goods`, `town_yards`, `town_minster`, `town_lodge` and `town_shrines` hold the pieces; `town_light.mjs` lights them by the moon
+  `town_goods`, `town_yards`, `town_minster`, `town_lodge` and `town_court` hold the pieces (`node tools/bake_town.mjs <room>` bakes one alone, in seconds; the ending's morning too: `bake_dawn.mjs rooms`); `town_light.mjs` lights them by the moon
   and by `P.lamps`): stones, timbers and slates are laid as surfaces with a height, never shaded by hand. A lamp is a `P.lamps`
   entry for the light on the walls and a `P.lights` one for its flame (`lamp: 1` a lantern's, behind its glass; `2` a brazier's). Its
   sky is `r.wsky` in `src/town.js` (pictures: `town_sky.mjs`), and what lives in it (smoke, bats, moths, leaves, stall wares, mist and
@@ -282,6 +291,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   on past it and back over its second step) is walked straight across along that floor; he goes down it by holding DOWN
   within two tiles of its head (a small gold mark shows it) and up it from its foot as ever. Never stop a flight short of its floor or stand
   a step at its foot.
+- `node tools/check_flights.mjs` walks every stair in the game from foot to head and must report 0 faults: lay a `well` BEFORE the `flight` that comes up through it, or it wipes out the top step.
 - **Rooms run into one another**: the flight under a hatch goes on through the vault and comes up flush in the floor of the
   room over it (`throughHatches` in `src/stairs.js`; which hatches is `THROUGH` in `src/stairplans.js`, baked by
   `tools/bake_stairs.mjs --write`; `--hatches` lists those that still cannot and why: something built over the head, or
@@ -303,7 +313,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (`BEAT`, the baked `walk` clip) and stops for Lord Straker. A trader's greeting is `hello` in `src/vendors.js`; what
   everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
   A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
-  market and is awake from the first morning (`newSave`). A stall's name board is `name` in its `stall(...)`.
+  Pilgrims' Court in the market (`COURT` in `src/town.js`) and is awake from the first morning (`newSave`), the first Heartfont beside it. A stall's name board is `name` in its `stall(...)`.
 - **The Wayrings** are a platform he stands ON and nothing else (the owner's: no ring, arch, hoop or veil behind him; keep
   what stands behind one in a room clear of him too). Painted by `tools/art/wayring.mjs` (packs `wayring`, `_town`, `_woods`,
   `wayfx`), drawn by `src/wayring.js`: it rises under him and glows while he chooses, the storm swirls up round him and he
@@ -313,6 +323,12 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   ring that way (either alone comes to them all: `go`, `AGAIN`), UP / DOWN the nearest, and beside it a picture of the ring's
   room (`assets/ringviews.png`). Those pictures are baked: after changing a room with a ring in it run
   `node tools/bake_ringviews.mjs` (serve first); `node tools/check_ringviews.mjs` must report 0 faults.
+- **The Heartfont** (his save point, ent `save`; `src/heartfont.js` draws and wakes it, the resting rite's clock is in `src/shrines.js`): a heart of blood-glass that
+  beats over a font whose blood goes UP to it, in a guard that is shut till he comes (`NEAR`) and then OPENS. The heart is one, the font and guard are the land's own (`fontLand`): the castle's iron
+  ribs, the city's gauntlet, the woods' briar, Bellmourn's cover of leaves. Painted by `tools/art/heartfont.mjs` (packs `heartfont`, `_city`, `_woods`, `_town`, `bloodglass`; look:
+  `node tools/art/heartfont.mjs <out.png>`, `APSE=<png>` for the castle's chapel, which stands only in rooms of kind `save`). The heart that holds his place (`save.heart`) stays full, its signs lit and its guard
+  ajar. It takes 132 x 148 px clear, and he stands 54 px to one side of it to rest: no chest, candle or stair foot nearer than that. Bellmourn's stands in the **Pilgrims' Court** with the way ring
+  (`tools/art/town_court.mjs`): behind the ring only low footings, roofs down the hill and sky.
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
   each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
   rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
@@ -350,7 +366,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   date in the commit that changes a scene): a new journey from the title opens with the prologue (`src/prologue.js`: Velscour's sending
   tells Straker's story over a lantern's pictures, the `prologue` pack; `?play=new&prologue` or `&prologue=<chapter>`). Velscour's
   projector, head and full figure, is `src/sending.js`, for any scene. Look at a film whole with `node tools/film_sheets.mjs <out.png> "<query>"`.
-- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the seventy-seven, who the people are, what
+- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the eighty, who the people are, what
   runs through them): short talks in the rooms as they are, castle and city, once a journey each: Velscour's projector, the rival Lord Ormolu from his boast to his death,
   the wanderers, foes who talk before they fight, and eight of the lords, Caldris first (a held lord wakes when the talk is over: `lord: 1`). In the city Velscour is only ever the head. Never said before the throne room: that Velscour is small ("it is the lens"). Try one with
   `?play=new&scene=<id>` (`&from=-1` from the east; a plain `?play=new` has none), see it with `node tools/film_sheets.mjs <out.png> "scene=<id>"`;

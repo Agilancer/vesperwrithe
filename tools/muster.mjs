@@ -27,7 +27,7 @@ const WAVE = [1.9, 2.5, 3.2, 2.1, 2.9, 3.5, 2.3, 3.1, 3.6];   // how hard the ro
 const least = (S) => (S >= 6 ? 5 : S >= 4 ? 4 : S >= 3 ? 3 : S >= 1.9 ? 2 : 1), small = (k) => (KINDS[k] ? KINDS[k].hp <= 11 : ZOMBIES[k] && ZOMBIES[k].hp <= 12);
 
 function plan(r, at, pool, last) {
-  const S = screensOf(r), ways = waysOf(r), stand = standIn(r), runs = runsOf(r, stand), R = rng(hash(r.id + ':muster')), all = named.get(r.id) || [], extra = foesOf(r).filter((f) => f.s.type === 'foe' || (KINDS[f.kind] && KINDS[f.kind].room) || (!FILLED.has(f.s) && !all.some((s) => s.kind === f.kind && s.x === f.s.x && s.y === f.s.y)));
+  const S = screensOf(r), ways = waysOf(r).filter((w) => !w.out), stand = standIn(r), runs = runsOf(r, stand), R = rng(hash(r.id + ':muster')), all = named.get(r.id) || [], extra = foesOf(r).filter((f) => f.s.type === 'foe' || (KINDS[f.kind] && KINDS[f.kind].room) || (!FILLED.has(f.s) && !all.some((s) => s.kind === f.kind && s.x === f.s.x && s.y === f.s.y)));
   const F = [], used = [], room = runs.reduce((s, q) => s + q.b - q.a + 1, 0), prizes = (r.ents || []).filter((e) => ['chest', 'vessel', 'relic', 'seal'].includes(e.type)).map((e) => [Math.round((e.x - 8) / TILE), Math.round(e.y / TILE)]);
   if (restful(r)) return { foes: [], calm: 1, why: 'a rest' };
   const boss = (r.links || []).some((l) => ROOMS[l.to] && ROOMS[l.to].kind === 'boss'); if (boss && !all.length) return { foes: [], calm: 1, why: 'the calm before the lord' };

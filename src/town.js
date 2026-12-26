@@ -8,7 +8,7 @@
 //                        Jamie, Fortunato), each trader walking the cobbles before his own
 //   bellmourn_smithy     Homunculus's yard before his house: forge, anvil, trough, rack; Dusty sweeping
 //   bellmourn_cathedral  the cathedral's west front and its scaffolded tower, the bell up top; Silas Crane
-//   bellmourn_inn        the Tolling Bell (Bram at the door), Malakor's cart, the rest stone, then the east gate: a passage under the gatehouse he walks through
+//   bellmourn_inn        the Tolling Bell (Bram at the door), Malakor's cart, the plaza of the bell, then the east gate: a passage under the gatehouse he walks through
 //   bellmourn_gate       outside the walls: the Long Road east, on into the woods (woods_0)
 import { Room, ROOMS, TILE } from './rooms.js';
 import { addPlace, occ, K, FL } from './castle.js';
@@ -61,6 +61,9 @@ export const SMITHY = {
 // (tools/art/bm_chamber.mjs longcase), and by the game, which swings it (src/hearths.js).
 export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
 
+// The Pilgrims' Court in the market, in tiles: its first and last, and where the way ring and the Heartfont stand in it. Shared by the painter.
+export const COURT = { x0: 43, x1: 68, ring: 48, font: 60 };
+
 // ---------------------------------------------------------------- where he wakes
 {
   const r = town('bellmourn_lodge', 'The Tolling Bell', 40, 25, 0, 1, 1, 1, { start: [8 * TILE + 8, 12 * TILE], inside: true });
@@ -76,22 +79,24 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
 }
 // ---------------------------------------------------------------- the market street
 {
-  const r = town('bellmourn_market', 'Bellmourn Market', 120, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE] });
+  const r = town('bellmourn_market', 'Bellmourn Market', 145, 25, 1, 1, 3, 1, { start: [3 * TILE, F * TILE] });
   r.door(0, 18, 1, 5, 'bellmourn_lodge', 38, F, { leaf: { hinge: 30, top: 18 * TILE + 2 } });   // into the street: it lies on the house wall, not on the sky
-  r.door(119, 16, 1, 7, 'bellmourn_smithy', 1, F);
+  r.door(144, 16, 1, 7, 'bellmourn_smithy', 1, F);
   r.solid(0, 0, 0, 17);                         // the lodge's end wall over its door
   r.solid(35, 21, 37, 22); r.plat(38, 40, 21);  // a stack of crates and the cart's bed beside it
   r.plat(33, 38, 17);                           // the cloth merchant's balcony over them
-  r.solid(70, 21, 71, 22);                      // the tun before the guildhall's arcade
-  r.plat(67, 78, 17);                           // the gallery of the old guildhall
-  for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 46], ['wren', 62], ['zafir', 81], ['jamie', 97], ['fortunato', 111]]) r.ent('folk', x, F, { who });
+  r.solid(95, 21, 96, 22);                      // the tun before the guildhall's arcade
+  r.plat(92, 103, 17);                          // the gallery of the old guildhall
+  for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 71], ['wren', 87], ['zafir', 106], ['jamie', 122], ['fortunato', 136]]) r.ent('folk', x, F, { who });
   r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
-  r.ent('warp', 21, F);                         // the town's way ring, between Garrick's stall and Stevie's: awake from his first morning (newSave, src/state.js)
+  // the Pilgrims' Court, a chapel with no roof that the market grew up round (tools/art/town_court.mjs): the town's way ring, awake from
+  // his first morning (newSave, src/state.js), and beside it the first Heartfont
+  r.ent('warp', COURT.ring, F); r.ent('save', COURT.font, F);
 }
 // ---------------------------------------------------------------- the smithy
 {
   const r = town('bellmourn_smithy', 'The Smithy', 80, 25, 4, 1, 2, 1, { start: [3 * TILE, F * TILE] });
-  r.door(0, 16, 1, 7, 'bellmourn_market', 118, F);
+  r.door(0, 16, 1, 7, 'bellmourn_market', 143, F);
   r.door(79, 16, 1, 7, 'bellmourn_cathedral', 1, 48);
   r.ent('folk', 26, F, { who: 'homunculus', smith: true });
   r.ent('folk', 50, F, { who: 'dusty' });
@@ -109,13 +114,12 @@ export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
   r.ent('folk', 31, 48, { who: 'silas' });
   r.ent('chest', 24, 14, { item: 'dagger' });
 }
-// ---------------------------------------------------------------- the inn, the rest stone, the east gate
+// ---------------------------------------------------------------- the inn, the plaza of the bell, the east gate
 {
   const r = town('bellmourn_inn', 'The East Gate', 80, 25, 7, 1, 2, 1, { start: [3 * TILE, F * TILE] });
   r.door(0, 16, 1, 7, 'bellmourn_cathedral', 38, 48);
   r.ent('folk', 12, F, { who: 'bram' });
   r.ent('folk', 27, F, { who: 'malakor' });
-  r.ent('save', 41, F);
   r.ent('folk', 60, F, { who: 'jory' });
   r.solid(19, 21, 20, 22); r.plat(19, 25, 17);  // hay bales by the stable, and the stable's roof over them
   r.solid(66, 0, 79, 15);                       // the gatehouse over the passage

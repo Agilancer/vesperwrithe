@@ -106,6 +106,7 @@ export function loadSave(i = slot) {
     s.shelf = Array.isArray(s.shelf) ? s.shelf.filter((id) => typeof id === 'string' && (WEAPONS[id] || gearOk(id, 'items') || gearOk(id, 'spells') || gearOk(id, 'fams'))) : [];   // what he has sold the librarian
     s.charts = Array.isArray(raw.charts) ? [...new Set(raw.charts.filter((id) => typeof id === 'string' && /^chart_[a-z]+$/.test(id)))] : [];   // the surveyor's (src/charts.js)
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil', 'thirst', 'famXp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+    if (typeof s.heart !== 'string' || !/^[a-z0-9_:]{1,40}$/.test(s.heart)) delete s.heart;   // the font that holds his place (src/heartfont.js)
     for (const [k, ok] of [['hunt', (v) => Array.isArray(v) && v[0] >= 0 && v[1] >= 0], ['corners', (v) => v > 0 && v < 4]]) s[k] = raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k]) ? Object.fromEntries(Object.entries(raw[k]).filter((q) => ok(q[1]))) : {};   // the Hunter's Book (src/hunt.js) and the gold corners (src/feats.js)
     if (!raw.barred || typeof raw.barred !== 'object' || Array.isArray(raw.barred)) delete s.barred;   // (an older journey: src/barred.js marks what he has walked up to)
     // the tale (src/lore.js): the Codex's lists (an older journey's is made from the lords it has slain and the keys it

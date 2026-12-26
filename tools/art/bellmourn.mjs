@@ -15,6 +15,7 @@ import * as T from './town_street.mjs';
 import * as G from './town_goods.mjs';
 import * as Y from './town_yards.mjs';
 import * as C from './town_minster.mjs';
+import * as Q from './town_court.mjs';
 import { paintLodge as lodge } from './town_lodge.mjs';
 const min2 = Math.min, open = (room) => dawned({ room, W: room.w * TILE, H: room.h * TILE, FLY: (room.h - 2) * TILE, back: new Img(room.w * TILE, room.h * TILE), tiles: new Img(room.w * TILE, room.h * TILE), front: new Img(room.w * TILE, room.h * TILE), lamps: [], lights: [], smoke: [], moon: room.inside ? 0 : 1 }), dawned = (P) => (SUN.on ? SUN.enter(P) : P), done = (P, pools = []) => ({ back: P.back, tiles: P.tiles, front: P.front, lights: P.lights, smoke: P.smoke, pools, ...(P.moths || P.canopy ? { air: { moths: P.moths || [], leaves: P.canopy || [] } } : {}) });
 
@@ -23,27 +24,29 @@ const min2 = Math.min, open = (room) => dawned({ room, W: room.w * TILE, H: room
 
 function paintMarket(room) {
   const P = open(room), y0 = P.FLY, TEAL = F.teal, RED = A.crimson;
-  const ST7 = [[13, RED, F.cream, 'blades', 'sword', 'BLADES'], [29, F.indigo, E.gold, 'armour', 'shield', 'ARMOUR'], [46, A.plum, F.cream, 'crystals', 'star', 'CHARMS'], [62, A.jade, F.cream, 'potions', 'potion', 'PHYSIC'], [81, TEAL, F.ochre, 'gems', 'gem', 'GEMS'], [97, H.leather, E.gold, 'curios', 'ring', 'CURIOS'], [111, RED, F.black, 'cards', 'dice', 'CHANCE']];
-  const LAMPS = [150, 826, 1420, 1690];   // none by the way ring: its two way-stones carry their own cold lanterns
-  T.lampsAt(P, LAMPS); for (const [tx] of ST7) G.stallLamp(P, tx * TILE - 24); P.lamps.push({ x: 21 * TILE + 8, y: y0 - 30, z: 26, r: 74, k: 1, key: 3 });
+  const ST7 = [[13, RED, F.cream, 'blades', 'sword', 'BLADES'], [29, F.indigo, E.gold, 'armour', 'shield', 'ARMOUR'], [71, A.plum, F.cream, 'crystals', 'star', 'CHARMS'], [87, A.jade, F.cream, 'potions', 'potion', 'PHYSIC'], [106, TEAL, F.ochre, 'gems', 'gem', 'GEMS'], [122, H.leather, E.gold, 'curios', 'ring', 'CURIOS'], [136, RED, F.black, 'cards', 'dice', 'CHANCE']];
+  const LAMPS = [150, 1226, 1820, 2090];   // none in the court: the way-stones carry their own cold lanterns, and the heart is red
+  T.lampsAt(P, LAMPS); for (const [tx] of ST7) G.stallLamp(P, tx * TILE - 24); Q.courtLights(P);
   // ---- the street behind this one, seen in the gaps and over the low roofs
-  T.backRow(P, 180, 250, { seed: 3, lo: 200, hi: 230 }); T.backRow(P, 620, 700, { seed: 5, lo: 190, hi: 240 }); T.backRow(P, 830, 950, { seed: 7, lo: 150, hi: 230, dark: 1 }); T.backRow(P, 1400, 1490, { seed: 9, lo: 170, hi: 240 }); T.backRow(P, 1650, 1712, { seed: 11, lo: 210, hi: 240 });
-  T.alley(P, 186, 240, { h: 78 }); T.alley(P, 624, 694, { h: 90 }); T.alley(P, 834, 944, { h: 70 }); T.alley(P, 1414, 1484, { h: 84, gate: false }); T.alley(P, 1652, 1708, { h: 76 }); T.backRow(P, 1836, 1880, { seed: 14, lo: 170, hi: 230 }); T.alley(P, 1846, 1874, { h: 88, gate: false });
+  T.backRow(P, 180, 250, { seed: 3, lo: 200, hi: 230 }); T.backHouse(P, 586, 700); T.backRow(P, 1230, 1350, { seed: 7, lo: 150, hi: 230, dark: 1 }); T.backRow(P, 1800, 1890, { seed: 9, lo: 170, hi: 240 }); T.backRow(P, 2050, 2112, { seed: 11, lo: 210, hi: 240 });
+  T.alley(P, 186, 240, { h: 78 }); T.alley(P, 624, 694, { h: 90 }); T.alley(P, 1234, 1344, { h: 70 }); T.alley(P, 1814, 1884, { h: 84, gate: false }); T.alley(P, 2052, 2108, { h: 76 }); T.backRow(P, 2236, 2280, { seed: 14, lo: 170, hi: 230 }); T.alley(P, 2246, 2274, { h: 88, gate: false });
   // the lodge's end wall at the west door (he comes out of it): stone, then the jetty of the room he slept in
   { const K = new Town(P, 0, 0, 46, 18 * TILE + 4), f = 18 * TILE + 2; K.stones(inRect(0, 0, 35, f), [0, 0, 35, f], M.mossy, { ch: [8, 11], cl: [12, 22], seed: 2, tone: 1.2 }); for (let y = 0, k = 0; y < f - 10; k++) { const L = k % 2 ? 10 : 15, e = k % 2 ? 11 : 14; K.slab(quad(36 - L, y, L, e), M.dressed, { z: 4, bev: 1.8, h: 2, t: hash(k, 4) - 0.4 }); y += e; } K.timber(0, f - 5, 42, f - 5, 9, M.oak, { sq: 1, z: 12, wob: 0.3 }); K.put(); }
+  // ---- the Pilgrims' Court, between the alley and the charm-seller's house: the way ring and the first Heartfont (tools/art/town_court.mjs)
+  Q.court(P);
   // ---- the houses, west to east
   house2(P, 40, 148, { g: 'sdl', up: ['LD.'], roof: 'eave', dorm: [[60, 1]], chim: [[18, 30, 1]], shut: TEAL, pipe: 143, cat: 1 });
   house2(P, 240, 164, { g: 'lSd', up: ['DPx'], roof: 'gable', attic: 1, hue: F.cream, chim: [[128, 44, 0]], shut: RED, shop: 1 });
   house2(P, 424, 204, { g: 'w.dw', up: ['D.CL'], roof: 'eave', dorm: [[30, 0], [140, 1]], chim: [[170, 34, 1]], shut: OAK, pipe: 2 });
-  house2(P, 694, 142, { g: 'c.d', up: ['LD', 'BC'], roof: 'gable', attic: 0, chim: [[10, 40, 1]], shut: TEAL, sh: 76 });
-  house2(P, 944, 118, { g: '.w', up: ['lS'], roof: 'gable', attic: 1, hue: F.cream, shut: RED, chim: [[86, 40, 0]] });
-  T.guildhall(P, 1068, 192);
-  house2(P, 1276, 140, { g: '.wd', up: ['SL.'], roof: 'eave', dorm: [[52, 0]], chim: [[8, 30, 0]], hue: F.cream, shut: TEAL, pipe: 135 });
-  house2(P, 1484, 172, { g: 'd.S.', up: ['xCDL'], roof: 'gable', attic: 0, shut: OAK, chim: [[20, 46, 1]], shop: 2 });
-  house2(P, 1708, 146, { g: 'd.l', up: ['LD.', 'DPB'], roof: 'eave', chim: [[112, 32, 1]], shut: RED, sh: 76, cat: 2, lantern: 1 });
-  house2(P, 1866, 120, { g: 'wd', up: ['DL'], roof: 'eave', hue: F.cream, shut: TEAL, dorm: [[20, 1]] });
-  G.washing(P, 190, 240, y0 - 168); G.washing(P, 632, 692, y0 - 190); G.washing(P, 1420, 1482, y0 - 176);
-  G.hangSign(P, 38, y0 - 150, 'bell'); G.crow(P, 500, y0 - 236); G.crow(P, 1330, y0 - 236, 1);
+  house2(P, 1094, 142, { g: 'c.d', up: ['LD', 'BC'], roof: 'gable', attic: 0, chim: [[10, 40, 1]], shut: TEAL, sh: 76 });
+  house2(P, 1344, 118, { g: '.w', up: ['lS'], roof: 'gable', attic: 1, hue: F.cream, shut: RED, chim: [[86, 40, 0]] });
+  T.guildhall(P, 1468, 192);
+  house2(P, 1676, 140, { g: '.wd', up: ['SL.'], roof: 'eave', dorm: [[52, 0]], chim: [[8, 30, 0]], hue: F.cream, shut: TEAL, pipe: 135 });
+  house2(P, 1884, 172, { g: 'd.S.', up: ['xCDL'], roof: 'gable', attic: 0, shut: OAK, chim: [[20, 46, 1]], shop: 2 });
+  house2(P, 2108, 146, { g: 'd.l', up: ['LD.', 'DPB'], roof: 'eave', chim: [[112, 32, 1]], shut: RED, sh: 76, cat: 2, lantern: 1 });
+  house2(P, 2266, 120, { g: 'wd', up: ['DL'], roof: 'eave', hue: F.cream, shut: TEAL, dorm: [[20, 1]] });
+  G.washing(P, 190, 240, y0 - 168); G.washing(P, 632, 692, y0 - 190); G.washing(P, 1820, 1882, y0 - 176);
+  G.hangSign(P, 38, y0 - 150, 'bell'); G.crow(P, 500, y0 - 236); G.crow(P, 1730, y0 - 236, 1);
   // ---- the cloth merchant's balcony (a platform): brackets, bolts of cloth over the rail
   { const x0 = 33 * TILE, x1 = 39 * TILE, by = 17 * TILE; for (const [bx, d] of [[x0 + 9, 1], [x1 - 9, -1]]) T.bracket(P, bx, by + 6, d); T.boards(P, 33, 38, 17); T.rail(P, x0, x1, by);
     const K = new Town(P, x0, by - 28, x1 - x0, 32); for (const [k, R, w, hh] of [[14, RED, 16, 22], [40, F.indigo, 16, 18], [62, A.jade, 17, 23]]) G.hung(K, k, 2, w, hh, R, { z: 20, n: 3.5, rag: 2 }); K.put('front', { tidy: false }); }
@@ -52,16 +55,17 @@ function paintMarket(room) {
   for (const [cx, cy] of [[560, 0], [584, 0], [560, 16], [584, 16]]) G.crate(P, cx, y0 - cy, 24, 16, cx + cy, { layer: 'tiles' });
   G.cart(P, 38 * TILE, y0, { w: 48, bed: 21 * TILE, flat: true, layer: 'tiles', drape: (K, x, bed) => { G.hung(K, x + 1, bed, 13, 19, RED, { n: 3 }); G.hung(K, x + 33, bed, 12, 16, F.indigo, { n: 3 }); } });
   // the guildhall's gallery (a platform of stone) and its balustrade; the tun stood before the arcade (solid)
-  T.boards(P, 67, 78, 17, { stone: 1 }); T.balustrade(P, 67 * TILE - 2, 79 * TILE + 2, 17 * TILE); G.barrel(P, 70 * TILE + 2, y0, { w: 28, h: 32, tap: 1, layer: 'tiles' });
+  T.boards(P, 92, 103, 17, { stone: 1 }); T.balustrade(P, 92 * TILE - 2, 104 * TILE + 2, 17 * TILE); G.barrel(P, 95 * TILE + 2, y0, { w: 28, h: 32, tap: 1, layer: 'tiles' });
   // ---- the street's furniture: nothing shorter than a man stands nearer than him; what is on the cobbles is against the walls
   G.notice(P, 46, y0); G.sack(P, 530, y0); G.sack(P, 546, y0, F.ochre, { h: 15 });
-  G.well(P, 856); G.barrel(P, 936, y0); G.bucket(P, 926, y0); G.tree(P, 1447, { h: 205 }); G.bench(P, 1462, y0, { w: 48 });
-  G.barrel(P, 1636, y0); G.barrel(P, 1658, y0, { h: 24, w: 18 }); G.crate(P, 1636, y0 - 28, 20, 16, 4); G.crate(P, 1598, y0, 24, 18, 3); G.pump(P, 1872, y0);
-  G.sack(P, 1180, y0, F.cream); G.sack(P, 1196, y0, F.ochre, { h: 15 });
+  G.well(P, 1256); G.barrel(P, 1336, y0); G.bucket(P, 1326, y0); G.tree(P, 1847, { h: 205 }); G.bench(P, 1862, y0, { w: 48 });
+  G.barrel(P, 2036, y0); G.barrel(P, 2058, y0, { h: 24, w: 18 }); G.crate(P, 2036, y0 - 28, 20, 16, 4); G.crate(P, 1998, y0, 24, 18, 3); G.pump(P, 2272, y0);
+  G.sack(P, 1580, y0, F.cream); G.sack(P, 1596, y0, F.ochre, { h: 15 });
   for (const x of LAMPS) T.lamp(P, x);
   // ---- the stalls, each with its trader before it (src/town.js)
   for (const [tx, a, c, g, ic, name] of ST7) G.stall(P, tx * TILE - 24, { a, b: c, goods: G.GOODS[g], back: G.GOODS[g + 'Back'], icon: ic, name });
-  T.street(P, 0, P.W, { puddles: [[506, 26], [1291, 34]], drains: [700, 1380], lie: [[470, 60, 1], [600, 40, 1], [1610, 70, 1]] });
+  T.street(P, 0, P.W, { puddles: [[506, 26], [1691, 34]], drains: [1100, 1780], lie: [[470, 60, 1], [600, 40, 1], [2010, 70, 1]] });
+  Q.flags(P);   // (the court's own paving, over the street's)
   return done(P);
 }
 
@@ -88,10 +92,10 @@ function paintSmithy(room) {
   return done(P);
 }
 
-// ================================================================ the inn, the plaza of the two stones, the east gate
+// ================================================================ the inn, the plaza of the bell, the east gate
 function paintInn(room) {
   const P = open(room), y0 = P.FLY, gx = 66 * TILE, pt = 16 * TILE, RED = A.crimson, LAMPS = [14, 620, 880, 1040];
-  T.lampsAt(P, LAMPS); P.lamps.push({ x: gx + 94, y: pt + 48, z: 18, r: 110, k: 1.15 }, { x: 41 * TILE + 8, y: y0 - 26, z: 24, r: 70, k: 0.9, key: 3 });
+  T.lampsAt(P, LAMPS); P.lamps.push({ x: gx + 94, y: pt + 48, z: 18, r: 110, k: 1.15 });
   // ---- behind everything: the next street, seen between the houses
   T.backRow(P, 290, 640, { seed: 31, lo: 150, hi: 230 }); T.backRow(P, 760, 900, { seed: 33, lo: 180, hi: 240 });
   // ---- the Tolling Bell: three storeys, the door under its lantern, its sign on a post in the street, hung clear of any head
@@ -112,8 +116,8 @@ function paintInn(room) {
   Y.gatehouse(P, gx, P.W, pt, 1, { strings: [58, 150], loops: [[gx + 60, 84], [gx + 170, 84]], window: gx + 104 });
   for (const bx of [gx + 54, gx + 157]) Y.banner(P, 'tiles', bx, 166, 20, 62); Y.portcullis(P, gx + 16, pt);
   Y.jamb(P, gx, pt, 1); { const hx = P.W - 30; Y.doorframe(P, hx, pt, 1); }
-  // ---- the plaza of the two stones: a bench wall behind them, the bell between, lamps; Jory's corner by the gate
-  G.lowWall(P, 644, 700, y0, 26); G.lowWall(P, 786, 814, y0, 26); Y.bellMonument(P, 744);
+  // ---- the plaza: the bell on its stone, a bench under the window beside it, lamps; Jory's corner by the gate
+  G.bench(P, 644, y0, { w: 52 }); G.lowWall(P, 786, 814, y0, 26); Y.bellMonument(P, 744);
   G.ladder(P, 1000, y0, 1018, y0 - 96); G.bucket(P, 1030, y0); Y.sentryBox(P, 926); for (const x of LAMPS) T.lamp(P, x);
   G.barrel(P, 124, y0, { h: 26 }); G.sack(P, 148, y0, F.cream); G.crate(P, 572, y0, 22, 18, 5);
   T.street(P, 0, P.W, { seed: 5, puddles: [[214, 22], [1058, 30]], drains: [590], lie: [[296, 128, 1]] });

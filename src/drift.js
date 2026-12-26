@@ -22,7 +22,7 @@ const KIND = {
 const AREA = {
   cinder: 'embers', foundry: 'embers', armoury: 'embers', boneyards: 'embers',
   stacks: 'dust', cloister: 'dust', chapel: 'dust', mirrors: 'dust', keep: 'dust', dukesrow: 'dust', library: 'dust', hall: 'dust',
-  observatory: 'snow', conservatory: 'spores', undercroft: 'dust', aqueduct: 'spores', spire: 'violet', magesrise: 'violet', gardens: 'spores', sunken: 'dust', mines: 'dust',
+  observatory: 'snow', conservatory: 'spores', undercroft: 'dust', aqueduct: 'spores', spire: 'violet', magesrise: 'violet', gardens: 'spores', sunken: 'dust', mines: 'dust', carnival: 'embers', inverted: 'dust',
 };
 export const driftOf = (r) => { const k = r && (r.drift || AREA[r.area] || AREA[r.theme]); return k && !(KIND[k].indoor && r.outdoor) ? k : null; };
 

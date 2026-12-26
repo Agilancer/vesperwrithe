@@ -29,6 +29,7 @@ import { atlasOf } from '../src/foes.js';
 import { WEAPONS } from '../src/arms.js';
 import { chestLook, LOOKS } from '../src/chests.js';
 import { tierAt } from '../src/magic.js';
+import { fontPack } from '../src/heartfont.js';
 import { EDITS, EDIT_KEYS, LIVE_KEY, LOOK_KEYS, applyEdits, printOf, setTiles, setLook, runsOf, sync, runKey, BARRIER, kindAt } from '../src/roomedits.js';
 import { FORMAT, VERSION, EDITS_PATH, BAKED_KEYS, areasOf, checkRooms, readEdits, mergeEdits, writeEdits } from './io.js';
 
@@ -227,8 +228,8 @@ function foeBox(s) {
   if (!f) return [s.x - 8, y - 40, 16, 40];
   const flip = !!s.flip; return [Math.round(s.x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy, f.w, f.h];
 }
-const THING_LOOK = { candle: ['props', 'candlestand'], brazier: ['props', 'brazier'], relic: ['props', 'plinth'], seal: ['props', 'seal'], save: ['gates', 'save'], warp: ['gates', 'warp_0'] };
-function thingLook(e) { if (e.type === 'chest') return ['props', `chest_${chestLook(e, S.room ? S.room.id : '', S.room ? tierAt(roomLv(S.room)) / 17 : 0)}_0`]; if (e.type === 'vessel') return ['gates', e.what === 'mana' ? 'vesselM' : 'vesselL']; return THING_LOOK[e.type] || null; }
+const THING_LOOK = { candle: ['props', 'candlestand'], brazier: ['props', 'brazier'], relic: ['props', 'plinth'], seal: ['props', 'seal'], warp: ['wayring', 'seat_0'] };
+function thingLook(e) { if (e.type === 'chest') return ['props', `chest_${chestLook(e, S.room ? S.room.id : '', S.room ? tierAt(roomLv(S.room)) / 17 : 0)}_0`]; if (e.type === 'save') return [fontPack(S.room), 'whole']; if (e.type === 'vessel') return ['gates', e.what === 'mana' ? 'vesselM' : 'vesselL']; return THING_LOOK[e.type] || null; }
 function entBox(e) {
   if (e.type === 'foe') return foeBox(e);
   const l = thingLook(e), A = l && ART.atlases[l[0]], f = A && A.frames[l[1]];
@@ -1377,7 +1378,7 @@ loading.step(0.3, 'Loading the art…');
 LIBS = await fetch('assets/libraries.json').then((r) => (r.ok ? r.json() : [])).catch(() => []);
 try { await loadArt((f) => loading.art(f)); } catch (e) { loading.fail(e && e.message); throw e; }
 loading.step(0.92, 'Opening the room…');
-need('gates'); need('zombie');
+need('gates'); need('zombie'); need('wayring');
 setThumb(S.thumb, true); listRooms(); fillRooms(); resize();
 const want = (location.hash.match(/room=([\w-]+)/) || [])[1] || new URLSearchParams(location.search).get('room') || 'cloister_0';
 const wantMode = new URLSearchParams(location.search).get('mode'); if (MODES[wantMode]) S.mode = wantMode;

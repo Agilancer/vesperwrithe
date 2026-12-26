@@ -4,8 +4,8 @@ Written 26 December 2026 by the session that did the last 160 of them, for whoev
 
 ## 1. Where things stand
 
-- **Everything is merged. Nothing is half finished, no branch waits, nobody holds the next group.** The last group was PR #792 (Keelborn, Moth Confessor, Thornback Basilisk, Jawjack, Comet Head).
-- **60 enemies** still have the original game's pictures. They are the work. All sixty, by name: `pictures/the_sixty_left_originals.png`.
+- **Everything that is finished is merged. Group 2 is being made** (claimed: `reference/in_progress_task_choirdodo.md`; if nothing has been pushed for a day it is free). The last group was group 1, the five fliers (Char Kestrel, Ink Ray, Wisdom Fly, Pin Priest, Rosary Finch).
+- **55 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
 - **18 in full armour** wait for the owner's yes or no (`pictures/in_armour_ask_the_owner_first.png`; asked 23 and again 25 December, no answer yet). Without a yes, not one of them.
 - **18 more** stand in no room. Leave them unless one is given a post.
 - **The "again" list** (36, section 2 of `ENEMY_LIST.md`): not ours, because of the owner's words "Make sure you don't update monsters/enemies that already have updates." Ask before touching one.
@@ -17,8 +17,8 @@ By family, so that a group shares its old file, its flight or its gait. Only one
 
 | Group | Kinds | Old family file | Start from (already remade, look at how they were done) |
 |---|---|---|---|
-| **1, next** | `emberkite` `inkray` `molarfly` `pinpriest` `rosaryfinch` | `portent1` (all fly) | `falcon`, `raven`, `belfryowl`, `carrioncrow`, `moth`, `blowfly` |
-| 2 | `choirdodo` `fleamheron` `gallowibis` `keystrider` `velvetfan` | `portent5` (birds on foot) | `cockatrice`, `plaguebeak`, `crow` |
+| 1, done | `emberkite` `inkray` `molarfly` `pinpriest` `rosaryfinch` | `portent1` (all fly) | `falcon`, `raven`, `belfryowl`, `carrioncrow`, `moth`, `blowfly` |
+| **2, claimed** | `choirdodo` `fleamheron` `gallowibis` `keystrider` `velvetfan` | `portent5` (birds on foot) | `cockatrice`, `plaguebeak`, `crow` |
 | 3 | `briarhart` `mirelynx` `pallsteed` `saltbison` `shiverbun` | `portent4`, `portent0` | `hornbrute`, `bear`, `quillhog`, `twinhound`; fur: `redo/wolves/` |
 | 4 | `gibbetmoon` `kelpieflame` `mourninglace` `pearlwidow` `squidcrown` | `portent3` (all hang in the air) | `stormspirit`, `angler`, `flitter` |
 | 5 | `adderquill` `clotrose` `kingbolete` `pailworm` `tripepipe` | `portent2` (all rooted) | `pitcher`, `frillspitter`, `centipede` |
@@ -49,14 +49,14 @@ By family, so that a group shares its old file, its flight or its gait. Only one
    A cloud container is thrown away when idle: commit and push what matters.
 3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png jawjack 40 0 6 6 barbican_1 spring force`. Look at both pictures.
 4. **See whether anybody was quicker**: open pull requests; `git log --oneline -20 origin/main -- src/foes/redo/index.js`; notes `docs/enemy_handoff/reference/in_progress_task_*.md`. Then claim the five: write such a note and get it onto `main`.
-5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 emberkite inkray molarfly pinpriest rosaryfinch`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
+5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 choirdodo fleamheron gallowibis keystrider velvetfan`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
 
 ## 4. How one group is made
 
 1. **Painter**: `tools/art/foes/redo/<old family file>/<kind>.mjs`, which exports `bakeKind(only) -> { clips, shots }`. The folder must bear the name of the old painter in `tools/art/foes/`, or the bake does not find it. Whole examples: `frost/comet.mjs` (small, flies), `procession/procession_34.mjs` (four legs), `procession/procession_29.mjs` (a man on legs), `wake0/jawjack.mjs` (crawls).
 2. **How the clay works** (`redo/_clay.mjs`): a body is a solid form (`ball egg bar rope box ring slab lathe3 join cut pair`), lit by the game's one light, each pixel one colour of a master ramp. x ahead (it faces right), y DOWN, z toward the eye. In `c.body({...})`: `f` the form; `at`, `M` or `turn: [yaw, nod, lean]`; `mid` and `r` a ball that holds it all (too small and it is cut off); `R` the ramp, `d` tones up or down (whole numbers), `lo` and `cap` the lowest and highest step, `th` the stuff (`STUFF`), `id` (one id, no line between), `tone`, `k`, `gap`. Eyes, teeth and lips are single pixels put in with `c.dot`, and their colours must be in the `keep` that `paint` returns, or the bake wipes them.
    Smears, chains and rags: `redo/small/_dead.mjs` (`crescent` for a heavy swung thing, `whip` and `swoosh` for a thin one, `streaks`, `chain`, `rag`, `hand`, `claws`, `rake`); there "up" is a NEGATIVE y. Faces of people: `visage()` in `redo/_visage.mjs`, always, and the kind goes in a list of `tools/check_faces.mjs`.
-3. **The table of clips**: `{ clip: { keys: [[ticks, pose], ...], loop, hit: { key: [x, y, w, h] }, tell: [key, 'glint' or 'heavy', ticks, tip], wind, ev, pt, sfx, go } }`. Every kind needs `idle walk hurt death guard jolt`, its old attacks (each a warning, a blow and a way back) and the new one; what walks also `jump` and `land`.
+3. **The table of clips**: `{ clip: { keys: [[ticks, pose], ...], loop, hit: { key: [x, y, w, h] }, tell: [key, 'glint' or 'heavy', ticks, tip], wind, ev, pt, sfx, go } }`. Every kind needs `idle walk hurt death guard jolt`, its old attacks (each a warning, a blow and a way back) and the new one; what walks also `jump` and `land`. What flies and may dive (`turns: { air: ['swoop'] }` in its stats) also `dive` and `alight`: row 52 of the table in `ENEMY_HANDOFF.md`; wings to start from: `portent1/_sails.mjs`.
 4. **Fight**: `src/foes/redo/<kind>.js` on `own(...)` (`_own.js`, whose head lists what the table may hold). Keep the old moves' damage, reach and pace. Each new attack has a warning that can be read, one plain way out, and a tired moment after it. Then `python3 shots/register.py <kind> ...`.
 5. **Bake**: `bash shots/bake_many.sh <kind> ...` (one to two minutes each, four at a time; run it in the background).
    **The ten of the Vigil** (`bonevise clamprelic crookjaw gravewheel ironrook lanternwyrm organmite roselance starwarden vesperwing`) have no painter in `tools/art/foes/`: `tools/art/packs/vigil.mjs` makes them. They need a little baker of their own: copy `tools/art/foes/redo/procession/_bake.mjs` to `redo/vigil/_bake.mjs` and `tools/art/packs/procession_rd.mjs` to `vigil_rd.mjs`, put the ten in `LINE` as they are made and `'vigil'` for `'procession'`, and add them to the `case` in `bake_many.sh`. Leave their old sheets: `check_vigil.mjs` reads them, and so must it still pass.
@@ -87,6 +87,7 @@ Newest first, in their own words. They outrank every page here.
 **Small things of ours the critics left open, or that were mended after their last look.** Worth a glance if you are in the file anyway:
 - never looked at by a critic after their last repair: `redbow`; the hornbrute's lowered rush box; the snow golem's eyes and the bear's far paw; the comet's flight out of the room; Jawjack lying on his belly in `jam`, `guard` and `jolt`; the Keelborn's far arm in `hurl` and his bilge and splinters in `death`
 - the chandelier's links are hardly seen while it falls; the bombardier's mandible tip blinks; the bombard's flame is still on its knee in `death` 0; the cube's shadow is faint in `guard`; the chest's keyhole is missing in `bite` 3 and `gather` 2; the ooze's eye loses its white in a half blink; the rug's two eyes run together in `idle` 1 to 3; the owl's bell mouth is a black lump in `jolt` 0; the hound's muzzle stands 16 px past its box in `guard`
+- of the five fliers: their landings (`dive` 4, `alight`) and the finch's beads were mended after the critics' last look; the finch on its back is still a low mint dome with its feet on top; the ray's far wing shows beside its nose as it falls
 - `tar`, `slag` and `drip` do not pay for being struck while they are spent (`pays`, `src/foes/_beats.js`), as the others do
 - leaping the hornbrute's rush needs a jump timed to about four ticks (a double leap has twelve, a dash any)
 

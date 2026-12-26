@@ -56,6 +56,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { drawnBy } from './davy.js';
+import { masked } from './fairwork.js';
 import { G, storeSave, WEAPONS, HARD, depthOf, toughness, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
 import { stepTolls, drawTolls, tollOut } from './toll.js';   // what a bell sends out
@@ -70,6 +71,8 @@ import { alternate } from './bosses/selection.js';
 import { sfx } from './audio.js';
 import { stat, gift, loot, onKill, teach } from './magic.js';
 import { label } from './input.js';
+import { film, STRAKER } from './cine.js';
+import { balloon } from './folk.js';
 import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
 import { slabCatch } from './spellfx.js';
@@ -100,6 +103,7 @@ export const F = {
   lordFalls: (e) => bossFalls(e),   // a lord's last words (src/lore.js BOSS_LINES: fall), said from his module's die
   toll: (e, x, y, kind, R) => tollOut(x, y, kind, R, e),   // a bell's ring, red or gold (src/toll.js)
   teach, label,   // told once a journey, with the button's own name (src/magic.js, src/input.js)
+  film: (...a) => film(...a), get STRAKER() { return STRAKER; }, balloon: (...a) => balloon(...a),   // a foe with something to say: a scene (src/cine.js), or a word over his head (src/folk.js)
   // what he is doing, for a foe that copies him or sets a thing in his way: how he stands (the clip, its frame) and a man drawn so; his body, his blow and what it is worth.
   // lands(id, box): a blow of his on a thing a foe has stood in the room, once a swing (a heavy one counts two) and once a shot. smite: a blow of his strength on a foe, his or not, struck by something else (src/enemies.js)
   figure: () => figureOf(G.player), shade: (...a) => drawShade(...a), hbox: () => hbox(G.player), smite: (...a) => smiteFn(...a), power: () => atkPower(), boxOf: (e) => box(e),
@@ -118,7 +122,7 @@ export const F = {
   // wake test is this one, so a foe called up by a scenario (e.scen) is awake from its first tick and stays so while he lives
   aware(e) {
     if (G.player.dead) return (e.aw = false);
-    if (e.scen) return (e.aw = true); if (G.room.drawn && !e.boss) return (e.aw = drawnBy(e));
+    if (e.scen) return (e.aw = true); if (G.room.drawn && !e.boss) return (e.aw = drawnBy(e)); if (G.room.ball && !e.boss && masked()) { e.softT = Math.max(e.softT || 0, G.tick + 5); return (e.aw = false); }
     const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
     if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
   },
@@ -677,9 +681,9 @@ function swooping(e, st, m) {
   if (m.ph === 1) {
     m.vy = Math.min(m.sp, m.vy + 0.5); if (live) { const a = startOf(an, live[0]), z = startOf(an, live[1] + 1); if (e.at < a || e.at >= z) e.at = a; } e.x += m.vx;
     if (!m.hd && F.strike(e, o.box || [-st.w - 2, -st.h, st.w * 2 + 4, st.h + 2], Math.max(1, Math.round(st.atk * (o.dmg ?? 1))))) m.hd = true; const f = floorAt(e.x, e.y - 2, e.y + m.vy + 1);
-    if (f !== null || m.t > m.wind + 90) { if (f !== null) { e.y = f; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); sfx('thud'); G.shake = Math.max(G.shake, 2); } m.ph = 2; m.n = m.t + (o.stick ?? 34); } else e.y += m.vy; return;
+    if (f !== null || m.t > m.wind + 90) { if (f !== null) { e.y = f; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); sfx('thud'); G.shake = Math.max(G.shake, 2); } m.ph = 2; m.n = m.t + (o.stick ?? 34); if (animOf(e, 'alight')) { m.sits = true; setAnim(e, 'alight'); } } else e.y += m.vy; return;   // (a kind with an `alight` clip plays its landing; any other holds the last key of its dive)
   }
-  if (m.ph === 2) { if (an) e.at = animLen(an) - 1; if (m.t > m.n) m.ph = 3; return; }
+  if (m.ph === 2) { if (an && !m.sits) e.at = animLen(an) - 1; if (m.t > m.n) { m.ph = 3; if (m.sits) setAnim(e, 'idle'); } return; }
   e.y -= 1.8; if (e.y <= m.y0 || m.t > m.n + 70 || solid(e.x, e.y - st.h - 2)) { F.releaseToken(e); const cd = o.cd ?? irnd(60, 100); endMove(e); e.cd = Math.max(e.cd || 0, cd); }
 }
 // hold one frame of an animation
