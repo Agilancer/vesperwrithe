@@ -1,0 +1,30 @@
+// What comes loose about The Last Procession: the censer on its chain (sixteen ways round), the lid of the bier gone end over end and lying where he lies on it, his crown
+// (four ways up) and his sceptre when they are knocked away, coals out of the censer, and stubs of wax. Each is built and lit at every way up it is seen in: no bitmap is
+// turned. Skipped by tools/bake_packs.mjs.
+import { Img, C } from '../px.mjs';
+import { OUTLINE } from '../rig.mjs';
+import { V, frameOf, ell, cone, stage } from './_solid.mjs';
+import { settle } from './_figure.mjs';
+import { GOLD, BRASS, FIRE, INK, IRON, NIGHT, WAX, LONG, lidS, crownS, crownAt, OX, OY } from './_cortege.mjs';
+import { sceptreS } from './_king.mjs';
+const { sin, cos, PI, hypot, abs } = Math, N = (c) => (typeof c === 'number' ? c : C(c)), CG = [-0.28, 0.02, 0.3, 0.56, 0.86], CB = [-0.3, 0, 0.28, 0.56, 0.85];
+const solid = (W, H, ox, oy, fill, floor) => { const Pic = stage(W, H, ox, oy), G = [], add = (name, solids, R, cuts, o = {}) => { G.push({ name, solids, eps: 0.5, ao: 0.4, cast: 0.16, ...o, mat: o.mat || ((q, n, v) => ({ R, v: v + (o.dv || 0), cuts })) }); }; fill(add); const Q = new Pic().cast(G); Q.shade().tidy(2).seams(1.6); const L = new Img(W, H); Q.bake(L); if (floor !== undefined) for (let k = (oy + floor) * W; k < L.d.length; k++) L.d[k] = 0; settle(L); L.outline(OUTLINE); return L; };
+export function kit(pk) {
+  // the censer: a pot of pierced brass with a little roof on it, and the coals in it seen through. a: which way its foot points, 0 down, on round toward the front
+  for (let i = 0; i < 16; i++) { const a = i * 22.5, c = frameOf([0, 0, 0], 8, a); pk.put('censer_' + i, solid(44, 44, 22, 22, (add) => {
+    add('pot', [ell(c.at(0, -2, 0), [8.2, 7, 8.2], c, 0), cone(c.at(0, -8, 0), c.at(0, -11, 0), 3, 4.4, 1)], BRASS, CB, { dv: 0.05, mat: (q, n, v) => { const [f, u, r] = c.inv(q), g = Math.atan2(r, f) * 4; if (u < 0.5 && u > -5 && abs(((g + 40) % 2) - 1) < 0.52) return { R: FIRE, v, i: u < -2 ? 4 : 3, fix: 1 }; return { R: BRASS, v: v + 0.05 + (abs(u - 1.6) < 1 ? 0.14 : 0), cuts: CB }; } });
+    add('roof', [cone(c.at(0, 3, 0), c.at(0, 9, 0), 7.4, 2, 0.6), ell(c.at(0, 11, 0), [2, 2, 2], c, 0)], GOLD, CG, { dv: 0.02 }); }), 22, 22, 'censer'); }
+  // the lid, thrown; and lying on the floor with its face up, a bed for a tired man
+  const X = LONG.b - LONG.a; for (let i = 0; i < 8; i++) { const a = i * 45 + 20, l0 = frameOf([0, 0, 0], 26, a), l = frameOf(l0.at(-X / 2, -LONG.lh / 2, 0), 26, a); pk.put('lid_' + i, solid(190, 190, 95, 95, (add) => lidS(l, add, X, { face: 1 })), 95, 95, 'lid'); }
+  pk.put('lid_flat', solid(200, 60, 100, 40, (add) => lidS(frameOf([-X / 2, -3, 0], 13, 0), add, X, { face: 1 }), 2), 100, 40, 'lid');
+  // his crown, on its way somewhere without him; his sceptre
+  { const I = new Img(420, 320); crownAt(I, 0, 0); I.outline(OUTLINE); pk.put('crown_0', I.crop(OX - 18, OY - 20, 36, 26), 18, 20, 'crown'); }
+  [90, 180, 270].forEach((a, i) => pk.put('crown_' + (i + 1), solid(48, 48, 24, 24, (add) => add('crown', crownS(frameOf([0, 0, 0], 12, a), 0, -6, 0.86), GOLD, CG, { dv: 0.1 })), 24, 24, 'crown'));
+  for (let i = 0; i < 4; i++) pk.put('sceptre_' + i, solid(140, 140, 70, 70, (add) => sceptreS(add, [0, 0, 0], i * 45)), 70, 70, 'sceptre');
+  pk.put('sceptre_flat', solid(150, 40, 75, 26, (add) => sceptreS(add, [0, -6, 0], 3)), 75, 26, 'sceptre');
+  // coals, wax
+  const sq = (P, K) => { const I = new Img(12, 12); P.forEach((row, y) => [...row].forEach((c, x) => { if (K[c]) I.px(x + 2, y + 2, N(K[c])); })); I.outline(OUTLINE); return I; }, FK = { a: FIRE[1], b: FIRE[2], c: FIRE[3], d: FIRE[4], e: FIRE[5] || FIRE[4] };
+  [['.bcb.', 'bcdca', 'acedb', '.abb.'], ['..cb.', 'bddca', 'cedba', '.bba.'], ['.ab..', 'abdcb', 'bcedc', '.bcb.']].forEach((P, i) => pk.put('coal_' + i, sq(P, FK), 6, 6, 'coal'));
+  [['...ab', '..abb', '.abb.', 'abb..', '.b...'], ['a....', 'abb..', '.abbb', '..abb']].forEach((P, i) => pk.put('wax_' + i, sq(P, { a: WAX.at(-1), b: WAX.at(-3) }), 6, 6, 'wax'));
+}
+void INK; void IRON; void NIGHT; void PI; void hypot; void V; void sin; void cos;

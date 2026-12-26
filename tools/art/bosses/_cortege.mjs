@@ -8,6 +8,7 @@
 //
 // HOW IT IS MADE: each man, and the bier, is a picture of his own, and the fight puts them together (src/bosses/procession.js): so each keeps his own step, and any one of them can be
 // knocked out from under it. Solid masses (_solid.mjs), lit once. Space: x right, y down, z toward the eye, the floor at y = 0, facing +x.
+import { sheet } from './_seer_cloth.mjs';
 import { Img, C, clamp, lerp, hash } from '../px.mjs';
 import { LIGHT, OUTLINE } from '../rig.mjs';
 import * as PAL from '../palette.mjs';
@@ -58,9 +59,9 @@ export function man(p) {
 
 // ---------------------------------------------------------------- the bier
 // tilt: its fore end down; h: how high its poles are; lid: how far the head of the lid is up, degrees; pall: 1 it is on; sway: how far the pall's hem hangs from plumb, + forward; crown: 1; open: 1 the lid is off him; up: stood on end
-export const BIER = { w: 'bier', tilt: 0, h: 44, lid: 0, pall: 1, sway: 0, crown: 1, open: 0, yaw: 13, x: 0, stubs: 1 };
-export const LONG = { a: -72, b: 72, w: 17, u0: 4, uh: 34, uf: 28, lh: 9 };   // (its foot goes first; the head end is the taller)
-const topAt = (f) => lerp(LONG.uh, LONG.uf, (f - LONG.a) / (LONG.b - LONG.a));
+export const BIER = { w: 'bier', tilt: 0, h: 44, lid: 0, pall: 1, sway: 0, crown: 1, open: 0, yaw: 13, x: 0, stubs: 1, crook: 1, arm: null, up: 0, at: 0 };
+export const LONG = { a: -72, b: 72, w: 17, u0: 4, uf: 28, uh: 34, lh: 9 };   // (they have him the wrong way round: head first, which is never done. The head end is the taller)
+const topAt = (f) => lerp(LONG.uf, LONG.uh, (f - LONG.a) / (LONG.b - LONG.a));
 const slab = (c, [f0, f1], [u0, u1], [r0, r1], e = 0.4) => box(c.at((f0 + f1) / 2, (u0 + u1) / 2, (r0 + r1) / 2), [(f1 - f0) / 2, (u1 - u0) / 2, (r1 - r0) / 2], c, e, 0);
 const half = (c, o, n) => { const F = V.unit(V.cross(n, abs(V.dot(n, c.N)) > 0.9 ? c.F : c.N)), N = V.cross(F, n); return box(V.add(o, n, 60), [160, 60, 160], { F, U: n, N }, 0.2, 0); };   // (all that lies beyond a plane)
 const dirOf = (c, f, u, r) => V.unit(V.add(V.add(V.mul(c.F, f), c.U, u), c.N, r));
@@ -71,8 +72,10 @@ export function bier(p) {
   // the two poles it goes on, a ram's head at the end of each; the bed between them
   for (const s of [-1, 1]) { add('pole' + s, [cone(c.at(-90, 0, 18 * s), c.at(88, 0, 18 * s), 2.6, 2.6, 0)], OAK, CO, { dv: s > 0 ? 0.1 : -0.14 }); const z = 18 * s; mk['ram' + (s > 0 ? 'N' : 'F')] = c.at(89, 1, z); add('butt' + s, [ell(c.at(-91, 0, z), [3.4, 3.6, 3.4], c, 0)], BRASS, CB, { dv: s > 0 ? 0.05 : -0.16 }); }
   add('bed', [slab(c, [L.a - 4, L.b + 4], [1.4, 4.4], [-L.w - 1.6, L.w + 1.6])], OAK, CO, { dv: 0.02 });
+  // the crook at the fore end of it, that the censer hangs from
+  if (p.crook) { const A = c.at(78, 3, 6), Q = [A, c.at(79, 30, 6), c.at(81, 46, 6), c.at(87, 53, 6), c.at(94, 51, 6), c.at(97, 45, 6)], O = []; for (let i = 0; i < 5; i++) O.push(cone(Q[i], Q[i + 1], 1.7, i > 3 ? 1.2 : 1.7, 0.4)); O.push(ell(c.at(79, 24, 6), [2.8, 2.2, 2.8], c, 0)); add('crook', O, BRASS, CB, { dv: 0.1 }); mk.hook = Q[5]; }
   // the chest: oak, bound with iron, and round the side of it, cut in the wood and gilt, a row of small men weeping
-  const lid = p.lid, wallCut = half(c, c.at(L.a, L.uh, 0), dirOf(c, (L.uh - L.uf) / (L.b - L.a), 1, 0));
+  const lid = p.lid, wallCut = half(c, c.at(L.a, L.uf, 0), dirOf(c, -(L.uh - L.uf) / (L.b - L.a), 1, 0));
   const side = (q, n, v) => { const [f, u, r] = c.inv(q), s = V.dot(n, c.N) > 0.5, fr = V.dot(n, c.F) > 0.5, t = topAt(f); if (!s && !fr) return oak()(q, n, v); const x = s ? f - L.a : r + L.w, len = s ? L.b - L.a : 2 * L.w;
     if (u > t - 2.6) return { R: GOLD, v: v - 0.14 + (u < t - 1.6 ? -0.2 : 0.04), cuts: CG }; if (u < 7.4) return { R: OAK, v: v - 0.08 + (u > 6.4 ? -0.2 : 0), cuts: CO };
     for (const b of s ? [2, 48.4, 95, 141.6] : [1.6, 32.4]) if (abs(x - b) < 2.4) return { R: IRON, v: v + 0.1 + (abs(x - b) > 1.6 ? -0.16 : 0), cuts: CI, ...(abs(x - b) < 0.8 && ((u + 40) % 6) < 1.4 ? { i: 5, fix: 1 } : {}) };
@@ -81,13 +84,15 @@ export function bier(p) {
     return oak(0.04)(q, n, v); };
   add('chest', [slab(c, [L.a, L.b], [L.u0, L.uh + 4], [-L.w, L.w], 1)], OAK, CO, { holes: [wallCut, ...(p.open ? [slab(c, [L.a + 3, L.b - 3], [8, 60], [-L.w + 3, L.w - 3])] : [])], mat: side });
   if (p.open) { mk.bed = c.at(0, 12, 0); lights(p, c, add, mk, 0); return { c, G, mk }; }
-  // the lid: hipped, on its hinges at the foot
-  const c2 = frameOf(c.at(L.b, L.uf, 0), p.yaw, p.tilt + (L.uh - L.uf) / (L.b - L.a) / rad + lid), X = L.b - L.a, l = { ...c2, at: (f, u, r = 0) => c2.at(f - X, u, r), inv: (q) => { const a = c2.inv(q); return [a[0] + X, a[1], a[2]]; } };
-  if (lid > 0.6) { add('dark', [slab(c, [L.a + 1.4, L.b - 8], [L.uf - 6, L.uh + 1], [-L.w + 1, L.w - 1.6])], NIGHT, [9, 9], { mat: () => ({ R: NIGHT, i: 0 }), noShadow: true }); }
-  lidS(l, add, X); mk.lidHead = l.at(4, 4); mk.gap = V.mix(c.at(L.a + 14, L.uh, L.w), l.at(14, 0, L.w));
+  // the lid: hipped, on its hinges at the foot of him, behind
+  const X = L.b - L.a, l = frameOf(c.at(L.a, L.uf, 0), p.yaw, p.tilt - (L.uh - L.uf) / X / rad - lid);
+  if (lid > 0.6) add('dark', [slab(c, [L.a + 8, L.b - 1.4], [L.uf - 6, L.uh + 1 + lid * 0.8], [-L.w + 1, L.w - 1.6])], NIGHT, [9, 9], { mat: () => ({ R: NIGHT, i: 0 }), noShadow: true });
+  if (p.lidOn !== 0) lidS(l, add, X); mk.lidHead = l.at(X - 4, 4); mk.gap = c.at(L.b - 16, L.uh, L.w);
   if (p.pall) pallS(l, p, add, X);
-  if (p.crown) { const u = L.lh + 1; add('cushion', [box(l.at(34, u + 1.6, 0), [11, 3.2, 10], l, 2.6, 0)], CUSH, CP, { dv: 0.06 }); for (const s of [-1, 1]) add('tass' + s, [ell(l.at(34 + 11 * s, u + 1.4, 9), [1.6, 1.8, 1.6], l, 0)], GOLD, CG); mk.crown = l.at(34, u + 5); }
+  if (p.crown === 1) { const u = L.lh + 1; add('cushion', [box(l.at(X - 34, u + 1.6, 0), [11, 3.2, 10], l, 2.6, 0)], CUSH, CP, { dv: 0.06 }); for (const s of [-1, 1]) add('tass' + s, [ell(l.at(X - 34 + 11 * s, u + 1.4, 9), [1.6, 1.8, 1.6], l, 0)], GOLD, CG); mk.crown = l.at(X - 34, u + 5); }
   if (p.stubs) lights(p, l, add, mk, 1, X);
+  if (p.arm) armS(p, c, l, add, mk);
+  if (p.crown === 2) mk.crown = l.at(X - 20, L.lh + 5); if (p.crown === 3) mk.crown = l.at(X - 5, L.lh + 7); if (p.crown === 4) mk.crown = c.at(L.b + 3, 21); mk.top = c.at(L.b + 3, 21);
   return { c, l, G, mk };
 }
 // the lid by itself, in its own space: from f = 0 (the head) to X
@@ -100,16 +105,22 @@ export function lidS(l, add, X, o = {}) {
 // what is on the face of it, gilt: his crown; and under that a plate with his name
 const FACE = ['........g........', '.......ghg.......', '..g.....g.....g..', '.ghg...ggo...ghg.', '..g...gggo....g..', '.ggo..gggoo..ggo.', '.gggo.gggoo.gggo.', '..ggggggggoggoo..', '..gggggggggggoo..', '..ooooooooooooo..', '..gghgggghggggo..', '..ooooooooooooo..'];
 // the pall over it: purple gone thin, a gold fringe in swags, a crown worked in the middle
-const PF = [24, 124];
+const PF = [20, 122];
+// the pall when it is stood on end: hung over its head like a cloak, down its back, round its near side, and out on the floor behind. a: how far up it is, degrees
+function shawl(Q, l, a, X) {
+  const M = 40, N = 40, D = [], LEN = 128, w = LONG.w + 2.4, h = LONG.lh + 1.4, K = []; for (let i = 0; i <= M; i++) { const s = i / M; K.push(s < 0.5 ? [h + 0.6 * sin(s * 40), -w + (w * 2 + 1) * (s / 0.5)] : [h - (s - 0.5) / 0.5 * 25, w + 1.6 + 1.1 * sin(s * 46)]); }
+  for (let i = 0; i <= M; i++) { const [u, r] = K[i], s = i / M, col = [], g = max(0, s - 0.5) * 2, top = l.at(X + 1.5 - 3 * abs(s - 0.4), u, r), d = a <= 88 ? V.mul(l.F, -1) : [0, 1, 0]; let q = [...top]; for (let j = 0; j <= N; j++) { const t = j / N; col.push([q[0] - t * 5 * (1 - g) + g * t * 5 + sin(s * 30 + t * 2) * 1.4 * t, min(-0.6 - s * 1.2, q[1]), q[2] + sin(s * 26) * 1.2 * t]); const st = (LEN * (1 - 0.13 * g)) / N; if (q[1] < -1.2) q = V.add(q, d, st); else q = [q[0] - st, q[1], q[2]]; } D.push(col); }
+  sheet(Q, 'shawl', D, (s, v) => { if (s.v > 0.965 || s.u > 0.955) return { R: GOLD, v: v - 0.06 + (floor((s.v > 0.965 ? s.u * 70 : s.v * 90)) % 2 ? -0.16 : 0.02), cuts: CG }; if (s.v < 0.02) return { R: GOLD, v, cuts: CG }; return { R: PALL, v: v + 0.04, cuts: CP }; }, { W, H, OX, OY, ao: 0.3 });
+}
 function pallS(l, p, add, X) {
   const L = LONG, w = L.w + 2.6, h = L.lh + 1.2, wav = (f, u) => sin(f * 0.36 + u * 0.04) * 0.9 + sin(f * 0.17 + 1) * 0.6, hemAt = (f) => -15 - 3.4 * abs(sin((f - PF[0]) / (PF[1] - PF[0]) * PI * 4)), dy = (y) => clamp(y / 16);
   add('palltop', [slab(l, PF, [1, h], [-w, w])], PALL, CP, { holes: [half(l, l.at(0, 3.6, w), dirOf(l, 0, 9, L.lh - 3)), half(l, l.at(0, 3.6, -w), dirOf(l, 0, 9, -(L.lh - 3)))], bump: (x, y, z) => { const [f, u, r] = l.inv([x, y, z]); return 0.5 * wav(f, r); }, mat: (q, n, v) => { const [f, , r] = l.inv(q); if (abs(f - PF[0]) < 2 || abs(f - PF[1]) < 2) return { R: GOLD, v: v - 0.04, cuts: CG }; return { R: PALL, v: v + 0.06 + wav(f, r) * 0.05, cuts: CP }; } });
   add('pallside', [slab(l, [PF[0] - 8, PF[1] + 8], [-22, 3.4], [w - 1, w + 1.4], 0.8)], PALL, CP, { bump: (x, y, z) => { const [f, u] = l.inv([x, y, z]), t = dy(3 - u); return -(1.5 * sin(f * 0.42 - t * p.sway * 0.4) + 0.7 * sin(f * 0.19 + 2)) * (0.25 + t); }, keep: (x, y, z) => { const [f, u] = l.inv([x, y, z]), t = dy(3 - u), g = f - p.sway * t * t; return g > PF[0] && g < PF[1] && u > hemAt(g) + abs(p.sway) * 0.12 * t; }, mat: (q, n, v) => { const [f, u] = l.inv(q), t = dy(3 - u), g = f - p.sway * t * t, e = u - hemAt(g); if (e < 3) return { R: GOLD, v: v - 0.06 + (((g % 2) + 2) % 2 < 0.8 ? -0.2 : 0.02), cuts: CG }; if (e < 4) return { R: PALL, v, i: 1 }; if (g < PF[0] + 2 || g > PF[1] - 2) return { R: GOLD, v: v - 0.1, cuts: CG };
-    const d = DEV[floor(1.5 - u + 1)]?.[floor(g - 74 + 8)]; if (d === 'g') return { R: GOLD, v, i: 3, fix: 1 }; if (d === 'o') return { R: GOLD, v, i: 1, fix: 1 }; return { R: PALL, v: v + 0.03, cuts: CP }; } });
+    const d = DEV[floor(1.5 - u + 1)]?.[floor(g - 71 + 8)]; if (d === 'g') return { R: GOLD, v, i: 3, fix: 1 }; if (d === 'o') return { R: GOLD, v, i: 1, fix: 1 }; return { R: PALL, v: v + 0.03, cuts: CP }; } });
 }
 const DEV = ['................', '..g..g....g..g..'.slice(0, 16), '..gg.gg..gg.gg..', '..ggggggggggggo.', '..ggggggggggggo.', '...ooooooooooo..', '...gggggggggg...'];
 // four lights at its corners, burnt down as far as they have come; the flames are drawn live, at `wick`
-function lights(p, l, add, mk, on, X = LONG.b - LONG.a) { if (!on) return; const w = LONG.w - 3; mk.wick = []; for (const [f, r, h] of [[8, -w, 13], [X - 8, -w, 10], [8, w, 9], [X - 8, w, 14]]) { add('cup' + f + r, [cone(l.at(f, 5, r), l.at(f, 8.6, r), 2, 3.2, 0)], BRASS, CB, { dv: r > 0 ? 0.08 : -0.08 }); add('wax' + f + r, [cone(l.at(f, 8, r), l.at(f, 8 + h, r), 2.2, 1.9, 0), cone(l.at(f + 1.6, 8 + h * 0.8, r + 1), l.at(f + 1.9, 8 + h * 0.3, r + 1.1), 0.9, 0.7, 0.5)], WAX, CI, { dv: r > 0 ? 0.12 : -0.06 }); mk.wick.push(l.at(f, 9.4 + h, r)); } }
+function lights(p, l, add, mk, on, X = LONG.b - LONG.a) { if (!on) return; const w = LONG.w - 3; mk.wick = []; for (const [f, r, h] of [[8, -w, 13], [X - 7, -w, 10], [8, w, 9], [X - 7, w, 14]]) { add('cup' + f + r, [cone(l.at(f, 5, r), l.at(f, 8.6, r), 2, 3.2, 0)], BRASS, CB, { dv: r > 0 ? 0.08 : -0.08 }); add('wax' + f + r, [cone(l.at(f, 8, r), l.at(f, 8 + h, r), 2.2, 1.9, 0), cone(l.at(f + 1.6, 8 + h * 0.8, r + 1), l.at(f + 1.9, 8 + h * 0.3, r + 1.1), 0.9, 0.7, 0.5)], WAX, CI, { dv: r > 0 ? 0.12 : -0.06 }); mk.wick.push(l.at(f, 9.4 + h, r)); } }
 
 // ---------------------------------------------------------------- set by hand
 const CROWN = ['...........y...........', '..........yhy..........', '...y.......g.......o...', '..yhy.....ggo.....ogo..', '...g......ggo......o...', 'y..go....gggoo....go..o', 'yg.ggo...gggoo...ggo.oo', '.gggggo.ggggooo.gggoooo', '.gghggggggggooogggooood', '..gggggggggggooogooood.', '..ddddddddddddddddddd..', '..gRrgyyBbgggggRrooood.', '..gRRggggBBggggoRRoood.', '...dddddddddddddddddd..'];
@@ -122,13 +133,15 @@ export const crownAt = (L, x, y) => stamp(L, x + OX - 11, y + OY - 13, CROWN, CR
 
 // ---------------------------------------------------------------- painted
 const STEP = () => stepUp([CLOAK, BONE, OAK, GOLD, PALL, IRON, BRASS, CUSH, WAX]);
-export const finish = (G, o = {}) => { const Q = new Pic().cast(G); if (o.sheets) o.sheets(Q); Q.shade().tidy(2).seams(o.seam ?? 1.6); const L = new Img(W, H); if (o.before) o.before(L, Q); Q.bake(L); if (!o.dim) rim(L, STEP()); if (o.hand) o.hand(L, Q); if (o.cut !== undefined) for (let k = (OY + o.cut) * W; k < L.d.length; k++) L.d[k] = 0; settle(L, o.keep); L.outline(OUTLINE); return { L, Q }; };
+export const finish = (G, o = {}) => { const Q = new Pic().cast(G); if (o.sheets) o.sheets(Q); Q.shade().tidy(2).seams(o.seam ?? 1.6); const L = new Img(W, H); if (o.before) o.before(L, Q); Q.bake(L); if (!o.dim) rim(L, STEP()); if (o.hand) o.hand(L, Q); if (o.cut !== undefined) for (let k = (OY + o.cut) * W; k < L.d.length; k++) L.d[k] = 0; settle(L, o.keep); L.outline(OUTLINE); if (o.cut !== undefined) for (let k = (OY + 1) * W; k < L.d.length; k++) L.d[k] = 0; for (const [pts, w, T] of o.smear || []) sweep(L, pts, w, T || TRAIL); return { L, Q }; };
+// the way a thing came: thin at its beginning, w at its head, hard tones, only where the picture is empty; pts [x, height]
+const TRAIL = [GOLD[2], GOLD[3], GOLD[4], GOLD[5]];
+function sweep(L, P, w, T) { const n = P.length - 1, D = new Map(), m = 200, g = (j) => P[clamp(j, 0, n)]; for (let i = 0; i <= m; i++) { const t = i / m, k = min(n - 1, floor(t * n)), u = t * n - k, [a, b, c, d] = [g(k - 1), g(k), g(k + 1), g(k + 2)], q = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u * u * u), x = q(0), y = -q(1), R = w / 2 * t ** 0.8 * min(1, (1 - t) * 10 + 0.5); for (let b2 = -4; b2 <= 4; b2++) for (let a2 = -4; a2 <= 4; a2++) if (hypot(a2, b2) <= max(0.5, R)) D.set((floor(y + OY) + b2) * W + floor(x + OX) + a2, t > 0.74 ? 3 : t > 0.48 ? 2 : t > 0.2 ? 1 : 0); } for (const [k, i] of D) if (k >= 0 && k < OY * W && !L.d[k]) L.d[k] = num(T[i]); }
 const at2 = (q) => [round(q[0]), round(q[1])];
-let KING = null;
+let armS = () => {};
+export const useArm = (f) => { armS = f; };
 export function paint(p) {
-  if (p.w === 'man') { const { G, S } = man(p), { L } = finish(G, { cut: p.down ? undefined : 0, dim: p.far }); return { layers: { body: L }, at: { head: at2(S.head.o), hand: at2(S.aN.wr), sh: at2(S.che.at(0, 12 * S.s)) } }; }
-  if (p.w === 'bier') { const { G, mk } = bier(p), { L } = finish(G, { seam: 1.4, before: (L) => stamp(L, mk.ramF[0] + OX - 8, mk.ramF[1] + OY - 5, RAM, RAMC, 1), hand: (L) => { stamp(L, mk.ramN[0] + OX - 8, mk.ramN[1] + OY - 5, RAM, RAMC); if (mk.crown) crownAt(L, ...mk.crown); } }), at = {}; for (const [k, q] of Object.entries(mk)) if (k === 'wick') q.forEach((w, i) => { at['wick' + i] = at2(w); }); else at[k] = at2(q); return { layers: { body: L }, at }; }
-  return KING.paint(p);
+  if (p.w === 'man') { const { G, S } = man(p), { L } = finish(G, { cut: 0, dim: p.far }); return { layers: { body: L }, at: { head: at2(S.head.o), hand: at2(S.aN.wr), sh: at2(S.che.at(0, 12 * S.s)) } }; }
+  if (p.w === 'bier') { const { G, mk, l } = bier(p), { L } = finish(G, { seam: 1.4, smear: p.smear, sheets: p.up ? (Q) => shawl(Q, l, p.up, LONG.b - LONG.a) : undefined, before: (L) => stamp(L, mk.ramF[0] + OX - 8, mk.ramF[1] + OY - 5, RAM, RAMC, 1), hand: (L) => { stamp(L, mk.ramN[0] + OX - 8, mk.ramN[1] + OY - 5, RAM, RAMC); if (mk.crown) crownAt(L, ...mk.crown); } }), at = {}; for (const [k, q] of Object.entries(mk)) if (k === 'wick') q.forEach((w, i) => { at['wick' + i] = at2(w); }); else at[k] = at2(q); return { layers: { body: L }, at }; }
 }
-export const useKing = (k) => { KING = k; };
 void min; void hash; void PH;
