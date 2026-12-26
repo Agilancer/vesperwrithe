@@ -171,7 +171,7 @@ const TRACKS = {
   phobos: ['midnight_at_phobos_gate', 0.65, 0.8], chainmarket: ['toll_of_the_chainmarket', 0.65, 0.8], cinder: ['stained_glass_vigil', 0.65, 0.85],
   rookeries: ['midnight_spires', 0.65, 0.8], barracks: ['vigil_by_the_iron_gate', 0.65, 0.8], boneyards: ['waltz_of_the_pale_hallows', 0.65, 0.8],
   tanners: ['midnight_at_the_bastion', 0.65, 0.85], magesrise: ['the_obsidian_spire', 0.65, 0.8], phobos_upper: ['midnight_in_the_gilded_hall', 0.65, 0.8],
-  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], library: ['the_librarians_lament', 0.65, 0.8],
+  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], inverted: ['the_throne_in_the_water', 0.65, 1.2], library: ['the_librarians_lament', 0.65, 0.8],
   cloister: ['beneath_the_weeping_statues', 0.65, 0.85], chapel: ['beneath_the_stained_glass', 0.65, 0.9], crypt: ['beneath_the_stone_vaults', 0.65, 0.9],
   ossuary: ['beneath_the_bone_arches', 0.65, 0.8], oubliette: ['beneath_the_cathedral_floor', 0.65, 1.0], lab: ['the_alchemists_glass_study', 0.65, 0.8],
   mirrors: ['reflections_in_cursed_silver', 0.65, 0.85], wharf: ['beneath_the_sunken_wharf', 0.65, 0.9], aqueduct: ['liturgy_of_the_flood', 0.65, 0.85],
@@ -213,7 +213,7 @@ export function dealScenSong() { dealt = openPack().shift(); try { localStorage.
 // an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
 const AREA_TRACK = {
   bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',
-  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct', mines: 'undercroft', carnival: 'mirrors',
+  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct', mines: 'undercroft', carnival: 'mirrors', inverted: 'inverted',
   approach: 'approach', wharf: 'wharf', hall: 'hall', library: 'library', stacks: 'library', cloister: 'cloister', chapel: 'chapel', undercroft: 'crypt',
   ossuary: 'ossuary', oubliette: 'oubliette', lab: 'lab', mirrors: 'mirrors', aqueduct: 'aqueduct', conservatory: 'conservatory', menagerie: 'menagerie',
   foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',

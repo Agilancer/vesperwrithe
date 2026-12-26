@@ -27,6 +27,7 @@ const SHEETS = {
   sunken: [['sunken_7', 30, 21], 'DRAWN BETWEEN TIDES, WITH ONE EYE ON THE STAIR. THE INN IS OPEN. THE INN IS ALWAYS OPEN.'],
   mines: [['mines_2', 7, 48], 'EVERY LEVEL IS WHERE THEY SAID. EVERY ROOF IS SOMEWHERE ELSE BY NOW.'],
   carnival: [['carnival_2', 20, 48], 'SURVEYED FROM THE BIG WHEEL, FOUR TIMES ROUND, BECAUSE NOBODY WOULD STOP IT.'],
+  inverted: [['inverted_3', 106, 25], 'DRAWN LOOKING DOWN, AND HELD UP TO A GLASS TO CHECK. EVERY STAIR IS WHERE IT SHOULD BE. THAT IS WHAT WORRIES ME.'],
   approach: [['approach_b', 20, 23], 'MY LAST SHEET OF THE CITY. THE CASTLE WANTS A SURVEYOR. THE PAY IS ODDLY GOOD.'],
   cloister: [['cloister_7', 45, 23], 'FIRST WEEK WITHIN. NOBODY HAS SAID WHAT THE CHARTS ARE FOR. I SHALL ASK TOMORROW.'],
   undercroft: [['undercroft_n', 73, 23], 'THE STEWARD SAYS NOTHING LIVES DOWN HERE. HE SAID IT FROM THE TOP OF THE STAIR.'],
@@ -75,5 +76,5 @@ export function chartCount(id) {
 const SELLS = { malakor: (a) => a.order < 100, librarian: (a) => a.order >= 100 };
 export function chartsSold(who, deep) {
   const f = SELLS[who], own = (G.save && G.save.charts) || []; if (!f) return [];
-  const l = CHART_IDS.filter((id) => f(AREA[CHARTS[id].area])).sort((a, b) => AREA[CHARTS[a].area].order - AREA[CHARTS[b].area].order), open = l.filter((id, i) => i === 0 || CHARTS[id].lv <= Math.max(1, deep) + 2).filter((id) => { if (own.includes(id)) return false; const c = chartCount(id); return c.walked < c.rooms; });
+  const l = CHART_IDS.filter((id) => f(AREA[CHARTS[id].area])).sort((a, b) => AREA[CHARTS[a].area].order - AREA[CHARTS[b].area].order), open = l.filter((id, i) => i === 0 || CHARTS[id].lv <= Math.max(1, deep) + 2).filter((id) => { if (own.includes(id) || (CHARTS[id].area === 'inverted' && !G.save?.cleared)) return false; const c = chartCount(id); return c.walked < c.rooms; });
   const begun = open.filter((id) => chartCount(id).walked > 0).slice(-2), next = open.filter((id) => !chartCount(id).walked).slice(0, 3 - begun.length); return [...begun, ...next].sort((a, b) => AREA[CHARTS[a].area].order - AREA[CHARTS[b].area].order); }
