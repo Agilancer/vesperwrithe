@@ -36,10 +36,10 @@ const BOTH = /^(leapWind|leapHold|up|drop|crush|sat|getup|tiltUp|tilt|stampWind|
 
 const boss = {
   area: 'procession_20', id: 'procession_20', name: 'Throne Without a King', pages: [TWO], field: FIELD, remains: true, tall: 168,
-  hp: 600, atk: 11.2, def: 2, xp: 120, gold: [40, 70], w: 40, h: 110, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true, gentle: true,
+  hp: 600, atk: 10, def: 2, xp: 120, gold: [40, 70], w: 40, h: 110, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true, gentle: true,
 
   init(e, F) {
-    Object.assign(e, { state: 'sit', cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, king: 0, air: 0, sh: [], bits: [], crowns: [], hoop: null, rug: null, sinceTilt: 0 });
+    Object.assign(e, { state: 'sit', tick: 0, cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, king: 0, air: 0, sh: [], bits: [], crowns: [], hoop: null, rug: null, sinceTilt: 0 });
     F.need(TWO); e.gone0 = !!(F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]);
     if (e.gone0) { e.state = e.st = 'remains'; e.ph = 2; e.harmless = true; e.untargetable = true; e.asleep = false; e.atlas = TWO; e.anim = 'death'; e.at = 9999; } else play(e, F, 'chair');
     setBox(e, F);
@@ -52,7 +52,7 @@ const boss = {
     if (e.ph === 1 && e.hp <= e.hpMax * HALF && (e.state === 'wait' || e.state === 'recover') && !e.hoop && F.need(TWO)) { e.ph = 2; go(e, F, 'pull'); }
     switch (e.state) {
       // ---- a chair, till somebody comes up to it
-      case 'sit': if (ad < 176 || e.tick > 420 || e.hp < e.hpMax) { go(e, F, 'wake'); F.sfx('creak'); } break;
+      case 'sit': if (ad < 204 || e.tick > 420 || e.hp < e.hpMax) { go(e, F, 'wake'); F.sfx('creak'); } break;
       case 'wake': if (at('eyes')) F.sfx('sigh'); if (at('hands')) F.sfx('knock'); if (at('grip')) F.sfx('creak'); if (at('up')) { F.sfx('thud'); F.shake(4); F.spawnFx('dust', e.x + 50, e.fl - 2); F.spawnFx('dust', e.x - 50, e.fl - 2); } if (F.done(e)) wait(e, F, 16); break;
       case 'wait': {
         if (dx * e.face < -26) { go(e, F, 'turn'); break; } const seen = F.seen(e, 60), want = !seen || ad > 150 ? 1 : ad < 84 ? -1 : 0, d = e.face * want * V;
@@ -71,7 +71,7 @@ const boss = {
       case 'seize': {
         if (p.dead) { if (F.done(e)) rest(e, F, 20); break; } const s = K(e, F, 'sat'), l = K(e, F, 'let');
         if (fr < l) { if (fr < s) holdAt(e, F, 'handN', 24); else holdAt(e, F, 'seat', -2); if (at('sat')) { F.sfx('thud'); F.shake(3); } for (const n of ['press', 'press2']) if (at(n)) { F.sfx('creak'); F.shake(3); p.inv = 0; blow(e, F, 0.035, e.x); if (!p.dead) holdAt(e, F, 'seat', -2); } if (at('back')) F.sfx('growl'); }
-        if (at('let')) { F.sfx('swingHeavy'); holdAt(e, F, 'seat', 10); p.inv = 0; blow(e, F, 0.05, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 28; p.vx = e.face * 6; p.vy = -4.6; p.onGround = false; p.inv = 90; } } if (F.done(e)) rest(e, F, 34); break;
+        if (at('let')) { F.sfx('swingHeavy'); holdAt(e, F, 'seat', 10); p.inv = 0; blow(e, F, 0.05, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 28; p.vx = e.face * 6; p.vy = -4.6; p.onGround = false; p.inv = 90; e.thrown = 48; } } if (F.done(e)) rest(e, F, 34); break;
       }
 
       // ================================================================ Arise
@@ -138,7 +138,7 @@ const boss = {
         if (r.st === 'tug' && r.t >= TELL.tug) { r.st = 'in'; r.t = 0; go(e, F, 'yank'); F.sfx('swingHeavy'); F.sfx('dash'); } break;
       }
       case 'yank': {
-        const r = e.rug; if (r) { r.t++; const X = (p.x - r.x0) * r.f; if (r.t <= 5 && !r.got && !p.dead && p.inv <= 0 && p.onGround && p.y > e.fl - 8 && X > -34 && X < r.n + 6) { r.got = 1; F.sfx('squelch'); } r.n = max(0, r.n - r.max / 13); if (r.got && !p.dead) { const g = e.x + e.face * 52, u = min(1, r.t / 13); holdHim(F, p.x + (g - p.x) * (0.12 + u * 0.4), e.fl - 26 * u); } if (r.t === 14 && r.got && !p.dead) { p.inv = 0; blow(e, F, 0.125, e.x); F.sfx('smash'); F.shake(9); F.freeze(4); if (!p.dead) { p.state = 'hurt'; p.hurtT = 30; p.vx = e.face * 5.6; p.vy = -4.6; p.onGround = false; p.inv = 90; } } if (r.t >= 14) { e.choke = !r.got; e.rug = null; } }
+        const r = e.rug; if (r) { r.t++; const X = (p.x - r.x0) * r.f; if (r.t <= 5 && !r.got && !p.dead && p.inv <= 0 && p.onGround && p.y > e.fl - 8 && X > -34 && X < r.n + 6) { r.got = 1; F.sfx('squelch'); } r.n = max(0, r.n - r.max / 13); if (r.got && !p.dead) { const g = e.x + e.face * 52, u = min(1, r.t / 13); holdHim(F, p.x + (g - p.x) * (0.12 + u * 0.4), e.fl - 26 * u); } if (r.t === 14 && r.got && !p.dead) { p.inv = 0; blow(e, F, 0.125, e.x); F.sfx('smash'); F.shake(9); F.freeze(4); if (!p.dead) { p.state = 'hurt'; p.hurtT = 30; p.vx = e.face * 5.6; p.vy = -4.6; p.onGround = false; p.inv = 90; e.thrown = 48; } } if (r.t >= 14) { e.choke = !r.got; e.rug = null; } }
         if (at('gulp')) F.sfx('squelch'); if (F.done(e)) { if (e.choke) { go(e, F, 'cough'); e.hold = OPEN.cough; } else rest(e, F, 40); } break;
       }
       case 'cough': if (at('hack')) { F.sfx('groan'); F.sfx('thud'); F.shake(2); for (let i = 0; i < 3; i++) e.bits.push({ n: 'wisp_2', x: e.x + e.face * 60, y: e.fl - 24, vx: e.face * (1 + i), vy: -1.4 - i * 0.5, t: 30 }); } if (--e.hold <= 0) after(e, F); break;
@@ -147,7 +147,7 @@ const boss = {
       case 'kneelWind': if (at('take')) F.sfx('creak'); if (at('up')) { F.sfx('ting'); F.sfx('orbRise'); } if (F.done(e)) hold(e, F, 'kneel', [-120, -60], 'heavy'); break;
       case 'kneelHold': if (--e.hold <= 0) { go(e, F, 'kneel'); e.turns = 0; F.sfx('swingHeavy'); } break;
       case 'kneel': {
-        const r = fr - K(e, F, 'go'); if (r >= 0 && r < 8) { if (first && r === 0) e.hitOnce = false; if (first && (r === 2 || r === 6)) F.sfx('swing'); if (ad > 60) slide(e, sign(dx) * 1.4); if (r === 2 || r === 3) hitWith(e, F, [16, -68, 146, 26], 'kneel'); if (r === 6 || r === 7) hitWith(e, F, [-162, -68, 146, 26], 'kneel'); }
+        const r = fr - K(e, F, 'go'); if (r >= 0 && r < 8) { if (first && r === 0) e.hitOnce = false; if (first && (r === 2 || r === 6)) F.sfx('swing'); if (ad > 60) slide(e, sign(dx) * 1.4); if (r === 2 || r === 3) hitWith(e, F, [16, -68, 122, 26], 'kneel'); if (r === 6 || r === 7) hitWith(e, F, [-138, -68, 122, 26], 'kneel'); }
         if (at('round') && e.turns < 1) { e.turns++; e.at = 0; e.lf = -1; e.newly = true; F.sfx('swingHeavy'); break; } if (at('in')) F.sfx('knock'); if (F.done(e)) rest(e, F, 18); break;
       }
 
@@ -237,7 +237,7 @@ const wisps = (e, x, y, n) => { for (let i = 0; i < n && e.bits.length < 40; i++
 function flee(e, F, x, y) { e.king = 0; e.sh.push({ clip: 'sh_flee', at: 0, x: e.x + x, y: e.fl + y + 70, vx: -e.face * 0.7, vy: -1.5, f: e.face }); wisps(e, e.x + x, e.fl + y, 12); F.sfx('orbRise'); F.sfx('groan'); }
 function spill(e, F) { const x = e.x - e.face * 64, y = e.fl - 128; for (let i = 0; i < 8; i++) e.crowns.push({ k: i, x: x + (i - 4) * 4, y: y + (i % 3) * 8, vx: -e.face * (0.6 + (i % 4) * 0.75) * (i % 3 === 2 ? -0.9 : 1), vy: -2.4 - (i % 5) * 0.8, t: i * 3, b: 0 }); void F; }
 function loose(e, F) {
-  const p = F.p, h = e.hoop;
+  const p = F.p, h = e.hoop; if (e.thrown > 0) { e.thrown--; if (p.x < 44 || p.x > F.G.rw - 44) { p.x = max(44, min(F.G.rw - 44, p.x)); p.vx *= -0.3; } }   // (thrown at a wall, not out of the door)
   if (h) {
     h.t++; if (h.st === 'roll') {
       h.v -= 0.088; h.x += h.d * h.v; h.way = (h.way || 0) + h.v; if (h.v < 0 && !h.turned) { h.turned = 1; h.hit = 0; F.sfx('ting'); F.telegraph(e, 'glint', 14, { hold: false, tip: [(h.x - e.x) * e.face, -30] }); } if (h.t % 22 === 0) F.sfx('step');
