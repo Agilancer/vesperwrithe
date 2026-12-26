@@ -29,7 +29,7 @@ export const paint = (st, f, p) => {
   if (p.lip) { const L = sheet(st), X = p.x || 0; for (const [P, a] of [[[[-15, 0], [-13, -3], [-8, -4], [-6, 0]], 0], [[[6, 0], [8, -5], [12, -3], [16, 0]], 1], [[[-7, 0], [-5, -3], [-1, -2], [0, 0]], 1], [[[0, 0], [2, -3], [6, -2], [7, 0]], 0]]) { L.poly(P.map(([x, y]) => [x + X, y]), STN[3 + a]); L.line([[P[0][0] + X, P[0][1] - 1], [P[1][0] + X, P[1][1]], [P[2][0] + X, P[2][1]]], STN[5 + a]); } L.over(2); }
   return { lies: p.lies, body: p.body || [(p.x || 0) - 9, Math.max(b[1], -(p.h ?? 17) - 8), 19, 24], keep: (k) => NE.includes(k) };
 };
-export const buzz = (i, o = {}) => { const u = [44, 20, -14, 20][i % 4], d = [0, 1, 0, -1][i % 4]; return { h: 17 + [0, 0.6, 1, 0.6][i % 4], w: [u, u - 38 - d * 8, u + 4, u - 32 - d * 8], rt: [[S(i * 0.8) * 7, 0], [S(i * 0.8 + 1.4) * 7, 0]], an: S(i * 0.8) * 0.5, ...o }; };
+export const buzz = (i, o = {}) => { const u = [36, 16, -14, 16][i % 4], d = [0, 1, 0, -1][i % 4]; return { h: 17 + [0, 0.6, 1, 0.6][i % 4], w: [u, u - 38 - d * 8, u + 4, u - 32 - d * 8], rt: [[S(i * 0.8) * 7, 0], [S(i * 0.8 + 1.4) * 7, 0]], an: S(i * 0.8) * 0.5, ...o }; };
 // turned over, its roots in the air and its hills down
 const OVER = (o = {}) => ({ inv: 1, wp: 0, pt: 180, h: 13, yaw: 26, ey: 2, mo: 0.2, rt: [[0, 0], [0, 0]], ...o });
 const tired = (i) => { const a = S((i / 4) * TAU), b = S((i / 4) * TAU + 1.9); return OVER({ h: 5.4, lies: 1, lip: 1, x: a * 0.8, yaw: 26 + a * 5, w: [-8 + (i & 1) * 9, -26 - (i & 1) * 6, -2 + (i & 1) * 7, -20 - (i & 1) * 6], hang: 40, rt: [[a * 26, a * 20], [b * 26, -b * 20]], ey: 1, ex: a, mo: 0.6, body: [-10, -30, 21, 30] }); };
