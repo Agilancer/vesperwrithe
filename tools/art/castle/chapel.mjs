@@ -8,7 +8,7 @@ import { ARMS, FOES_GARRISON as GARRISON, BOSSES_1 as B1, BOSSES_2 as B2 } from 
 import { T as TI } from '../../../src/rooms.js';
 import { turn } from '../town_goods.mjs';
 import { banner as vBanner } from '../heraldry.mjs';
-import { cutFrom, HST, HW, HWD, HN, HT, HTD, HTL, WAX, TIN, IRO, shaft, capital, footing, cluster, archway, rib, boss, stringer, wainscot, balustrade, greatLight, candle, flame, crownLight, crownGlow, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox, ashlar } from './fabric.mjs';
+import { cutFrom, HST, HW, HWD, HN, HT, HTD, HTL, WAX, TIN, IRO, shaft, capital, footing, cluster, archway, rib, boss, stringer, wainscot, balustrade, greatLight, hat, candle, flame, crownLight, crownGlow, litEdges, GIL, GILD, WAL, WALD, WALP, lineBox, mod, box, inBox, ashlar } from './fabric.mjs';
 import { flyer, wells, lantern, niche, bust, mourner, plinth, oculus, rose, mitre, crozier, cope, press, reliquary, parapet, spirelet, slates, chimney, treadwheel, tool, LEAD } from './marble.mjs';
 import { bell, bellWheel, gargoyle } from './spireparts.mjs';
 import * as G from '../phobos/graveyard.mjs';
@@ -16,6 +16,8 @@ import * as C from './church.mjs';
 import { arcade, bow } from './cellars.mjs';
 import { CAPS as MCAP } from './marble.mjs';
 import * as LW from './lairstone.mjs';
+import * as X from './wallworks.mjs';
+import * as H from './houndwork.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2, asin } = Math;
 const more = (B, f) => (B.more ||= []).push(f);
 const byFoot = (B, x, y) => B.flights.find((q) => q.x === x && (y === undefined || q.y === y));
@@ -128,11 +130,18 @@ const ROOM = {
     // (the sills are weathered stone, and no way along the wall)
     K.tint((a, b, z) => (b > 658 && b < 684 && ((a > 254 && a < 424) || (a > 856 && a < 1026) || (a > 466 && a < 814)) && z > -7 ? -1.9 : 0));
     B.dusk(16, 1264, 32, 150, 1.1); B.dusk(16, 240, 400, 450, 0.6); return fin(B, air); },
-  // ---------------------------------------------------------------- the Narthex
-  chapel_15(r) { const B = mason(r, { seed: 53 }), { K, P } = B, f = 368, air = { motes: [[60, 560, 120, 340, 10], [720, 1220, 120, 340, 12]], moths: [] };
-    coldlamp(P, 330, 150, 240, 1.2); coldlamp(P, 990, 150, 240, 1.2); coldlamp(P, 560, 90, 170, 0.9); glow(B, 768, 300, 150, 1.3); glow(B, 1180, 320, 130, 1.1); glow(B, 100, 300, 120, 0.9);
-    bays(B, [16, 212, 412, 640, 864, 1064, 1264], f, [{ open: 1 }, { glass: 3, lay: KINGS, width: 146 }, { wall: 1 }, { wall: 1, dado: false }, { glass: 2, lay: SEALS, width: 116 }, { open: 1 }], { foot: (x) => (x === 640 ? 272 : f) });
-    confessional(K, 485, f, 4); stoup(K, 186, 250); C.eagleDesk(K, 573, f, 1, 14); C.wallTomb(K, 752, f, 116, 124, { tomb: { kind: 'lady' } }); C.pews(K, 900, 4, f, 1); C.votives(K, 1160, f, 52, 4); hours(K, 692, 172);
+  // ---------------------------------------------------------------- the Narthex, and the Cathedral Hound's: the great window of its last bays is in, all but its rose, where he came through it out of the garth to look for his people; he has made a bed of
+  // their kneelers and their hats at the inner door, and marked the wall where he stands up to be let in. This side of the chancel wall it is as they left it, their coats on their pegs
+  chapel_15(r) { const B = mason(r, { seed: 53 }), { K, P } = B, f = 368, cx = 972, w = 196, sill = 306, lw = w / 5, air = { motes: [[60, 560, 120, 340, 10], [720, 1220, 120, 340, 12]], moths: [] };
+    coldlamp(P, 330, 150, 240, 1.2); coldlamp(P, cx, 210, 260, 1.35); coldlamp(P, 560, 90, 170, 0.9); glow(B, 768, 300, 150, 1.2); glow(B, 1190, 316, 130, 1.1); coldlamp(P, 1150, 170, 150, 1.1); glow(B, 100, 300, 120, 0.9);
+    bays(B, [16, 212, 412, 640, 840, 1104, 1264], f, [{ open: 1 }, { glass: 3, lay: KINGS, width: 146 }, { wall: 1 }, { wall: 1, dado: false }, { glass: 5, lay: SEALS, width: w, h: 236, sill }, { wall: 1, dado: false }], { foot: (x) => (x === 640 ? 272 : f) });
+    X.breach(K, [[cx - 58, 284], [cx + 60, 284], [cx + 68, 330], [cx + 58, 366], [cx - 62, 366], [cx - 70, 326]], { r: 150, k: 0.8, seed: 6, wild: 0.5, z: -8 }); K.opens.push([() => true, [cx - 110, 262, cx + 110, f - 1]]); H.burst(K, cx, 236, 90, 66, { seed: 5, gone: (x, y) => y > 290 && Math.abs(x - cx) < 66, glass: (x, y) => [0, 1, 2, 3, 4].some((i) => arch(cx - w / 2 + (i + 0.5) * lw, sill, lw - 5, 115, 0.72)(x, y)) });
+    H.fallen(K, cx - 92, cx + 88, f, { seed: 8 });
+    B.wins.pop(); for (const s of [-2, 2]) B.wins.push([cx + s * lw, (lw - 5) / 2, 1, sill, f, s < 0 ? 840 : cx, s < 0 ? cx : 1104]);
+    confessional(K, 482, f, 4); stoup(K, 186, 250); H.pegs(K, 543, 603, 262, [['brown', 62, 1], ['plum', 70, 0], ['blue', 60, 1], ['red', 72, 2]], [[1, 'brown'], [2, 'linen'], [0, 'olive']]); C.wallTomb(K, 752, f, 116, 124, { tomb: { kind: 'lady' } }); hours(K, 690, 172);
+    hat(K, 262, f, 0, [...H.STUFF.brown], 12); H.shoe(K, 300, f, -1); C.hymnals(K, 372, f, 3, 2); C.fallenPew(K, 876, f, -1); H.bed(K, 1118, 1258, f);
+    for (const [x, y, t] of [[1166, 196, -0.16], [1206, 184, 0.12]]) H.paw(K, x, y, 1.25, t, 2.6); X.claws(K, 1196, 212, 70, -1, { g: 9 }); X.claws(K, 1154, 224, 62, -1, { g: 9 }); H.paw(K, 436, 176, 1, 0.1, 1.7); X.scorch(K, 1186, 300, 90, 1);
+    H.splinters(K, 800, 1130, f, 64, 3); H.splinters(K, 900, 1050, f, 40, 9);
     const c = crownLight; c(K, 488, 564, 146, 40); crownGlow(P, 488, 564, 146, { r: 170, k: 1.1 });
     B.dusk(16, 1264, 32, 120, 1.1); return fin(B, air, { after: () => vees(P, [[752, 74, 44, 112]]) }); },
   // ---------------------------------------------------------------- the Font

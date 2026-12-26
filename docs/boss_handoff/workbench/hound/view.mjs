@@ -1,0 +1,6 @@
+// node shots/hound/view.mjs <port> <out> <w> <h> <heroX> <lordX> : the practice room as a player sees it
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright');
+const [port, out, W = 1280, H = 720, hx = 800, lx = 1010, q = ''] = process.argv.slice(2), b = await chromium.launch({ args: ['--no-sandbox'] }), p = await b.newPage({ viewport: { width: +W, height: +H } }); const er = []; p.on('pageerror', (e) => er.push(String(e))); p.on('console', (m) => m.type() === 'error' && er.push(m.text()));
+await p.goto(`http://127.0.0.1:${port}/index.html?play=new&practice=procession_18&film=0${q}`); await p.waitForFunction(() => window.__game && window.__game.G.player); await p.evaluate(() => window.__game.stop());
+for (let i = 0; i < 40; i++) { await p.evaluate(([hx, lx]) => { const G = window.__game.G; const pl = G.player; pl.x = +hx; pl.inv = 9999; G.save.hp = G.save.hpMax; const e = G.boss; if (e) { e.cd = 300; e.x = +lx; e.face = Math.sign(pl.x - e.x) || 1; } window.__game.step(3); }, [hx, lx]); await p.waitForTimeout(40); }
+await p.screenshot({ path: out }); console.log(er.slice(0, 3).join('\n') || 'no console errors'); await b.close();

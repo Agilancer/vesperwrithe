@@ -25,8 +25,8 @@ const { chromium } = req(PW);
 const [areaArg = 'clock', botArg = 'masher,hopper,parkL,parkR,idle,reader', seedArg = '3', secArg = '150'] = process.argv.slice(2);
 const TRACE = !!process.env.TRACE, LOG = !!process.env.LOG || TRACE, PORT = process.env.PORT || 8410, SEEDS = +seedArg, TICKS = +secArg * 60;
 // how each lord is read, where the plain stand-off does not do: `behind` stands that far behind his back between moves; `stand` [least, most] is
-// how far off he is waited out (the Gaoler's lantern lands at just the plain distance: he is waited out in under it)
-const READ = { oubliette: { stand: [94, 114] } };
+// how far off he is waited out (the Gaoler's lantern lands at just the plain distance: he is waited out in under it; the Hound's steeple reaches past it: from beyond)
+const READ = { oubliette: { stand: [94, 114] }, procession_18: { stand: [196, 232] } };
 const b = await chromium.launch({ args: ['--no-sandbox'] });
 
 async function fight(area, bot, seed) {

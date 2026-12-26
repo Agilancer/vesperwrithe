@@ -19,11 +19,12 @@ const beyond = (r, o) => { r.wsky = choirDeep(o); };
 const open = (r, f) => { shellOf(r); r.noPlate = true; doorsWhile(r, f); cutLinks(r); if (!r.wsky) beyond(r, {}); };
 
 const ROOM = {
-  // The Narthex: the church's porch under the Jesse window. The chancel wall stands a man and a half high across it: the
-  // Raven Step clears it. Beyond, the first penitent, alone.
+  // The Narthex: the church's porch, and the Cathedral Hound's (src/bosses/hound.js). The chancel wall stands a man and a half high across it: the
+  // Raven Step clears it. Beyond, the great window he came in by, the garth and the moon in the hole of it, and his bed by the inner door.
   chapel_15(r, K) {
+    r.wsky = garthSky({ moon: 'cg_moon', fx: 0.53, y: 178, far: 286, range: 196, rdx: 400, near: 132 });
     K.air(1, 2, 78, 22).solid(38, 17, 41, 22);
-    K.candles(23, 6, 30, 50, 74); K.candles(17, 39.5);
+    K.candles(23, 6, 30, 50, 69); K.candles(17, 39.5);
     K.foe('hellcoil', 19, 23); K.foe('tollhusk', 50, 23).foe('flagellant', 62, 23);
   },
   // The Font: the baptistery, its great cover hung over the bowl on a crane, the stair up to the ringers. A walking

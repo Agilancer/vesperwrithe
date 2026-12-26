@@ -122,7 +122,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   the owner asks, by `docs/VELSCOUR_V_HANDOFF.md` (examples, sizes, what to bake); `node tools/v_marks.mjs` lists every one left.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). **The lords who are not knights were made again from 22 December 2026**
-  (`docs/BOSS_HANDOFF.md`: who is done, who is left (the seven lesser lords), how, and what they still owe): solid figures on `tools/art/bosses/_solid.mjs` and `_figure.mjs`, one to three atlases a lord,
+  (`docs/BOSS_HANDOFF.md`: who is done, who is left (six of the seven lesser lords; the Cathedral Hound, `src/bosses/hound.js`, is their worked example, room and all), how, and what they still owe): solid figures on `tools/art/bosses/_solid.mjs` and `_figure.mjs`, one to three atlases a lord,
   his bones, keys and loose pieces in `_<name>.mjs`, `_<name>_clips.mjs`, `_<name>_kit.mjs` (the Wyvern's are the newest example); bake one sheet, film a move with its boxes and play the bots with `docs/boss_handoff/workbench/`
   (copy it into `shots/`, read its README). An older boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
