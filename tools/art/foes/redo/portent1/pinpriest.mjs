@@ -1,7 +1,7 @@
 // The Pin Priest, remade: a fly in holy orders of its own making. A gold thimble for a mitre, with a pearl-headed pin stuck in the top; one round eye the green of old glass; a needle for a nose with the
 // thread still in it; a violet cassock ringed like a wasp, a pale stole about its neck, and its two forelegs always folded. It has a parish of buttonholes.
 import { ball, egg, bar, rope, join, slab, clay, STUFF, PAL, INK, bakeTable, casts, stage, S, TAU, lerp, clamp, frame3, turn3, go } from '../small/_dead.mjs';
-import { hinge, sheet, pane, cord, swag, learn } from './_sails.mjs';
+import { hinge, sheet, pane, cord, swag, learn, aimed, round } from './_sails.mjs';
 const { FOES_DEAD: FD, ENV: E, HERO } = PAL, VI = HERO.scarf, GO = E.gold, SL = FD.soul, BN = FD.bone, K0 = INK, RM = [VI, GO, SL, BN]; learn(VI, GO, SL, BN);
 export const K = { w: 8, h: 20, back: -90, low: 60 };
 // p: h the middle of its breast over the floor; x; yaw; pt lean (nose down over 0); be how its belly is bent under it (degrees); hd [turn, nod]; w four lifts [near fore, near hind, far fore, far hind]; hang; hs its hands [x, y] from the breast, op 0 folded 1 spread; nd the needle pushed out; th the thread [sway]; sg the stole's swing; ey 0 1 2; lies
@@ -21,8 +21,9 @@ export const paint = (st, f, p) => {
   const hd = p.hd || [0, 0], H = frame3(T.p([4.6, -6.6, 0]), [14 + hd[0], pt + hd[1], p.roll || 0]), nd = p.nd || 0;
   c.body({ f: bar([3, 1.4, 0], [19 + nd, 3.4, 0], 1.05, 0.32), at: H.at, M: H.M, mid: [11, 2.4, 0], r: 11, R: GO, d: 2, lo: 3, cap: 5, th: STUFF.wet, id: 11, ramps: RM });
   const hb = c.body({ f: egg([0, 0, 0], [4.2, 3.9, 4]), at: H.at, M: H.M, mid: [0, 0, 0], r: 5, R: VI, d: -1, lo: 0, th: STUFF.matte, id: 8, ramps: RM });
-  const TH = { f: join(0.5, bar([-0.6, -4.4, 0], [-1.3, -9.6, 0], 4, 2.9), egg([-0.4, -3, 0], [5.6, 1.35, 5.6])), at: H.at, M: H.M, mid: [-0.8, -6, 0], r: 8.6, R: GO, d: -1, lo: 1, cap: 5, th: STUFF.wet, id: 10, ramps: RM, tone: ({ x, y, z }) => { if (y > -4) return 1; const r = Math.floor((y + 40) / 1.9), a = Math.atan2(z, x + 0.8) * 3 + r * 0.8; return Math.abs((((y + 40) % 1.9) / 1.9) - 0.5) < 0.3 && Math.abs(((a + 40) % 1.6) - 0.8) < 0.42 ? -2 : 0; } }; c.body(TH);
-  c.body({ f: join(0.2, bar([-1.2, -11, 0], [-1.9, -16, 0], 0.5, 0.45), ball([-2, -16.6, 0], 1.5)), at: H.at, M: H.M, mid: [-1.6, -14, 0], r: 5, R: BN, d: 1, lo: 2, th: STUFF.wet, id: 12, ramps: RM });
+  const ho = p.ht ? H.on([0, p.ht[2] || 0, 0], [p.ht[0], p.ht[1], 0]) : H, HQ = p.stood ? { at: [p.stood, 0, 0], M: turn3([20, 0]) } : ho;
+  const TH = { f: join(0.5, bar([-0.6, -4.4, 0], [-1.3, -9.6, 0], 4, 2.9), egg([-0.4, -3, 0], [5.6, 1.35, 5.6])), at: p.stood ? [p.stood, 1.6, 0] : HQ.at, M: HQ.M, mid: [-0.8, -6, 0], r: 8.6, R: GO, d: -1, lo: 1, cap: 5, th: STUFF.wet, id: 10, ramps: RM, tone: ({ x, y, z }) => { if (y > -4) return 1; const r = Math.floor((y + 40) / 1.9), a = Math.atan2(z, x + 0.8) * 3 + r * 0.8; return Math.abs((((y + 40) % 1.9) / 1.9) - 0.5) < 0.3 && Math.abs(((a + 40) % 1.6) - 0.8) < 0.42 ? -2 : 0; } }; c.body(TH);
+  c.body({ f: join(0.2, bar([-1.2, -11, 0], [-1.9, -16, 0], 0.5, 0.45), ball([-2, -16.6, 0], 1.5)), at: p.stood ? [p.stood, 1.6, 0] : HQ.at, M: HQ.M, mid: [-1.6, -14, 0], r: 5, R: BN, d: 1, lo: 2, th: STUFF.wet, id: 12, ramps: RM });
   c.dot(hb, [2.6, -0.3, 3], p.ey === 0 ? [[-1, 0, GO[1]], [0, 0, K0], [1, 0, K0], [2, 0, GO[1]]] : [[-1, -1, GO[3]], [0, -2, GO[4]], [1, -2, GO[4]], [2, -1, GO[3]], [-1, 0, GO[2]], [2, 0, GO[2]], [0, 1, GO[1]], [1, 1, GO[1]], [0, -1, SL[p.ey > 1 ? 5 : 3]], [1, -1, SL[5]], [0, 0, SL[2]], [1, 0, SL[p.ey > 1 ? 5 : 3]]], 6, [8]);
   const { box: b } = c.bake(); wings();
   if (!p.nt) { const L = sheet(st), A = H.p([5, 1.6, 1]), h = go(turn3([yaw]), [hs[0] + 1, hs[1] - 2, 1], T.at); L.line(swag(A, h, (p.tn || 1.5) * Math.hypot(h[0] - A[0], h[1] - A[1]), 8, p.th || 0), VI[4]); L.over(0);
@@ -31,9 +32,32 @@ export const paint = (st, f, p) => {
   return { lies: p.lies, body: p.body || [(p.x || 0) - 8, Math.max(b[1], -(p.h ?? 14) - 14), 17, 22], keep: (k) => SL.includes(k) };
 };
 export const hum = (i, o = {}) => { const u = [56, 20, -16, 20][i % 4], d = [0, 1, 0, -1][i % 4], t = (i / 8) * TAU; return { h: 14 + S(t) * 0.9, w: [u, u - 42 - d * 8, u + 4, u - 36 - d * 8], be: S(t + 1) * 5, sg: S(t) * 9 + 6, th: S(t + 0.7) * 1.6, ...o }; };
+// its needle straight down under it, both hands on it
+const DOWN = (o = {}) => ({ h: 27, pt: 44, hd: [0, 34], be: -40, w: [66, 30, 72, 36], hs: [9, 6], op: 0, ey: 2, sg: -30, th: 1, ...o });
+const tug = (i) => { const a = S((i / 4) * TAU); return DOWN({ h: 17.4 + (i & 1) * 0.8, x: a * 0.8, pt: 40 + a * 3, hd: [0, 40 - a * 3], be: -56 + a * 12, w: i & 1 ? [-6, -40, 0, -34] : [50, 10, 56, 16], hs: [8, 9], op: 1, ey: i & 1, sg: -40 + a * 8, body: [-10, -32, 26, 32] }); };
+// bowed, till there is only thimble to be seen, with its wings shut down each side of it like a cope
+const BOW = (o = {}) => ({ h: 13, pt: 50, hd: [0, 16], be: 60, w: [-56, -76, -50, -70], hang: 30, hs: [4, 7], ey: 0, sg: -40, nt: 0, body: [-9, -26, 27, 26], ...o });
+const LAID = (o = {}) => ({ lies: 1, h: 5.4, pt: 6, hd: [0, 6], nk: 1, be: -34, w: [2, -12, 20, 6], hang: 20, hs: [9, 2.6], op: 0, ey: 0, nt: 1, stood: 30, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [3, hum(i)]) },
-  cast: { keys: [[5, hum(1)], [20, { h: 15, pt: -26, hd: [0, 14], be: 34, w: [76, 44, 82, 52], hs: [9, -1], op: 1, ey: 2, sg: 24, th: -1 }]] },
+  walk: { loop: true, speed: 0, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [2, hum(i, { pt: 24, hd: [0, -8], be: -18 + S((i / 8) * TAU) * 4, sg: 26 + S((i / 8) * TAU) * 8 })]) },
+  // the needle lifted, both arms wide: it gives a blessing, and it is a pin
+  cast: { tell: [1, 'glint', 29, [18, -40]], sfx: { 0: 'tick', 2: 'ting' }, keys: [[5, hum(1)], [29, { h: 15, pt: -20, hd: [0, -34], be: 34, w: [-14, -44, -8, -38], hs: [10, 2], op: 1.6, ey: 2, sg: 24, th: -1 }], [5, { h: 14, pt: 20, hd: [0, -4], nd: 3, be: -20, w: [40, 0, 46, 6], hs: [8, 4], op: 0.6, ey: 2, sg: -24, th: 2, cast: ['pin', 26, 17] }], [9, { h: 13.4, pt: 14, be: -8, w: [-10, -44, -4, -38], sg: -10, th: 1 }], [16, hum(3)]] },
+  // new: the needle turned to the floor; it holds it there while three chalk marks come up, and sews them
+  point: { tell: [1, 'heavy', 36, [8, -4]], sfx: { 0: 'tick' }, keys: [[6, { h: 20, pt: 10, hd: [0, 20], be: 0, w: [60, 20, 66, 26], ey: 2 }], ...[0, 1, 2, 3].map((i) => [9, DOWN({ h: 30 + (i & 1), w: i & 1 ? [30, -6, 36, 0] : [72, 40, 78, 46] })])] },
+  stab: { sfx: { 2: 'tick' }, hit: { 2: [2, -26, 14, 27], 3: [2, -26, 14, 27] }, keys: [[9, DOWN({ h: 29, w: [70, 40, 76, 46] })], [4, DOWN({ h: 32, pt: 50, hd: [0, 28], w: [84, 60, 90, 66] })], [2, DOWN({ h: 18.6, w: [30, -10, 36, -4] })], [5, DOWN({ h: 17.6, pt: 46, hd: [0, 32], w: [-10, -44, -4, -38] })], [4, DOWN({ h: 24, w: [-30, -60, -24, -54] })]] },
+  // the last of them will not come out
+  stuck: { loop: true, sfx: { 0: 'creak' }, keys: [0, 1, 2, 3].map((i) => [6, tug(i)]) },
+  wrest: { sfx: { 0: 'ting' }, keys: [[5, { h: 26, pt: -30, hd: [0, 10], be: 40, w: [70, 30, 76, 36], op: 1, hs: [9, 0], ey: 2, sg: 30 }], [6, hum(1, { h: 18 })]] },
+  guard: { sfx: { 0: 'tick' }, keys: [[4, { h: 14, pt: 30, hd: [0, 10], be: 30, w: [0, -40, 6, -34], ey: 1 }], [14, BOW()], [14, BOW({ h: 12.4 })], [5, hum(3)]] },
+  jolt: { sfx: { 0: 'ting' }, keys: [[4, BOW({ x: -4, pt: 38, hd: [0, 6], ht: [-1.4, -2, -12], body: [-13, -26, 27, 26] })], [5, BOW({ x: -2, pt: 46, body: [-11, -26, 27, 26] })], [4, hum(3)]] },
+  hurt: { sfx: { 0: 'squeal' }, keys: [[4, { x: -4, h: 15, pt: -44, hd: [10, -10], be: -30, w: [80, -30, 20, 60], hs: [9, -4], op: 2, ey: 0, sg: 50, th: 4, ht: [-1, -5, -20] }], [6, { x: -2, h: 14, pt: 20, hd: [0, 10], be: 30, w: [-10, -50, 40, 0], hs: [7, 5], op: 1, ey: 0, sg: -20, th: -3, ht: [0, -1.4, 14] }]] },
+  // on its back with its hands still folded; the thimble comes down after it, and stands
+  death: { sfx: { 0: 'squeal', 4: 'ting' }, keys: [[5, { x: -2, h: 16, pt: -56, hd: [10, -14], be: -30, w: [84, -30, 30, 60], hs: [9, -5], op: 2, ey: 0, sg: 60, th: 4, ht: [2, -8, -30] }], [6, { h: 15, pt: 34, hd: [0, 8], be: -10, w: [60, 80, 66, 86], hs: [8, 4], op: 1, ey: 0, sg: -40, nt: 1, ht: [8, -12, 40] }], [4, { h: 11, pt: 24, hd: [0, 8], be: -26, w: [50, 70, 56, 76], hs: [9, 3], op: 0.4, ey: 0, nt: 1, ht: [16, -8, 90] }], [5, LAID({ h: 6.4, w: [30, 16, 46, 30], stood: 0, ht: [22, 0, 160] })], [6, LAID({ w: [4, -10, 20, 6] })], [40, LAID()]] },
 };
-export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: {} });
-void [slab, stage, lerp, clamp];
+// a pin, at nine angles
+const pin = aimed('pin', 1, (L, q) => { L.line([q(-5, 0), q(7, 0)], GO[4]); L.line([q(2, 0), q(8, 0)], GO[5]); round(L, q, -6, 0, 1.8, BN[3]); L.dot(q(-6, -1), BN[5]); L.dot(q(-5, -1), BN[5]); });
+// a stitch: the thread, up out of one hole and down into the next
+const stitch = (i) => { const s = stage({ w: 30, h: 16, n: 4 }, { name: 'stitch', j: i }), L = sheet(s), top = [9, 7, 5, 2][i]; for (let x = -22; x <= 22; x++) { const y = -top * (1 - (x / 22) ** 2) - 1; if (i === 3 && ((x + 40) % 6) < 2) continue; L.dot([x, y], VI[4]); L.dot([x, y + 1], VI[2]); } for (const x of [-22, 21]) L.line([[x - 2, -1], [x + 3, -1]], K0); const o = s.P([0, 0]).map(Math.round); return { img: L.img, ox: o[0], oy: o[1] }; };
+export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: { pin, stitch: [0, 1, 2, 3].map(stitch) } });
+void [slab, lerp, clamp];

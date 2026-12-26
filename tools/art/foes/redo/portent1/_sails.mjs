@@ -5,7 +5,7 @@
 //   const L = sheet(st);  quill(L, W[1], { at: [u, v], a, len, w, flex, curl }, ink);  L.under() | L.over()
 //   ink(t, side) -> a colour: t 0..1 along the feather, side -1 its leading half, 1 its trailing half
 import { Img, S, clamp, lerp } from '../small/_dead.mjs';
-import { go, mul, turn3 } from '../small/_dead.mjs';
+import { go, mul, turn3, stage, INK } from '../small/_dead.mjs';
 export * from '../small/_dead.mjs';
 const G = Math.PI / 180, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k);
@@ -79,3 +79,6 @@ export function fin(L, F, { chord, sweep, ribs, ink, rib, scallop = 0.2, n = 30,
   for (const [a, b] of ribs) { const R = Array.from({ length: 9 }, (_, i) => { const k = i / 8; return q(lerp(a, b, k ** 0.8), k); }); for (let i = 1; i < 9; i++) L.line([R[i - 1], R[i]], rib((i - 0.5) / 8)); }
   return { q, hem: H.map((h) => q(h, 1)), tip: q(1, 0) };
 }
+// a thing that is thrown, painted at nine angles, straight up (0) by way of level (4) to straight down (8), n frames of each: angle k frame i is k * n + i. draw(L, q, i): q(u, v) a point u px along its flight, v to its right
+export const aimed = (name, n, draw, r = 12) => Array.from({ length: 9 * n }, (_, j) => { const a = (Math.floor(j / n) - 4) * 22.5 * G, s = stage({ w: r, h: r, n: 9 * n }, { name, j }), L = sheet(s), ca = Math.cos(a), sa = S(a); draw(L, (u, v) => [u * ca - v * sa, u * sa + v * ca - 10], j % n); L.img.outline(INK); const o = s.P([0, -10]).map(Math.round); return { img: L.img, ox: o[0], oy: o[1] }; });
+export const round = (L, q, u, v, r, c) => { const [x, y] = q(u, v), X = Math.round(x), Y = Math.round(y); for (let b = -r - 1; b <= r + 1; b++) for (let a = -r - 1; a <= r + 1; a++) if (a * a + b * b <= r * r + r * 0.6) L.dot([X + a, Y + b], c); };

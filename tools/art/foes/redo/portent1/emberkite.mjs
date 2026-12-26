@@ -1,7 +1,7 @@
 // The Char Kestrel, remade: a hawk of the foundry's flues, red as a banked fire, its long feathers burnt black and still alight at the ends; an ash-white hood with the
 // falcon's dark tear under a pale blue eye, a white bib, yellow feet. It hangs in the hot air over the furnaces as a kestrel hangs in the wind.
 import { ball, egg, bar, join, slab, clay, STUFF, PAL, INK, bakeTable, casts, stage, fire, S, TAU, lerp, clamp, frame3, turn3, go, limb } from '../small/_dead.mjs';
-import { hinge, sheet, feathers, edge, quill, learn } from './_sails.mjs';
+import { hinge, sheet, feathers, edge, quill, learn, aimed, round } from './_sails.mjs';
 const { FOES_BEASTS: FB, FOES_DEAD: FD, ENV: E, PHOBOS: P0 } = PAL, RD = P0.blood, EM = FB.ember, BN = FD.bone, GO = E.gold, CH = P0.char, IC = E.ice, K0 = INK, RM = [RD, EM, BN, GO, CH, IC];
 learn(RD, EM, BN, GO, CH);
 export const K = { w: 11, h: 24, back: -90, low: 60 };
@@ -19,10 +19,10 @@ export const paint = (st, f, p) => {
   const leg = (s, v, id) => { const A = T.p([-0.6, 3.6, s * 2]), B = go(MY, [v[0], v[1], s * 2.4], T.at), q = p.gr ?? 0.3, tm = turn3([yaw * 0.6, v[2] ?? 14]), e = (b, r) => { const o = go(tm, r); return b.map((k, i) => k + o[i]); };
     { const d = B.map((k, i) => k - A[i]), l = Math.hypot(...d), m = A.map((k, i) => k + (d[i] / l) * 4); c.body({ f: join(0.4, bar(A, m, 2.9, 1.7)), at: [0, 0, 0], mid: A.map((k, i) => (k + m[i]) / 2), r: 6, R: RD, d: s < 0 ? -1 : 0, lo: 1, th: STUFF.matte, id: id + 40, ramps: RM }); }
     limb(c, A, B, [5, 5.6], go(MY, [-1, -0.2, 0]), [0.95, 0.95, 0.9], { R: GO, lo: 1, d: s < 0 ? -1 : 1, th: STUFF.wet, id, grow: 7, ramps: RM, more: ({ B: b }) => [...[-1, 0, 1].flatMap((z) => { const k = e(b, [2.9 - Math.abs(z) * 0.8 - q * 0.8, 0.3 - z * 0.9 * (1 - q), z * 2]), k2 = e(b, [4.2 - Math.abs(z) - q * 2, 2.3 + q * 0.6 - z * 0.7 * (1 - q), z * 2.6]); return [bar(b, k, 0.8, 0.7), bar(k, k2, 0.6, 0.25)]; }), bar(b, e(b, [-2.1, 0.9 + q * 0.6, 0]), 0.7, 0.25)] }); };
-  leg(-1, p.ff || [-1.4, 10.4, 14], 3);
+  if (!p.nl) leg(-1, p.ff || [-1.4, 10.4, 14], 3);
   // the body: red on the back, a white bib before
   c.body({ f: join(1.8, egg([0, 0, 0], [8.4, 5.2, 5]), egg([4, -0.4, 0], [5, 4.9, 4.8])), at: T.at, M: T.M, mid: [1, 0, 0], r: 11, R: RD, d: 1, lo: 1, th: STUFF.matte, id: 5, ramps: RM, tone: ({ x, y, z }) => (x > 1.6 - y * 0.4 + S(z * 2.2) * 0.7 && y > -0.9 - (5 - x) * 0.1 ? { R: BN, d: x < 3.6 - y * 0.4 || y < 0.2 ? -1 : 0 } : ((x * 0.7 + y * 1.3 + S(x * 1.1) * 0.8 + 40) % 3.4) < 0.9 ? -1 : 0) });
-  leg(1, p.fn || [2.6, 11.2, 10], 6);
+  if (!p.nl) leg(1, p.fn || [2.6, 11.2, 10], 6);
   // the head: an ash hood, the dark tear, a hooked bill
   const hd = p.hd || [0, 0], H = frame3(T.p([8.4 + (p.nk || 0), -4.4, 0]), [14 + hd[0], (p.pt ?? -34) + 34 + hd[1], p.roll || 0]), g = p.bk || 0;
   c.body({ f: bar(T.p([4.6, -2.4, 0]), H.p([-1.4, 2, 0]), 4, 3), at: [0, 0, 0], mid: H.at, r: 11, R: RD, d: 1, lo: 1, id: 7, gap: 9, ramps: RM });
@@ -36,10 +36,29 @@ export const paint = (st, f, p) => {
 };
 // a beat of the wings: the arm goes first, the hand comes after it, open going down and half shut coming up
 export const beat = (t, o = {}) => { const a = S(t * TAU), b = S((t - 0.13) * TAU), d = Math.cos(t * TAU); return { h: 13 - a * 1.8, wn: [24 + a * 36, 18 + b * 54, 4, d > 0 ? 16 : 4], wf: [28 + a * 34, 24 + b * 50, -4, d > 0 ? 8 : -4], op: d > 0.2 ? 0.8 : 1, fx: d < 0 ? -5 : 4, fan: 0.45 - a * 0.15, tt: a * 5, ...o }; };
+// the fire at its feathers' ends is out: it hangs low on slow wings, bill open, feet let down
+const tired = (i) => { const t = (i / 4) * TAU, a = S(t), b = S(t - 0.9); return { h: 15 - a * 1.2, pt: -44, hd: [4, 34 + a * 4], nk: -1, wn: [-4 + a * 18, -26 + b * 22, 0, 10, 62, 66], wf: [0 + a * 16, -20 + b * 20, -8, 0, 62, 66], op: 0.7, fx: 4, fan: 0.2, tt: 34, bk: 0.7, ey: 1, lit: 0, fn: [2.4, 12.4, 40], ff: [-1.6, 12.6, 46], gr: 0.6 }; };
+// both wings brought round before it, the tail spread under: a tent of red feathers, and the white brow over the top of it
+const MANT = (o = {}) => ({ h: 13, pt: -56, hd: [0, 44], wn: [16, -58, -52, -30, 64, 70], wf: [10, -66, -70, -52, 60, 70], op: 0.9, fan: 1, tt: 62, ey: 2, fn: [2, 9.4, 20], ff: [-1, 9.8, 20], gr: 0.9, body: [-11, -30, 26, 32], ...o });
+const LAID = (o = {}) => ({ lies: 1, h: 7, pt: 172, roll: 0, hd: [0, 22], fn: [3.4, -8.6, -150], ff: [-1, -8, -150], gr: 0.9, wn: [12, 0, 24, 40, 24, 18], wf: [28, 14, -20, 8, 24, 18], op: 0.8, fan: 0.5, ey: 0, lit: 0, bk: 0.5, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [4, beat(0.1 + i / 8)]) },
-  // it draws itself up, wings straight over its back, and a coal in its bill
-  cast: { wind: [1, 0], keys: [[5, beat(0.2)], [20, { h: 15, pt: -54, hd: [0, 28], wn: [62, 78, 8, 12, 50, 46], wf: [66, 80, -4, 0, 50, 50], op: 0.9, fx: 3, fan: 1, tt: 26, bk: 0.9, ey: 2, lit: 2, fn: [4, 9, -10], ff: [0, 9.4, -4] }]] },
+  walk: { loop: true, speed: 0, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [3, beat(0.1 + i / 8, { pt: -14, fan: 0.15, fn: [-2.6, 8.4, 50], ff: [-6, 7.6, 50], gr: 0.8 })]) },
+  // it draws itself up with its wings crooked and its tail spread, a coal in its bill; and spits it
+  cast: { tell: [1, 'glint', 29, [16, -20]], sfx: { 0: 'caw' }, keys: [[5, beat(0.2)], [29, { h: 15, pt: -52, hd: [0, 34], wn: [70, -46, 10, 26, 56, 60], wf: [66, -40, -16, 8, 56, 60], op: 1, fx: 3, fan: 1, tt: 30, bk: 1, ey: 2, lit: 2, fn: [4, 9, -10], ff: [0, 9.4, -4] }], [5, { h: 13, pt: -14, hd: [0, 2], nk: 1.6, wn: [16, 34, 30, 44], wf: [22, 40, 20, 40], op: 0.6, fx: -4, fan: 0.2, tt: -8, bk: 1.1, ey: 2, lit: 1, fn: [-1, 9.6, 30], ff: [-4.6, 9, 30], cast: ['spit', 18, 16] }], [9, { h: 12, pt: -20, hd: [0, 4], wn: [-16, -24, 10, 20], wf: [-10, -18, 4, 14], op: 0.9, fan: 0.3, bk: 0.4, lit: 0 }], [16, beat(0.62)]] },
+  // new: its wings go up over its back until they touch, white-hot at the ends; and one stroke of them sends the fire along the floor both ways
+  stoke: { wind: [1, 34], tell: [1, 'heavy', 34, [0, -52]], sfx: { 0: 'caw', 2: 'swingHeavy', 3: 'fire' }, keys: [[6, beat(0.3, { pt: -44, fan: 0.8 })], [34, { h: 16, pt: -66, hd: [0, 40], wn: [84, 94, 0, 0, 40, 34], wf: [88, 98, 0, 0, 44, 40], op: 0.75, fx: 2, fan: 1, tt: 52, ey: 2, bk: 0.9, lit: 2, fn: [3.4, 10, 0], ff: [-0.4, 10.4, 6], gr: 0 }], [3, { h: 14, pt: -40, hd: [0, 22], wn: [8, 34, -10, -6, 50, 40], wf: [12, 38, -24, -20, 50, 40], op: 1, fx: -9, fan: 0.8, tt: 24, ey: 2, bk: 0.9, lit: 2 }], [5, { h: 25, pt: -34, hd: [0, 18], wn: [-46, -66, -4, 0, 50, 44], wf: [-40, -60, -20, -12, 50, 44], op: 1, fx: -6, fan: 0.7, tt: 10, ey: 2, bk: 0.8, lit: 1, cast: ['waves', 0, 0] }], [9, { h: 27, pt: -34, hd: [0, 20], wn: [-52, -72, 0, 6, 50, 44], wf: [-46, -66, -14, -6, 50, 44], op: 0.9, fx: 3, fan: 0.5, tt: 10, bk: 0.6, lit: 0 }], [7, { h: 19, pt: -38, hd: [0, 26], wn: [-14, -40, 0, 10], wf: [-8, -32, -8, 0], op: 0.8, fan: 0.3, lit: 0, bk: 0.6 }]] },
+  spent: { loop: true, sfx: {}, keys: [0, 1, 2, 3].map((i) => [7, tired(i)]) },
+  guard: { sfx: { 0: 'swing' }, keys: [[4, { h: 14, pt: -44, hd: [0, 30], wn: [40, 0, -24, -10, 60, 60], wf: [40, 0, -40, -30, 60, 60], op: 1, fan: 0.8, tt: 30, ey: 2 }], [14, MANT()], [14, MANT({ h: 13.6 })], [5, beat(0.3, { pt: -40 })]] },
+  jolt: { sfx: { 0: 'caw' }, keys: [[4, MANT({ x: -4, h: 12, pt: -70, hd: [0, 50], wn: [2, -78, -46, -22, 64, 70], wf: [0, -80, -62, -46, 60, 70], bk: 1, body: [-15, -30, 26, 32] })], [5, MANT({ x: -2, body: [-13, -30, 26, 32] })], [4, beat(0.3, { pt: -40 })]] },
+  hurt: { sfx: { 0: 'caw' }, keys: [[4, { x: -4, h: 19, pt: -70, hd: [0, 6], wn: [78, 40, -30, -20], wf: [-30, -70, 20, 30], op: 1, fan: 1, tt: 20, bk: 1.2, ey: 0, lit: 0, fn: [8, 7, -40], ff: [5, 9, -30], gr: 0 }], [6, { x: -2, h: 17, pt: -20, hd: [0, -6], wn: [-20, -46, 10, 20], wf: [40, 10, -10, 0], op: 0.8, fan: 0.6, ey: 0, bk: 0.7, lit: 0, fn: [2, 11, 30], ff: [-3, 10, 40] }]] },
+  // it turns over in the air; and lies on its back, one wing out along the floor and one across it, and the last of the fire goes out of it
+  death: { sfx: { 0: 'caw', 3: 'thud' }, keys: [[5, { x: -2, h: 16, pt: -84, hd: [0, -6], wn: [84, 50, -30, -10], wf: [-20, -60, 10, 30], op: 1, fan: 1, bk: 1.3, ey: 0, lit: 0, fn: [9, 5, -60], ff: [7, 8, -50], gr: 0 }], [6, { h: 13, pt: -128, hd: [0, -10], wn: [70, 84, 0, 10], wf: [60, 80, 0, 10], op: 0.9, fan: 0.6, bk: 1, ey: 0, lit: 0, fn: [7, -6, -120], ff: [4, -8, -110], gr: 0.7 }], [4, { h: 9, pt: -160, hd: [0, 0], wn: [40, 60, 0, 10], wf: [50, 70, 0, 10], op: 0.9, fan: 0.5, ey: 0, lit: 0, bk: 1, fn: [3, -8, -140], ff: [-1, -8, -140], gr: 0.8 }], [6, LAID({ h: 8, wn: [30, 20, 24, 40, 24, 18], wf: [48, 36, -20, 8, 24, 18], fn: [5, -9, -130] })], [7, LAID({ h: 6.6, wn: [6, -6, 24, 40, 24, 18], wf: [20, 6, -20, 8, 24, 18] })], [40, LAID()]] },
 };
-export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: {} });
-void [lerp, fire, stage];
+// what it lets go: a coal with a tail of sparks; and a low wave of cinders that runs along the floor
+const coal = aimed('coal', 2, (L, q, i) => { L.poly([q(2, -2.6), q(i ? -9 : -11, i ? 1.4 : -1.4), q(2, 2.6)], EM[1]); L.poly([q(2, -1.6), q(i ? -6.4 : -4.6, i ? -1 : 1), q(2, 1.8)], EM[2]); round(L, q, 1, 0, 3, EM[3]); round(L, q, 1.6, -0.4, 2, EM[4]); round(L, q, 2.2, -0.6, 1, EM[5] ?? BN[5]); });
+const wave = (i) => { const s = stage({ w: 18, h: 20, n: 6 }, { name: 'wave', j: i }), L = sheet(s), g = [0.5, 0.85, 1, 1, 0.8, 0.45][i], w = S(i * 2.1) * 1.4, up = (x, y) => [x, y * g];
+  const T = (x, y, b, n, lean) => { L.poly([[x - b, 0.4], up(x - b * 0.7, -y * 0.4), up(x + lean, -y), up(x + b * 0.9, -y * 0.36), [x + b, 0.4]], n[0]); L.poly([[x - b * 0.62, 0.4], up(x - b * 0.3, -y * 0.3), up(x + lean * 0.7, -y * 0.7), up(x + b * 0.6, -y * 0.26), [x + b * 0.7, 0.4]], n[1]); L.poly([[x - b * 0.3, 0.4], up(x + lean * 0.3, -y * 0.4), [x + b * 0.4, 0.4]], n[2]); };
+  T(-9, 7 + w, 4.6, [EM[1], EM[2], EM[3]], 3); T(-2, 11 - w, 5.4, [EM[2], EM[3], EM[4]], 4); T(6, 14 + w, 6, [EM[2], EM[3], EM[5] ?? EM[4]], 5.4); L.img.outline(K0); const o = s.P([0, -5]).map(Math.round); return { img: L.img, ox: o[0], oy: o[1] }; };
+export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: { coal, wave: [0, 1, 2, 3, 4, 5].map(wave) } });
+void [lerp, fire];
