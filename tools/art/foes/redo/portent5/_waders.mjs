@@ -37,5 +37,5 @@ export const laid = (L, q, s, { root, tilt = 0, yaw = 0, sp = 0, rows }, ink) =>
 // a bird's walk, i of n: the skull holds its place in the air while the body comes up under it, twice to a round, and then goes ahead at once. R half a stride, up how high a foot goes
 export const pace = (i, n, R, up, at = 0) => { const t = i / n, a = stride(t, R, up, 0.52), b = stride(t + 0.5, R, up, 0.52), u = (t * 2) % 1, k = u < 0.75 ? lerp(1, -1, u / 0.75) : lerp(-1, 1, (u - 0.75) / 0.25); return { fn: [at + a[0], -a[1], a[2]], ff: [at + b[0], -b[1], b[2]], k, rise: S(u * Math.PI), t: t * TAU }; };
 // what a thrust leaves in the air: a thin pale line over the neck and one under it, from x0 to x1 at u over the floor
-export const dash = (L, [x0, x1, u, g = 5], C) => { for (const [k, a, b, r] of [[-g, 0.1, 0.94, 2], [-g + 1, 0.4, 0.94, 1], [g, 0.34, 1, 2], [g + 1, 0.6, 1, 1]]) for (let x = Math.round(lerp(x0, x1, a)); x <= lerp(x0, x1, b); x++) L.dot([x, Math.round(-u + k)], C[r]); };
+export const dash = (L, [x0, x1, u, g = 5], C) => { for (const [k, a, b, r] of [[-g, 0.3, 0.9, 1], [-g - 1, 0.62, 0.84, 0], [g, 0.5, 1, 1], [g + 1, 0.76, 0.96, 0]]) for (let x = Math.round(lerp(x0, x1, a)); x <= lerp(x0, x1, b); x++) L.dot([x, Math.round(-u + k)], C[r]); };
 void mul;
