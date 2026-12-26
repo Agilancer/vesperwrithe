@@ -7,11 +7,13 @@ const barred = (r) => (r.gate && r.gate !== 'none') || r.ph || r.secret || r.kin
 // from where he stands in a room (come in from `a`) to every way in of every room the wood allows: seconds, a barred room costing an hour, so that it is taken only where there is no other
 // a way in that is barred on the inside (a `drawbar`: src/minework.js) is a way home, never the start of a race
 const homeward = (r, from) => { r.at(0, 0); return (r.gins || []).some((g) => g.k === 'drawbar' && (r.links || []).some((l) => l.to === from && (g.side > 0 ? l.dir === 'W' : l.dir === 'E') && Math.abs(l.j * 25 + l.f - g.y) < 2)); };
+// a way only ever fallen through (`drop` in src/castle.js) is a way down, and nobody goes up it
+const fallen = (r, to) => { const L = (r.links || []).filter((l) => l.to === to); return L.length > 0 && L.every((l) => l.drop && l.dir === 'N'); };
 function roads(start, from, ok) {
   const D = new Map(), B = new Map(), k = (id, a) => id + '<' + a, Q = [[0, start, from]]; D.set(k(start, from), 0); const done = new Set();
   while (Q.length) { let m = 0; for (let i = 1; i < Q.length; i++) if (Q[i][0] < Q[m][0]) m = i; const [d, id, a] = Q.splice(m, 1)[0], K = k(id, a); if (done.has(K)) continue; done.add(K); const r = ROOMS[id];
     const out = a === null ? waysOf(r).map((w) => [w.to, 1]) : flows(r).filter((q) => q.a === a).map((q) => [q.b, q.secs]);
-    for (const [to, s] of out) { const t = ROOMS[to]; if (!t || !ok(t) || homeward(t, id)) continue; const n = d + s + (barred(t) ? 3600 : 0), J = k(to, id); if (n < (D.get(J) ?? 1e12)) { D.set(J, n); B.set(J, K); Q.push([n, to, id]); } } }
+    for (const [to, s] of out) { const t = ROOMS[to]; if (!t || !ok(t) || homeward(t, id) || fallen(r, to)) continue; const n = d + s + (barred(t) ? 3600 : 0), J = k(to, id); if (n < (D.get(J) ?? 1e12)) { D.set(J, n); B.set(J, K); Q.push([n, to, id]); } } }
   return { D, B };
 }
 const first = roads('woods_0', null, () => true), OUT = {}; let faults = 0;

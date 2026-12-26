@@ -40,7 +40,7 @@ export function layCarnival({ A, room, join }) {
 }
 
 // gaps no leap crosses, and a leap with a tumble in it does: [from, to, the row they are at] (the first and last columns with nothing under them)
-export const TUMBLES = { carnival_3: [[12, 22, 39]], carnival_5: [[107, 121, 15]], carnival_6: [[21, 30, 14], [37, 46, 13], [53, 62, 14], [70, 78, 14], [86, 94, 14]], carnival_7: [[110, 118, 25], [73, 75, 29]] };
+export const TUMBLES = { carnival_3: [[12, 22, 39]], carnival_5: [[10, 19, 16], [107, 117, 15]], carnival_6: [[21, 30, 14], [37, 46, 13], [53, 62, 14], [70, 78, 14], [86, 94, 14]], carnival_7: [[110, 118, 25], [73, 75, 29]] };
 const ROOM = {
   // The Road In: the queue rails, the ticket box, the duck pond. The first slack rope of the fair goes over the pond, for children, at a height that was argued about.
   carnival_1(r, K) {
@@ -69,8 +69,8 @@ const ROOM = {
   // The Roundabout: the floor of it burnt through on the first night, and the horses never noticed.
   carnival_4(r, K) {
     out(r, K, 18, { fx: 0.24 });
-    K.air(44, 18, 76, 22); flight(K, 48, 22, 5, -1); flight(K, 72, 22, 5, 1);
-    K.candles(18, 12, 38, 82, 108); gold(r, K, 60, 23);
+    K.air(44, 18, 76, 22); flight(K, 48, 22, 5, -1); flight(K, 72, 22, 5, 1); K.plat(57, 64, 18);   // (the board the organ stands on: from the ground no leap comes to it)
+    K.candles(18, 12, 38, 82, 108); gold(r, K, 60, 18);
     K.ent('sign', 88, 18, { text: 'THREE TIMES ROUND FOR A PENNY. YOU WILL HAVE TO JUMP DOWN. SO DID EVERYBODY.' });
   },
   // The Big Top: the ring, the stands that still smell of oranges, and over them the boards and bars. The sash hangs where its owner left it: he went off the top board that night the usual way, and
@@ -78,18 +78,18 @@ const ROOM = {
   carnival_5(r, K) {
     K.air(1, 2, 158, 47);
     K.solid(150, 43, 158, 49); flight(K, 145, 47, 5, 1);
-    flight(K, 46, 47, 18, -1); slab(K, 30, 1, 28); flight(K, 7, 29, 14, 1); slab(K, 16, 21, 34);
-    slab(K, 14, 122, 158); K.plat(66, 74, 40).plat(90, 98, 40);
-    K.candles(48, 60, 108, 131); K.candles(30, 4, 24); K.candles(16, 24); K.candles(14, 128, 152);
-    K.ent('relic', 31, 16, { abil: 'ph_tumble', id: r.id }); gold(r, K, 3, 30); gold(r, K, 20, 48); arms(r, K, 142, 14);
+    flight(K, 46, 47, 18, -1); slab(K, 30, 1, 28); flight(K, 22, 29, 14, -1); slab(K, 16, 1, 8); slab(K, 16, 20, 34);
+    slab(K, 14, 118, 158); K.plat(66, 74, 40).plat(90, 98, 40);
+    K.candles(48, 60, 108, 131); K.candles(30, 6, 13); K.candles(16, 7, 31); K.candles(14, 128, 152);
+    K.ent('relic', 4, 16, { abil: 'ph_tumble', id: r.id }); gold(r, K, 3, 30, 'a'); gold(r, K, 20, 48); arms(r, K, 142, 14);
     K.ent('sign', 26, 30, { text: 'NO NET. THE NET IS FOR PEOPLE WHO MEAN TO COME DOWN.' });
   },
   // The Long Drop: the scenic railway, less a good deal of the scenery and most of the railway.
   carnival_6(r, K) {
     out(r, K, 23, { fx: 0.4 });
     slab(K, 14, 1, 20); flight(K, 17, 22, 9, -1); well(K, 14, 10, 15);
-    K.solid(31, 14, 36, 22).solid(47, 12, 52, 22).solid(63, 15, 69, 22).solid(79, 13, 81, 22); K.solid(95, 14, 118, 15);
-    K.candles(14, 4, 110); K.candles(23, 58, 76); gold(r, K, 42, 23); arms(r, K, 112, 23);
+    K.solid(31, 14, 36, 17).solid(47, 12, 52, 17).solid(63, 15, 69, 17).solid(79, 13, 81, 17); K.solid(95, 14, 118, 15); flight(K, 103, 22, 9, 1); well(K, 14, 105, 110);
+    K.candles(14, 4, 100); K.candles(23, 44, 76); gold(r, K, 34, 14); arms(r, K, 80, 13);
     K.ent('sign', 7, 14, { text: 'KEEP YOUR HANDS INSIDE THE CAR. FIND THE CAR.' });
   },
   // The High Wire: over the roofs of everything. It was strung for one performer and a parasol. The parasol is still up there somewhere.

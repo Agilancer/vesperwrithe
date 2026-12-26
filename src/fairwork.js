@@ -5,7 +5,7 @@
 //   striker  { x, y, top, need, throws } the strongman's machine: the Heel on its pad sends the weight up its post; from high enough it rings the bell (everyone in hearing stands still, and a
 //                                       `drawbar` with by: 'bell' goes up). When the weight comes down again it throws whoever stands on the pad
 //   booth    { x, y, cost }             the room's own game (its scenario) again, as often as he likes, for a stake; the house pays three to one
-//   masks    { x, y }                   a stall of wax faces. With one on, a room of the fair's folk (`r.ball`) takes him for a guest, till he strikes, or is struck, or it melts
+//   masks    { x, y }                   a stall of wax faces. With one on, a room of the fair's folk (`r.ball`) takes him for a guest, till he strikes, or is struck, or opens a chest, or it melts
 // The ghost train is a `cart` with look: 'ghost', its low boards `lintel`s with a look of their own, and the way out a `drawbar` with look: 'stile' (src/minework.js).
 // Pictures: the lazy pack `fairwork` (tools/art/packs/fairwork.mjs).
 import { G, overlap, storeSave } from './state.js';
@@ -27,6 +27,8 @@ const busy = (p) => !p.onGround || p.gin || p.atk || G.rite || G.cine || G.cut |
 let bound = false; const bind = (on) => { if (on !== bound) { bound = on; force(on ? {} : null); } };
 // a room is come into, or left: nothing of the last one's holds him
 export function clearFair() { bind(false); const p = G.player; if (p) { if (p.shot) p.gone = false; p.shot = null; p.mask = 0; } }
+// guests do not open boxes: a chest just sprung in the ball gives him away
+const robbed = () => G.room.ball && (G.ents || []).some((e) => e.type === 'chest' && e.open && e.t - e.openT < 3);
 export const masked = () => !!(G.player && G.player.mask > 0 && G.room.ball);
 
 // ---- before he moves (src/gins.js stepGins)
@@ -70,7 +72,7 @@ export function workFair(g, p, hb, ab, live) {
     ask(g.x * TILE + 8, g.y * TILE, poor ? 'A TURN IS ' + c + ' GOLD' : '↑ PLAY AGAIN: ' + c + ' GOLD'); if (pressed.up) { if (poor) sfx('deny'); else { G.save.gold -= c; storeSave(); sfx('coin'); playAgain(c); } } return;
   }
   if (g.k === 'masks') {
-    if (p.mask > 0) { p.mask--; if (p.atk || p.state === 'hurt' || p.state === 'flinch' || p.dead || p.mask === 0) { const melt = p.mask === 0; p.mask = 0; if (!p.dead) { debris(p.x, p.y - 52, 7, ['#e2dccc', '#bba98a', '#7a6a5e', '#c83a0c']); sfx(melt ? 'hiss' : 'smash'); G.msg = { text: melt ? 'THE WAX HAS RUN. THEY ARE LOOKING AT YOU.' : 'YOUR FACE HAS SLIPPED. THEY KNOW YOU NOW.', t: 0, x: p.x, y: p.y, life: 220 }; } } }
+    if (p.mask > 0) { p.mask--; if (p.atk || p.state === 'hurt' || p.state === 'flinch' || p.dead || p.mask === 0 || robbed()) { const melt = p.mask === 0; p.mask = 0; if (!p.dead) { debris(p.x, p.y - 52, 7, ['#e2dccc', '#bba98a', '#7a6a5e', '#c83a0c']); sfx(melt ? 'hiss' : 'smash'); G.msg = { text: melt ? 'THE WAX HAS RUN. THEY ARE LOOKING AT YOU.' : 'YOUR FACE HAS SLIPPED. THEY KNOW YOU NOW.', t: 0, x: p.x, y: p.y, life: 220 }; } } }
     else if (live && !busy(p) && !G.scen && abs(p.x - g.x * TILE - 8) < 26 && abs(p.y - g.y * TILE) < 6) { ask(g.x * TILE + 8, g.y * TILE, '↑ PUT ON A FACE'); if (pressed.up) { p.mask = g.worn ?? WORN; sfx('relic'); spawnFx('dust', p.x, p.y - 50); teach('masks', 'WITH A FACE ON YOU ARE A GUEST. STRIKE NOBODY, AND NOBODY WILL MIND YOU.'); } }
   }
 }
