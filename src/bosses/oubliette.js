@@ -164,7 +164,7 @@ const along = (Q, t) => { const n = Q.length - 1, f = min(n - 1e-6, max(0, t) * 
 function setBox(e, F) {
   const h = pt(e, F, 'head', [25, -114]), q = pt(e, F, 'hip', [-10, -71]); e.head = h;
   if (e.st === 'flat') { const a = e.face > 0 ? e.x - 50 : e.x - 96; e.box = [a, e.y - 64, 146, 64]; return; }
-  const c = pt(e, F, 'crown', [27, -133]), y = pt(e, F, 'eye', [31, -112]), u = pt(e, F, 'hump', [-18, -140]), s = e.face, a = min(s * (q[0] - e.x) - 24, max(s * (u[0] - e.x) - 12, -52)), b = F.clamp(max(s * (y[0] - e.x) + 5, s * (q[0] - e.x) + 32), a + 60, 74), top = F.clamp(e.y - min(c[1], u[1] + 6), 96, 146);   // from his near shoulder to his brow, and up to the crown of the hood: what is seen of him is what can be struck
+  const c = pt(e, F, 'crown', [27, -133]), y = pt(e, F, 'eye', [31, -112]), u = pt(e, F, 'hump', [-18, -140]), s = e.face, a = min(s * (q[0] - e.x) - 24, max(s * (u[0] - e.x) - 12, -52)), b = F.clamp(max(s * (y[0] - e.x) + 5, s * (q[0] - e.x) + 32) + (e.st === 'jam' ? 14 : 0), a + 60, 82), top = F.clamp(e.y - min(c[1], u[1] + 6), 96, 146);   // from his near shoulder to his brow, and up to the crown of the hood: what is seen of him is what can be struck
   e.box = [s > 0 ? e.x + a : e.x - b, e.y - top, b - a, top];
 }
 // links laid from one place to another, seven px apart; sag: how far the middle of it hangs below the line
@@ -220,6 +220,7 @@ function lantern(e, F) {
   const L = e.lan, r = L.r, b = L.b; if (!L.show) return; const h = fist(e, F); e.belt = F.clamp((e.belt || 0) + (BELT.test(e.st) && !(e.st === 'intro' && e.at > at(F, e, 'up') - 8) ? 0.14 : -0.14), 0, 1);
   if (L.mode === 'round') { const c = cos(L.a), s = sin(L.a), l = hypot(c, 0.2 + 0.28 * s, s), dx = (c / l) * e.face, dy = (0.2 + 0.28 * s) / l; set(r, h[0] + dx * ROUND, h[1] + dy * ROUND); set(b, r.x + dx * LAN, r.y + dy * LAN); return; }
   if (L.mode === 'slam') { const [fx, fh] = along(FALL, L.u), x = e.x + e.face * fx, y = e.fl - fh, l = hypot(x - h[0], y - h[1]) || 1, dx = (x - h[0]) / l, dy = (y - h[1]) / l; const by = min(y - dy * 4, e.fl - 10); set(b, x - dx * 8, by); set(r, b.x - dx * LAN, min(b.y - dy * LAN, e.fl - 13)); return; }
+  if (L.mode === 'hang' && h[1] > e.fl - 34) { const s = e.face; r.x += (h[0] + s * HANG * 0.9 - r.x) * 0.16; b.x += (r.x + s * LAN - b.x) * 0.16; if ((b.x - r.x) * s < 6) { b.y = min(b.y, r.y - 16); b.x += s * 3; } }   // (his hand is on the flags: it lies out beyond it, still lit)
   if (hypot(r.x - h[0], r.y - h[1]) > 260 && L.mode === 'hang') { set(r, h[0], h[1] + HANG); set(b, h[0], h[1] + HANG + LAN); }
   for (const q of [r, b]) { const vx = (q.x - q.px) * (q.y > e.fl - 13 ? 0.7 : 0.94), vy = (q.y - q.py) * 0.94; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + 0.46; }
   if (L.mode === 'hang' && hypot(r.x - h[0], r.y - h[1]) < HANG + 12) { r.y = max(r.y, min(h[1] + HANG * 0.62, r.y + 5)); b.y = max(b.y, min(r.y + LAN * 0.7, b.y + 7)); }   // (it is forty pounds of iron: it swings from his fist, and never stands up over it)
@@ -248,7 +249,7 @@ function fight(e, F, P2) {
   const far = shut ? 160 : 118; let m = false; if (d > far) m = F.walk(e, sp); F.anim(e, m ? 'walk' : 'idle'); if (m && e.t % 36 === 0) { F.sfx('step'); F.shake(1); }
   if (e.ph === 1 && e.hp < e.hpMax * 0.5 && !shut && F.need(HOT)) { e.wantGrab = false; go(e, F, 'smash'); F.sfx('groan'); return; }
   if (e.wantGrab) { e.wantGrab = false; e.faceN = 0; if (!shut && d < 130) { begin(e, F, 'grab'); return; } }
-  if (e.counterArt || --e.cd > 0) return; if (!inView(e, F, 10)) { e.cd = 4; return; }
+  if (e.counterArt || e.hb || --e.cd > 0) return; if (!inView(e, F, 10)) { e.cd = 4; return; }
   if (shut) { if (d < 118) begin(e, F, 'grab'); else if (d < 184) begin(e, F, 'flail'); return; }   // (he has somebody: he comes and knocks on it)
   let o; const down = e.cages.filter((c) => c.st === 'down').length, low = p.y > e.fl - 40;
   if (d < 190) o = P2 ? ['flail', 'furnace', 'cages', 'flail'] : ['flail', 'flail', 'cages']; else if (d < 400) o = P2 ? ['hook', 'furnace', 'cages', 'hook'] : ['hook', 'hook', 'cages']; else o = ['cages', 'hook'];
@@ -256,7 +257,7 @@ function fight(e, F, P2) {
   if (d >= 400 && e.last === 'cages') { e.cd = 30; e.last = ''; return; } let k = o[F.irnd(0, o.length - 1)]; if (k === e.last && !(k === 'flail' && e.n < 1)) k = o.find((q) => q !== k) || k; if (e.force) { k = e.force; e.force = null; }
   if (k === 'hook' && d >= 430) { e.cd = 6; return; } begin(e, F, k);
 }
-function begin(e, F, k) { e.n = k === e.last ? e.n + 1 : 0; e.last = k; e.quick = false; go(e, F, k === 'flail' ? 'flail' : k, k === 'flail' ? 'heft' : k); F.face(e); if (k === 'grab') { F.telegraph(e, 'heavy', at(F, e, 'go'), { hold: false }); F.sfx('groan'); } if (k === 'cages') F.sfx('groan'); if (k === 'lock') { e.lockT = 900; F.sfx('groan'); e.cages.push({ x: F.clamp(e.x + e.face * 40, 40, F.G.rw - 40), y: e.fl - UP - 6, st: 'in', t: 0, lock: 1, lean: 0 }); } if (k === 'furnace') F.sfx('cast'); }
+function begin(e, F, k) { e.hb = null; e.n = k === e.last ? e.n + 1 : 0; e.last = k; e.quick = false; go(e, F, k === 'flail' ? 'flail' : k, k === 'flail' ? 'heft' : k); F.face(e); if (k === 'grab') { F.telegraph(e, 'heavy', at(F, e, 'go'), { hold: false }); F.sfx('groan'); } if (k === 'cages') F.sfx('groan'); if (k === 'lock') { e.lockT = 900; F.sfx('groan'); e.cages.push({ x: F.clamp(e.x + e.face * 40, 40, F.G.rw - 40), y: e.fl - UP - 6, st: 'in', t: 0, lock: 1, lean: 0 }); } if (k === 'furnace') F.sfx('cast'); }
 
 // ---------------------------------------------------------------- the flail: the whirl over his head, the blow on the flags
 function flail(e, F, P2) {
@@ -271,10 +272,10 @@ function flail(e, F, P2) {
   const hit = at(F, e, 'hit') + 1, t = e.at;
   if (t < hit) e.pool = { x: e.x + e.face * LAND, k: 2 };
   if (t <= hit) { L.u = (t / hit) ** 1.25; L.smear = smearOf(L.u); const [fx, fh] = along(FALL, L.u); if (t < hit) zap(F, e.x + e.face * (fx - 6) - 14, e.fl - max(12, fh) - 14, 28, 28, st.atk, e.x);
-    if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); if (F.p.inv <= 0) blow(e, F, 0.12, e.x); } else zap(F, x - 26, e.fl - 34, 52, 34, st.atk, e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); } return; }
+    if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); if (F.p.inv <= 0) blow(e, F, 0.12, e.x); } else zap(F, x - 26, e.fl - 34, 52, 34, Math.ceil(st.atk * 1.12), e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); } return; }
   L.smear = t < hit + 2 ? 4 : t < hit + 6 ? 5 : -1; if (t >= hit + 5 && L.mode === 'slam') { L.mode = 'lie'; } if (L.mode === 'lie' && e.at >= at(F, e, 'haul')) { L.mode = 'hang'; F.sfx('clank'); }
   if (L.mode === 'hang') { const h = pt(e, F, 'handF'), d = hypot(L.r.x - h[0], L.r.y - h[1]); if (d > HANG) { const k = max(HANG, d - 7) / d; L.r.x = h[0] + (L.r.x - h[0]) * k; L.r.y = h[1] + (L.r.y - h[1]) * k; } }
-  if (F.done(e)) rest(e, F, P2 ? 34 : 40);
+  if (F.done(e)) rest(e, F, P2 ? 38 : 44);
 }
 
 // ---------------------------------------------------------------- the hook: wound round behind him, thrown at the chest, hauled home (with Straker on it, if it bit)
@@ -295,7 +296,7 @@ function hook(e, F, P2) {
     F.anim(e, 'reel_in', true); e.hw = 0; if (e.bit) { e.pull = 60; F.sfx('squelch'); } else F.sfx('clank'); return;
   }
   e.hw++; if (e.pull > 0) return; if (e.bit) { e.bit = false; e.hb = null; begin(e, F, 'flail'); e.quick = true; return; }
-  if (home(e, F, 9) || e.hw > 90) { e.hb = null; rest(e, F, P2 ? 30 : 36); }
+  if (home(e, F, 9) || e.hw > 90) { e.hb = null; rest(e, F, P2 ? 34 : 40); }
 }
 // the hook on its way home along the flags; true once he has it
 function home(e, F, v) { const q = e.hb; if (!q) return true; const h = pt(e, F, 'handN'), d = h[0] - q.x; if (abs(d) > 46) { q.vy = min(8, (q.vy || 0) + 0.5); q.y = min(e.fl - 5, q.y + q.vy); q.x += sign(d) * min(v, abs(d)); if (e.t % 9 === 0 && q.y > e.fl - 8) { F.sfx('tick'); F.debris(q.x, e.fl - 3, 1, SPARK); } } else { q.x += d * 0.35; q.y += (h[1] + 6 - q.y) * 0.35; if (hypot(d, h[1] + 6 - q.y) < 9) { e.hb = null; return true; } } return false; }
