@@ -36,7 +36,7 @@ The tone: *Army of Darkness*. Funny and quick, everybody in deadly earnest, and 
 | 6. Sixteen more with others | **done**: eight lords who talk before they fight (`l_*`, Caldris first), four of the dead with something to say (`f_word`, `f_toll`, `f_play`, `f_post`), four with the wanderers (`w_verse`, `w_hunters`, `w_supper`, `r_robbed`) |
 | 7. The people looked at again | **done**: all ten repainted (dress, tools, hands), Corin Lark made again as a bard with a lute that is a lute; every face built again on Straker's own skull; the critics' notes put right |
 
-That is seventy-seven scenes, one or more in every area of the castle and in nine of the city's. The table is under "The castle's scenes" below.
+That is eighty scenes, one or more in every area of the castle and in nine of the city's, the last three of them in the Inverted Keep after the ending. The table is under "The castle's scenes" below.
 
 ## Rules the writing keeps
 
@@ -307,6 +307,13 @@ side of the speaker. Nobody stands in anybody, alive or dead; a machine stands c
 - **See one whole**: `node tools/film_sheets.mjs <out.png> "scene=<id>"`.
 - **Check them all**: `node tools/check_scenes.mjs` (0 faults): the room and floor are there, everybody stands on it and clear of doors, every clip,
   foe, prop, voice and colour exists, every line is short enough and keeps the rules. `LIST=1` prints the table.
+
+### In the water
+
+The Inverted Keep's three (`src/scenes/water.js`; `late: 1`: only once the journey has been to its end; `cold: 1`: a reflection and not a sending, so he is blue and no machine throws him) are Velscour's
+reflection, who is everything the lord was not: civil, honest, and quite easy about being small. `w_host` (`inverted_1`) makes Straker welcome and owns who is in the throne room; `w_line` (`inverted_f`) listens at the door
+while somebody practises what he will say, and lets fall how he fights; `w_chair` (`inverted_g`) is told that the chair is free. The talk with the other Straker, before the fight and after it, is in `src/foes/redo/other.js`
+(`FIRST`, `LAST`), for he is a foe and carries his own. When `w_chair` has been played there is a plant on the throne.
 
 ### What the critics left
 

@@ -27,7 +27,7 @@ function again(e, F, lag, from) {
 }
 const glass = (ctx, e, n, x, y, flip) => { twoTone(e.atlas, 'glassy', '#c2e2ff', '#3d6cc0', 96); draw(ctx, e.atlas, n, x, y, flip, 'glassy'); };
 function begin(e, F, a) {
-  play(e, F, a); F.face(e); e.hot = null; const hurtShare = e.hp / e.hpMax; e.log = []; e.acts = (e.acts || 0) + 1;
+  play(e, F, a === 'leap' ? 'jump' : a, a); F.face(e); e.hot = null; const hurtShare = e.hp / e.hpMax; e.log = []; e.acts = (e.acts || 0) + 1;
   if (e.shade) return; const late = e.sat && hurtShare < 0.24; if (!e.sat) again(e, F, LAG, 0); else if (late) { again(e, F, LAG, 0); again(e, F, LAG + 26, 1); } else again(e, F, LAG, e.acts % 3 ? 1 : 0);
 }
 const note = (e, F) => { if (!e.log || e.log.shut) return; const an = F.an(e); e.log.push({ x: e.x, y: e.y, f: e.face, n: an.frames[F.frame(e)], h: live(e, F), s: e.noise }); e.noise = null; };
@@ -60,7 +60,8 @@ export default {
     e.seat = F.G.roomId === 'inverted_e' ? SEAT : 0; e.hx = e.seat ? 640 : e.x; e.x = e.hx; e.y = e.fl - e.seat; e.hang = true; e.untargetable = true; e.face = 1; e.over = !!mem(F).iv_other; play(e, F, 'sit', 'sit');
   },
   think(e, F) {
-    if (e.over) { leave(e, F); if (e.seat && mem(F).sc_w_chair) F.G.ents.push({ type: 'pic', atlas: 'turnwork', f: 'plant', x: e.hx, y: e.fl - e.seat, t: 0 }); F.gone(e); return; }   // (his reflection has put a plant on it: src/scenes/water.js) if (!F.an(e)) return; const p = F.p, G = F.G, dx = p.x - e.x, d = abs(dx), s = e.state, st = F.st(e); lines(e); if (e.cd > 0) e.cd--; if (e.dodge > 0) e.dodge--;
+    if (e.over) { leave(e, F); if (e.seat && mem(F).sc_w_chair) F.G.ents.push({ type: 'pic', atlas: 'turnwork', f: 'plant', x: e.hx, y: e.fl - e.seat, t: 0 }); F.gone(e); return; }   // (his reflection has put a plant on it: src/scenes/water.js)
+    if (!F.an(e)) return; const p = F.p, G = F.G, dx = p.x - e.x, d = abs(dx), s = e.state, st = F.st(e); lines(e); if (e.cd > 0) e.cd--; if (e.dodge > 0) e.dodge--;
     if (s === 'sit') { hold(e, F, 'sit'); if (d < 40 && !p.dead) e.face = sign(dx) || e.face; else if (!p.dead) F.face(e); if (p.dead || !p.onGround || p.state === 'hurt' || G.cine || G.fade > 0.1 || d > 170) return;
       if (mem(F).iv_met) { say(e, 'I KEPT IT WARM.'); play(e, F, 'sit', 'rising'); return; }
       const X = e.hx - (sign(dx) || 1) * -104; talk(e, F, [() => ['walk', X], () => ['do', () => { p.face = sign(e.x - p.x); }], ...FIRST].map((q) => (C) => q(e, F, C)), 58, () => { mem(F).iv_met = 1; F.storeSave(); p.safe = [p.x, p.y]; play(e, F, 'sit', 'rising'); }); return; }

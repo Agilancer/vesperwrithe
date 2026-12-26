@@ -1,6 +1,6 @@
 // Does everything in the Inverted Keep do what it should? node tools/check_turn.mjs [-v] [room] : with the game's own body (src/player.js, src/turnwork.js; no browser), in the rooms of src/areas/inverted.js:
 //   every glass turns the room over for a blow, and back when its sand has run; every piece of furniture is stood on where it lies, and takes him up with it, and nothing hurts him on the way
-//   every lamp is stood on, and leans as far as it says each way under him, and a leap off the end of it is let go of nowhere but in the air; the ways this place is made of (WAYS) are gone from end to end; his wings do nothing
+//   every lamp is stood on, and leans as far as it says each way under him, and a leap off the end of it is let go of nowhere but in the air; the ways this place is made of (WAYS) are gone from end to end
 import './_headless.mjs';
 import { readFileSync } from 'node:fs';
 const { G, newSave } = await import('../src/state.js'), { ROOMS, TILE, T } = await import('../src/rooms.js'); await import('../src/castle.js'); await import('../src/phobos.js');
@@ -37,4 +37,7 @@ for (const r of Object.values(ROOMS)) {
     say(!!best, r.id, `the way from ${from} by ${list.map((i) => G.gins[i].look || G.gins[i].k).join(', ')} to ${to.slice(0, 2)}: ${best ? `gone in ${best[0]} ticks` : 'he never came to the end of it'}`); }
 }
 function ledge(r, P, s) { let x = Math.floor(P.x / 16); const y = Math.round(P.y / 16); for (let k = 0; k < 30; k++, x += s) if (![T.SOLID, T.PLAT].includes(r.at(x + s, y))) return s > 0 ? (x + 1) * 16 - P.x : P.x - x * 16; return 99; }
+// the man on the throne: every clip his fight asks for is one his painter made
+if (!only) { const src = readFileSync(new URL('../src/foes/redo/other.js', import.meta.url), 'utf8'), K = ART.atlases.foe_rd_other.kinds.other, asked = new Set([...src.matchAll(/\b(?:play|hold)\(\w+, F, '(\w+)'/g)].map((m) => m[1])); for (const a of src.match(/(?:near|far) = [^;]*?\],? L|near = .*? : \['slide', 'leap'\]/)[0].matchAll(/\['?([^\]]*)\]/g)) for (const q of a[1].split(/[', ]+/)) if (q) asked.add(q === 'leap' ? 'jump' : q);
+  const no = [...asked].filter((q) => !K[q]); say(!no.length, `the Other Straker has all ${asked.size} clips his fight asks for`, no.join(' ')); }
 console.log(`${done} things tried; ${faults} fault(s)`); process.exit(faults ? 1 : 0);

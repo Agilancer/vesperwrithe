@@ -17,7 +17,7 @@ for (const id of process.argv.slice(2)) {
   const F = foesOf(r), L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'; F.forEach((f, i) => put(f.x, f.y - (wayOf(f.kind) === 'air' || wayOf(f.kind) === 'ceiling' ? 0 : 1), L[i % 52]));
   for (const a of waysOf(r)) put(a.k === 'door' ? (a.dir > 0 ? 0 : W - 1) : a.x, a.k === 'door' ? a.y - 1 : a.k === 'hatch' ? 0 : H - 1, a.k === 'door' ? 'D' : a.k === 'hatch' ? 'H' : 'U');
   console.log(`\n${id}  ${r.name || ''}  ${r.kind || ''}  ${W} x ${H} (${screensOf(r)} screens)  level ${r.lv ?? ''}${r.scen ? '  scenario ' + (r.scen.kind || JSON.stringify(r.scen)) : ''}${restful(r) ? '  a rest' : ''}\n  why: ${r.why || '-'}`);
-  console.log('  ways: ' + waysOf(r).map((a) => `${a.k} ${a.x},${a.y} to ${a.to}`).join('; '));
+  console.log('  ways: ' + waysOf(r).map((a) => `${a.k}${a.out ? " (out only)" : ""} ${a.x},${a.y} to ${a.to}`).join('; '));
   for (let x0 = 0; x0 < W; x0 += 160) { const x1 = Math.min(W, x0 + 160); let a = '', b = ''; for (let x = x0; x < x1; x++) { if (x % 10 === 0) { a += String(x).padEnd(10); } b += x % 10 === 5 ? '5' : x % 10 === 0 ? '0' : '-'; } console.log('     ' + a.slice(0, x1 - x0) + '\n     ' + b); for (let y = 0; y < H; y++) console.log(String(y).padStart(4) + ' ' + m[y].slice(x0, x1).join('')); }
   F.forEach((f, i) => { if (i % 6 === 0) process.stdout.write('  '); process.stdout.write(`${L[i % 52]} ${f.kind} ${f.x},${f.y}   ${i % 6 === 5 || i === F.length - 1 ? '\n' : ''}`); });
   G.forEach((g, i) => { const { decks, st, t, s, dip, dv, i: _i, ph, vault, T: P, fly, run, ...d } = g; console.log(`  ${i} ${JSON.stringify(d)}${P ? '  round ' + P : ''}`); });

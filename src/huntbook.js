@@ -438,7 +438,7 @@ export const HUNTBOOK = {
     rimescholar: ["slip",6,170,0,44,79],
     augur: ["slip",4,502,0,47,66],
     gibbetmoon: ["heel",2,589,0,42,59],
-    glacialknight: ["break",2,0,0,91,86],
+    glacialknight: ["break",4,0,0,91,86],
     icewraith: ["heel",4,550,0,38,61],
     stormspirit: ["heel",2,79,87,57,41],
     gazehead: ["heel",4,163,87,27,37],
@@ -491,7 +491,7 @@ export const HUNTBOOK = {
     hellknight: ["break",4,0,0,73,86],
     procession_16: ["break",2,74,0,85,86],
     footman: ["sore",4,253,0,43,81],
-    temptress: ["sore",2,490,0,55,66],
+    temptress: ["sore",4,490,0,55,66],
     pallsteed: ["sore",2,160,0,92,82],
     ironabbot: ["break",2,297,0,92,79],
   },
@@ -511,5 +511,8 @@ export const HUNTBOOK = {
     dirgeorgan: ["sore",2,47,0,78,86],
     hollowchamp: ["slip",2,266,0,75,79],
     greatknight: ["break",2,126,0,55,86],
+  },
+  inverted: {
+    other: ["slip",2,0,0,41,71],
   },
 };

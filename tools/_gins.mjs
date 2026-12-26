@@ -68,7 +68,7 @@ function mineFaults(r, g, { S, FL, stand }) {
   return out;
 }
 export function ginFaults(r) {
-  const out = []; if (!r.gins || !r.gins.length) return out; const at = (x, y) => r.at(x, y), S = (x, y) => at(x, y) === T.SOLID, FL = (x, y) => [T.SOLID, T.PLAT].includes(at(x, y)), stand = standIn(r), ways = waysOf(r);
+  const out = []; if (!r.gins || !r.gins.length) return out; const at = (x, y) => r.at(x, y), S = (x, y) => at(x, y) === T.SOLID, FL = (x, y) => [T.SOLID, T.PLAT].includes(at(x, y)), stand = standIn(r), ways = waysOf(r).filter((w) => !w.out);
   const bad = r.gins.filter((g) => !KNOWN.has(g.k)); if (bad.length) return bad.map((g) => `no such gin: ${g.k}`);
   if (r.kind === 'boss' || (r.ents || []).some((e) => e.type === 'boss')) out.push('gins in a lord\'s room'); if (r.scen && !r.scen.gins) out.push('gins in a sealed room (its scenario may say so: gins: 1)');
   // real floor by a deck's end: within `gap` columns of its side, no more than `rise` rows off

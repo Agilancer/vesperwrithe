@@ -178,6 +178,11 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `src/fairwork.js` (header: `rope horses cannon striker booth masks`; their figures alone are `src/fairlaw.js`), with a `wheel` of `look: 'great'`, a `cart` and `lintel` of `look: 'ghost'`, a `drawbar` of `look: 'stile'` (the way out) or `by: 'bell'` (raised by the strongman's bell), a `swing` of `look: 'bar'` or `'lamp'` and a `bounce` of
   `stuff: 'drum'`; pictures `node tools/art/packs/fairwork.mjs`. In a room with `r.ball` a mask makes him a guest till he strikes. A `booth` plays its room's scenario again for a stake. `node tools/check_fair.mjs [-v]` rides, rings, fires and crosses all of it with his own body and must report 0 faults. Nothing of canvas out of doors is a flag:
   hang no pennants there unless they wave. Its prize is the Tumbler's Sash (`ph_tumble`: the dodge in the air, once a leap, the way he holds).
+- **The Inverted Keep** (`src/areas/inverted.js`, in `EXTRAS` too): the castle's great rooms as they lie in the water under the Drowned Aqueduct, by a grate in `aqueduct_3e` that opens when the journey has been to its end. A room's picture is the castle's
+  own: `OTHER` says of which room it is the reflection, and `tools/art/castle/inverted.mjs` runs that room's painter with everything turned over (`TURN`, `layTurned` in `tools/art/mason.mjs`), then lays this room's floors and stairs the right way up; so a change to a castle room that
+  has a reflection is baked twice (`node tools/bake_rooms.mjs inverted_<n>`). A painter's line that must not be turned asks `TURN.on`. Its machines are `src/turnwork.js` (header: `glass loose stander`; figures alone `src/turnlaw.js`; pictures `node tools/art/packs/turnwork.mjs`);
+  `node tools/check_turn.mjs [-v]` strikes, rides and leans on all of them with his own body and must report 0 faults. On the throne is **the Other Straker** (`src/foes/redo/other.js`: whatever he does is done again a moment after), painted from the hero's own frames: bake him again whenever the
+  hero is baked (`node tools/art/foes/redo/other/_bake.mjs`). Its prize is `ph_twin` (his blows land twice: `twin` in `src/techs.js`). The city's gates, keys and relics' icons are baked alone by `node tools/art/phobos/gates.mjs`: a new `ph_` relic needs its icon there (`check_phobos` says so).
 - **A way up is a stair, never a ladder of ledges** (the owner's: "no straight jumping up platforms to go up a level"). A hand-built room's
   flights are drawn by `src/stairart.js` (their stuff, string, rail, newels, spandrel, piers, landings); see every stair with
   `node tools/stair_sheets.mjs <out dir> [area|rooms|all]`.
@@ -355,7 +360,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   date in the commit that changes a scene): a new journey from the title opens with the prologue (`src/prologue.js`: Velscour's sending
   tells Straker's story over a lantern's pictures, the `prologue` pack; `?play=new&prologue` or `&prologue=<chapter>`). Velscour's
   projector, head and full figure, is `src/sending.js`, for any scene. Look at a film whole with `node tools/film_sheets.mjs <out.png> "<query>"`.
-- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the seventy-seven, who the people are, what
+- **The castle's scenes** (`src/castlescenes.js`, scripts in `src/scenes/`; `docs/CUTSCENES.md`: every one of the eighty, who the people are, what
   runs through them): short talks in the rooms as they are, castle and city, once a journey each: Velscour's projector, the rival Lord Ormolu from his boast to his death,
   the wanderers, foes who talk before they fight, and eight of the lords, Caldris first (a held lord wakes when the talk is over: `lord: 1`). In the city Velscour is only ever the head. Never said before the throne room: that Velscour is small ("it is the lens"). Try one with
   `?play=new&scene=<id>` (`&from=-1` from the east; a plain `?play=new` has none), see it with `node tools/film_sheets.mjs <out.png> "scene=<id>"`;

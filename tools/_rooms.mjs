@@ -23,8 +23,8 @@ export function waysOf(r) {
   const out = [], at = (x, y) => r.at(x, y), floor = (x, y) => { for (let yy = Math.max(1, y); yy < r.h; yy++) if (at(x, yy) !== T.AIR) return yy; return r.h - 1; };
   const view = (x, y) => { const w = Math.min(40, r.w), h = Math.min(22, r.h), x0 = Math.max(0, Math.min(r.w - w, x - 20)), y0 = Math.max(0, Math.min(r.h - h, Math.round(y - 14.5))); return [x0, y0, x0 + w, y0 + h]; };
   for (const d of r.doors || []) { const y = Math.round((d.y + d.h) / TILE), west = d.x + d.w / 2 < (r.w * TILE) / 2, x = Math.round((d.x + d.w / 2) / TILE); out.push({ k: 'door', x, y, dir: west ? 1 : -1, to: d.to, view: view(x, y) }); }
-  for (const l of r.links || []) if (l.dir === 'N' || (l.dir === 'S' && !l.drop)) {   // (nobody comes up through a way that is only fallen through)
-    const hx = l.i * CW + l.hx + 2, y = l.dir === 'N' ? floor(hx, 1) : r.h - 2; out.push({ k: l.dir === 'N' ? 'hatch' : 'trap', x: hx, y, dir: 0, to: l.to, view: view(hx, y) }); }
+  for (const l of r.links || []) if (l.dir === 'N' || l.dir === 'S') {   // (out: a way that is only fallen through: he goes out by it, and nobody comes up it)
+    const hx = l.i * CW + l.hx + 2, y = l.dir === 'N' ? floor(hx, 1) : r.h - 2; out.push({ k: l.dir === 'N' ? 'hatch' : 'trap', x: hx, y, dir: 0, to: l.to, view: view(hx, y), ...(l.drop && l.dir === 'S' ? { out: 1 } : {}) }); }
   return out;
 }
 // where the flight under each hatch lets him off: down it from the hatch to its foot (tiles)

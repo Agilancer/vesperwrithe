@@ -5,6 +5,7 @@
 //    falls, and what the lord kept (a key, a seal, a lever) is his; go again. Every room but the secrets must fall in
 //    the end, the Castle Gate must open, and the road beyond it must be reached.
 // 3. With every relic of the castle his as well (coming back), every vessel and every secret of the city is reached.
+import { readFileSync } from 'node:fs';
 import { ROOMS, T, TILE, flightAt } from '../src/rooms.js';
 import { AREA, NEEDS, ABILITIES, CW, CH } from '../src/castle.js';
 import { onRail } from '../src/raillaw.js';
@@ -132,6 +133,8 @@ const secrets = rooms.filter((r) => r.kind === 'secret'), shut = secrets.filter(
 const vessels = rooms.filter((r) => r.kind === 'secret' && r.prize !== 'arms').length;
 if (shut.length) { pfail++; console.log('secrets out of reach even with the castle\'s relics:', shut.map((r) => r.id + ':' + r.gate).join(' ')); }
 // the main way must need nothing of the castle's: the first walk reached every room but the secrets without any
+// every relic a place keeps has a picture, on its plinth and in the book
+{ const A = JSON.parse(readFileSync(new URL('../assets/art.json', import.meta.url), 'utf8')).atlases; for (const r of Object.values(ROOMS)) for (const e of r.ents || []) if (e.type === 'relic' && !['relics', 'props', 'phobos'].some((a) => A[a] && A[a].frames['relic_' + e.abil])) { pfail++; console.log(`${r.id}: the relic ${e.abil} has no picture (tools/art/phobos/gates.mjs)`); } for (const X of EXTRAS) if (X.gives && !A.phobos.frames['relic_' + X.gives]) { pfail++; console.log(`${X.id}: its prize ${X.gives} has no picture (tools/art/phobos/gates.mjs)`); } }
 const gated = secrets.map((r) => r.gate); const per = {}; for (const g of gated) per[g] = (per[g] || 0) + 1;
 console.log(`${rooms.length} rooms, ${secrets.length} secrets (${vessels} vessels, the rest arms), behind: ${Object.entries(per).map(([g, k]) => g + ' ' + k).join(', ')}${pfail ? '' : ' (all reachable)'}`);
 process.exit(fails || pfail ? 1 : 0);
