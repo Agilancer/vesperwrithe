@@ -2,6 +2,7 @@
 // running. New:
 //   decade   it holds its beads up before it and tells them over; and seven of them hang in the air round the place where he stands, and light, and shut on it. Walk out from under them, or break one with a
 //            blow; and if it is struck itself, they fall. It is out of breath after
+//   dive     as it did between songs: it stops over him, wings up; and drops on him feet first, beads and all, and sits there a moment
 //   guard    all its feathers on end and its rosary round it, a ball: one light blow goes into the down
 import { portent, play, rest, begin, set, slow, floorBy } from './_portents.js';
 const BEAD = set('rosaryfinch', 'bead', 4), R = 54, SHUT = 13;
@@ -22,4 +23,4 @@ export default portent('rosaryfinch', { frames: 'note', n: 2, spread: [-0.18, 0,
   },
   ev(e, F, v) { if (v === 'shut') { e.told = 2; F.sfx('ting'); } },
   spent(e, F) { const f = floorBy(F, e.x) ?? F.p.y; e.vx *= 0.9; e.vy = F.clamp((f - 12 - e.y) * 0.04, -0.8, 1.4); F.move(e); if (e.tm > 72) rest(e, F, F.irnd(50, 90)); },
-});
+}, { turns: { air: ['swoop'] } });

@@ -4,7 +4,7 @@
 //            The last will not come out, and it pulls at it with both hands
 //   guard    it bows till there is only thimble to be seen: one light blow rings on it
 import { portent, play, rest, begin, set, slow, sgn, puff, floorBy } from './_portents.js';
-const STITCH = set('pinpriest', 'stitch', 4), STEP = 44, TIP = 9;   // from hole to hole; and the needle's point, ahead of it
+const STITCH = set('pinpriest', 'stitch', 4), STEP = 44, TIP = 5;   // from hole to hole; and the needle's point, ahead of it
 export default portent('pinpriest', { frames: 'pin', n: 1, spread: [0], trick: 'gap', speed: 3, sound: 'ting' }, {
   ring: 'ting', fell: 'squeal', lands: 'ting', wide: 14, low: (e) => e.state === 'stuck',
   start(e, F, d) {
