@@ -25,6 +25,7 @@ Everything runs from the root of the checkout. What needs the game running is st
 | Straker, the original and the new one side by side over a mid and a dark room | `python3 shots/room.py shots/a.png 2 900 <kind> ...` |
 | **An enemy measured against the owner's directive**: palette, outline, lone pixels, warnings told from standing, blow boxes against what is drawn | `python3 shots/audit.py <kind> ...` (a finding is a thing to look at, not always a fault) |
 | The original's clips | `python3 shots/orig_page.py ../foes-base shots/a.png 2 900 <kind> ...` |
+| A few keys of several kinds, drawn over a floor line, **no bake**, in seconds | `python3 shots/keys.py shots/a.png 4 <folder> <kind>:<clip>.<key>,... <kind>:...` (it uses `gate.mjs`) |
 | A face close to (Straker himself stands in the picture `room.py` makes) | `python3 shots/faces.py shots/a.png 6 14 <kind>:idle:0,1:<x>:<y>` (keys 0 and 1; x, y: the middle of the face from the gold origin, y negative for up) |
 | What it shoots | `python3 shots/shotpic.py shots/a.png 4 <kind> ...` |
 | The before-and-after picture for the owner | `python3 shots/ba.py shots/ba.json shots/a.png 2` (copy `ba_example.json`; the "old" half wants the ORIGINAL's clip names) |
@@ -32,7 +33,8 @@ Everything runs from the root of the checkout. What needs the game running is st
 ## In the game (each inside `bash shots/serve_for.sh ...`, two at a time)
 | What | Command |
 |---|---|
-| One move on film | `node shots/film.mjs out.png <kind> <px away> <px up> <cells> <ticks a cell> barbican_1 state,state/clip force` (`hit`: he keeps striking; `fhit`: both; `kill`: its death) |
+| One move on film | `node shots/film.mjs out.png <kind> <px away> <px up> <cells> <ticks a cell> barbican_1 state,state/clip force` (`hit`: he keeps striking; `fhit`: both; `kill`: its death; `safe`: its new move, and he cannot be struck) |
+| What it does with its time against a man who stands still (does its new move ever come?) | `node shots/trace.mjs <kind> <px away> <ticks>` |
 | It wakes by itself, in a room where it stands | `node shots/film_home.mjs out.png <kind> <room> -130` |
 | **Is there a way out of every move, and does the guard hold what it says** | `bash shots/ways.sh <name> "a b"` with `shots/cases_<name>_a.mjs` ... (copy `cases_example_a.mjs`) |
 | Its death at both sizes, with the console watched | `bash shots/deaths_both.sh '{"<kind>":"<room>"}' '{"<kind>":"<room>"}' <name>` |
