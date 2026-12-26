@@ -1,6 +1,6 @@
 # Vesperwrithe: hand-off for redoing the bosses
 
-First written 22 December 2026. **Brought up to date 25 December 2026**, when the Rampart Wyvern was merged and the owner said to stop there for now.
+First written 22 December 2026. **Brought up to date 26 December 2026**, so that a new session, on any account, can go on from here.
 You have none of our conversation, so everything you need is here, in `docs/boss_handoff/` beside this file, or elsewhere in the repository.
 
 **The job.** Redo the game's bosses ("lords") one at a time: new art, new animation, a better fight, and whatever his room then needs. Each finished boss is
@@ -11,17 +11,18 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **23 of 24** |
-| **Next** | **The Gaoler** (`oubliette`, room `oubliette_91`). Not begun. Notes for him are in section 2 |
+| **Next** | **The Gaoler** (`oubliette`, room `oubliette_91`). Not begun. His start sheet, with everything measured and a "before" picture, is [`docs/boss_handoff/GAOLER.md`](boss_handoff/GAOLER.md) |
 | After him | Seven lesser lords. **Ask the owner first** whether the ordinary rooms they stand in are to be repainted too |
-| Half finished | Nothing. No branch, no loose files |
-| The owner's last word | "Finish this boss, push PR and merge, then pause." **So wait for the owner to say go** before you begin the Gaoler |
+| Half finished | Nothing. No branch, no loose files: all of it is on `main` |
+| Go or wait | The owner paused the work after the Wyvern (#791). **A message from the owner telling you to carry on from this file is the go**: begin the Gaoler at once. Without one, wait |
 
 **First steps**
 1. Read this file to the end.
 2. Read `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. It is the owner's own brief, sent again on 25 December with "Be sure to follow the directive so the art is perfect!" Follow it to the letter.
 3. Look at both pictures in `docs/boss_handoff/pictures/`, then open the game on two or three finished lords (`?practice=foundry`, `?practice=observatory`, `?practice=ramparts`). That is the bar now.
 4. Set up (section 4), and lay out the workbench: `mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/`. Its own `README.md` says what each tool does.
-5. Read `CLAUDE.md`, `docs/BOSS_OVERHAUL.md`, and the painter and module of the Wyvern (section 5a): he is the newest and the clearest example.
+5. Prove the set-up before you paint anything: the five-minute test at the end of section 4.
+6. Read `CLAUDE.md`, `docs/BOSS_OVERHAUL.md`, and the painter and module of the Wyvern (section 5a): he is the newest and the clearest example.
 
 ---
 
@@ -98,13 +99,8 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
 ### Next: the Gaoler (`oubliette`, room `oubliette_91`)
-- **Who he is now.** `src/bosses/oubliette.js`: life 420, attack 9, defence 3, a body 30 x 128. He carries his own light in a dark room (`e.glows`, `src/gloom.js`). Moves: the lantern **flail**, the **hook** that drags a man in, the falling **cages**, **vent**, the
-  **grab**; at half life he **smashes** the lantern. Kept mechanic, THE SNAG: a hook thrown past a fallen cage catches in its bars and he pulls himself onto his face. Old numbers are in his roster line.
-- **What to make of him.** A hunched, hooded jailer with an iron furnace-grate for a belly, an iron lantern on a chain, a meat hook, cages, a ring of keys. The hood is a **covered face**: put him in that list of `tools/check_faces.mjs`. Keep his silhouette away from
-  the two big men already done, the Larder Butcher (cap, apron, moustache) and the Forge Tyrant (bellows, sledge).
-- **Ideas, not orders.** A cage that shuts on Straker himself, which he strikes his way out of; luring the Gaoler under his own cage as his undoing beside the Snag. No new volley from the vault: that pattern is worn out.
-- **His room** was painted whole in #720 (`oubliette_91` in `tools/art/castle/oubliette.mjs`): 1280 wide, floor at y 368, the furnace at x 640, cages painted hanging at x 262, 484, 796 and 1018, a beam at y 50. Keep it; change only what the new Gaoler needs.
-- **To film the old one** for the before picture: `shots/lords/oubliette_old.mjs` on the workbench, against a checkout of the commit you start from.
+**Read [`docs/boss_handoff/GAOLER.md`](boss_handoff/GAOLER.md).** It has who he is, what is weak in the old picture, every move with its times, the old bot figures, the two traps that are his alone (he lives in the dark and must carry his own light; his fight is told in several files beside his module), his room, ideas, the files to make and how to
+film the old one. In short: keep THE SNAG and the lantern, keep the room, make him less like a brown lump against a brown pier, and mend his balance (he takes nearly nine lives off a plain masher where the others take two).
 
 ### After those: seven lesser lords of the Black Procession
 They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and have not been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
@@ -119,7 +115,8 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_39` | The Unburied Giant | `approach_6` |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
 
-Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too.
+Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too. It was asked on 25 December and not answered yet.
+Where they live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. They are not in `src/bosses/`, and Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
 **Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is the Gaoler, and the knights, who are not yours.
 
@@ -146,7 +143,25 @@ scripts in them that begin with `shots/` are not in the repository. On the owner
 
 ## 4. Setting up
 
-**In a cloud session** the checkout is yours alone: work in it, on the branch the session gives you, serve with `python3 tools/serve.py 8470`, and skip to the workbench (`mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/`). Use that one branch for every lord: after a squash merge, start it again from `origin/main` and push with a lease on its old head.
+**In a cloud session** the checkout is yours alone, so no worktree is needed.
+- **The branch** is the one your own session's instructions name (`claude/...`), not one you read in this file or in an old pull request. Use it for every lord, one after another: after a squash merge run `git fetch origin main && git checkout -B <your branch> origin/main`, and push the next one with
+  `git push -u --force-with-lease=<your branch>:<its old head> origin <your branch>`.
+- **GitHub**: the account must be connected to GitHub and able to WRITE to `Agilancer/vesperwrithe`. If a push is refused, say so to the owner at once, before a day's work is on a machine that will be thrown away. Only the REST half of `gh` works there (`gh api ...`); `gh pr` does not.
+- **The machine is thrown away when it has been idle.** Commit and push at every stage worth keeping (the figure, the clips, the fight), not only at the end. A pull request comes only when he is finished.
+- **What it needs**: Node 22, Python 3 with Pillow and numpy (`pip install pillow numpy` if they are missing), Playwright with Chromium (already there; never run `playwright install`), 6 GB of free disk. `git fetch --unshallow origin` if the clone is shallow. The game is served on the machine itself, so no other host is needed.
+- **A command in the foreground is cut off after two minutes.** The tools here are written to finish inside that; run anything longer in the background and split it over the cores (four at most).
+- Pull requests, commits and briefs to other agents are public. End them as your own session's instructions say, not with lines copied from an old one.
+
+**The five-minute test** (any computer):
+```bash
+mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/
+export NODE_PATH="$(npm root -g)" PORT=8470
+(python3 tools/serve.py 8470 >/dev/null 2>&1 &); sleep 1
+bash shots/mv.sh ramparts shots/try 8470 "idle,strike"                      # films two moves with their boxes: must print "no console errors"
+bash shots/ramset.sh ramparts shots/try/bots "8470:ram:1 8470:masher:1"     # two fights: ram wins in about a minute, the masher dies
+node shots/lordmoves_old.mjs oubliette_old shots/oubliette/old0 "flail" 0   # the old Gaoler, your next lord
+```
+Open the pictures and look. If all three work, everything else here will.
 
 **On the owner's computer, never work in the main folder.** Several Claude sessions share it. Make a worktree of your own (Git Bash):
 
@@ -366,7 +381,16 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
 
 ---
 
-## 13. Opening message for the owner to paste
+## 13. The prompt for the next session
 
-> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and follow it. One main lord is left, the Gaoler of the Oubliette: redo him as it says, art, animation and fight. Follow my directive to a T, critique and iterate. Show me before
+The whole prompt, ready to paste into a new session on any account, is [`docs/boss_handoff/PROMPT.md`](boss_handoff/PROMPT.md).
+
+The short one, if the long one is not to hand:
+
+> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and do exactly as it says. This message is the go for the Gaoler of the Oubliette: redo him, art, animation and fight. Follow my directive to a T, critique and iterate. Show me before
 > and after pictures, and don't pause for an answer. You may push, open a pull request and merge once the checks pass. Then ask me about the seven lesser lords' rooms before you start on them. Never use a paid generator without asking me first.
+
+### Waiting for the owner's answer
+1. Are the seven lesser lords' ordinary rooms to be repainted along with them?
+2. Stevie the Stronger's hair and eye colours, so that the picture of Stevie in the game is right.
+3. Is there to be a dedication card to Stevie in the credits (`CARDS` in `src/ending.js`)?
