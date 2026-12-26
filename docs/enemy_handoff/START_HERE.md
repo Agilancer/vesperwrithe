@@ -4,8 +4,8 @@ Written 26 December 2026 by the session that did the last 160 of them, for whoev
 
 ## 1. Where things stand
 
-- **Everything that is finished is merged. Group 2 is being made** (claimed: `reference/in_progress_task_choirdodo.md`; if nothing has been pushed for a day it is free). The last group was group 1, the five fliers (Char Kestrel, Ink Ray, Wisdom Fly, Pin Priest, Rosary Finch).
-- **55 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
+- **Everything that is finished is merged. Group 3 is being made** (claimed: `reference/in_progress_task_briarhart.md`; if nothing has been pushed for a day it is free). The last group was group 2, the five birds on foot (Choir Dodo, Fleam Heron, Gallows Ibis, Key Strider, Velvet Fan).
+- **50 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
 - **18 in full armour** wait for the owner's yes or no (`pictures/in_armour_ask_the_owner_first.png`; asked 23 and again 25 December, no answer yet). Without a yes, not one of them.
 - **18 more** stand in no room. Leave them unless one is given a post.
 - **The "again" list** (36, section 2 of `ENEMY_LIST.md`): not ours, because of the owner's words "Make sure you don't update monsters/enemies that already have updates." Ask before touching one.
@@ -18,8 +18,8 @@ By family, so that a group shares its old file, its flight or its gait. Only one
 | Group | Kinds | Old family file | Start from (already remade, look at how they were done) |
 |---|---|---|---|
 | 1, done | `emberkite` `inkray` `molarfly` `pinpriest` `rosaryfinch` | `portent1` (all fly) | `falcon`, `raven`, `belfryowl`, `carrioncrow`, `moth`, `blowfly` |
-| **2, claimed** | `choirdodo` `fleamheron` `gallowibis` `keystrider` `velvetfan` | `portent5` (birds on foot) | `cockatrice`, `plaguebeak`, `crow` |
-| 3 | `briarhart` `mirelynx` `pallsteed` `saltbison` `shiverbun` | `portent4`, `portent0` | `hornbrute`, `bear`, `quillhog`, `twinhound`; fur: `redo/wolves/` |
+| 2, done | `choirdodo` `fleamheron` `gallowibis` `keystrider` `velvetfan` | `portent5` (birds on foot) | `cockatrice`, `plaguebeak`, `crow` |
+| **3, claimed** | `briarhart` `mirelynx` `pallsteed` `saltbison` `shiverbun` | `portent4`, `portent0` | `hornbrute`, `bear`, `quillhog`, `twinhound`; fur: `redo/wolves/` |
 | 4 | `gibbetmoon` `kelpieflame` `mourninglace` `pearlwidow` `squidcrown` | `portent3` (all hang in the air) | `stormspirit`, `angler`, `flitter` |
 | 5 | `adderquill` `clotrose` `kingbolete` `pailworm` `tripepipe` | `portent2` (all rooted) | `pitcher`, `frillspitter`, `centipede` |
 | 6 | `sawhelix` `scaldpot` `eelsurgeon` `mousquet` `gallwing` | `portent0`, `portent6`, `hellbrood` | `embertortoise`, `putto`, `locust` |
@@ -49,7 +49,7 @@ By family, so that a group shares its old file, its flight or its gait. Only one
    A cloud container is thrown away when idle: commit and push what matters.
 3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png jawjack 40 0 6 6 barbican_1 spring force`. Look at both pictures.
 4. **See whether anybody was quicker**: open pull requests; `git log --oneline -20 origin/main -- src/foes/redo/index.js`; notes `docs/enemy_handoff/reference/in_progress_task_*.md`. Then claim the five: write such a note and get it onto `main`.
-5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 choirdodo fleamheron gallowibis keystrider velvetfan`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
+5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 briarhart mirelynx pallsteed saltbison shiverbun`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
 
 ## 4. How one group is made
 
@@ -87,6 +87,7 @@ Newest first, in their own words. They outrank every page here.
 **Small things of ours the critics left open, or that were mended after their last look.** Worth a glance if you are in the file anyway:
 - never looked at by a critic after their last repair: `redbow`; the hornbrute's lowered rush box; the snow golem's eyes and the bear's far paw; the comet's flight out of the room; Jawjack lying on his belly in `jam`, `guard` and `jolt`; the Keelborn's far arm in `hurl` and his bilge and splinters in `death`
 - the chandelier's links are hardly seen while it falls; the bombardier's mandible tip blinks; the bombard's flame is still on its knee in `death` 0; the cube's shadow is faint in `guard`; the chest's keyhole is missing in `bite` 3 and `gather` 2; the ooze's eye loses its white in a half blink; the rug's two eyes run together in `idle` 1 to 3; the owl's bell mouth is a black lump in `jolt` 0; the hound's muzzle stands 16 px past its box in `guard`
+- of the five birds on foot: the heron's near hock comes down to the floor line itself in `lance` 5 to 7; the ibis's eye is open on `guard` 2 (a peep between two blinks)
 - of the five fliers: their landings (`dive` 4, `alight`) and the finch's beads were mended after the critics' last look; the finch on its back is still a low mint dome with its feet on top; the ray's far wing shows beside its nose as it falls
 - `tar`, `slag` and `drip` do not pay for being struck while they are spent (`pays`, `src/foes/_beats.js`), as the others do
 - leaping the hornbrute's rush needs a jump timed to about four ticks (a double leap has twelve, a dash any)
