@@ -202,7 +202,7 @@ later); foes were moved and `r.calm` boxes widened, never thinned.
 * **Stairs, game-wide** (three critic rounds; `tools/check_stairs.mjs`, `src/stairs.js`, `src/plates.js`). Flights are
   trial-walked with the room's doorways in place, kept off figure bands, closed by newel piers at open ends; a **deck**
   head (`deckHead`, `src/rooms.js`: a flight's head in a floor doored at both ends) is walked straight across and left by
-  DOWN+jump, so tower decks stay whole. Rooms bare of a showpiece that had one: 64 to 9. Left over:
+  holding DOWN, so tower decks stay whole. Rooms bare of a showpiece that had one: 64 to 9. Left over:
   - 272 plans in 217 rooms are the planner's fallback (`r.unlog`; check_stairs lists them): `flightAt` reads a first
     flight that rises from a hall floor and runs on 5+ tiles to a wall or door as a ledge by rule.
   - Ladders of ledges still standing: barbican_i, rookeries_1, tanners_6 (six-wide hatch shafts), chainmarket_b (crates
@@ -950,7 +950,7 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   herringbone. Rat, mold, dusk bat and slime were redrawn (the slime's last two fade frames have no highlight).
 * **Open stairs (all areas).** No button climbs a flight any more. `flightAt` (`src/rooms.js`) reads every open flight
   as a *bridge* (the only way between two places: walked onto by itself), a *ledge* (a way runs on under it, or its
-  foot is by a door or a thing: walked under, jumped onto like a one-way platform, DOWN + jump drops through) or a
+  foot is by a door or a thing: walked under, jumped onto like a one-way platform; since 26 December 2026 DOWN + jump drops through no stair) or a
   *landing* (switchbacks: climbed from the foot; the flight he just came down, `p.cameDown`, is walked under to the
   next). `floorAt(.., noOver, skip, land)` in `src/world.js` and the grounded branch of `src/player.js` carry it out;
   the reach checkers walk a bridge the same way. Stairs built solid underneath are walked as before. On a stair he and
