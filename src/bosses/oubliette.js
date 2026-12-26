@@ -61,7 +61,7 @@ export default lean({
 
   init(e, F) {
     const G = F.G; e.fl = e.y; e.ph = 1; e.st = 'asleep'; e.tm = 0; e.face = -1; e.last = ''; e.n = 0; e.cd = 20; e.atlas = MAN; clear(e); e.broken = false; e.grabT = 0; e.lockT = 260; e.faceN = 0;
-    e.glows = e.gl = Array.from({ length: 16 }, () => [0, 0, 0]); e.light = 1; e.box = [e.x - 30, e.y - 100, 60, 100]; F.anim(e, 'asleep'); F.need(LOOSE);
+    e.glows = e.gl = Array.from({ length: 22 }, () => [0, 0, 0]); e.light = 1; e.box = [e.x - 30, e.y - 100, 60, 100]; F.anim(e, 'asleep'); F.need(LOOSE);
     if (G.save && G.save.bosses && G.save.bosses[e.area]) { e.remains = e.harmless = e.noBar = true; e.ph = 2; e.atlas = HOT; F.need(HOT); e.st = 'remains'; F.anim(e, 'death'); e.at = 99999; e.keys = { x: e.x + e.face * 134 }; e.broken = true; e.lan.mode = 'drop'; set(e.lan.r, e.x - e.face * 96, e.fl - 12); set(e.lan.b, e.x - e.face * 130, e.fl - 9); e.glows = null; e.box = [e.x, -999, 1, 1]; }
   },
 
@@ -110,6 +110,7 @@ export default lean({
     if (e.outline) { body(); return; }   // (the crimson rim is his, and not his cages')
     const cx = e.x - sx, cy = e.y - sy, t = F.G.tick || e.t || 0, K = (n, x, y, flip = false) => { const a = e.atlas; e.atlas = LOOSE; F.drawFrame(ctx, e, n, round(x - cx), round(y - cy), flip, null); e.atlas = a; };
     for (const c of e.cages) { const k = lit(c); if (k >= 0) K('mark' + k, c.x, e.fl + 1); }
+    if (e.pool) K('pool' + (e.pool.k * 2 + ((t >> 3) & 1)), e.pool.x, e.fl + 1);
     if (e.shards) K('shards' + (e.shards.t < 150 ? 0 : 1), e.shards.x, e.fl); if (e.keys) K('keys', e.keys.x, e.fl, f);
     for (const o of e.oil) if (o.t >= 0) K((o.life - o.t < 90 ? 'low' : 'oil') + (((t >> 2) + o.ph) & 3), o.x, o.y, (o.ph & 1) === 1);
     // the cages and what they hang by come out from behind the beam
@@ -138,7 +139,7 @@ export default lean({
   die(e, F) {
     for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true; const p = F.p; void p;
     for (const c of e.cages) { if (c.st === 'shut') burst(e, F, c); else if (c.st !== 'down') { c.st = 'up'; c.vy = -1; } } e.cages = e.cages.filter((c) => !c.gone);
-    e.snag = null; e.hb = null; e.pull = 0; e.has = false; e.counterArt = null; e.st = 'dying'; e.tm = 0; e.harmless = true; e.camX = null; e.ph = 2; e.atlas = HOT; F.need(HOT); F.anim(e, 'death', true); F.shake(9); F.sfx('groan');
+    e.pool = null; e.snag = null; e.hb = null; e.pull = 0; e.has = false; e.counterArt = null; e.st = 'dying'; e.tm = 0; e.harmless = true; e.camX = null; e.ph = 2; e.atlas = HOT; F.need(HOT); F.anim(e, 'death', true); F.shake(9); F.sfx('groan');
     if (e.lan.show) { e.lan.mode = 'drop'; const v = e.face * 1.6; for (const q of [e.lan.r, e.lan.b]) { q.px = q.x - v; q.py = q.y + 2.4; } }
     return true;
   },
@@ -154,8 +155,8 @@ export default lean({
 }, { atk: (e) => ATK.test(e.st), reel: (e) => e.st === 'flat' || e.st === 'jam' || e.st === 'reel', hug: 0.12, hugN: 110, dmg: 0.13, glint: (e) => (e.head ? [e.head[0], e.head[1] - 26] : null) });
 
 // ---------------------------------------------------------------- helpers
-function clear(e) { e.cages = []; e.oil = []; e.fx = []; e.hk = e.hb = e.snag = e.shards = e.keys = e.rat = null; e.pull = 0; e.has = false; e.lan = { mode: 'hang', show: true, a: 0, smear: -1, r: { x: e.x, y: e.y - 60, px: e.x, py: e.y - 60 }, b: { x: e.x, y: e.y - 30, px: e.x, py: e.y - 30 } }; }
-function go(e, F, st, clip = st) { e.st = st; e.tm = 0; e.atlas = e.ph === 2 ? HOT : MAN; F.anim(e, clip, true); e.hitOnce = false; if (st !== 'flail') e.lan.mode = 'hang'; }
+function clear(e) { e.pool = null; e.cages = []; e.oil = []; e.fx = []; e.hk = e.hb = e.snag = e.shards = e.keys = e.rat = null; e.pull = 0; e.has = false; e.lan = { mode: 'hang', show: true, a: 0, smear: -1, r: { x: e.x, y: e.y - 60, px: e.x, py: e.y - 60 }, b: { x: e.x, y: e.y - 30, px: e.x, py: e.y - 30 } }; }
+function go(e, F, st, clip = st) { e.st = st; e.tm = 0; e.atlas = e.ph === 2 ? HOT : MAN; F.anim(e, clip, true); e.hitOnce = false; e.pool = null; if (st !== 'flail') e.lan.mode = 'hang'; }
 function rest(e, F, n) { go(e, F, 'fight', 'idle'); e.cd = n; }
 const inView = (e, F, m) => e.x > F.G.cam.x + m && e.x < F.G.cam.x + F.G.ww - m;
 const spark = (F, x, y, n = 6) => { F.debris(x, y, n, SPARK); };
@@ -163,7 +164,8 @@ const along = (Q, t) => { const n = Q.length - 1, f = min(n - 1e-6, max(0, t) * 
 function setBox(e, F) {
   const h = pt(e, F, 'head', [25, -114]), q = pt(e, F, 'hip', [-10, -71]); e.head = h;
   if (e.st === 'flat') { const a = e.face > 0 ? e.x - 50 : e.x - 96; e.box = [a, e.y - 64, 146, 64]; return; }
-  const top = F.clamp(e.y - h[1] + 18, 96, 128); e.box = [F.clamp((h[0] + q[0]) / 2, e.x - 16, e.x + 34) - 30, e.y - top, 60, top]; if (e.face < 0) e.box[0] = F.clamp((h[0] + q[0]) / 2, e.x - 34, e.x + 16) - 30;
+  const c = pt(e, F, 'crown', [27, -133]), y = pt(e, F, 'eye', [31, -112]), u = pt(e, F, 'hump', [-18, -140]), s = e.face, a = min(s * (q[0] - e.x) - 24, max(s * (u[0] - e.x) - 12, -52)), b = F.clamp(max(s * (y[0] - e.x) + 5, s * (q[0] - e.x) + 32), a + 60, 74), top = F.clamp(e.y - min(c[1], u[1] + 6), 96, 146);   // from his near shoulder to his brow, and up to the crown of the hood: what is seen of him is what can be struck
+  e.box = [s > 0 ? e.x + a : e.x - b, e.y - top, b - a, top];
 }
 // links laid from one place to another, seven px apart; sag: how far the middle of it hangs below the line
 function chain(K, x0, y0, x1, y1, sag = 0) {
@@ -230,7 +232,8 @@ const mid = (L) => [(L.r.x + L.b.x * 1.4) / 2.4, (L.r.y + L.b.y * 1.4) / 2.4];
 function lights(e, F) {
   const G = e.gl, k = e.light ?? 1, t = F.G.tick || e.t, fl = (t >> 2) & 1; let n = 0; const put = (x, y, r) => { if (n < G.length && r > 0) { G[n][0] = x; G[n][1] = y; G[n][2] = r; n++; } };
   const P2 = e.ph === 2, ey = pt(e, F, 'eye', [31, -112]), g = pt(e, F, 'gr', [16, -74]), l = pt(e, F, 'lamp', [-34, -147]), tell = ATK.test(e.st) && e.tm < 44; e.hot = (e.hot || 0) + ((tell ? 1 : 0) - (e.hot || 0)) * 0.08;
-  if (e.lan.show) { const m = mid(e.lan); put(m[0], m[1], e.lan.mode === 'drop' ? 34 : (e.broken ? 50 : 84) + fl * 4); }
+  if (e.pool) put(e.pool.x, e.fl - 5, 34 + e.pool.k * 6); if (e.lan.show) { const m = mid(e.lan); put(m[0], m[1], e.lan.mode === 'drop' ? 34 : (e.broken ? 50 : 84) + fl * 4); }
+  for (const h of [pt(e, F, 'handN'), pt(e, F, 'handF')]) if (h[1] < e.y - 128) { put(h[0], h[1] + 8, 48 * k); put((h[0] + e.x) / 2, (h[1] + e.y - 110) / 2, 52 * k); }   // (an arm he lifts out of the light is seen all the way up)
   put(g[0], g[1], ((P2 ? 66 : 44) + e.hot * (P2 ? 30 : 12)) * k); put(ey[0], ey[1], 26 * k); put(l[0], l[1], 40 * k);
   for (const c of e.cages) { const m = lit(c); if (m >= 0) put(c.x, e.fl - 4, 24 + m * 5); put(c.x - 6, c.y - 20, c.st === 'down' || c.st === 'shut' ? 48 : 38); }
   if (e.hk && !e.hk.dead) put(e.hk.x, e.hk.y, 22); else if (e.hb) put(e.hb.x, e.hb.y, 18); if (e.shards) put(e.shards.x, e.fl - 10, 30); if (e.rat) put(e.rat.x, e.rat.y - 8, 24); if (e.keys) put(e.keys.x, e.fl - 8, 26);
@@ -257,13 +260,16 @@ function begin(e, F, k) { e.n = k === e.last ? e.n + 1 : 0; e.last = k; e.quick 
 
 // ---------------------------------------------------------------- the flail: the whirl over his head, the blow on the flags
 function flail(e, F, P2) {
-  const L = e.lan, st = F.st(e);
+  const L = e.lan, st = F.st(e); e.pool = null;
   if (e.anim === 'heft') { L.mode = 'hang'; if (F.done(e)) { F.anim(e, 'whirl', true); e.wp = 0; L.mode = 'round'; L.a = 0; F.sfx('swing'); } return; }
   if (e.anim === 'whirl') {
     const [n, v, dv] = FLAILS[e.quick ? 2 : P2 ? 1 : 0], w0 = (e.wp / 24) | 0; e.wp += v + dv * (e.wp / n); if (((e.wp / 24) | 0) !== w0) F.sfx('swing'); if (e.wp < n - 14) F.face(e);
-    if (e.wp >= n) { F.anim(e, 'slam', true); L.mode = 'slam'; L.u = 0; L.smear = -1; F.sfx('swingHeavy'); return; } e.at = max(1, (e.wp % TURN) | 0); L.a = (e.wp / TURN) * 2 * PI; const m = mid(L); zap(F, m[0] - 12, m[1] - 12, 24, 24, st.atk, e.x); return;
+    if (e.wp >= n) { F.anim(e, 'slam', true); L.mode = 'slam'; L.u = 0; L.smear = -1; F.sfx('swingHeavy'); return; } e.at = max(1, (e.wp % TURN) | 0); L.a = (e.wp / TURN) * 2 * PI; const m = mid(L);
+    // its light goes round the flags under it, and for the last third of a second lies where the blow will
+    { const w = e.x + e.face * LAND, u = F.clamp((e.wp - (n - 38)) / 12, 0, 1); e.pool = { x: round(m[0] + (w - m[0]) * u * u * (3 - 2 * u)), k: u >= 1 ? 2 : sin(L.a) > 0 ? 1 : 0 }; } zap(F, m[0] - 12, m[1] - 12, 24, 24, st.atk, e.x); return;
   }
   const hit = at(F, e, 'hit') + 1, t = e.at;
+  if (t < hit) e.pool = { x: e.x + e.face * LAND, k: 2 };
   if (t <= hit) { L.u = (t / hit) ** 1.25; L.smear = smearOf(L.u); const [fx, fh] = along(FALL, L.u); if (t < hit) zap(F, e.x + e.face * (fx - 6) - 14, e.fl - max(12, fh) - 14, 28, 28, st.atk, e.x);
     if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); if (F.p.inv <= 0) blow(e, F, 0.12, e.x); } else zap(F, x - 26, e.fl - 34, 52, 34, st.atk, e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); } return; }
   L.smear = t < hit + 2 ? 4 : t < hit + 6 ? 5 : -1; if (t >= hit + 5 && L.mode === 'slam') { L.mode = 'lie'; } if (L.mode === 'lie' && e.at >= at(F, e, 'haul')) { L.mode = 'hang'; F.sfx('clank'); }
@@ -316,7 +322,7 @@ function lock(e, F, P2) {
 // and when it has come down on himself
 function jam(e, F) {
   for (const k of ['a', 'b']) if (is(F, e, k)) { F.sfx('clang'); F.shake(3); } if (e.at % 22 === 0 && e.at < at(F, e, 'loose')) { F.sfx('door'); F.debris(e.x + e.face * 26, e.fl - 120, 3, RUST); } if (e.at > 24 && e.at < at(F, e, 'loose')) F.nudge(e, sin(e.at * 0.14) * 0.9);
-  if (is(F, e, 'off')) { F.sfx('clank'); F.shake(5); const h = pt(e, F, 'handF'); e.fx.push({ n: 'wreck', k: 5, per: 6, t: 0, stay: 90, x: h[0] - e.face * 80, y: e.fl, f: e.face > 0 }); } if (F.done(e)) { e.lockT = 1100; rest(e, F, 14); }
+  if (is(F, e, 'off')) { F.sfx('clank'); F.sfx('groan'); } if (is(F, e, 'hurl')) { F.sfx('clang'); F.sfx('thud'); F.shake(7); F.freeze(3); const x = e.x + e.face * 92; e.fx.push({ n: 'wreck', k: 5, per: 6, t: 0, stay: 90, x, y: e.fl, f: e.face < 0 }); F.debris(x, e.fl - 14, 10, RUST); F.spawnFx('dust', x, e.fl, { front: true }); } if (F.done(e)) { e.lockT = 1100; rest(e, F, 14); }
 }
 
 // ---------------------------------------------------------------- the grab: a scoop along the flags; what he gets he holds up, and throws down the room
