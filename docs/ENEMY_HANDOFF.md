@@ -324,7 +324,7 @@ Then `node tools/check_foe_nav.mjs <kinds>`, and the slow ones in the background
 
 Then play each kind once in a room where it stands, to its death, at 960 x 540 and at 844 x 390 with `touch=1`, with no console errors.
 
-**Already failing on main on 22 December, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, and `check_hung` (13 rods in 7 rooms). 
+**Nothing is let off any more:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton` and `test_weapon_slots` were mended on 26 December, and `check_hung` reports 0. One that fails is your doing. 
 
 ---
 
