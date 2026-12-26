@@ -137,7 +137,7 @@ function loose(a) { if (!a.e || a.freed) return; a.on = false; a.freed = true; c
 
 function play() {
   A.sign = G.banner && G.banner.text === G.room.name ? G.banner : null; A.state = 'play'; A.gins = (G.gins || []).map((g) => g.t); for (const g of G.gins || []) if (g.off && g.T) g.t = 0; A.rest = G.enemies; A.freed = []; G.enemies = []; G.foeShots = []; const Q = A.Q, cast = {}, east = A.d > 0; for (const a of A.m.values()) if (!a.prop) cast[a.k] = castOf(a);
-  const man = (q) => [() => (q() ? [q().x, A.y - 72] : [A.x + A.d * 60, A.y - 60]), () => (q() ? [q().x - 13, A.y - 67, 26, 28] : null)];
+  const up = A.S.cold ? 80 : 72, man = (q) => [() => (q() ? [q().x, A.y - up] : [A.x + A.d * 60, A.y - 60]), () => (q() ? [q().x - 13, A.y - 67, 26, 28] : null)];
   Object.assign(cast, { S: { ...STRAKER, lean: east ? A.S.lean ?? 0.62 : 1 - (A.S.lean ?? 0.62), at: () => [G.player.x, G.player.y - 62 + (A.low || 0)], head: () => (A.low ? null : STRAKER.head()) }, V: L.manCast(...man(() => Q.man), { lean: 0.5, ...(A.S.cold ? L.COLD : {}) }), V2: L.manCast(...man(() => Q.two), { lean: 0.5 }),
     H: { ...L.headCast(Q, () => { const [x, y] = headAt(), [mx, my] = L.mouthOf(x, y, !east); return [mx - A.d * 4, my - 26 - (A.S.high || 0)]; }), side: east ? 'left' : 'right' }, G: { ...L.GRIBB, at: () => (A.lamp ? [A.lamp.x, A.y - 84] : [A.x + A.d * 150, A.y - 60]) } });
   film(flat(A.S.script(kit())), { duck: A.S.duck ?? 0.34, quick: true, solid: true, tick, cast, end: done, passed: settle, camera: (C) => { const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q.head > 0.4 && C.last === 'H' && band < 280; return [A.x + A.d * A.mid, big ? headAt()[1] + 76 + band : A.y + 46 - lifted(band), 0.05]; } });

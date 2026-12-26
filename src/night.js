@@ -28,7 +28,7 @@ const NAMES = ['', 'The Second Night', 'The Third Night', 'The Fourth Night', 'T
 export const nightName = (sv) => NAMES[((sv.night && sv.night.n) || 0) + 1] || 'Another Night';
 // the new journey, out of the one he has finished
 export function nextNight(sv) {
-  const s = newSave(); for (const k of KEEP) if (sv[k] !== undefined) s[k] = JSON.parse(JSON.stringify(sv[k])); s.hp = s.hpMax; s.mp = s.mpMax; s.crown = false; s.gate = s.keep = 1; s.vials = clamp(s.vials || 0, 3, 9);
+  const s = newSave(); for (const k of KEEP) if (sv[k] !== undefined) s[k] = JSON.parse(JSON.stringify(sv[k])); s.hp = s.hpMax; s.mp = s.mpMax; s.crown = false; if (sv.abil && sv.abil.ph_twin) s.abil.ph_twin = 1; s.gate = s.keep = 1; s.vials = clamp(s.vials || 0, 3, 9);
   const was = G.save; G.save = s; s.night = { n: ((sv.night && sv.night.n) || 0) + 1, lvl: s.lvl, ...heNow() }; G.save = was; return s;
 }
 // as a journey is taken up (src/main.js start): G.night while it is one of these, and nothing else

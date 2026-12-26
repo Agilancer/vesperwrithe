@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import { ROOMS, T } from '../../../src/rooms.js';
 import { OTHER } from '../../../src/areas/inverted.js';
-import { Mason, TURN, turned, layTurned, Img, TILE, C, E } from '../mason.mjs';
+import { Mason, TURN, chain, turned, layTurned, Img, TILE, C, E } from '../mason.mjs';
 import { readPng } from '../arealib/png.mjs';
 import { C as hex } from '../px.mjs';
 const { max, min, floor, round, abs, sin } = Math;
@@ -15,6 +15,7 @@ const LOWER = new Map(); for (const R of Object.values(E)) if (Array.isArray(R))
 const OWN = {
   inverted_e: { bare: 1, moon: 0.62, pools: [[640, 520, 330, 1.1, 3], [180, 560, 240, 0.9, 3], [1100, 560, 240, 0.9, 3], [640, 180, 260, 1.2, 3]],
     build(B) { B.K.after.push((I) => { const a = JSON.parse(fs.readFileSync('assets/art.json', 'utf8')).atlases.boss_spire, f = a.frames.throne; I.blit(readPng('assets/' + a.src).crop(f.x, f.y, f.w, f.h), 640 - f.ox, 768 - f.oy); }); } },   // (the chair: the one thing in the place that stands the right way up, and it is his own, out of the lord's own atlas)
+  inverted_3: { build(B) { for (const [x, y0, y1] of [[759, 34, 270], [810, 34, 270], [905, 224, 414], [1074, 224, 414]]) chain(B.K, x, y0, y1, { big: 1 }); } },   // (what its two little floors hang by)
   inverted_5: { bare: 1 }, inverted_d: { bare: 1 }, inverted_6: { dull: [[498, 640], [677, 801], [840, 1081], [1120, 1244], [1281, 1422]].map(([a, b]) => [a, 440, b, 474, 2]) }, inverted_8: { dull: [[296, 620, 398, 640, 2]] },
   inverted_b: { moon: 0.44 }, inverted_c: { moon: 0.42, bare: 1 }, inverted_7: { moon: 0.46 }, inverted_f: { moon: 0.42 },
 };
