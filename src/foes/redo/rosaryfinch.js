@@ -6,12 +6,12 @@
 import { portent, play, rest, begin, set, slow, floorBy } from './_portents.js';
 const BEAD = set('rosaryfinch', 'bead', 4), R = 54, SHUT = 13;
 export default portent('rosaryfinch', { frames: 'note', n: 2, spread: [-0.18, 0, 0.18], trick: 'lead', speed: 2.2, sound: 'ting' }, {
-  ring: 'slip', fell: 'squeal', lands: 'thud', wide: 14,
+  ring: 'slip', fell: 'caw', lands: 'thud', wide: 14,
   start(e, F, d, dy) { const p = F.p, f = floorBy(F, p.x); if (!p.onGround || d > 190 || Math.abs(dy) > 120 || f === null || !begin(e, F, 'decade', 'melee', 220, F.irnd(420, 620))) return false; e.told = 0; e.seam = p.x; e.spot = f - 24; return true; },
-  decade(e, F) {
+  decade(e, F) { e.seam ??= F.p.x; e.spot ??= (floorBy(F, F.p.x) ?? F.p.y) - 24;
     slow(e, F);
     if (e.tm === 6 && !e.told) {
-      e.told = 1; F.rune(e.seam, e.spot + 24, 50, { w: 34 }); const dmg = F.st(e).atk;
+      e.told = 1; F.rune(e.seam, e.spot + 24, 58, { w: 34 }); const dmg = F.st(e).atk;
       for (let i = 0; i < 7; i++) { const a = -Math.PI * (0.06 + (i / 6) * 0.88), x = e.seam + Math.cos(a) * R, y = e.spot + Math.sin(a) * R * 0.94;
         F.shoot(e, { x, y, r: -99, dmg: 0, ghost: true, token: true, frames: [BEAD[0], BEAD[1]], dur: 9, life: 90, i, think: (s) => {
           if (s.lit) { if (--s.lit <= 0) s.dead = true; return; } if (s.vy > 0) { if (F.solid(s.x, s.y + 3)) s.dead = true; return; }

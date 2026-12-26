@@ -12,7 +12,7 @@ export default portent('pinpriest', { frames: 'pin', n: 1, spread: [0], trick: '
     for (const i of [-1, 0, 1]) if (F.floorAt(p.x + i * STEP, f - 3, f + 4) === null || F.solid(p.x + i * STEP, f - 12)) return false;   // (it needs a whole piece of floor to sew)
     if (!begin(e, F, 'walk', 'melee', 320, F.irnd(420, 620))) return false; e.state = 'come'; e.side = s; return true;
   },
-  come(e, F) {
+  come(e, F) { e.side ||= sgn(e.x - F.p.x);
     const p = F.p, f = floorBy(F, p.x) ?? p.y, x = p.x + e.side * (STEP + TIP); F.face(e); F.fly(e, x, f - 6, 0.18, 2.7);
     if (Math.abs(e.x - x) < 8 && Math.abs(e.y - f + 6) < 7) { e.face = -e.side; e.seam = p.x; e.spot = f; e.nst = 0; play(e, F, 'point'); [0, 1, 2].forEach((i) => F.rune(p.x + e.side * STEP * (1 - i), f, 55 + i * 24, { w: 14 })); }
     else if (e.tm > 120) rest(e, F, 40);

@@ -8,7 +8,7 @@ const WAVE = set('emberkite', 'wave', 6);
 export default portent('emberkite', { frames: 'coal', n: 2, spread: [-0.23, 0, 0.23], trick: 'gap', speed: 2.8 }, {
   ring: 'swing', wide: 16,
   start(e, F, d) { const p = F.p; if (!p.onGround || d > 190 || floorBy(F, p.x) === null || !begin(e, F, 'walk', 'melee', 280, F.irnd(420, 620))) return false; e.state = 'come'; e.side = sgn(e.x - p.x); return true; },
-  come(e, F) { const x = F.p.x + e.side * 62, y = (floorBy(F, F.p.x) ?? F.p.y) - 24; F.face(e); F.fly(e, x, y, 0.16, 2.6); if (Math.abs(e.y - y) < 7 && (Math.abs(e.x - x) < 14 || e.tm > 60)) play(e, F, 'stoke'); else if (e.tm > 120) rest(e, F, 40); },
+  come(e, F) { e.side ||= sgn(e.x - F.p.x); const x = F.p.x + e.side * 62, y = (floorBy(F, F.p.x) ?? F.p.y) - 24; F.face(e); F.fly(e, x, y, 0.16, 2.6); if (Math.abs(e.y - y) < 7 && (Math.abs(e.x - x) < 14 || e.tm > 60)) play(e, F, 'stoke'); else if (e.tm > 120) rest(e, F, 40); },
   stoke(e, F) { slow(e, F); if (F.done(e)) play(e, F, 'spent'); },
   ev(e, F, v) {
     if (v !== 'waves') return; const f = floorBy(F, e.x); if (f === null) return; F.shake(2); F.spawnFx('dust', e.x - 12, f); F.spawnFx('dust', e.x + 12, f);
