@@ -1,7 +1,7 @@
 # keys of any kinds beside Straker over real rooms: python3 shots/room.py <out> <scale> <width> kind:clip.key,clip.key... [old/kind:...]   floor at one line, 1:1
 import os,sys; sys.path.insert(0,'shots'); import audit as a, numpy as np, json
 from PIL import Image, ImageDraw
-out,s,W=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); B=[Image.open(f'shots/measure/back_{k}.png').convert('RGB') for k in (os.environ.get('BACK') or 'hall,library').split(',')]
+out,s,W=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); B=[Image.open(f'shots/back_{k}.png').convert('RGB') for k in (os.environ.get('BACK') or 'hall,library').split(',')]
 OLD=None
 def old():
     global OLD

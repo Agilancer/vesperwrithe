@@ -23,7 +23,9 @@ Everything runs from the root of the checkout. What needs the game running is st
 |---|---|
 | Every key with its boxes: green he can be struck, red he strikes, gold his feet | `python3 shots/boxes.py shots/a.png 2 900 <kind>:clip,clip <kind>` (`BARE=1` for none) |
 | Straker, the original and the new one side by side over a mid and a dark room | `python3 shots/room.py shots/a.png 2 900 <kind> ...` |
+| **An enemy measured against the owner's directive**: palette, outline, lone pixels, warnings told from standing, blow boxes against what is drawn | `python3 shots/audit.py <kind> ...` (a finding is a thing to look at, not always a fault) |
 | The original's clips | `python3 shots/orig_page.py ../foes-base shots/a.png 2 900 <kind> ...` |
+| A face close to (Straker himself stands in the picture `room.py` makes) | `python3 shots/faces.py shots/a.png 6 14 <kind>:idle:0,1:<x>:<y>` (keys 0 and 1; x, y: the middle of the face from the gold origin, y negative for up) |
 | What it shoots | `python3 shots/shotpic.py shots/a.png 4 <kind> ...` |
 | The before-and-after picture for the owner | `python3 shots/ba.py shots/ba.json shots/a.png 2` (copy `ba_example.json`; the "old" half wants the ORIGINAL's clip names) |
 

@@ -47,7 +47,7 @@ By family, so that a group shares its old file, its flight or its gait. Only one
    python3 -c "import PIL, numpy"               # both are needed; Playwright and Chromium too
    ```
    A cloud container is thrown away when idle: commit and push what matters.
-3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png comet 60 24 6 8 barbican_1 idle hit`. Look at both pictures.
+3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png jawjack 40 0 6 6 barbican_1 spring force`. Look at both pictures.
 4. **See whether anybody was quicker**: open pull requests; `git log --oneline -20 origin/main -- src/foes/redo/index.js`; notes `docs/enemy_handoff/reference/in_progress_task_*.md`. Then claim the five: write such a note and get it onto `main`.
 5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 emberkite inkray molarfly pinpriest rosaryfinch`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
 
