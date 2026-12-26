@@ -1,5 +1,7 @@
 # The prompt for the next session
 
+**The Gaoler, whom this was written for, is done (#802).** Its rules and its way of working still hold for the seven lesser lords; the short prompt for them is in section 13 of `docs/BOSS_HANDOFF.md`.
+
 For the owner: start a new session with the Vesperwrithe repository attached, and paste everything below the line.
 
 ---
