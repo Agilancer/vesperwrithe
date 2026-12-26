@@ -111,7 +111,7 @@ const boss = {
       case 'spill': c.mode = 'spilt'; if (e.tick === 46) { c.pic = 'bang'; c.at = 0; F.sfx('knock'); } if (--e.hold <= 0) go(e, 'take'); break;
 
       // ---- the coffin on its end
-      case 'raise': c.mode = 'stand'; c.up = min(6, floor(e.tick / 5)); if (e.tick === 1) { F.sfx('creak'); e.piv = e.x - e.face * 91; for (let i = 0; i < 4; i++) bit(e, 'wax_' + (i & 1), e.x + e.face * [-66, 64, -60, 60][i], e.fl - 92, i & 1 ? 1.2 : -1, -2); } if (e.tick === 30) { F.sfx('slam'); F.shake(4); } if (e.tick >= 36) { go(e, 'stood'); e.hold = 170; e.pecks = 0; } break;
+      case 'raise': c.mode = 'stand'; c.up = min(6, floor(e.tick / 5)); if (e.tick === 1) { F.sfx('creak'); e.piv = e.x - e.face * 91; } if (e.tick === 11) { F.sfx('hiss'); const A = clipOf(e, F, ONE, 'up2'); for (let i = 0; i < 4; i++) { const q = A && A['wick' + i] && A['wick' + i][0]; if (q) for (let j = 0; j < 2; j++) puff(e, e.piv + q[0] * e.face, e.fl + q[1] - 3, (j - 0.5) * 0.3, -0.5 - j * 0.25); } } if (e.tick === 30) { F.sfx('slam'); F.shake(4); } if (e.tick >= 36) { go(e, 'stood'); e.hold = 170; e.pecks = 0; } break;
       case 'stood': {
         const w = (p.x - e.piv) * e.face; c.mode = 'stand'; c.up = [6, 6, 6, 5, 6, 6, 7, 6][(e.tick >> 4) & 7]; if (w > 40 && (e.piv + e.face * 2 - WALL[0]) * (WALL[1] - e.piv - e.face * 2) > 0) { e.piv += e.face * 0.3; c.way += 0.3; } if (e.tick % 40 === 20) F.sfx('knock');
         if (w < -26) { e.openT = max(e.openT, 3); if (e.tick % 20 === 4) F.sfx('step'); }   // (nobody is minding their backs)
@@ -139,7 +139,7 @@ const boss = {
         break;
       }
       case 'rise': {
-        const t0 = startOf(F.an(e), K(e, F, 'lidded')), l = e.lid; if (at('flung')) e.pall = null; if (at('crowned')) e.crown = null; if (at('stood')) { F.sfx('creak'); F.shake(3); } if (at('reach')) F.sfx('sigh'); if (at('flung')) F.sfx('swing'); if (at('crowned')) F.sfx('ting'); if (e.crown) { const w = startOf(F.an(e), K(e, F, 'crowned')) - e.at, A = F.an(e), q = A.crown && A.crown[K(e, F, 'crowned')]; if (w <= 20 && q) { e.crown.x = e.x + q[0] * e.face; e.crown.y = e.fl + q[1] - w * 13; e.crown.down = 1; } }
+        const t0 = startOf(F.an(e), K(e, F, 'lidded')), l = e.lid; if (at('flung')) e.pall = null; if (at('crowned')) e.crown = null; if (at('stood')) { F.sfx('creak'); F.shake(3); } if (at('over')) { F.sfx('thud'); F.shake(2); F.spawnFx('dust', e.x + e.face * 24, e.fl - 2); } if (at('reach')) F.sfx('sigh'); if (at('flung')) F.sfx('swing'); if (at('crowned')) F.sfx('ting'); if (e.crown) { const w = startOf(F.an(e), K(e, F, 'crowned')) - e.at, A = F.an(e), q = A.crown && A.crown[K(e, F, 'crowned')]; if (w <= 20 && q) { e.crown.x = e.x + q[0] * e.face; e.crown.y = e.fl + q[1] - w * 13; e.crown.down = 1; } }
         if (l) { if (l.up < 40) { l.up++; l.y -= 13 - l.up * 0.12; l.x += (e.x + e.face * 40 - l.x) * 0.05; l.a += 0.36; } else { const left = t0 - e.at; if (left <= 22) { l.x = e.x + e.face * 38; l.y = e.fl - 74 - left * 17; l.a = 0; l.fall = 1; } if (left <= 0) { e.lid = null; F.sfx('slam'); F.shake(9); F.freeze(4); F.spawnFx('dust', e.x + e.face * 34, e.fl - 2); F.spawnFx('dust', e.x + e.face * 50, e.fl - 2); } } }
         if (F.done(e)) { e.lid = null; wait(e, F, 34); } break;
       }
@@ -148,9 +148,9 @@ const boss = {
       case 'turn': if (at('half')) { e.face = -e.face; F.sfx('knock'); } if (F.done(e)) { const k = e.next; e.next = null; if (k) start(e, F, k); else wait(e, F, e.cd); } break;
       case 'smiteWind': case 'lowWind': case 'bidWind': case 'layWind': {
         if (e.at === 1) F.sfx(e.state === 'layWind' ? 'creak' : 'growl'); if (e.state === 'layWind' && at('down')) { F.sfx('slam'); F.shake(4); F.spawnFx('dust', e.x + e.face * 70, e.fl - 2); e.lid = { flat: 1, x: e.x + e.face * 64 }; }
-        if (F.done(e)) { const m = e.state.slice(0, -4); go(e, m + 'Hold'); F.anim(e, m + 'Hold', true); e.hold = TELL[m]; if (m === 'bid') { F.sfx('orbRise'); } F.telegraph(e, m === 'smite' ? 'glint' : 'heavy', TELL[m], { hold: false, tip: m === 'lay' ? [4, -140] : anchor(e, F, 'mace') }); } break;
+        if (F.done(e)) { const m = e.state.slice(0, -4); go(e, m + 'Hold'); F.anim(e, m + 'Hold', true); e.hold = TELL[m]; if (m === 'bid') { F.sfx('orbRise'); F.sfx('step'); e.kneel = 1; } F.telegraph(e, m === 'smite' ? 'glint' : 'heavy', TELL[m], { hold: false, tip: m === 'lay' ? [4, -140] : anchor(e, F, 'mace') }); } break;
       }
-      case 'smiteHold': case 'lowHold': case 'bidHold': case 'layHold': if (e.state === 'bidHold' && e.hold === TELL.bid - 6) { e.kneel = 1; F.sfx('step'); } if (--e.hold <= 0) { const m = e.state.slice(0, -4); go(e, m); F.anim(e, m, true); e.lf = -1; e.hitOnce = false; F.sfx(m === 'bid' ? 'cast' : 'swingHeavy'); } break;
+      case 'smiteHold': case 'lowHold': case 'bidHold': case 'layHold': if (--e.hold <= 0) { const m = e.state.slice(0, -4); go(e, m); F.anim(e, m, true); e.lf = -1; e.hitOnce = false; F.sfx(m === 'bid' ? 'cast' : 'swingHeavy'); } break;
       case 'smite': {
         const k = K(e, F, 'stroke'); if (at('stroke')) { F.sfx('slam'); F.shake(7); F.spawnFx('dust', e.x + e.face * 132, e.fl - 2); F.debris(e.x + e.face * 132, e.fl - 6, 6, STONE); }
         if (fr === k - 1) hitWith(e, F, [58, -196, 60, 74], 'smite'); if (fr === k) hitWith(e, F, e.at < startOf(F.an(e), k) + 2 ? [84, -150, 62, 150] : [88, -46, 62, 46], 'smite'); if (F.done(e)) rest(e, F, 28); break;
@@ -165,7 +165,7 @@ const boss = {
       case 'wake': if (at('up')) { e.lid = null; F.sfx('knock'); F.spawnFx('dust', e.x + e.face * 14, e.fl - 2); } if (at('caught')) F.sfx('thud'); if (F.done(e)) rest(e, F, 10); break;
       case 'guard': e.openT = 0; if (at('shut')) { F.sfx('door'); F.spawnFx('dust', e.x + e.face * 30, e.fl - 2); } if (e.pecks >= 4) { e.pecks = 0; start(e, F, 'low'); break; } if (F.done(e) || --e.hold <= 0) { go(e, 'unguard'); F.anim(e, 'unguard', true); } break;
       case 'unguard': if (F.done(e)) wait(e, F, 12); break;
-      case 'reel': if (at('down')) { F.sfx('thud'); F.shake(5); } if (at('up')) { e.lid = null; F.sfx('knock'); F.spawnFx('dust', e.x + e.face * 14, e.fl - 2); } if (at('caught')) F.sfx('thud'); if (F.done(e)) rest(e, F, 12); break;
+      case 'reel': if (e.tick < 16) { e.x += (e.toX - e.x) * 0.2; if (e.tick === 4 || e.tick === 10) F.spawnFx('dust', e.x + e.face * 6, e.fl - 2); } if (at('down')) { F.sfx('thud'); F.shake(5); } if (at('up')) { e.lid = null; F.sfx('knock'); F.spawnFx('dust', e.x + e.face * 14, e.fl - 2); } if (at('caught')) F.sfx('thud'); if (F.done(e)) rest(e, F, 12); break;
       case 'call': if (at('one') || at('two')) { F.sfx('knock'); F.sfx('thud'); F.shake(5); F.spawnFx('dust', e.x + e.face * 36, e.fl - 2); } if (at('one')) { c.mode = 'hoist'; c.ft = 0; c.rt = 0; e.runHit = false; } if (F.done(e)) { e.state = 'attend'; e.tick = 0; F.anim(e, 'idle'); } break;
       case 'attend': if (!/^(hoist|across)$/.test(c.mode) || (c.mode === 'across' && min((c.x - e.x) * c.face, (c.x - p.x) * c.face) > 120)) wait(e, F, 16); break;   // (he stands back, and lets them through)
 
@@ -180,7 +180,7 @@ const boss = {
       const behind = (p.x - e.piv) * e.face < -26; if (behind || a.cls === 'heavy') { e.pecks += behind ? 1 : 2; if (e.pecks >= 2) { go(e, 'topple'); F.sfx('smash'); F.shake(6); F.freeze(5); } } else { F.sfx('clank'); F.debris(e.piv + e.face * 10, e.fl - 60, 3, OAK); }
     }
     if (own(a) && e.state === 'guard') {
-      if (a.cls === 'heavy' && F.frame(e) >= K(e, F, 'shut')) { go(e, 'reel'); F.anim(e, 'reel', true); e.guarded = e.t + 620; F.sfx('smash'); F.shake(8); F.freeze(5); F.debris(e.x + e.face * 34, e.fl - 70, 10, OAK); const s = -e.face; e.lid = { x: e.x + e.face * 34, y: e.fl - 76, vx: s * -1.2, vy: -5.2, a: 2, fly: 1, to: e.x + e.face * 64 }; } else { e.pecks = (e.pecks || 0) + 1; F.sfx('clank'); F.debris(e.x + e.face * 48, e.fl - 60, 3, OAK); }
+      if (a.cls === 'heavy' && F.frame(e) >= K(e, F, 'shut')) { go(e, 'reel'); F.anim(e, 'reel', true); e.guarded = e.t + 620; F.sfx('smash'); F.shake(8); F.freeze(5); F.debris(e.x + e.face * 34, e.fl - 70, 10, OAK); const to = max(WALL[0] + 124, min(WALL[1] - 124, e.x - e.face * 46)); e.toX = to; e.lid = { x: e.x + e.face * 30, y: e.fl - 76, vx: 0, vy: -4.7, g: 0.42, r: 0.158, a: 2, fly: 1, to: to + e.face * 64 }; } else { e.pecks = (e.pecks || 0) + 1; F.sfx('clank'); F.debris(e.x + e.face * 48, e.fl - 60, 3, OAK); }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the lid comes off before it can be ended
     if (own(a) && e.openT > 0) { e.took += dmg; if (e.ph === 1 && !/^(pinned|topple|stood|crash|spill|break)$/.test(e.state)) { e.cutN += dmg; if (e.cutN > e.hpMax * 0.034) { e.cutN = 0; fell(e, F); } } }
@@ -189,9 +189,9 @@ const boss = {
   draw(ctx, e, sx, sy, F) {
     const cx = e.x - sx, cy = e.y - sy, tk = (e.t || 0) + (e.dt || 0), c = e.co, rim = !!e.outline, Q = { ctx, e, F, cx, cy };
     // the six who are not under it: against the wall, in the dark of it
-    if (!rim) for (const m of e.men) if (m.st === 'wall' || m.st === 'walk') { const n = 'd' + (m.i % 3), k = m.st === 'walk' ? 'run' : e.kneel ? 'kneel' : 'stand', A = clipOf(e, F, ONE, n + k); if (A) put(Q, ONE, A, frameAt(A, m.st === 'walk' ? m.way * 0.4 : e.kneel ? min(e.kn || 0, 11) : m.at + tk), m.x, m.y, m.face < 0); }
+    if (!rim) for (const m of e.men) if (m.st === 'wall' || m.st === 'walk') { const n = 'd' + (m.i % 3), k = e.kneel ? 'kneel' : m.st === 'walk' ? 'run' : 'stand', A = clipOf(e, F, ONE, n + k); if (A) put(Q, ONE, A, frameAt(A, e.kneel ? min(e.kn || 0, 11) : m.st === 'walk' ? m.way * 0.4 : m.at + tk), m.x, m.y, m.face < 0); }
     if (e.state === 'remains' || e.ph === 1) { drawCompany(Q, tk, rim, e.state !== 'remains'); if (!rim) drawLoose(Q, tk); return; }
-    const inIt = (e.state === 'rise' && F.frame(e) < K(e, F, 'flung')) || (e.dying && F.frame(e) >= K(e, F, 'off') + 1), lidUnder = e.lid && e.lid.flat, body = () => { const A = F.an(e); if (!A || (e.dying && e.dt > T3)) return; const i = F.frame(e), up = /^(lay|sleep|wake)$/.test(e.state) && A.frames[i] && lidUnder ? 7 : 0; for (const n of [A.frames[i], ...((A.more && A.more[i]) || [])]) if (n) F.drawFrame(ctx, e, n, sx, sy - up); };
+    const inIt = (e.state === 'rise' && F.frame(e) < K(e, F, 'over')) || (e.dying && F.frame(e) >= K(e, F, 'off') + 1), lidUnder = e.lid && e.lid.flat, body = () => { const A = F.an(e); if (!A || (e.dying && e.dt > T3)) return; const i = F.frame(e), up = /^(lay|sleep|wake)$/.test(e.state) && A.frames[i] && lidUnder ? 7 : 0; for (const n of [A.frames[i], ...((A.more && A.more[i]) || [])]) if (n) F.drawFrame(ctx, e, n, sx, sy - up); };
     if (rim) { if (!e.untargetable) body(); return; }
     if (lidUnder) one(Q, 'lid_flat', e.lid.x, e.fl, e.face < 0);
     if (inIt) { body(); drawCompany(Q, tk, false, true); } else { drawCompany(Q, tk, false, true); body(); }
@@ -251,7 +251,7 @@ const out = (e) => e.men.reduce((n, m) => n + (m.st !== 'on' ? 1 : 0), 0), rock 
 function setBox(e, F) {
   const b = e.box || (e.box = [0, 0, 0, 0]), c = e.co, put4 = (x0, x1, h) => { b[0] = e.face > 0 ? e.x + x0 : e.x - x1; b[2] = x1 - x0; b[1] = e.fl - h; b[3] = h; };
   if (e.ph === 1) { if (c.up >= 0 && e.piv !== undefined) { const lo = c.up > 8, x = (e.piv - e.x) * e.face; if (c.up < 3) { put4(x + 8, x + 176, 48 + c.up * 24); return; } put4(x - (lo ? 150 : 74), x + (lo ? 4 : 12), lo ? 104 : c.up > 3 ? 176 : 90); return; } put4(-78, 80, min(118, c.h + 48)); return; }
-  const s = e.state; if ((s === 'smite' || s === 'low') && F.frame(e) >= K(e, F, 'stroke') - (s === 'low' ? 1 : 0) && F.frame(e) <= K(e, F, 'stroke') + 1) { put4(-20, 62, s === 'low' ? 96 : 112); return; } if (s === 'lay' || s === 'sleep') put4(-4, 128, 52); else if (s === 'guard') put4(-30, 46, 136); else if (/^(low|lowHold|reel)$/.test(s)) put4(-26, 34, 100); else put4(-24, 40, 132); void F;
+  const s = e.state; if ((s === 'smite' || s === 'low') && F.frame(e) >= K(e, F, 'stroke') - (s === 'low' ? 1 : 0) && F.frame(e) <= K(e, F, 'stroke') + 1) { put4(-20, 62, s === 'low' ? 96 : 112); return; } if (s === 'lay' && F.frame(e) < 3) put4(-4, [58, 92, 122][F.frame(e)], [128, 116, 84][F.frame(e)]); else if (s === 'lay' || s === 'sleep') put4(-4, 128, 52); else if (s === 'guard') put4(-30, 46, 136); else if (/^(low|lowHold|reel)$/.test(s)) put4(-26, 34, 100); else put4(-24, 40, 132); void F;
 }
 
 // ---------------------------------------------------------------- the six and what they carry
@@ -263,10 +263,10 @@ function company(e, F) {
   // the end of it that has lost a man hangs
   let sag = 0; if (c.h > 12) for (const m of e.men) if (m.st !== 'on') sag += m.f / 60 * 7; c.dip = (c.dip || 0) + ((e.ph === 1 && out(e) && c.h > 40 ? 4 : 0) - (c.dip || 0)) * 0.25; c.tilt += (max(-9, min(9, sag + (c.rock || 0))) - c.tilt) * 0.3;
   if (e.ph === 1) {
-    for (const m of e.men) { m.at++; if (m.st === 'fall' && m.at >= 22) { m.st = 'lie'; m.at = 0; } else if (m.st === 'lie' && m.at > 120) { m.st = 'up'; m.at = 0; } else if (m.st === 'up' && m.at >= 23) { m.st = 'back'; m.at = 0; } else if (m.st === 'back') { const g = c.x + c.face * m.f, d = g - m.x; m.face = sign(d) || 1; m.x += sign(d) * min(abs(d), 2.6); m.way = (m.way || 0) + 2.6; if (abs(d) < 3) { m.st = 'on'; m.at = 0; } } }
+    for (const m of e.men) { m.at++; if (m.st === 'fall' && m.at >= 22) { m.st = 'lie'; m.at = 0; } else if (m.st === 'lie' && m.at > 120 && !/^(spill|crash)$/.test(e.state)) { m.st = 'up'; m.at = 0; } else if (m.st === 'up' && m.at >= 23) { m.st = 'back'; m.at = 0; } else if (m.st === 'back') { const g = c.x + c.face * m.f, d = g - m.x; m.face = sign(d) || 1; m.x += sign(d) * min(abs(d), 2.6); m.way = (m.way || 0) + 2.6; if (abs(d) < 3) { m.st = 'on'; m.at = 0; } } }
     if (c.mode === 'away') for (const m of e.men) if (m.st === 'on') { m.st = 'walk'; m.x = c.x + c.face * m.f; m.go = spot(m.i); m.at = 0; }
   }
-  for (const m of e.men) if (m.st === 'walk') { const d = m.go - m.x; m.face = sign(d) || 1; m.x += sign(d) * min(abs(d), 2.5); m.way = (m.way || 0) + 2.5; m.y = min(5, (m.y || 0) + 0.2); if (abs(d) < 1) { m.st = 'wall'; m.at = m.i * 7; } } else if (m.st === 'wall') m.face = sign((e.dying ? c.x : F.p.x) - m.x) || 1;
+  for (const m of e.men) if (e.kneel && m.st !== 'wall') continue; else if (m.st === 'walk') { const d = m.go - m.x; m.face = sign(d) || 1; m.x += sign(d) * min(abs(d), 2.5); m.way = (m.way || 0) + 2.5; m.y = min(5, (m.y || 0) + 0.2); if (abs(d) < 1) { m.st = 'wall'; m.at = m.i * 7; } } else if (m.st === 'wall') m.face = sign((e.dying ? c.x : F.p.x) - m.x) || 1;
   if (e.ph === 2 && c.mode === 'away' && e.men.every((m) => m.st === 'wall')) c.mode = 'wall'; if (e.kneel) e.kn = (e.kn || 0) + 1; else e.kn = 0;
   if (e.ph === 2 && !e.dying) across(e, F);
 }
@@ -287,7 +287,7 @@ function across(e, F) {
   const c = e.co; if (c.mode === 'wall' && e.t > (e.called || 0) && !e.kneel && e.state !== 'rise') { c.mode = 'muster'; c.ft = 0; } if (!/^(muster|ready|hoist|across|setdown)$/.test(c.mode)) return; c.ft++; const p = F.p;
   if (c.mode === 'muster') {   // (he will be wanting it: they go and stand by it)
     if (c.ft === 1) { c.face = c.x < (WALL[0] + WALL[1]) / 2 ? 1 : -1; for (const m of e.men) m.st = 'run'; }
-    for (const m of e.men) if (m.st === 'run') { const g = c.x + c.face * m.f, d = g - m.x; m.face = sign(d) || c.face; m.x += sign(d) * min(abs(d), 3.2); m.way = (m.way || 0) + 3.2; m.y = max(0, m.y - 0.2); if (abs(d) < 3) { m.st = 'on'; m.at = 0; m.y = 0; } }
+    for (const m of e.men) if (m.st === 'run' && !e.kneel) { const g = c.x + c.face * m.f, d = g - m.x; m.face = sign(d) || c.face; m.x += sign(d) * min(abs(d), 3.2); m.way = (m.way || 0) + 3.2; m.y = max(0, m.y - 0.2); if (abs(d) < 3) { m.st = 'on'; m.at = 0; m.y = 0; } }
     if (e.men.every((m) => m.st === 'on')) c.mode = 'ready'; return;
   }
   if (c.mode === 'ready') return;
@@ -332,7 +332,7 @@ function loose(e, F) {
   for (const q of e.puffs) { q.t++; q.x += q.vx; q.y += q.vy; q.vx *= 0.97; } e.puffs = e.puffs.filter((q) => q.t < 54);
   if (e.ph === 1 && c.up < 0 && c.t % (/^swing/.test(e.state) ? 5 : 13) === 0) { const q = censerAt(e, F); puff(e, e.x + q[0] * e.face, e.fl + q[1] - 10, -e.face * 0.12, -0.42); }
   const w = e.wave; if (w) { w.t++; const f = 12 + w.t * 5.1; for (const s of [-1, 1]) if (!e.hitOnce && !p.dead && F.overlap(hb(p), [w.x + s * f - 7, e.fl - 62, 14, 22])) { e.hitOnce = true; F.hurt(share(e, F, 'bid'), w.x); } if (f > 640) { e.wave = null; e.kneel = 0; } }
-  const l = e.lid; if (l && l.flat && l.to !== undefined) l.x += max(-6, min(6, (l.to - l.x) * 0.2)); if (l && l.fly) { const k = floor(l.a / (PI / 4)), tall = 8 + 66 * abs(sin((k * 45 + 20) * PI / 180)); l.vy += 0.28; l.x += l.vx; if (l.to !== undefined && (l.hit || l.vy > 0)) l.x += max(-3, min(3, (l.to - l.x) * 0.12)); l.y += l.vy; l.a += l.hit ? 0.1 : 0.2; if (l.hit || l.y > e.fl - tall) { l.y = e.fl - tall; if (!l.hit) { l.hit = 1; F.sfx('thud'); F.shake(5); F.spawnFx('dust', l.x, e.fl - 2); } l.vy = 0; l.vx *= 0.8; if (tall < 40) { l.fly = 0; l.flat = 1; F.sfx('knock'); F.shake(3); F.spawnFx('dust', l.x - 50, e.fl - 2); F.spawnFx('dust', l.x + 50, e.fl - 2); } } }
+  const l = e.lid; if (l && l.flat && l.to !== undefined) l.x += max(-6, min(6, (l.to - l.x) * 0.2)); if (l && l.fly) { const k = floor(l.a / (PI / 4)), tall = 8 + 66 * abs(sin((k * 45 + 20) * PI / 180)); l.vy += l.g || 0.28; l.x += l.vx; if (l.to !== undefined && (l.hit || l.vy > 0)) l.x += max(-3, min(3, (l.to - l.x) * 0.12)); l.y += l.vy; l.a += l.hit ? 0.1 : l.r || 0.2; if (l.hit || l.y > e.fl - tall) { l.y = e.fl - tall; if (!l.hit) { l.hit = 1; F.sfx('thud'); F.shake(5); F.spawnFx('dust', l.x, e.fl - 2); } l.vy = 0; l.vx *= 0.8; if (tall < 40) { l.fly = 0; l.flat = 1; F.sfx('knock'); F.shake(3); F.spawnFx('dust', l.x - 50, e.fl - 2); F.spawnFx('dust', l.x + 50, e.fl - 2); } } }
 }
 
 // ---------------------------------------------------------------- drawn
@@ -348,7 +348,7 @@ function manX(e, m) { const c = e.co; return m.st === 'on' ? c.x + c.face * m.f 
 // a man under it: his picture by how high it is and what they are doing
 function under(e, m, tk) {
   const c = e.co, h = c.h, n = 'm' + m.t, s = c.mode;
-  if (s === 'wheel') return [n + 'walk', tk * 2 + m.i * 9]; if (s === 'puffed') return m.t === 2 || m.i === 0 ? [m.t === 3 ? n + 'stand' : n + 'mop', tk + m.i * 11] : [n + 'stand', tk + m.i * 13]; if (s === 'ready' && e.kneel) return [n + 'kneel', min(e.kn || 0, 11)]; if (s === 'let' || s === 'spilt' || (h < 10 && s !== 'carry')) return [n + (h > 34 ? 'heave' : 'stand'), tk + m.i * 13];
+  if (s === 'wheel') return [n + 'walk', tk * 2 + m.i * 9]; if (s === 'puffed') return m.t === 2 || m.i === 0 ? [m.t === 3 ? n + 'stand' : n + 'mop', tk + m.i * 11] : [n + 'stand', tk + m.i * 13]; if (/^(ready|muster)$/.test(s) && e.kneel) return [n + 'kneel', min(e.kn || 0, 11)]; if (s === 'let' || s === 'spilt' || (h < 10 && s !== 'carry')) return [n + (h > 34 ? 'heave' : 'stand'), tk + m.i * 13];
   if (h > 53) return [n + 'heave', h > 63 ? (tk % 10 < 5 ? 15 : 20) : 10]; if (s === 'rush') return [n + 'rush', c.way * 0.16 + m.i * 5]; if (s === 'paw') return [n + 'stoop', tk + m.i * 5]; if (h < 14) return [n + 'lift', 0]; if (h < 33) return [n + 'stoop', tk]; if (h < 46) return [n + 'lift', 20]; if ((c.dip || 0) > 1 && h - c.dip - m.f * sin(c.tilt * PI / 180) < POLE - 2) return [n + 'dip', tk + m.i * 5]; return s === 'walk' ? [n + 'walk', c.way * 2 + [0, 26, 7, 24, 3, 20][m.i]] : [n + 'hold', tk + m.i * 9];
 }
 function drawMan(Q, m, tk) {
@@ -358,7 +358,7 @@ function drawMan(Q, m, tk) {
     if (c.turn >= 0) { const g = min(c.turn, 1 - c.turn) * PI; x = c.x + c.face * (m.f * cos(g) - m.r * 18 * sin(g)); y = round((m.f * sin(g) + m.r * 18 * cos(g)) * 0.07) - 1; }
     if (c.up >= 0 && c.mode === 'stand') { name = n + (m.t === 3 ? 'stoop' : c.up > 3 ? 'push' : 'lift'); at = tk + m.i * 9; const s = min(1, c.up / 6), a = [-60, -78, -96, -52, -70, -88][m.i]; x = e.piv + e.face * ((m.f + 91) * (1 - s) + a * s); f = e.face; }
     if (c.up >= 0 && (c.mode === 'topple' || c.mode === 'pinned')) { x = e.piv - e.face * [64, 96, 128, 80, 112, 140][m.i]; f = -e.face; name = n + (m.t === 3 ? 'fold' : c.up > 9 ? 'pin' : 'fall'); at = c.up > 9 ? tk + m.i * 5 : 6; if (m.t === 3) at = 27; }
-  } else if (m.st === 'fall' || m.st === 'lie' || m.st === 'up') { name = n + m.st; at = m.at; } else if (m.st === 'back' || m.st === 'run' || m.st === 'called') { name = n + 'run'; at = m.way * 0.4; }
+  } else if (m.st === 'fall' || m.st === 'lie' || m.st === 'up') { name = n + m.st; at = m.at; } else if (m.st === 'back' || m.st === 'run' || m.st === 'called') { name = n + (e.kneel ? 'kneel' : 'run'); at = e.kneel ? min(e.kn || 0, 11) : m.way * 0.4; }
   else if (m.st === 'by') { name = m.reach && m.t < 3 ? n + 'mop' : n + 'stand'; at = tk + m.i * 9; y = m.r < 0 ? -3 : 1; } else if (m.st === 'bear') { name = n + 'heave'; at = 20; y = 1; } else if (m.st === 'fold') { name = n + 'fold'; at = m.at; y = m.r < 0 ? -3 : 1; }
   const A = clipOf(e, F, ONE, name); if (!A) return; put(Q, ONE, A, frameAt(A, at), x, y, f < 0, m.st === 'on' && !e.dying && e.ph === 1 ? undefined : null);
 }
@@ -368,12 +368,12 @@ function drawCompany(Q, tk, rim, live) {
   for (const m of L) if (!front(m)) drawMan(Q, m, tk);
   const over = c.mode === 'pinned' || c.mode === 'topple'; if (over) for (const m of L) if (front(m)) drawMan(Q, m, tk);
   put(Q, ONE, A, i, X, dy, f < 0, e.ph === 1 && live && e.state !== 'remains' ? undefined : null); const w = (k) => { const q = A[k] && A[k][i]; return q && [round(X + q[0] * f - cx), round(e.fl + q[1] + dy - cy)]; };
-  if (!rim) for (let k = 0; k < 4; k++) { const q = w('wick' + k); if (q && !(c.mode === 'spilt')) flame(ctx, q[0], q[1], tk + k * 7, c.mode === 'rush' ? -f * 2 : c.mode === 'walk' ? -f : 0); }
+  if (!rim) for (let k = 0; k < 4; k++) { const q = w('wick' + k); if (q && !(c.mode === 'spilt') && c.up < 2) flame(ctx, q[0], q[1], tk + k * 7, c.mode === 'rush' ? -f * 2 : c.mode === 'walk' ? -f : 0); }
   if (!over) for (const m of L) if (front(m)) drawMan(Q, m, tk);
-  if (c.up < 0 && A.hook) censer(Q, [X + A.hook[i][0] * f, e.fl + A.hook[i][1] + dy], f);
+  if (A.hook) censer(Q, [X + A.hook[i][0] * f, e.fl + A.hook[i][1] + dy], f);
 }
 function censer(Q, h, f) {
-  const { ctx, e, cx, cy } = Q, c = e.co, n = max(3, round(c.len / 5)), X = h[0] + sin(c.a) * c.len * f, Y = h[1] + cos(c.a) * c.len; for (let k = 0; k <= n - 2; k++) { const u = k / n, x = round(h[0] + (X - h[0]) * u - cx), y = round(h[1] + (Y - h[1]) * u - cy); ctx.fillStyle = '#140d1f'; ctx.fillRect(x - 2, y - 1, 4, 5); ctx.fillStyle = k & 1 ? '#c18b4a' : '#ffe49a'; ctx.fillRect(x - 1, y, 2, 3); }
+  const { ctx, e, cx, cy } = Q, c = e.co, len = max(8, min(c.len, e.fl - 9 - h[1])), n = max(3, round(len / 5)), X = h[0] + sin(c.a) * len * f, Y = h[1] + cos(c.a) * len; for (let k = 0; k <= n - 2; k++) { const u = k / n, x = round(h[0] + (X - h[0]) * u - cx), y = round(h[1] + (Y - h[1]) * u - cy); ctx.fillStyle = '#140d1f'; ctx.fillRect(x - 2, y - 1, 4, 5); ctx.fillStyle = k & 1 ? '#c18b4a' : '#ffe49a'; ctx.fillRect(x - 1, y, 2, 3); }
   if (/^swing/.test(e.state)) { flame(ctx, round(X - cx) - 3, round(Y - cy) - 8, e.t, 0); flame(ctx, round(X - cx) + 3, round(Y - cy) - 7, e.t + 9, 0); }   // (the coals catch, with the wind of it)
   one(Q, 'censer_' + ((round((c.a * 180 / PI) / 22.5) % 16) + 16) % 16, X, Y + 2 * cos(c.a), f < 0);
 }

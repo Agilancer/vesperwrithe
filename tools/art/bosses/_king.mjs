@@ -88,7 +88,7 @@ function turned(G, a, px) {
   const sol = (q) => { const o = { ...q, c: to(q.c) }; if (q.a) { o.a = to(q.a); o.d = d1(q.d); } for (const n of ['A', 'B', 'D']) if (q[n]) o[n] = d1(q[n]); return o; };
   return { to, G: G.map((g) => ({ ...g, solids: g.solids.map(sol), holes: g.holes && g.holes.map(sol), mat: (q, n, v) => g.mat(back(q), d0(n), v), keep: g.keep && ((x, y, z) => g.keep(...back([x, y, z]))), bump: g.bump && ((x, y, z) => g.bump(...back([x, y, z]))) })) };
 }
-const CUSHL = [PH.blood[0], PH.blood[1], PH.blood[2], PH.blood[3], PH.blood[4], PH.blood[5]];
+export const CUSHL = [PH.blood[0], PH.blood[1], PH.blood[2], PH.blood[3], PH.blood[4], PH.blood[5]];
 const COIN = ['ghg', 'ggo', '.o.'], COINC = { g: GOLD[3], h: GOLD[5], o: GOLD[2], k: GOLD[1] }, COINB = { g: GOLD[4], h: GOLD[5], o: GOLD[4], k: GOLD[3] };
 export function draw(p) {
   let { S, G, mk } = king(p), to = null; if (p.crown === 2) { const O = []; crownS({ ...S.h, at: (f, u, r) => S.h.at(f, u, r) }, -1, 6.4, 0.86).forEach((q) => O.push(q)); G.push({ name: 'crown', solids: O, eps: 0.5, ao: 0.3, cast: 0.1, mat: (q, n, v) => ({ R: GOLD, v: v + 0.1, cuts: CG }) }); }
