@@ -9,6 +9,7 @@ import { shield } from '../heraldry.mjs';
 import { armsRack } from '../phobos/barbican.mjs';
 import { tomb, effigy } from '../phobos/graveyard.mjs';
 import { throneRoom } from './throneroom.mjs';
+import { TURN as OVER } from '../mason.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, f = 368;
 const face = (B, ...a) => (B.faces ||= []).push((G) => front(G, ...a));   // (a raised floor's front is on the layer he walks on)
 // (STRUNG=1: name every flame that stands on a flight)
@@ -121,8 +122,8 @@ const vest = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.K, P
 const bellStair = (r) => { const B = mk(r, { floor: 'flags' }), K = B.K, P = B.P, F = 768; W(B, F - 58); dados(B, 52);
   storm(K, 90, f - 62, 60, 210, { n: 2, torn: [[14, 60, 13]] }); storm(K, 540, 330, 84, 250, { n: 3, vee: 1 }); storm(K, 250, F - 62, 60, 226, { n: 2, vee: 1 });
   pier(K, 410, 34, f, { w: 18 }); pier(K, 168, 402, F, { w: 18 }); pier(K, 336, 402, F, { w: 18 });
-  // three practice bells in a frame
-  for (const x of [196, 372]) K.timber(x, f, x, f - 106, 8, M.oak, { sq: 1, z: 4, wob: 0.2 }); K.timber(188, f - 102, 380, f - 102, 9, M.oak, { sq: 1, z: 8, wob: 0.2 }); K.timber(196, f - 14, 372, f - 14, 6, M.oakD, { sq: 1, z: 2, wob: 0.2 }); for (const [x, w, h] of [[226, 34, 40], [278, 42, 48], [336, 50, 56]]) S2.handbell(K, x, f - 82, w, h, { mt: BELL });
+  // three practice bells in a frame (in its reflection there is room for two: tools/art/castle/inverted.mjs)
+  const X1 = OVER.on ? 292 : 372; for (const x of [196, X1]) K.timber(x, f, x, f - 106, 8, M.oak, { sq: 1, z: 4, wob: 0.2 }); K.timber(188, f - 102, X1 + 8, f - 102, 9, M.oak, { sq: 1, z: 8, wob: 0.2 }); K.timber(196, f - 14, X1, f - 14, 6, M.oakD, { sq: 1, z: 2, wob: 0.2 }); for (const [x, w, h] of OVER.on ? [[222, 32, 38], [264, 38, 44]] : [[226, 34, 40], [278, 42, 48], [336, 50, 56]]) S2.handbell(K, x, f - 82, w, h, { mt: BELL });
   S2.bell(K, 88, F - 142, 128, 142, { vee: 23, z: 8, mt: { ...BELL, b: 3 } }); for (const x of [30, 146]) K.slab(quad(x - 14, F - 8, 28, 8), M.oak, { z: 20, bev: 2 }); brazier(K, 336, F, 58); sconce(K, 336, 566, { z: 30 }); sconce(K, 410, 214, { z: 30 }); sconce(K, 168, 566, { z: 30 });
   for (const [i, x] of [268, 300].entries()) S2.rope(K, x + 178, 32, 300 + i * 9, { sally: 226 + i * 9 });
   B.dusk(16, 624, 32, 100, 1.2); B.back(); return fin(B, { drips: [[600, 40, 560]] }); };

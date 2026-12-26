@@ -2,7 +2,7 @@
 // purple-brown stone of the Grand Entrance, clustered piers with leaf capitals, moulded arches, leaded windows with the moon
 // in them, the great crown chandeliers, and what hangs, stands and is stored about the house. K is a Town, in room px.
 import { T } from '../../../src/rooms.js';
-import { chain, M, OAK, IR, E, F, A, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, ring } from '../mason.mjs';
+import { chain, TURN as OVER, M, OAK, IR, E, F, A, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, ring } from '../mason.mjs';
 import { warms, colds } from '../town_light.mjs';
 import { ARMS, BOSSES_1, BOSSES_2 as B2, PHOBOS } from '../palette.mjs';
 const PB_FROST = PHOBOS.frost;
@@ -114,7 +114,7 @@ export const flame = (K, x, y, kind = 7) => K.P.lights.push({ x: K.ox + x, y: K.
 export function candle(K, x, y, h = 8, z = 20, lit = 1) { K.slab(quad(x - 1.5, y - h, 3, h), WAX, { z, bev: 0.8, t: (a, b) => (b > y - 3 ? -0.8 : 0) }); if (lit) flame(K, x, y - h - 2); }
 // a crown of light: a gilt hoop hung on four chains from a hub, his to stand on (its top row is y), with eight gilt turrets round
 // it, a second smaller hoop slung under it and every candle below the footing. top: where the ship's chain goes up to
-export function crownLight(K, x0, x1, y, top, o = {}) { const cx = (x0 + x1) / 2, w = x1 - x0, z = 16, hub = y - 44; chain(K, round(cx), top, hub - 8, { big: 1 }); K.slab(disc(cx, hub, 7, 5), GIL, { box: box(cx, hub, 9), z: z + 4, bev: 2.6, h: 4 }); K.slab(disc(cx, hub - 7, 4), GIL, { box: box(cx, hub - 7, 6), z: z + 4, bev: 2, h: 3 }); K.slab([[cx - 4, hub + 4], [cx + 4, hub + 4], [cx, hub + 13]], GIL, { z: z + 3, bev: 2, h: 3 });
+export function crownLight(K, x0, x1, y, top, o = {}) { if (OVER.on && OVER.bare) return; const cx = (x0 + x1) / 2, w = x1 - x0, z = 16, hub = y - 44; chain(K, round(cx), top, hub - 8, { big: 1 }); K.slab(disc(cx, hub, 7, 5), GIL, { box: box(cx, hub, 9), z: z + 4, bev: 2.6, h: 4 }); K.slab(disc(cx, hub - 7, 4), GIL, { box: box(cx, hub - 7, 6), z: z + 4, bev: 2, h: 3 }); K.slab([[cx - 4, hub + 4], [cx + 4, hub + 4], [cx, hub + 13]], GIL, { z: z + 3, bev: 2, h: 3 });
   for (const [a, dim] of [[x0 + 14, 1], [x1 - 14, 1], [x0 + 4, 0], [x1 - 4, 0]]) { const bx = cx + (a > cx ? 5 : -5), by = hub + 1; K.after.push((I) => { const L = hypot(a - bx, y - by), n = round(L); for (let i = 0; i < n; i++) { const u = i / n, X = round(bx + (a - bx) * u), Y = round(by + (y - by) * u + 5 * sin(u * PI)), k = i % 6; I.px(X, Y, IR[(k < 3 ? 5 : 4) - dim * 2]); if (k === 1) { I.px(X + 1, Y, IR[3 - dim]); I.px(X, Y + 1, IR[1]); } } }); }
   // the hoop: a lit lip, a pierced frieze, a beaded foot
   const hw = w / 2, un = (x) => asin(clamp((x + 0.5 - cx) / hw, -1, 1)) * hw, far = (x) => y + 8 + 9 * sqrt(max(0, 1 - ((x + 0.5 - cx) / hw) ** 2)); K.field([x0, y + 6, x1 - 1, y + 22], (x, b) => b >= far(x) && b < far(x) + 4, () => z - 6, GILD, { t: (x, b) => (b < far(x) + 1 ? -0.4 : -1.5) - (mod(un(x), 8) < 1 ? 0.8 : 0) });
@@ -128,7 +128,7 @@ export function crownLight(K, x0, x1, y, top, o = {}) { const cx = (x0 + x1) / 2
   for (const s of [-1, 1]) { const X = s < 0 ? x0 - 9 : x1 + 9; K.timber(s < 0 ? x0 - 1 : x1 + 1, y + 9, X, y + 18, 2.4, GILD, { z: z + 2, wob: 0, rough: 0, bow: s * 3 }); K.slab(quad(X - 4, y + 16, 8, 2), GIL, { z: z + 6, bev: 1 }); candle(K, X, y + 16, 7, z + 5, !o.out); }
 }
 // its light on all about it, before anything is lit (the masonry is painted after the wall behind has been)
-export const crownGlow = (P, x0, x1, y, o = {}) => P.lamps.push({ x: (x0 + x1) / 2, y: y + 22, z: 40, r: o.r ?? 150, k: o.k ?? 1.2, key: 1, rake: 1 });
+export const crownGlow = (P, x0, x1, y, o = {}) => OVER.on && OVER.bare ? 0 : P.lamps.push({ x: (x0 + x1) / 2, y: y + 22, z: 40, r: o.r ?? 150, k: o.k ?? 1.2, key: 1, rake: 1 });
 // a standing lamp-bearer of gilt bronze, taller than he is: three feet, a turned stem, a branch of five. f the floor
 export function torchere(K, x, f, h = 96, o = {}) { const z = o.z ?? 14; for (const s of [-1, 0, 1]) K.timber(x + s * 3, f - 14, x + s * 14, f - 1, 4, GILD, { z: z + (s ? 1 : 3), wob: 0, rough: 0, r1: 1.3, bow: -s * 3 }); K.slab(disc(x, f - 16, 6, 5), GIL, { box: box(x, f - 16, 8), z: z + 3, bev: 2.6, h: 4 }); K.timber(x, f - 18, x, f - h + 14, 4, GIL, { z: z + 2, wob: 0, rough: 0, r1: 0.8 }); for (const v of [0.34, 0.6, 0.82]) { K.slab(disc(x, f - h * v, v === 0.6 ? 6 : 4.4, 4), GIL, { box: box(x, f - h * v, 8), z: z + 4, bev: 2.4, h: 4 }); K.slab(quad(x - 4, f - h * v + 4, 8, 2), GILD, { z: z + 3, bev: 0.9, t: -0.6 }); }
   const y = f - h + 14; for (const [s, r, up] of [[-1, 17, 0], [1, 17, 0], [-1, 9, 5], [1, 9, 5]]) { K.timber(x, y + 6, x + s * r, y - up + 1, 2.4, GILD, { z: z + 2, wob: 0, rough: 0, bow: s * 4 }); K.slab(quad(x + s * r - 3, y - up - 1, 7, 2), GIL, { z: z + 6, bev: 0.9 }); candle(K, x + s * r, y - up - 1, 8, z + 5); } K.slab(quad(x - 3, y - 8, 7, 2), GIL, { z: z + 7, bev: 0.9 }); candle(K, x, y - 8, 9, z + 6); K.P.lamps.push({ x: K.ox + x, y: K.oy + y - 10, z: 32, r: o.r ?? 132, k: o.k ?? 1.25, key: 1, rake: 1 }); }

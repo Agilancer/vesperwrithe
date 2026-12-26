@@ -67,7 +67,7 @@ const ROOM = {
   // The Stacks from Beneath: the hub. Two galleries of books that open downward, and between them the great orrery's dark, crossed by two lamps on their chains. Down on the floor, the way on.
   inverted_3(r, K) {
     stone(K, [1, 25, 34, 26], [80, 25, 118, 26]); well(K, 25, 20, 30); flight(K, 8, 47, 23, 1); well(K, 25, 88, 98); flight(K, 110, 47, 23, -1);
-    K.plat(53, 67, 26).plat(58, 63, 12); arms(r, K, 60, 12);
+    K.plat(53, 67, 26).plat(56, 70, 12); arms(r, K, 60, 12);
   },
   // The Hours Run Back: the long gallery of the clock, whose hands go the other way. Three breaks in its floor: a lamp to lean over the first, two for the second, and for the third a glass whose sand does not wait.
   inverted_4(r, K) {
