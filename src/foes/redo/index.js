@@ -179,6 +179,7 @@ import moonhowler from './moonhowler.js';
 import moth from './moth.js';
 import necromancer from './necromancer.js';
 import nix from './nix.js';
+import other from './other.js';
 import pendulum from './pendulum.js';
 import pillory from './pillory.js';
 import pitcher from './pitcher.js';
@@ -297,7 +298,7 @@ export const REDONE = [
   irongolem, ironwidow, jackbox, janus, jawjack, jester, kilnbadger, kiteknight, kiterider, knifeman, knitbones,
   lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, livingstair, lizardman, lizjavelin,
   locust, longlink, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror, mole, monitor,
-  moonhowler, moth, necromancer, nix, pendulum, pillory, pitcher, pitchlobber, pitgargoyle, plaguebeak, plaguedead,
+  moonhowler, moth, necromancer, nix, other, pendulum, pillory, pitcher, pitchlobber, pitgargoyle, plaguebeak, plaguedead,
   poacher, procession_26, procession_29, procession_34, puddle, puppethand, putto, quicksilver, quillhog, rat,
   ratking, raven, redbow, redhalberd, rednotary, redshield, redspear, redsword, retortimp, rimemagus, rimescholar,
   rimewolf, risen, roller, rollingbust, roofrunner, rootgnawer, rug, sablepike, salamander, sawcart, scorpion,

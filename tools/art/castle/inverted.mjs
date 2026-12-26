@@ -2,14 +2,17 @@
 // furniture as it always does, as surfaces with a height; they are turned over before any light falls on them (turned, layTurned in tools/art/mason.mjs), and this lays the floors he walks on in
 // front of them, the right way up. So whatever is done to a room of the castle is done to its reflection at the next bake (node tools/bake_rooms.mjs inverted).
 // The light is the water's: every lamp of the castle's burns cold here, and its flames hang down. Where the castle has solid stone and he has a way through, the wall is made good (`mend`).
+import fs from 'node:fs';
 import { ROOMS, T } from '../../../src/rooms.js';
 import { OTHER } from '../../../src/areas/inverted.js';
 import { Mason, TURN, turned, layTurned, Img, TILE, C, E } from '../mason.mjs';
+import { readPng } from '../arealib/png.mjs';
 const { max, min, floor, round, abs, sin } = Math;
 const COLD = ['#0d2148', '#1f4a8c', '#5aa0dc', '#a8dcf6', '#eefaff'];
 // what a room wants of its own: bare: its great lamps are not painted, for they are alive in it (src/turnwork.js); moon, the light there is everywhere; key and k, the colour and strength of its lamps; pools: [x, y, r, k, key] more light where the castle has none
 const OWN = {
-  inverted_e: { bare: 1, moon: 0.62, pools: [[640, 520, 330, 1.1, 3], [180, 560, 240, 0.9, 3], [1100, 560, 240, 0.9, 3], [640, 180, 260, 1.2, 3]] },
+  inverted_e: { bare: 1, moon: 0.62, pools: [[640, 520, 330, 1.1, 3], [180, 560, 240, 0.9, 3], [1100, 560, 240, 0.9, 3], [640, 180, 260, 1.2, 3]],
+    build(B) { B.K.after.push((I) => { const a = JSON.parse(fs.readFileSync('assets/art.json', 'utf8')).atlases.boss_spire, f = a.frames.throne; I.blit(readPng('assets/' + a.src).crop(f.x, f.y, f.w, f.h), 640 - f.ox, 768 - f.oy); }); } },   // (the chair: the one thing in the place that stands the right way up, and it is his own, out of the lord's own atlas)
   inverted_5: { bare: 1 }, inverted_d: { bare: 1 },
   inverted_b: { moon: 0.44 }, inverted_c: { moon: 0.42, bare: 1 }, inverted_7: { moon: 0.46 }, inverted_f: { moon: 0.42 },
 };

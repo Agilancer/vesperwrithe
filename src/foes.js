@@ -71,6 +71,8 @@ import { alternate } from './bosses/selection.js';
 import { sfx } from './audio.js';
 import { stat, gift, loot, onKill, teach } from './magic.js';
 import { label } from './input.js';
+import { film, STRAKER } from './cine.js';
+import { balloon } from './folk.js';
 import { FAMILIES, KINDS } from './foes/index.js';
 import { BOSSES } from './bosses/index.js';
 import { slabCatch } from './spellfx.js';
@@ -101,6 +103,7 @@ export const F = {
   lordFalls: (e) => bossFalls(e),   // a lord's last words (src/lore.js BOSS_LINES: fall), said from his module's die
   toll: (e, x, y, kind, R) => tollOut(x, y, kind, R, e),   // a bell's ring, red or gold (src/toll.js)
   teach, label,   // told once a journey, with the button's own name (src/magic.js, src/input.js)
+  film: (...a) => film(...a), get STRAKER() { return STRAKER; }, balloon: (...a) => balloon(...a),   // a foe with something to say: a scene (src/cine.js), or a word over his head (src/folk.js)
   // what he is doing, for a foe that copies him or sets a thing in his way: how he stands (the clip, its frame) and a man drawn so; his body, his blow and what it is worth.
   // lands(id, box): a blow of his on a thing a foe has stood in the room, once a swing (a heavy one counts two) and once a shot. smite: a blow of his strength on a foe, his or not, struck by something else (src/enemies.js)
   figure: () => figureOf(G.player), shade: (...a) => drawShade(...a), hbox: () => hbox(G.player), smite: (...a) => smiteFn(...a), power: () => atkPower(), boxOf: (e) => box(e),
