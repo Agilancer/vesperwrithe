@@ -27,7 +27,7 @@ import { frameStart, zap, dirIndex } from './_phobos.js';
 
 const MAN = 'boss_oubliette', HOT = 'boss_oubliette_hot', LOOSE = 'boss_oubliette_loose', { abs, min, max, round, sign, sin, cos, hypot, sqrt, PI } = Math;
 const at = (F, e, k) => { const an = F.an(e), i = an && an.key ? an.key[k] : undefined; return i === undefined ? 1e9 : frameStart(F, e, i); }, is = (F, e, k) => e.at === max(1, at(F, e, k));   // when a picture comes up, by the name its painter gave it
-const pt = (e, F, k, d) => { const an = F.an(e), q = (an && an[k] && an[k][F.frame(e)]) || d; return q ? [e.x + e.face * q[0], e.y + q[1]] : null; };
+const pt = (e, F, k, d) => { const an = F.an(e), q = (an && an[k] && an[k][F.frame(e)]) || d || [30, -70]; return [e.x + e.face * q[0], e.y + q[1]]; };   // (always somewhere: a clip still loading, or one with no such hand, must not stop the game)
 const FALL = [[-84, 190], [-52, 256], [34, 286], [118, 246], [172, 164], [180, 80], [166, 14]];   // the lantern's outer edge as it comes over and down: x before him, height (the smear in _gaoler_kit.mjs is drawn on the same points)
 const LAN = 34, HANG = 22, ROUND = 62, LAND = 156, TURN = 48;   // the lantern from ring to foot; the chain it hangs by, and is whirled on; how far before him it lands; ticks of the clip to a turn
 const UP = 312, HUNG = 172, FALLG = 0.34, CAGEH = 88, CAGEW = 19;     // the beam's underside over the floor; where a cage hangs (its floor's y from the top: e.fl - 218); how a cage falls; its size
@@ -66,7 +66,7 @@ export default lean({
   },
 
   hit(e, dmg, a, F) {
-    if (e.remains || /^(asleep|intro|smash)$/.test(e.st)) return false;
+    if (e.remains || /^(asleep|intro)$/.test(e.st)) return false;
     // blows in his face while he is shut: three running (none more than a second and a half apart) and he reaches for whoever it is
     if (own(a) && !(e.openT > 0) && !/^(grab|fling|snag|flat|jam)$/.test(e.st) && sign(F.p.x - e.x) === e.face) { const t = F.G.tick; e.faceN = t - (e.faceT || -999) < 90 ? e.faceN + 1 : 1; e.faceT = t; if (e.faceN >= 3 && !(e.grabT > 0)) e.wantGrab = true; }
   },
@@ -264,10 +264,10 @@ function flail(e, F, P2) {
   }
   const hit = at(F, e, 'hit') + 1, t = e.at;
   if (t <= hit) { L.u = (t / hit) ** 1.25; L.smear = smearOf(L.u); const [fx, fh] = along(FALL, L.u); if (t < hit) zap(F, e.x + e.face * (fx - 6) - 14, e.fl - max(12, fh) - 14, 28, 28, st.atk, e.x);
-    if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); zap(F, x - 26, e.fl - 34, 52, 34, st.atk, e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); F.p.inv = 0; blow(e, F, 0.12, e.x); } } return; }
+    if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); if (F.p.inv <= 0) blow(e, F, 0.12, e.x); } else zap(F, x - 26, e.fl - 34, 52, 34, st.atk, e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); } return; }
   L.smear = t < hit + 2 ? 4 : t < hit + 6 ? 5 : -1; if (t >= hit + 5 && L.mode === 'slam') { L.mode = 'lie'; } if (L.mode === 'lie' && e.at >= at(F, e, 'haul')) { L.mode = 'hang'; F.sfx('clank'); }
   if (L.mode === 'hang') { const h = pt(e, F, 'handF'), d = hypot(L.r.x - h[0], L.r.y - h[1]); if (d > HANG) { const k = max(HANG, d - 7) / d; L.r.x = h[0] + (L.r.x - h[0]) * k; L.r.y = h[1] + (L.r.y - h[1]) * k; } }
-  if (F.done(e)) rest(e, F, P2 ? 24 : 30);
+  if (F.done(e)) rest(e, F, P2 ? 34 : 40);
 }
 
 // ---------------------------------------------------------------- the hook: wound round behind him, thrown at the chest, hauled home (with Straker on it, if it bit)
@@ -288,7 +288,7 @@ function hook(e, F, P2) {
     F.anim(e, 'reel_in', true); e.hw = 0; if (e.bit) { e.pull = 60; F.sfx('squelch'); } else F.sfx('clank'); return;
   }
   e.hw++; if (e.pull > 0) return; if (e.bit) { e.bit = false; e.hb = null; begin(e, F, 'flail'); e.quick = true; return; }
-  if (home(e, F, 9) || e.hw > 90) { e.hb = null; rest(e, F, P2 ? 20 : 26); }
+  if (home(e, F, 9) || e.hw > 90) { e.hb = null; rest(e, F, P2 ? 30 : 36); }
 }
 // the hook on its way home along the flags; true once he has it
 function home(e, F, v) { const q = e.hb; if (!q) return true; const h = pt(e, F, 'handN'), d = h[0] - q.x; if (abs(d) > 46) { q.vy = min(8, (q.vy || 0) + 0.5); q.y = min(e.fl - 5, q.y + q.vy); q.x += sign(d) * min(v, abs(d)); if (e.t % 9 === 0 && q.y > e.fl - 8) { F.sfx('tick'); F.debris(q.x, e.fl - 3, 1, SPARK); } } else { q.x += d * 0.35; q.y += (h[1] + 6 - q.y) * 0.35; if (hypot(d, h[1] + 6 - q.y) < 9) { e.hb = null; return true; } } return false; }
@@ -300,7 +300,7 @@ function snag(e, F) { const S = e.snag; if (!S) { rest(e, F, 10); return; } if (
 function cages(e, F, P2) {
   const p = F.p, n = P2 ? 4 : 3;
   if (is(F, e, 'yank')) { F.sfx('door'); F.sfx('clank'); F.shake(3); for (let i = 0; i < n; i++) { const x = F.clamp(p.x + (i - (n - 1) / 2) * 78 + F.rnd(-12, 12), 60, F.G.rw - 60); if (F.solid(x, e.fl + 4)) e.cages.push({ x, y: e.fl - UP - 4, st: 'in', t: 0, vy: 0, lean: 0 }); } }
-  if (e.at === at(F, e, 'yank') + 20) F.sfx('door'); if (F.done(e)) rest(e, F, P2 ? 24 : 30);
+  if (e.at === at(F, e, 'yank') + 20) F.sfx('door'); if (F.done(e)) rest(e, F, P2 ? 34 : 40);
 }
 
 // ---------------------------------------------------------------- the lock-up: one cage on its wheel, run along the beam after him
@@ -310,7 +310,7 @@ function lock(e, F, P2) {
     if (!c) { rest(e, F, 20); return; } if (c.st === 'ride') { const d = abs(p.x - c.x); c.on = d < 16 ? (c.on || 0) + 1 : 0; if (c.on > 9 || c.t > (P2 ? 190 : 170)) { c.st = 'drop'; c.t = 0; F.sfx('clank'); F.sfx('door'); } } if (e.t % 12 === 0) F.sfx('tick');
     if (c.st === 'fall') { F.anim(e, 'letgo', true); F.sfx('swing'); } return;
   }
-  if (F.done(e) || (!c && e.at > 30 && e.cages.some((q) => q.st === 'shut'))) rest(e, F, 14);
+  if (F.done(e) || (!c && e.at > 30 && e.cages.some((q) => q.st === 'shut'))) rest(e, F, 24);
 }
 // and when it has come down on himself
 function jam(e, F) {
@@ -325,15 +325,15 @@ function grab(e, F, P2) {
   if (e.at === h0 - 1) e.fx.push({ n: 'swipe', k: 1, per: 6, t: 0, x: e.x, y: e.fl, f: e.face < 0 });
   if (e.at >= h0 - 1 && e.at < h0 + 4 && !e.hitOnce) {
     const x0 = e.face > 0 ? e.x + 6 : e.x - 104, c = e.cages.find((q) => q.st === 'shut' && q.x + 18 > x0 && q.x - 18 < x0 + 98); const got = p.inv <= 0 && !c && F.strike(e, [6, -56, 98, 56], Math.ceil(F.st(e).atk * 0.3));
-    if (c) { e.hitOnce = true; burst(e, F, c); p.inv = 0; blow(e, F, 0.12, e.x); F.shake(8); } else if (got) { e.hitOnce = true; if (!p.dead) { e.grabT = P2 ? 330 : 420; go(e, F, 'fling'); F.shake(6); F.freeze(4); F.sfx('squelch'); carry(e, F); return; } }
+    if (c) { e.hitOnce = true; burst(e, F, c); if (p.inv <= 0) blow(e, F, 0.12, e.x); F.shake(8); } else if (got) { e.hitOnce = true; if (!p.dead) { e.grabT = P2 ? 330 : 420; go(e, F, 'fling'); F.shake(6); F.freeze(4); F.sfx('squelch'); carry(e, F); return; } }
   }
-  if (e.at === h0 + 1) { F.shake(3); F.sfx('step'); F.spawnFx('dust', e.x + e.face * 92, e.fl); } if (F.done(e)) { e.grabT = max(e.grabT, 150); rest(e, F, P2 ? 18 : 24); }
+  if (e.at === h0 + 1) { F.shake(3); F.sfx('step'); F.spawnFx('dust', e.x + e.face * 92, e.fl); } if (F.done(e)) { e.grabT = max(e.grabT, 150); rest(e, F, P2 ? 28 : 34); }
 }
 const carry = (e, F) => { const h = pt(e, F, 'handN'); holdHim(F, h[0] + e.face * 2, min(e.fl, h[1] + 30)); };
 function fling(e, F, P2) {
   const p = F.p; if (p.dead) { if (F.done(e)) rest(e, F, 20); return; } if (e.at < at(F, e, 'let')) { carry(e, F); if (is(F, e, 'back')) F.sfx('groan'); if (is(F, e, 'round')) F.sfx('swingHeavy'); return; }
   if (is(F, e, 'let')) { carry(e, F); p.inv = 0; blow(e, F, 0.11, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 30; p.vx = e.face * 6.4; p.vy = -4.4; p.onGround = false; p.inv = 90; } F.shake(6); F.sfx('thud'); }
-  if (F.done(e)) rest(e, F, P2 ? 18 : 26);
+  if (F.done(e)) rest(e, F, P2 ? 28 : 36);
 }
 
 // ---------------------------------------------------------------- the furnace (from half his life): the stove thrown open, and what is in it bowled along the flags
@@ -342,7 +342,7 @@ function furnace(e, F) {
   for (const n of [1, 2, 3]) { if (e.at === at(F, e, 'dip' + n) - 2) F.face(e); if (is(F, e, 'dip' + n)) { F.sfx('hiss'); const g = pt(e, F, 'gr'); spark(F, g[0], g[1], 5); }
     if (e.at === at(F, e, 'bowl' + n)) { F.sfx('swingHeavy'); F.shake(3); const h = pt(e, F, 'handF'), f = e.face; for (const [i, big] of [[0, 1], [1, 0]]) F.shoot(e, { x: h[0] - f * i * 20, y: e.fl - (big ? 7 : 5), vx: f * 3.4, vy: 0, r: big ? 6 : 5, dmg: Math.ceil(st.atk * 0.8), life: 150, ghost: true, own: true, glow: 30, think: (s, F2) => { if (F2.solid(s.x + s.vx * 2, s.y - 8)) { s.dead = true; F2.debris(s.x, s.y, 4, SPARK); } if (s.t % 7 === 0) F2.debris(s.x - f * 6, s.y, 1, SPARK); },
       draw: (ctx, s, sx, sy, F2) => { const a = e.atlas; e.atlas = LOOSE; F2.drawFrame(ctx, e, (big ? 'coal' : 'coals') + ((s.t >> 2) & 3), round(sx), round(sy), f < 0, null); e.atlas = a; } }); } }
-  if (is(F, e, 'shut')) { F.sfx('door'); F.shake(2); } if (F.done(e)) rest(e, F, 24);
+  if (is(F, e, 'shut')) { F.sfx('door'); F.shake(2); } if (F.done(e)) rest(e, F, 34);
 }
 
 // ---------------------------------------------------------------- half his life: the lantern broken on the flags, and the oil alight
