@@ -11,7 +11,7 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **2 of 7**: the Cathedral Hound (#804) and The Last Procession (#PRNUM), both 26 December |
+| Lesser lords of the Black Procession | **2 of 7**: the Cathedral Hound (#804) and The Last Procession (#806), both 26 December |
 | **Next** | **Throne Without a King** (`procession_20`), then the four after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
@@ -106,7 +106,7 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | id | Lord | Room |
 |---|---|---|
 | `procession_18` | Cathedral Hound: **done** (#804) | `chapel_15`, repainted |
-| `procession_19` | The Last Procession: **done** (#PRNUM) | `ossuary_3v`, repainted |
+| `procession_19` | The Last Procession: **done** (#806) | `ossuary_3v`, repainted |
 | `procession_20` | Throne Without a King | `spire_9n` |
 | `procession_37` | The Siege Bride | `ramparts_7v` |
 | `procession_38` | The Bell Diver | `aqueduct_2w` |
