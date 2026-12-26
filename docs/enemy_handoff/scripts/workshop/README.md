@@ -15,6 +15,7 @@ Everything runs from the root of the checkout. What needs the game running is st
 | A kind's keys straight from its painter, **no bake**, a part on each core | `bash shots/look_split.sh shots/a.png 3 <folder>/<kind> idle,walk death` (the folder under `tools/art/foes/redo/`) |
 | Six hex values of a master ramp | `node shots/hx.mjs PHOBOS.bone ENV.gold` |
 | Replace exact text in a painter; it says so when the text is not there exactly once | `from sub import sub; sub(path, [(old, new), ...])` (`sub.py`) |
+| Try poses before keying them: one a line in, a picture out, the painter put back | `python3 shots/zz.py <folder> <kind> shots/a.png 3 < poses.txt` |
 | Put a new kind in `src/foes/redo/index.js` (its controller must exist) | `python3 shots/register.py <kind> ...` |
 | Bake several at once (it knows that a `procession_NN` is baked by a script of its own) | `bash shots/bake_many.sh <kind> ...` |
 
