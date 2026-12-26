@@ -55,6 +55,7 @@ export const accents = {
   }],
   magesrise: ['#c986fc', {}],   // each room's cold lamps and crystals are lit as it is laid out (src/areas/magesrise.js)
   sunken: ['#ffcf6a', {}],   // (its lamps are painted and lit with its rooms, dry and drowned: tools/art/phobos/sunken.mjs)
+  carnival: ['#ffc23c', {}],
   mines: ['#ffc23c', {}],   // (its lamps are painted and lit with its rooms: tools/art/phobos/mines.mjs)
   gardens: ['#ffa654', {}],   // (its lamps are painted and lit with its rooms: tools/art/phobos/gardens.mjs)
   dukesrow: ['#ffa654', {}],   // (the Row's lamps are painted and lit with its rooms: tools/art/phobos/dukes.mjs)

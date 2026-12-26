@@ -57,7 +57,7 @@ const ROOM = {
   },
   // The Song School: desks and copes, a gallery for the trebles over the east door, and the first of the choir that never left.
   chapel_1a(r, K) {
-    K.air(1, 2, 38, 22).solid(1, 2, 7, 7); flight(K, 26, 22, 6, 1); K.plat(32, 38, 16);
+    K.air(1, 2, 38, 22).solid(1, 2, 7, 7); flight(K, 26, 22, 7, 1); K.plat(33, 38, 16);
     K.candles(23, 5, 25);
     K.foe('chorister', 34, 10);
   },

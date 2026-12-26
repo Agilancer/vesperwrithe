@@ -115,7 +115,7 @@ const ROOM = {
   // at the east end and a door barred on this side.
   mines_b(r, K) {
     dig(K, 23, [[1, 17, 4], [129, 158, 6]]); dig(K, 10, [[18, 60, 3], [61, 90, 2], [91, 128, 3]]); K.air(20, 12, 127, 17).air(125, 18, 127, 22); barred(r, K, 128, 23, 18); for (const [x0, x1] of [[34, 38], [72, 77], [106, 110]]) K.air(x0, 10, x1, 11);
-    flight(K, 5, 22, 13, 1); flight(K, 143, 22, 13, -1);
+    flight(K, 5, 22, 13, 1); flight(K, 141, 22, 13, -1);
     gold(r, K, 24, 18, 'a'); gold(r, K, 88, 18, 'b'); arms(r, K, 58, 18);
     K.candles(10, 22, 66, 122); K.candles(23, 150); K.ent('sign', 153, 23, { text: 'THESE BOARDS ARE SOUND. SIGNED, THE MAN WHO SOLD THEM.' });
   },

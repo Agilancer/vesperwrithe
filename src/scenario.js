@@ -114,6 +114,8 @@ function begin(def, first) {
   const i = G.scenIn || G.player;
   return (G.scen = { def, phase: 'wait', t: 0, wave: -1, foes: [], tells: [], glow: 0, n: 0, first, spent: 0, ran: 0, hits: 0, kills: 0, x0: i ? i.x : undefined, y0: i ? i.y : undefined });
 }
+// at a booth of the fair he may pay to have a room's game over again (src/fairwork.js): the house pays three to one, and nothing else but what a game always pays
+export function playAgain(stake) { const r = G.room, d = scenOf(r), p = G.player; if (!d || G.scen || G.trial || G.boss) return false; dropScenario(); G.scenIn = { x: p.x, y: p.y }; setObjs(d, true, 1); wake(d); const S = begin(d, false); S.stake = stake; spring(S); return true; }
 // it springs: the doors shut, the title, and the kind's own start
 function spring(S) {
   const d = S.def, K = kindOf(d.type);
@@ -621,7 +623,7 @@ function rest() {
 export function finish(S, late = false, o = {}) {
   const p = G.player, d = S.def, K = kindOf(d.type), clean = !late && !S.hits && S.ran > 420; root(false); if (K.end) K.end(S, true); S.phase = 'done'; S.t = 0; setLock(false); G.note = null; G.save.scen[G.roomId] = 1; if (S.goal && S.goal.hit) S.goal.dead = true;
   cull(S, true);   // whatever came with it goes with it
-  G.banner = { text: (!late && (o.text || d.won || K.won)) || 'THE WAY IS OPEN', ...(clean ? { sub: 'NOT ONCE TOUCHED. THE PURSE IS DOUBLED.' } : {}), t: 0, gold: true }; sfx('level');
+  G.banner = { text: (!late && (o.text || d.won || K.won)) || 'THE WAY IS OPEN', ...(clean ? { sub: 'NOT ONCE TOUCHED. THE PURSE IS DOUBLED.' } : S.stake ? { sub: 'THE HOUSE PAYS THREE TO ONE.' } : {}), t: 0, gold: true }; sfx('level'); if (S.stake) { G.save.gold += S.stake * 3; sfx('coin'); }
   const n = ((S.first ? 8 : 4) / (late ? 2 : 1)) * (clean ? 2 : 1) + (S.purse || 0);
   for (let i = 0; i < n; i++) G.drops.push({ type: 'coin', x: p.x + irnd(-30, 30), y: p.y - 60, vx: irnd(-12, 12) / 10, vy: -irnd(20, 36) / 10, t: 0, rest: false, v: irnd(4, 9) + roomLv(G.room) * 2 });
   reward(S, late, o); storeSave();

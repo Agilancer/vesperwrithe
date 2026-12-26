@@ -135,7 +135,8 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 - **The tide** (the Drowned Quarter) is one height for every room of it: a wheel turns it everywhere at once. It must be needed (`check_tide` fails if he can have the prize without turning it), a room must be a different room by it, and
   a bell of air is given only where a breath would not do: he should come to the next with a third of it left, not nine tenths. A race he cannot walk against (`vx` of 2 and over) is a gate he can see. A bell that is the only way waits for him (`waits`).
 - **The mine's machines** (the Whispering Mines): a tub is let off by UP and then runs by itself, so every danger on its line is seen a second ahead, and a missed leap drops him on the low road, never out of the room. A roof tells first (a whisper, grit, a chalk cross), and is as good to him as it is bad: a prop knocked out brings it down on whoever stands there. In a dark level the foes go by light: his own lamp, or a brighter one he strikes alight on the wall and walks away from.
-- `node tools/check_gins.mjs` must report 0 faults; `node tools/check_beds.mjs` for the beds; `node tools/check_tide.mjs` for the tide; `node tools/check_mines.mjs` for the mine.
+- **The fair's machines** (the Carnival of Ash): each is one plain verb. A rope gives under him and throws him if he leaps as it rises; a horse or a wheel's car is stood on; the cannon and the ghost train are got into with UP and then go by themselves; the striker's pad is kicked with the Heel, and the higher he falls from, the higher the weight goes. A missed leap drops him to the ground of the same room, never out of it.
+- `node tools/check_gins.mjs` must report 0 faults; `node tools/check_fair.mjs` for the fair; `node tools/check_beds.mjs` for the beds; `node tools/check_tide.mjs` for the tide; `node tools/check_mines.mjs` for the mine.
 
 | Area | Its own machine | Area | Its own machine |
 |---|---|---|---|
