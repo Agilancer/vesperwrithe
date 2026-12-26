@@ -14,6 +14,16 @@ The owner's order: every lord who is not a knight redone one at a time, art, ani
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
+### The five old test failures · 26 December 2026
+`check_glutton`, `check_wake`, `check_portents`, `check_carnage` (and `--vespers`) and `test_weapon_slots` pass again, and must go on passing. Nearly all of it was the checks being older than the game:
+- **The art checks** painted a sheet by themselves and missed what the bake does to it afterwards. They now go through the bake itself, `tools/_asbaked.mjs`, and compare every living kind's pictures
+  with the shipped ones pixel for pixel. No art was wrong.
+- **`check_carnage`** lets a foe that lies under the ground or the water, and a lord who has not yet woken, come up first and strikes him then; knows that the bell-ringer and the Other Straker shed nothing and that
+  an Illusionist's decoy is paper; and strikes the Hollow Champion a heavy blow (he parries three light ones in ten).
+- **One fault in the game**: the Abbot of Rime stood half in the pier of `ramparts_7y` (its yard had been built up since). He has the open floor at tile 30 now, and the javelineer who stood there is by the pier.
+- **Left as it is**: 28 family sheets still carry the old drawings of kinds remade since (a kind baked alone leaves its family's sheet alone); a whole bake would drop them. The five fliers of `redo/portent1` share one table of
+  colours (`learn` in `_sails.mjs`), so baked together the Rosary Finch comes out a pixel or two different from baked alone; the one shipped was baked alone.
+
 ### The Heartfont, and the Pilgrims' Court in Bellmourn · 24 December 2026
 The owner's order: the save point done again from nothing and significantly cooler, by the same art directive as the doors; and the first one set by the
 teleporter in Bellmourn, in a place made for the two of them, a little way down the street.
@@ -37,13 +47,13 @@ the last time they looked; what they asked was then done but for the list below,
   machine; ramparts_89 got its wind and brood, but no hole in its road (a trap and a weapon rack are in the way).
 - Eleven kinds that came up now and then in the old random fill stand in no room now: Broodmother, Gallowshade, Woodwraith (the Gallowswood), Red Notary, Gorehide, Wax Vicar, Twin Regent,
   Bat Cloud, Sump Puddle, Strangler Creeper, Puffball. Told to the owner; they come back when the owner says so.
-- Tests that failed before the overhaul and still do: `check_glutton` and `check_wake` (a rebake or another PNG encoder), `check_carnage` (procession_17), `check_portents`, `test_weapon_slots` (no `Image` in node).
+- The tests that failed before the overhaul (`check_glutton`, `check_wake`, `check_carnage`, `check_portents`, `test_weapon_slots`) were mended on 26 December 2026: see "The five old test failures" above. They must pass now.
 - From the encounter critic: undercroft_10, the last room before its lord, is still too light (every foe added there stood too near a way in and was taken out again).
 - **Next, agreed with the owner**: mend the rooms in these two lists, then let the critics look once more, at what changed only.
 - Small things: painted buckets hang behind the live ones (undercroft_w, ossuary_3q, keep_98); some far prizes can be had by dropping through a deck
   (mirrors_61, clock_6t, observatory_7c, observatory_7e, ramparts_87); `gibbetkey` can stand idle; a slime cannot pass a one-way floor.
 - Foes' fights: the kinds the bots still flag, and why, are in `docs/research/foe_worklist.md`. Judged by bots, traces and one critic, not by a hand on a pad.
-- The scenarios were played to a win and a loss by a bot that cannot climb. `node tools/check_portents.mjs` failed on the `sawhelix` frames.
+- The scenarios were played to a win and a loss by a bot that cannot climb.
 - Not measured on a real Xbox or iPhone. The memory walk levels off (434 MB at most in a browser that keeps everything).
 
 ### The title screen, and Velscour's new V · 23 December 2026

@@ -1,29 +1,27 @@
 // From the project root, node tools/check_wake.mjs
-import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as palette from './art/palette.mjs';
 import { C } from './art/px.mjs';
-import { bakePair, paint } from './art/foes/_wake.mjs';
+import { paint } from './art/foes/_wake.mjs';
+import { asBaked, samePack } from './_asbaked.mjs';
 import { wakeFamilies, wakeIds } from '../src/foes/wake.js';
 
-const packs=JSON.parse(fs.readFileSync('assets/art.json','utf8')).atlases;
 const colors=new Set();
 function collect(o){
   if(typeof o==='number')colors.add(o);
   else if(o&&typeof o==='object')Object.values(o).forEach(collect);
 }
 collect(palette);
-let total=0, active=0;
-for(const [index,family] of wakeFamilies.entries()){
-  const name='foe_'+family.id, pack=packs[name];
-  const {atlas,meta}=bakePair(index),{img,frames}=atlas.build();
+let total=0, active=0, foes=0;
+for(const family of wakeFamilies){
+  const name='foe_'+family.id, both=(await asBaked(name)).get(name), pack=both.now, {img,frames}=pack;
+  assert.deepEqual(samePack(name,both),[]);
   assert.equal(pack.lazy,true);
   assert.equal(pack.src,'packs/'+name+'.png');
-  assert.deepEqual(pack.frames,frames);
-  assert.deepEqual(pack.kinds,JSON.parse(JSON.stringify(meta.kinds)));
   assert.ok(img.w<=2048&&img.h<=2048);
-  assert.ok(fs.readFileSync('assets/'+pack.src).equals(img.png()),'Rebake '+name+' with the same PNG encoder');
   for(const [id,st] of Object.entries(family.kinds)){
+    if(!pack.kinds[id])continue;   // remade since, in a pack of its own (tools/art/foes/redo/)
+    foes++;
     const k=wakeIds.indexOf(id),clips=pack.kinds[id],cast=clips.cast;
     for(const hex of st.bits)assert.ok(colors.has(C(hex)),hex);
     const live=Object.keys(cast.strikes).map(Number);
@@ -78,4 +76,4 @@ for(const [index,family] of wakeFamilies.entries()){
     assert.ok(img.get(x-1,y)||img.get(x+1,y)||img.get(x,y-1)||img.get(x,y+1),name+' orphan at '+[x,y]);
   }
 }
-console.log(wakeIds.length+' foes, '+total+' frames, '+active+' active drawings verified');
+console.log(foes+' foes ('+(wakeIds.length-foes)+' more remade since), '+total+' frames, '+active+' active drawings verified');

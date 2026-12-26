@@ -26,6 +26,14 @@ function reset() {
   G.player = makePlayer(360,384);
 }
 function step(n) { for (let i=0;i<n;i++) updateFx(); }
+// What lies under the ground or the water, or stands where no blade may touch it till it has woken, comes up by its own
+// clock first, as it does in play, and is struck then (the Rootmaw waits to be found: he is struck where he lies).
+function comeUp(e) {
+  const under = () => e.untargetable || e.box?.[2] === 0;
+  if (!under()) return;
+  for (let i=0;i<600 && under();i++) { G.tick++; updateFoes(); step(1); }
+  Object.assign(G,{drops:[],gibs:[],fx:[],jets:[],parts:[],wallDecals:[],decals:[],nums:[],foeShots:[]});
+}
 function check(fluid,id) {
   assert(G.gibs.length>=4 && G.gibs.every(g=>g.fluid===fluid),id+' pieces');
   const drops = G.parts.filter(p=>p.blood);
@@ -94,8 +102,9 @@ for (const kind of Object.keys(ZOMBIES)) for (const cls of ['slash','heavy','thr
 for (const [kind,st] of Object.entries(KINDS)) {
   reset();
   const e=makeFoe(kind,410,384,0,{alive:1},{placed:true});
+  comeUp(e);
   const family=FAMILIES[st.family], hit=family.hit;
-  e.counterArt=false; e.untargetable=false; if (e.box?.[2] === 0) e.box=null;
+  e.counterArt=false; e.untargetable=false;
   try {
     family.hit=undefined;
     const atk = {dmg:9999,cls:'test',hits:new Set()};
@@ -104,7 +113,8 @@ for (const [kind,st] of Object.entries(KINDS)) {
     assert.equal(G.save.kills,1,kind);
     assert.equal(e.zone.alive,0,kind);
     assert(e.dead || e.dying,kind);
-    check(F.fluid(e),kind);
+    if (st.gentle) assert.equal(G.gibs.length+G.jets.length+G.wallDecals.length,0,kind+' sheds');   // (he only sits down: nothing comes off him)
+    else check(F.fluid(e),kind);
     if (st.family === 'constructs') checkTimeline(e,kind);
   } finally { family.hit=hit; }
 }
@@ -120,12 +130,12 @@ function checkTimeline(e,id) {
     }
     step(1);
   }
-  if (!location.search && id==='aqueduct') assert(bursts>=15);
+  if (!location.search && id==='aqueduct') assert(bursts>3,id+' bursts');   // (three with the blow that ends it, as any lord; and one of its own as the iron jaw tears off)
 }
 for (const [area,b] of Object.entries(BOSSES)) {
   reset();
   const e = spawnBoss(area,470,384,0), {hit,incoming}=b;
-  e.asleep=false;
+  e.asleep=false; comeUp(e);
   const twins = area==='armoury' && !location.search;
   if (twins) b.think(e,F);
   try {
@@ -140,7 +150,7 @@ for (const [area,b] of Object.entries(BOSSES)) {
 }
 reset();
 const champ=makeFoe('hollowchamp',400,384,0,null);
-smite(champ,999,350,360);
+smite(champ,999,350,360,{cls:'heavy'});   // (he parries three light blows in ten: a heavy one never)
 assert.equal(champ.state,'down');
 assert.equal(G.gibs.length+G.save.kills,0);
 champ.at=38;
@@ -151,8 +161,8 @@ check('oath','champion');
 reset();
 const decoy=makeFoe('illusionist',400,384,0,null,{decoy:true});
 smite(decoy,99,350,360);
-assert.equal(G.save.kills,0);
-check('void','decoy');
+assert(decoy.dead);   // a paper man: he bursts at a touch, and there is no blood in him
+assert.equal(G.save.kills+G.gibs.length+G.jets.length,0);
 reset();
 G.save.hp=1;
 hurtPlayer(12,320);

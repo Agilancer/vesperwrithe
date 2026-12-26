@@ -55,7 +55,7 @@ The roster and controller are in `src/foes/portents.js`. Room positions in `src/
 
 ## Rebuild and check
 
-Run from the game root with the Node version used for the bake (v26.13.1).
+Run from the game root. The check goes through the bake itself (`tools/_asbaked.mjs`) and compares pixels, so any Node will do for it.
 
 ```sh
 node tools/bake_packs.mjs foe_portent

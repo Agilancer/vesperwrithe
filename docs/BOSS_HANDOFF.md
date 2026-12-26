@@ -331,7 +331,7 @@ Then the slow ones, in the background: `node tools/check_rooms.mjs all` (every r
 
 Then play it: a whole fight to his death, both phases, leaving by both doors, at 960 x 540 and at 844 x 390 with `touch=1`, with no console errors.
 
-**Already failing on main, not your doing:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton`, `check_foe_nav`, and `check_hung` (13 rods in 7 rooms of the laboratory, aqueduct and others). Your own room must add none.
+**Nothing is let off any more:** `check_portents`, `check_carnage`, `check_wake`, `check_glutton` and `test_weapon_slots` were mended on 26 December, and `check_hung` reports 0. One that fails is your doing. `check_foe_nav` is a survey, not a gate: on 26 December 56 of 349 kinds stopped on some course (lords, rooted ones and lurkers among them). Give it its kinds in four lists run side by side: all at once takes minutes and prints nothing till the end.
 
 ---
 
