@@ -11,8 +11,8 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **1 of 7**: the Cathedral Hound (#804, 26 December) |
-| **Next** | **The Last Procession** (`procession_19`), then the five after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
+| Lesser lords of the Black Procession | **2 of 7**: the Cathedral Hound (#804) and The Last Procession (#806), both 26 December |
+| **Next** | **Throne Without a King** (`procession_20`), then the four after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
 
@@ -100,13 +100,13 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `oubliette` | The Gaoler | `oubliette_91` | [#802](https://github.com/Agilancer/vesperwrithe/pull/802) | the near arm as he winds up the hook, his open mouth, both hands on the cage he lifts off his head, a second heave at the snag, a breath more rest after three of his moves |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
-### The seven lesser lords of the Black Procession: one done, six to go
-They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and only the Hound has been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
+### The seven lesser lords of the Black Procession: two done, five to go
+They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and only the Hound and The Last Procession have been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
 |---|---|---|
 | `procession_18` | Cathedral Hound: **done** (#804) | `chapel_15`, repainted |
-| `procession_19` | The Last Procession | `ossuary_3v` |
+| `procession_19` | The Last Procession: **done** (#806) | `ossuary_3v`, repainted |
 | `procession_20` | Throne Without a King | `spire_9n` |
 | `procession_37` | The Siege Bride | `ramparts_7v` |
 | `procession_38` | The Bell Diver | `aqueduct_2w` |
@@ -115,11 +115,13 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 
 The owner has said their rooms are to be repainted too, to fit the lord and his fight.
 **The Hound is the worked example of a lesser lord**: `src/bosses/hound.js`, `tools/art/bosses/_hound.mjs`, `_hound_clips.mjs`, `_hound_kit.mjs`, `procession_18.mjs`, `tools/art/packs/procession_18.mjs`; his room is `chapel_15` in `tools/art/castle/chapel.mjs`, its new furniture `tools/art/castle/houndwork.mjs`.
-Mended after the critics' last look (three rounds; both said he beats the old one): the steeple carried so that it sticks in a wall again, a forepaw up while he holds it high, the shake's box behind him, his shut eye and his lips curled up, a sadder eye, the light's shafts kept behind him.
+Mended after the critics' last look at the Hound (three rounds; both said he beats the old one): the steeple carried so that it sticks in a wall again, a forepaw up while he holds it high, the shake's box behind him, his shut eye and his lips curled up, a sadder eye, the light's shafts kept behind him.
+**The Last Procession is the worked example of a lord who is several figures at once**: `src/bosses/procession.js` puts six men, a bier and what lies on it together a tick at a time (`e.co`), so each keeps his own step and any one can be cut out from under it; `tools/art/bosses/_cortege.mjs` (the men, the bier), `_king.mjs` (the king), `_cortege_clips.mjs`, `_cortege_kit.mjs`, `procession_19.mjs`; his room is `ossuary_3v` in `tools/art/castle/ossuary.mjs`, its new furniture `cortegework.mjs`. His tools are in the workbench (`cortege/`, `lords/procession_19.mjs`).
+Mended after the critics' last look at him (three rounds; both said he and his room beat the old ones; the fight's critic approved, the art's asked for the first of these and would then approve): the cape laid down on his back while he sleeps, the sceptre swung down through level at his death, the crown held at his breast with his face clear of it, the candles that went out staying out till the bier is taken up again.
 How one of them is moved over: his module in `src/bosses/` keeps his id as its `area` and has the same `field` as his line in the cast; `remade` in `src/bosses/index.js` puts it in the place of the old principal; his atlases are `boss_procession_<n>` (listed in `REMADE` in `tools/bake_packs.mjs`); he has a line in `OWN` in `src/stagger.js`.
 His old sheet (`assets/packs/foe_procession_<n>.png`) stays where it is: nothing in the game loads it any more, but `check_procession` still reads it. His words are in `src/lore.js` and his line in the cast stays as it is: other files read his place from it.
 The nearest example for a big man on two legs is the Gaoler: `tools/art/bosses/_gaoler.mjs`, `_gaoler_clips.mjs`, `_gaoler_kit.mjs`, `oubliette.mjs`, and `src/bosses/oubliette.js`; his tools and move list are in the workbench (`oubliette/`, `lords/oubliette.mjs`).
-Where the six still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
+Where the five still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
 **Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is only the knights now, who are not yours.
 

@@ -191,7 +191,7 @@ const ROOM = {
     K.air(1, 2, 158, 22);
     K.solid(1, 19, 40, 22).down(41, 19, 4, 22).up(95, 22, 4, 22).solid(99, 19, 158, 22);
     K.solid(49, 10, 90, 11); flight(K, 40, 18, 9, 1); flight(K, 99, 18, 9, -1); flight(K, 80, 9, 8, 1); lip(K, 88, 89);
-    K.candles(19, 8, 34, 112, 142); K.candles(10, 56, 74); K.candles(23, 64, 82);
+    K.candles(19, 8, 34, 112, 143); K.candles(10, 56, 74); K.candles(23, 64, 82);
     K.ent('chest', 4, 19, { item: 'arms', id: r.id });
     K.foe('bonegiant', 24, 19).foe('bonecrawler', 66, 23).foe('bonecrawler', 74, 23).foe('bonecrawler', 86, 23).foe('knitbones', 108, 19).foe('knitbones', 124, 19).foe('knitbones', 66, 10); r.debut = 'bonegiant'; r.calm = [[138, 10, 158, 19]];
   },

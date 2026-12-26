@@ -1,0 +1,15 @@
+import sys
+from PIL import Image
+# cat.py out cols name:a-b,... : picks frames (index from 0) of 400x225 film cells into a sheet
+o,c=sys.argv[1],int(sys.argv[2]); L=[]
+for q in sys.argv[3:]:
+    n,r=q.split(':'); i=Image.open(n+'.png').convert('RGB')
+    for t in r.split(','):
+        a,_,b=t.partition('-'); s=1
+        if '/' in b: b,s=b.split('/'); s=int(s)
+        for k in range(int(a),int(b or a)+1,s):
+            x,y=(k%4)*400,(k//4)*225
+            if y<i.height: L.append(i.crop((x,y,x+400,y+225)))
+W=Image.new('RGB',(400*c,225*((len(L)+c-1)//c)))
+for k,p in enumerate(L): W.paste(p,((k%c)*400,(k//c)*225))
+W.save(o); print(len(L),W.size)
