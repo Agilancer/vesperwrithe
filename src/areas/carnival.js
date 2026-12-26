@@ -31,7 +31,7 @@ export function layCarnival({ A, room, join }) {
   const s1 = room(-42, -5, 1, 1, 'secret', { side: 'E', gate: 'high', prize: 'mana' }), s2 = room(-35, -1, 1, 1, 'secret', { side: 'W', gate: 'slide', prize: 'life' });   // h i
   mid.hub = true; Object.assign(A, { approach: top, warp, vest: road });
   const J = (a, ax, ay, b, bx, by, o) => join(a.id, ax, ay, b.id, bx, by, o), cinder = { id: 'cinder_2' }, wood = { id: 'woods_lookout' };
-  J(road, -35, -3, cinder, -34, -3); J(road, -37, -3, mid, -38, -3); J(over, -35, -4, cinder, -34, -4); J(way, -49, -1, wood, -50, -1, { fa: 17, fb: 17 });
+  J(road, -35, -3, cinder, -34, -3); J(road, -37, -3, mid, -38, -3); J(over, -35, -4, cinder, -34, -4); J(way, -49, -1, wood, -50, -1, { fa: 17, fb: 17, bare: true });
   J(mid, -41, -2, wheel, -42, -2); J(mid, -38, -2, ball, -37, -2); J(mid, -41, -2, yard, -41, -1, { hx: 22 }); J(mid, -38, -2, save, -38, -1, { hx: 8 });
   J(wheel, -44, -2, horses, -45, -2, { fa: 18, fb: 18 }); J(horses, -47, -2, top, -48, -2, { fa: 18, fb: 18 }); J(top, -48, -3, drop, -47, -3, { fa: 14, fb: 14 }); J(drop, -45, -3, wheel, -44, -3, { fa: 14, fb: 14 });
   J(wheel, -42, -4, wire, -41, -4); J(wire, -41, -5, s1, -42, -5); J(wire, -37, -5, over, -36, -5); J(wire, -39, -4, mid, -39, -3, { hx: 20, drop: true });

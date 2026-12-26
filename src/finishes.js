@@ -13,6 +13,7 @@ export const finishes = {
   gardens: ['marble', 'fern', '#1b1a24', '#2f3140', '#57566a', '#8d8a8c', '#7a9a5c'],
   sunken: ['tufa', 'tide', '#10172c', '#1c3050', '#365676', '#7c98a4', '#4f8f84'],
   mines: ['shale', 'frame', '#181624', '#2c2a40', '#4a4562', '#8b8494', '#b98a56'],
+  carnival: ['timber', 'frame', '#1a1018', '#4a1424', '#81182a', '#b8aa9a', '#d9a633'],
   dukesrow: ['marble', 'rose', '#1c1423', '#3c263a', '#61425b', '#a47c76', '#d4a654'],
   approach: ['granite', 'gate', '#151827', '#2d3048', '#454968', '#7e7b96', '#c79156'],
   road: ['shale', 'thorn', '#151427', '#2d2a43', '#484865', '#767995', '#849669'],
