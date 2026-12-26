@@ -53,6 +53,7 @@ export const KINDS = {
   gardens: { ...wood, name: 'garden green, a lattice over boards, a rose grown through it' },
   sunken: { ...metal, T: 7, acc: 0.46, name: 'a flood door: riveted copper gone green, a brass port, a wheel to turn' },
   mines: { ...wood, T: 7, name: 'an air door: pit boards, sacking nailed over the cracks, a weight on a cord to shut it' },
+  carnival: { ...wood, T: 6, name: 'striped boards off a booth, a paybox window, a bell on a spring that says somebody has come' },
   dread: { ...metal, T: 8, acc: 0.42, shut: 'slam', slam: 4, name: 'black iron and blood red, his V in gold: a lord waits behind it' },
 };
 

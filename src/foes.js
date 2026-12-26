@@ -56,6 +56,7 @@ import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 //     (only with a sweeping clip of its own: one without shrugs them off and brings its own next blow early)
 // Art meta: ART.atlases[atlas].kinds[kind][anim] = { frames: [...], dur: n | [...], loop } (as the risen dead's).
 import { drawnBy } from './davy.js';
+import { masked } from './fairwork.js';
 import { G, storeSave, WEAPONS, HARD, depthOf, toughness, rnd, irnd, clamp, overlap, pickOf } from './state.js';
 import { ART, draw, animAt, animLen, twoTone, need, strideOf } from './assets.js';
 import { stepTolls, drawTolls, tollOut } from './toll.js';   // what a bell sends out
@@ -118,7 +119,7 @@ export const F = {
   // wake test is this one, so a foe called up by a scenario (e.scen) is awake from its first tick and stays so while he lives
   aware(e) {
     if (G.player.dead) return (e.aw = false);
-    if (e.scen) return (e.aw = true); if (G.room.drawn && !e.boss) return (e.aw = drawnBy(e));
+    if (e.scen) return (e.aw = true); if (G.room.drawn && !e.boss) return (e.aw = drawnBy(e)); if (G.room.ball && !e.boss && masked()) { e.softT = Math.max(e.softT || 0, G.tick + 5); return (e.aw = false); }
     const d = F.dist(e); if (e.aw) { if (d > 460) e.aw = false; return e.aw; }
     if ((d < 240 && Math.abs(F.dy(e)) < 110) || F.seen(e, -24)) e.aw = true; return e.aw;
   },

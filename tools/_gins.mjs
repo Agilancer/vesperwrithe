@@ -5,7 +5,7 @@ import { RESTS } from './_laws.mjs';
 import { onRail } from '../src/raillaw.js';
 import { ginsOf, mastOf, place, rides, vaultOver, flock } from '../src/gindefs.js';
 const { floor, ceil, abs, min, max, round } = Math, P = 16;
-export const ABC = (g) => ({ cart: g.path && g.path[0], lintel: [g.x, (g.rail || 0) - 3], roof: [g.x, g.y], rot: [g.x, g.y], rack: [g.x, g.y - 1], drawbar: [g.x, g.y - 3], pithead: [g.x, g.y], man: [g.x, g.y], slab: [g.x, g.y], pane: [g.x, g.y], belt: [g.x0, g.y], spikes: [g.x0, g.y - 1], stakes: [g.x0, g.y - 1], press: [g.x + g.w / 2, g.y0 - 1], gust: [g.x0, g.y0], draught: [g.x + 1, g.y1 - 1], jet: [g.x, g.dir === 'up' ? g.y - 1 : g.y] }[g.k] || [g.x, g.y]);
+export const ABC = (g) => ({ rope: [g.x0, g.y], cart: g.path && g.path[0], lintel: [g.x, (g.rail || 0) - 3], roof: [g.x, g.y], rot: [g.x, g.y], rack: [g.x, g.y - 1], drawbar: [g.x, g.y - 3], pithead: [g.x, g.y], man: [g.x, g.y], slab: [g.x, g.y], pane: [g.x, g.y], belt: [g.x0, g.y], spikes: [g.x0, g.y - 1], stakes: [g.x0, g.y - 1], press: [g.x + g.w / 2, g.y0 - 1], gust: [g.x0, g.y0], draught: [g.x + 1, g.y1 - 1], jet: [g.x, g.dir === 'up' ? g.y - 1 : g.y] }[g.k] || [g.x, g.y]);
 // every tile its decks, its weight or its blow pass over in a round
 export function reachOf(g) {
   const out = new Map(), add = (x0, y0, x1, y1) => { for (let y = floor(y0 / P); y <= floor((y1 - 0.01) / P); y++) for (let x = floor(x0 / P); x <= floor((x1 - 0.01) / P); x++) out.set(x + ',' + y, [x, y]); }, t0 = g.t;
@@ -30,8 +30,8 @@ export function reachOf(g) {
   else if (g.k === 'gust') for (let x = g.x0; x < g.x1; x += 4) for (let y = g.y0; y < g.y1; y += 3) out.set(x + ',' + y, [x, y]);
   return [...out.values()];
 }
-const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'sunken', 'mines', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['drawbar', 'orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell', 'cart', 'man', 'lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead']);
+const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'sunken', 'mines', 'carnival', 'road', 'ramparts', 'observatory']);
+const KNOWN = new Set(['drawbar', 'orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell', 'cart', 'man', 'lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead', 'rope', 'horses', 'cannon', 'striker', 'booth', 'masks']);
 const PULL = 100, UP = 62;   // (an engine: how far out its bolt's point is, how high its pivot)
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {

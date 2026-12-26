@@ -31,13 +31,14 @@ import { plungeLand, crackUnder, heelHit } from './enemies.js';
 import { breakThrough } from './minework.js';
 import { wardBroke } from './familiars.js';
 import { deckAt, landOn, onSpikes, heelBell, heelFlier } from './gins.js';   // what he rides
+import { heelFair, drawMask } from './fairwork.js';   // the strongman's pad
 import { CANCEL, TYPE_CANCEL, armAtk, strPart } from './heft.js';
 import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
 
 const RUN0 = 2,   // a whole number of pixels a tick: the world scrolls evenly instead of in a 2-2-2-1 judder
    JUMP0 = 5.5, GRAV = 0.215, FALL_MAX = 6.4, HW = 6, HT = 54, HT_CROUCH = 34, HT_SLIDE = 22;
 const BUF = 6;                                                               // ticks an early press of strike, dodge or cast is remembered (jump keeps its own seven)
-const DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
+const TUMBLE = 15, DASH_TAIL = 12, DASH_CD = 18;                                          // from this tick of a backdash he may crouch, jump or strike out of its skid; ticks before the next one
 // The well-timed step (the owner's list, 24 December 2026: a reward for the dodge, no parry). A blow that falls within BRINK ticks of his starting back, on him
 // or on the place he has just left, is slipped whole: nothing of it touches him, the foes go at half their pace for SLOW ticks, a little of his mana comes back,
 // and his next blow within SURE ticks goes in as a critical one. Before Shade Step only this much of the dodge is safe; with it the rest is too, and still pays nothing.
@@ -300,10 +301,14 @@ export function updatePlayer() {
     // ---- the dodge (a backdash): a long hop back. Airborne for the first fourteen ticks, then the heel catches and he skids to a stop (about 55 px in all).
     // He may dodge out of a blow struck on the ground once it has been delivered (its hit frames have begun), never out of its wind-up.
     if (p.dashBuf > 0 && p.onGround && (!p.atk || (p.atk.swung && p.atk.stance !== 'air')) && p.dashCd <= 0 && p.state !== 'dash' && p.state !== 'slide' && !(held.down && s.abil.slide)) { p.dashBuf = 0; p.atk = null; p.stood = hbox(p); p.slipT = 0; p.state = 'dash'; p.dashT = 0; p.vx = -p.face * 6.2; p.dashCd = DASH_CD; p.turnT = 0; p.skidT = 0; setAnim(p, 'dash'); p.at = 0; sfx('dash'); spawnFx('dust', p.x + p.face * 6, p.y, { front: false }); kick(p, p.face * 2.5, -1); }
+    // the Tumbler's Sash: the dodge in the air. Head over heels the way he holds (or back from what he faces), level, out of reach while he turns; once a leap, and again off whatever the Heel strikes
+    if (p.dashBuf > 0 && !p.onGround && s.abil.ph_tumble && !p.tumbled && p.coyote <= 0 && !wet && !p.gr && !p.shot && !(p.atk && p.atk.stance !== 'air') && !['dive', 'heel', 'grapple', 'dash', 'slide'].includes(p.state)) {
+      p.dashBuf = 0; p.tumbled = 1; p.atk = null; p.tumT = TUMBLE; p.tumD = held.right === held.left ? -p.face : held.right ? 1 : -1; p.inv = Math.max(p.inv, 11); p.kickT = 0; p.flingT = 0; p.leapUp = false; p.flap = false; p.state = 'jump'; p.flightMove = 'doubleJump'; p.flightStart = G.tick; setAnim(p, 'jump'); p.at = 0; sfx('dash'); spawnFx('dust', p.x - p.tumD * 6, p.y - 20, { front: false }); kick(p, -p.tumD * 2.4, -1);
+    }
     if (p.state === 'dash' && s.abil.shade) { p.inv = Math.max(p.inv, 2); p.shadeUntil = G.tick + 1; }   // Shade Step: through the dead and the spirit gates
     if (p.state === 'dash') { p.dashT++; p.vx *= p.dashT > 14 ? 0.66 : 0.93; mv = 0; if (p.dashT === 14) { spawnFx('dust', p.x - p.face * 9, p.y, { front: false }); sfx('step'); } if (p.dashT >= 22 || !p.onGround) p.state = 'idle'; else if (p.dashT >= DASH_TAIL && held.down && !p.atk) { p.state = 'crouch'; p.vx = 0; } }   // down in the skid: straight into the crouch
     // ---- running, the skid, crouching, turning
-    const steer = !(p.kickT > 0 || p.flingT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'heel' || p.state === 'grapple');
+    const steer = !(p.kickT > 0 || p.flingT > 0 || p.tumT > 0 || p.state === 'slide' || p.state === 'dive' || p.state === 'heel' || p.state === 'grapple');
     let foot = null; p.upT = held.up && !held.down && !p.atk ? (p.upT || 0) + 1 : 0; if (!p.upT) p.upD = 0;   // UP held at the foot of a stair he could walk under: he goes to it and up it
     if (!p.atk && p.state !== 'dash' && steer) {
       if (!mv && p.upT > 6 && p.onGround && (p.ride ? p.upD && p.upRide === p.ride : (foot = stairFoot(p)))) { if (foot) { p.upD = foot.d; p.upRide = null; } mv = p.upD; }
@@ -328,7 +333,7 @@ export function updatePlayer() {
     } else if (p.atk && p.atk.stance === 'air') { if (mv) p.vx = mv * RUN; else airDrag(p); }
     else if (p.flingT > 0 && mv && mv !== Math.sign(p.vx)) p.flingT = 0;     // steer out of a fling
     // ---- jumping (a little grace after leaving a ledge, a little memory of an early press)
-    if (p.onGround) { p.coyote = 6; p.airJumps = 0; p.airT0 = G.tick; } else if (p.coyote > 0) p.coyote--;
+    if (p.onGround) { p.coyote = 6; p.airJumps = 0; p.tumbled = 0; p.tumT = 0; p.airT0 = G.tick; } else if (p.coyote > 0) p.coyote--;
     if (p.jumpBuf > 0 && p.coyote > 0 && !footing(p) && (p.state !== 'dash' || p.dashT >= DASH_TAIL) && (p.state !== 'slide' || !lowCeiling(p)) && !(p.atk && p.atk.stance !== 'air')) {   // (out of a slide too, where he has room to stand)
       if (held.down && (backAt(p) !== null || (p.gin && p.gin.g.k !== 'slab' && p.gin.g.k !== 'cart') || tile(p.x, p.y + 1) === T.PLAT || (p.flight && p.flight.k === 'ledge') || p.onDeck)) { if (p.onDeck) p.deckDrop = p.deckKey; p.dropT = 12; p.y += 2; p.onGround = false; p.coyote = 0; if (p.state === 'dash') p.state = 'fall'; }   // down and jump is always the drop through a ledge (and off stone, a plain jump from the crouch)
       else { if (p.state === 'slide') p.vx = p.face * Math.min(Math.abs(p.vx), RUN);   // out of a slide at no more than his run: no gap is cleared that a run could not clear
@@ -340,7 +345,7 @@ export function updatePlayer() {
     // the Heel: down and jump in the air, a kick down along his way, boot first. What it strikes he springs off (heel, below), and his second jump
     // comes back to him: across a pit on the heads of what flies over it, over a shield, off a lord's shoulder. It is his from the start.
     if (p.jumpBuf > 0 && held.down && !p.onGround && p.coyote <= 0 && p.dropT <= 0 && !p.atk && !wet && !p.gr && !['heel', 'dive', 'grapple', 'dash'].includes(p.state)) {
-      p.jumpBuf = 0; p.state = 'heel'; p.heelT = 0; p.leapUp = p.flap = false; p.flightMove = null; if (held.right !== held.left) { const f = held.right ? 1 : -1; if (f !== p.face) { p.face = f; turnTails(p); } } setAnim(p, 'heel'); p.at = 0; sfx('dash');
+      p.jumpBuf = 0; p.state = 'heel'; p.heelT = 0; p.heelY = p.y; p.leapUp = p.flap = false; p.flightMove = null; if (held.right !== held.left) { const f = held.right ? 1 : -1; if (f !== p.face) { p.face = f; turnTails(p); } } setAnim(p, 'heel'); p.at = 0; sfx('dash');
     }
     // the Wall Kick: pressed to a wall in the air, jump pushes off it (or just off it: the wall is remembered for six ticks after he leaves it)
     if (s.abil.kick && !p.onGround) { const w = wallAt(p.x + 3, p.y, HW, HT) ? 1 : wallAt(p.x - 3, p.y, HW, HT) ? -1 : 0; if (w) { p.wallDir = w; p.wallT = 7; } else if (p.wallT > 0) p.wallT--; } else p.wallT = 0;
@@ -365,7 +370,9 @@ export function updatePlayer() {
 
   // ---- physics
   const h = p.state === 'slide' ? HT_SLIDE : crouching ? HT_CROUCH : HT;
-  if (p.state === 'dive') p.vy = 7.5;
+  if (p.tumT > 0 && (p.onGround || p.gr || ['dive', 'heel', 'hurt', 'grapple'].includes(p.state))) p.tumT = 0;
+  if (p.tumT > 0) { p.tumT--; p.vx = p.tumD * (p.tumT > 3 ? 5.6 : 4.2); p.vy = p.tumT > 2 ? -0.35 : 0; }
+  else if (p.state === 'dive') p.vy = 7.5;
   else if (p.state === 'heel') { if (++p.heelT < 5) { p.vx = p.face * 0.6; p.vy = Math.min(0.4, p.vy * 0.5); } else { p.vx = p.face * 3.6; p.vy = 4.8; if (wet) p.state = 'fall'; } }
   else if (sea && !s.abil.tide && !p.onGround) p.vy = p.vy > 2.3 ? Math.max(2.3, p.vy * 0.8) : Math.min(2.3, p.vy + GRAV * 0.5);
   else if (wet && wet.kind === 'water' && !p.onGround) p.vy = Math.min(1.8, p.vy + GRAV * 0.35);
@@ -424,8 +431,8 @@ export function updatePlayer() {
     if (!p.onGround && !p.atk && p.state !== 'hurt' && !p.dead && p.state !== 'dive' && p.state !== 'heel' && p.state !== 'grapple' && p.state !== 'slide') p.state = p.vy < 0 ? 'jump' : 'fall';
   }
   // the heel has struck something: up off it, higher with jump held, as free in the air as from a fresh leap
-  if (p.state === 'heel' && p.heelT > 4 && (heelHit(p) || heelBell(p) || heelFlier(p) || skim(p))) {
-    p.y -= 2; p.vy = -JUMP * (held.jump ? (s.abil.ph_spring ? 1.22 : 1) : 0.8); p.vx = p.face * RUN * 0.6; p.state = 'jump'; p.airJumps = 0; p.leapUp = true; p.springT = G.tick; p.flightMove = s.abil.raven ? 'doubleJump' : null; p.flightStart = G.tick; p.inv = Math.max(p.inv, 6); setAnim(p, 'jump'); p.at = 0; kick(p, 0, -1.4);
+  if (p.state === 'heel' && p.heelT > 4 && (heelHit(p) || heelBell(p) || heelFlier(p) || heelFair(p) || skim(p))) {
+    p.y -= 2; p.vy = -JUMP * (held.jump ? (s.abil.ph_spring ? 1.22 : 1) : 0.8); p.vx = p.face * RUN * 0.6; p.state = 'jump'; p.airJumps = 0; p.tumbled = 0; p.leapUp = true; p.springT = G.tick; p.flightMove = s.abil.raven ? 'doubleJump' : null; p.flightStart = G.tick; p.inv = Math.max(p.inv, 6); setAnim(p, 'jump'); p.at = 0; kick(p, 0, -1.4);
   }
   if (p.onGround && tile(p.x, p.y + 2) === T.SOLID && !p.dead && !(G.room.bm && G.room.bm[Math.floor((p.y + 2) / TILE) * G.room.w + Math.floor(p.x / TILE)] === 3) && (sea || !liquidAt(p.x, p.y - 4)) && !p.gin && !onSpikes(p.x, p.y)) p.safe = [p.x, p.y];
   if (p.y > G.rh + 60) { // into the ravine
@@ -505,6 +512,7 @@ function paint(ctx, p, x, y, tint = null, bare = false) {
   if (a && an.wb && an.wb[i]) wield(ctx, p, x, y, tint, bare, i, an, flip);   // hauled round behind his back: it goes down before he does
   if (!tint && !bare) heroAs(ctx, an.frames[i], x, y, flip, L, coatShown(), bootsShown()); else draw(ctx, an.pack || 'hero', an.frames[i], x, y, flip, tint);
   if (!tint && !bare && an.ey[i] && p.blink < 0) draw(ctx, 'hero', 'blink', x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
+  if (p.mask > 0 && !tint && !bare && an.ey[i]) drawMask(ctx, x + an.ey[i][0] * p.face, y + an.ey[i][1], flip);
   if (a && !(an.wb && an.wb[i])) wield(ctx, p, x, y, tint, bare, i, an, flip);
 }
 // the smear and the weapon in his fist on frame i of a blow

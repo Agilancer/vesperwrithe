@@ -32,7 +32,7 @@ let PAL = null;
 const snap = (h) => { if (!PAL) { PAL = []; for (const g of Object.values((ART && ART.palette) || {})) for (const rr of Object.values(g)) for (const c of rr) PAL.push([c, ...rgb(c)]); }
   if (!PAL.length) return h; const [R, G, B] = rgb(h); let best = h, bd = Infinity; for (const [c, r2, g2, b2] of PAL) { const d = (R - r2) ** 2 + (G - g2) ** 2 + (B - b2) ** 2; if (d < bd) { bd = d; best = c; } } return best; };
 // the stuff a district's stairs are made of, where its tones do not say it (a room's floor can still make it timber)
-const AREA = { lab: 'iron', cinder: 'iron', rookeries: 'timber', gardens: 'iron', sunken: 'iron', mines: 'timber', wharf: 'timber', stacks: 'timber' };
+const AREA = { lab: 'iron', cinder: 'iron', rookeries: 'timber', gardens: 'iron', sunken: 'iron', mines: 'timber', carnival: 'timber', wharf: 'timber', stacks: 'timber' };
 const OWN = new Set(['stacks']);   // areas whose tileset steps are too dark to stand on a string: the stair lays its own
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const warm = (tn) => { const [R, G, B] = rgb(tn[1]); return R - B > 28 && R >= G; };

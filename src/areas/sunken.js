@@ -94,7 +94,7 @@ const ROOM = {
   // The Playhouse: it went down in the third act. The stage, the pit, two tiers of boxes, and a chandelier that is still up.
   sunken_6(r, K) {
     K.air(1, 2, 78, 47); slab(K, 23, 1, 27); slab(K, 23, 57, 78); well(K, 23, 13, 19); flight(K, 36, 47, 25, -1);
-    K.solid(48, 40, 78, 41); flight(K, 40, 47, 8, 1); flight(K, 54, 39, 17, 1); well(K, 23, 63, 69); well(K, 40, 70, 76);
+    K.solid(48, 40, 78, 41); well(K, 23, 63, 69); flight(K, 40, 47, 8, 1); flight(K, 54, 39, 17, 1); well(K, 40, 70, 76);
     flight(K, 74, 22, 15, -1); K.plat(47, 59, 8);
     wet(r, [[20, 48], [58, 23]]);
     K.candles(8, 57); K.ent('chest', 50, 8, { item: 'gold', id: r.id }); gold(r, K, 75, 48, 'trap');
