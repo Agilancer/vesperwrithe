@@ -31,7 +31,16 @@ export function reachOf(g) {
   return [...out.values()];
 }
 const AIRY = new Set(['woods', 'phobos_gate', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach', 'gardens', 'sunken', 'mines', 'carnival', 'road', 'ramparts', 'observatory']);
-const KNOWN = new Set(['drawbar', 'orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell', 'cart', 'man', 'lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead', 'rope', 'horses', 'cannon', 'striker', 'booth', 'masks']);
+const KNOWN = new Set(['drawbar', 'orrery', 'lift', 'swing', 'wheel', 'scale', 'slab', 'pane', 'bounce', 'bed', 'bob', 'jet', 'spikes', 'stakes', 'press', 'darts', 'roll', 'belt', 'draught', 'gust', 'drop', 'bell', 'flier', 'engine', 'breach', 'sluice', 'punt', 'weir', 'stream', 'dbell', 'cart', 'man', 'lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'pithead', 'rope', 'horses', 'cannon', 'striker', 'booth', 'masks', 'glass', 'loose', 'stander']);
+// the Inverted Keep's (src/turnwork.js). A glass stands on a floor; a piece of furniture has its whole fall clear, of stone and of stairs, and a floor to land on; a lamp stands on one, and has head room wherever it leans to
+function turnFaults(r, g, { S, FL }, ways) {
+  const out = [], deck = (x0, y, w) => { for (let x = floor(x0); x < x0 + w - 0.01; x++) for (let k = 0; k < 4; k++) if (S(x, floor(y) - k - (k ? 0 : 0))) return [x, floor(y) - k]; return null; }, R = [];
+  if (g.k === 'glass') { if (!FL(g.x, g.y)) out.push('stands on nothing'); if ([1, 2, 3].some((k) => r.at(g.x, g.y - k) !== T.AIR)) out.push('stands in the stone or on a stair'); R.push([g.x, g.y - 1]); }
+  if (g.k === 'loose') { for (let y = floor(g.y); y < g.fl; y++) for (let x = g.x; x < g.x + g.w; x++) { const t = r.at(x, y); if (t !== T.AIR && t !== undefined) { out.push(`falls through ${t === T.SOLID ? 'stone' : t === T.PLAT ? 'a floor' : 'a stair'} at ${x},${y}`); y = 1e9; break; } } if (!FL(floor(g.x + g.w / 2), g.fl)) out.push('has no floor under it'); const h = deck(g.x, g.y - 1, g.w); if (h) out.push(`leaves him no head room at ${h}`); for (const y of [g.y, g.y2]) R.push([g.x, y], [g.x + g.w - 1, y]); }
+  if (g.k === 'stander') { if (!FL(g.x, g.y)) out.push('stands on nothing'); const a = (g.arc * Math.PI) / 180; for (let k = -8; k <= 8; k++) { const x = g.x + 0.5 + g.len * Math.sin((a * k) / 8) - g.w / 2, y = g.y - g.len * Math.cos((a * k) / 8), h = deck(x, y, g.w); R.push([floor(x), floor(y)], [floor(x + g.w), floor(y)]); if (h) { out.push(`leans into the stone at ${h}`); break; } } }
+  for (const w of ways) { const d = min(...R.map(([x, y]) => (abs(y - w.y) <= 5 ? abs(x - w.x) : 99))); if (d < 4) out.push(`is ${round(d)} tiles from the ${w.k} at ${w.x},${w.y}`); }
+  return out;
+}
 const PULL = 100, UP = 62;   // (an engine: how far out its bolt's point is, how high its pivot)
 // a derrick: its foot on something he could stand on, its jib and its struts clear of the stone and five rows or more over every floor under them
 function mastFaults(r, g) {
@@ -65,7 +74,8 @@ export function ginFaults(r) {
   // real floor by a deck's end: within `gap` columns of its side, no more than `rise` rows off
   const footing = (d, gap = 4, rise = 3) => { const y = d.y / P; for (let k = 0; k <= gap; k++) for (let q = -4; q <= 6; q++) { const yy = round(y) + q; if (q < -rise) continue; for (const x of [floor(d.x0 / P) - 1 - k, ceil(d.x1 / P) + k]) if (stand(x, yy) || (FL(x, yy) && !S(x, yy - 1) && !S(x, yy - 2) && !S(x, yy - 3))) return true; } return false; };
   for (const g of ginsOf(r)) {
-    const say = (s) => out.push(`${g.k} ${g.i} (${ABC(g).map((v) => round(v * 10) / 10)}) ${s}`), R = reachOf(g), low = g.k === 'spikes' || g.k === 'stakes' || g.k === 'gust' || g.k === 'draught' || g.k === 'stream'; if (g.mast) mastFaults(r, g).forEach(say);
+    const say = (s) => out.push(`${g.k} ${g.i} (${ABC(g).map((v) => round(v * 10) / 10)}) ${s}`); if (g.k === 'glass' || g.k === 'loose' || g.k === 'stander') { turnFaults(r, g, { S, FL }, ways).forEach(say); continue; }
+    const R = reachOf(g), low = g.k === 'spikes' || g.k === 'stakes' || g.k === 'gust' || g.k === 'draught' || g.k === 'stream'; if (g.mast) mastFaults(r, g).forEach(say);
     if (R.some(([x, y]) => x < 0 || y < 0 || x >= r.w || y >= r.h)) say('leaves the room');
     if (g.k !== 'gust' && g.k !== 'stream' && R.some(([x, y]) => S(x, y) && !(g.k === 'punt' && y >= g.y1))) say('goes into the stone' + ` at ${R.find(([x, y]) => S(x, y))}`);
     if (g.k === 'man' || g.k === 'cart') mineFaults(r, g, { S, FL, stand }).forEach(say); else if (['lintel', 'rubble', 'roof', 'wick', 'rot', 'rack', 'drawbar', 'pithead'].includes(g.k)) { mineFaults(r, g, { S, FL, stand }).forEach(say); continue; }

@@ -15,5 +15,5 @@ export function fall(g, k, to) { const d = to - g[k]; if (abs(d) < 0.01) { g.v =
 // a lamp that stands on its chain leans toward him: slowly from upright, faster the farther it is over. Let alone it finds its way up again
 export function lean(g, u) {
   const lim = (g.arc * PI) / 180, low = g.L < g.len * TILE - 1; if (low) { g.va *= 0.8; g.a += g.va; return; }
-  g.va += u ? u * 0.00052 + sin(g.a) * 0.0002 : -g.a * 0.0011; g.va *= u ? 0.985 : 0.95; g.a += g.va; if (abs(g.a) > lim) { g.a = sign(g.a) * lim; g.va *= -0.18; } if (!u && abs(g.a) < 0.002 && abs(g.va) < 0.0004) g.a = g.va = 0;
+  g.va += u ? u * 0.0002 + sin(g.a) * 0.0001 : -g.a * 0.0011; g.va *= u ? 0.985 : 0.95; g.a += g.va; if (abs(g.a) > lim) { g.a = sign(g.a) * lim; g.va *= -0.18; } if (!u && abs(g.a) < 0.002 && abs(g.va) < 0.0004) g.a = g.va = 0;
 }

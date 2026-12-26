@@ -35,19 +35,28 @@ export function layInverted({ A, room, join }) {
   const J = (a, ax, ay, b, bx, by, o) => join(a.id, ax, ay, b.id, bx, by, o), well = { id: 'aqueduct_3e' };
   J(well, 45, 10, pool, 45, 11, { hx: 9, drop: true }); J(pool, 44, 11, w2, 43, 11); J(pool, 45, 11, bells, 46, 11); J(pool, 44, 11, stacks, 44, 12, { hx: 17, drop: true });
   J(stacks, 45, 12, bells, 46, 12, { fa: 25 }); J(stacks, 45, 13, clock, 46, 13); J(stacks, 43, 13, v1, 42, 13); J(stacks, 44, 13, mirrors, 44, 14, { hx: 8 });
-  J(bells, 47, 12, clock, 47, 13, { hx: 22, drop: true }); J(clock, 47, 13, garden, 47, 14, { hx: 6, drop: true }); J(clock, 49, 13, sky, 49, 14, { hx: 10, drop: true });
-  J(mirrors, 45, 14, garden, 46, 14, { fa: 25, fb: 25 }); J(garden, 47, 15, sky, 48, 15); J(sky, 49, 14, s2, 50, 14, { fa: 14 }); J(mirrors, 43, 15, nave, 42, 15); J(mirrors, 44, 15, hall, 44, 16, { hx: 30, drop: true });
+  J(bells, 47, 12, clock, 47, 13, { hx: 22, drop: true }); J(clock, 47, 13, garden, 47, 14, { hx: 6, drop: true }); J(clock, 49, 13, sky, 49, 14, { hx: 2, drop: true });
+  J(mirrors, 45, 14, garden, 46, 14, { fa: 25, fb: 25 }); J(garden, 47, 15, sky, 48, 15); J(sky, 49, 14, s2, 50, 14, { fa: 14 }); J(mirrors, 43, 15, nave, 42, 15); J(mirrors, 44, 15, hall, 44, 16, { hx: 34, drop: true });
   J(nave, 40, 15, s3, 39, 15); J(nave, 41, 15, arm, 41, 16, { hx: 8, drop: true }); J(arm, 41, 16, entry, 40, 16, { fa: 25 }); J(arm, 42, 17, hall, 43, 17);
   J(hall, 45, 16, shaft, 46, 16, { fa: 25, fb: 25 }); J(hall, 45, 17, court, 45, 18, { hx: 4, drop: true }); J(garden, 46, 15, shaft, 46, 16, { hx: 13 }); J(shaft, 46, 16, s1, 47, 16, { fa: 12 });
   J(court, 45, 18, shaft, 46, 18, { fa: 25, fb: 25 }); J(court, 45, 19, shaft, 46, 19); J(court, 43, 19, v2, 42, 19); J(court, 45, 19, ante, 45, 20, { hx: 24 }); J(ante, 45, 21, throne, 44, 21); J(throne, 43, 21, w1, 42, 21);
 }
 
+// the ways this place is made of, for tools/check_turn.mjs: [from [x, y] (the end of the floor he leaps off), [the gins in turn, by their place in the room's list], to [x, y]]
+export const WAYS = {
+  inverted_1: [[[63, 23], [1, 0], [60, 10]]],
+  inverted_3: [[[34, 25], [0], [55, 26]], [[53, 26], [0], [31, 25]], [[67, 26], [1], [84, 25]], [[80, 25], [1], [65, 26]]],
+  inverted_4: [[[23, 23], [1], [41, 23]], [[39, 23], [1], [21, 23]], [[95, 23], [3, 4], [122, 23]], [[120, 23], [4, 3], [93, 23]], [[149, 23], [6, 7, 8, 9], [178, 23, 'low']]],
+  inverted_5: [[[17, 25], [0, 1, 2], [43, 12]], [[103, 25], [5, 4, 3], [77, 12]]],
+  inverted_a: [[[59, 48], [0, 1], [62, 18]], [[65, 18], [2], [76, 18]]],
+  inverted_c: [[[42, 23], [0, 2, 3], [6, 11]]],
+};
 const ROOM = {
   // The Water Overhead: ARRIVE. He falls out of the water he dived into. Over his head the cistern's bed; the floor he stands on was its vault. West, the way down is a stair. East there is only
   // a drop, and at the foot of it the first glass, with a coffer on a chain over it: struck, the coffer comes down; when the sand has run it goes back up, and he can go with it.
   inverted_1(r, K) {
-    stone(K, [1, 2, 27, 7], [1, 8, 13, 12], [56, 2, 58, 5], [31, 10, 36, 22], [41, 10, 54, 13], [45, 14, 54, 22], [59, 10, 78, 12], [37, 19, 44, 22]);
-    K.air(14, 8, 30, 12); K.plat(26, 30, 10); flight(K, 13, 22, 13, 1);
+    stone(K, [1, 2, 23, 7], [1, 8, 13, 12], [56, 2, 58, 5], [31, 10, 36, 22], [41, 10, 54, 13], [45, 14, 54, 22], [59, 10, 78, 12], [37, 19, 44, 22]);
+    K.air(14, 8, 30, 9); K.plat(26, 30, 10); flight(K, 13, 22, 13, 1);
     gold(r, K, 42, 19);
   },
   // The Standing Bells: the foundry's bell loft, whose bells hang upward from their beams. Its deck is the loft's old ceiling, broken in two places; under it the floor, where the pourers' presses float.
@@ -63,7 +72,7 @@ const ROOM = {
   // The Hours Run Back: the long gallery of the clock, whose hands go the other way. Three breaks in its floor: a lamp to lean over the first, two for the second, and for the third a glass whose sand does not wait.
   inverted_4(r, K) {
     stone(K); for (const [a, b] of [[24, 38], [96, 119], [150, 175]]) K.air(a, 23, b, 23);
-    K.plat(132, 137, 17); gold(r, K, 134, 17);
+    gold(r, K, 146, 23); arms(r, K, 193, 23);
   },
   // The Nave Hung Up: the choir's loft, a floor now, with the rose window underfoot of it; two chandeliers stand in the aisles.
   inverted_5(r, K) {
@@ -72,11 +81,11 @@ const ROOM = {
   },
   // The Hall of Mirrors: the only things in this house the right way up are in its glasses.
   inverted_6(r, K) {
-    stone(K, [1, 25, 6, 26], [104, 25, 118, 26]); K.plat(7, 28, 25); flight(K, 51, 47, 23, -1); flight(K, 28, 24, 23, 1); lip(K, 51, 53); K.plat(33, 38, 31).plat(44, 49, 31).plat(55, 64, 31).plat(70, 75, 31).plat(81, 86, 31).plat(92, 103, 25);
+    stone(K, [1, 25, 6, 26], [104, 25, 118, 26]); K.plat(7, 28, 25); flight(K, 51, 47, 23, -1); flight(K, 28, 24, 23, 1); lip(K, 51, 53); K.plat(48, 66, 28).plat(77, 81, 27).plat(92, 103, 25);
   },
   // The Garden That Hangs Down: palms root in the vault and grow toward the floor. The water goes up its fall.
   inverted_7(r, K) {
-    stone(K, [1, 25, 14, 26], [71, 25, 78, 26]); K.plat(15, 22, 25).plat(26, 38, 26).plat(45, 57, 26).plat(70, 70, 25); flight(K, 47, 47, 23, 1);
+    stone(K, [1, 25, 14, 26], [71, 25, 78, 26]); K.plat(15, 22, 25).plat(27, 38, 26).plat(45, 57, 26).plat(70, 70, 25); flight(K, 47, 47, 23, 1);
     gold(r, K, 74, 25);
   },
   // The Sky Underfoot: the dome of the stars is a bowl here, and he walks round the lip of it.
@@ -89,8 +98,8 @@ const ROOM = {
   },
   // The Great Hall, Upturned: the set piece. The high table's feast floats the length of the hall, and the hall's own glass stands before the hearth.
   inverted_a(r, K) {
-    stone(K, [88, 2, 108, 4]); K.plat(1, 27, 26).plat(94, 118, 25); flight(K, 49, 47, 22, -1); K.plat(61, 65, 18).plat(75, 79, 18); flight(K, 72, 47, 23, 1);
-    arms(r, K, 6, 26); gold(r, K, 63, 18, 'b');
+    stone(K, [88, 2, 108, 4]); K.plat(1, 27, 26).plat(94, 118, 25); flight(K, 49, 47, 22, -1); for (const x of [61, 75, 89, 104]) K.plat(x, x + 4, 18, 'own'); flight(K, 72, 47, 23, 1);
+    gold(r, K, 6, 26); arms(r, K, 63, 18, 'b');
   },
   // The Long Way Down: the keep's shaft. Its stair goes round and round it; the hoists, which are wardrobes, do not.
   inverted_b(r, K) {
@@ -101,12 +110,11 @@ const ROOM = {
   },
   // The Grand Entrance, from over its own door: the stair he first came up hangs over his head. Nobody has ever come in this way. There is a prize for it.
   inverted_c(r, K) {
-    stone(K, [59, 2, 72, 6], [73, 2, 118, 6], [112, 7, 118, 17]); K.plat(26, 30, 15).plat(14, 23, 11).plat(35, 39, 11).plat(43, 47, 16).plat(3, 7, 15); arms(r, K, 5, 15);
+    stone(K, [59, 2, 72, 6], [73, 2, 118, 6], [112, 7, 118, 17]); K.plat(3, 7, 11, 'own'); arms(r, K, 5, 11);   // (the organ, which plays on its back)
   },
   // The Audience: the court waits on him, all of it, with its lamps standing.
   inverted_d(r, K) {
     stone(K, [1, 2, 20, 26], [98, 2, 118, 7], [98, 25, 118, 26]); K.plat(94, 97, 25); flight(K, 71, 47, 23, 1);
-    K.plat(45, 49, 34).plat(56, 62, 38);
   },
   // The Throne Room: his.
   inverted_e(r, K) { stone(K); },

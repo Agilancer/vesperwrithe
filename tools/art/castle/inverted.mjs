@@ -4,19 +4,20 @@
 // The light is the water's: every lamp of the castle's burns cold here, and its flames hang down. Where the castle has solid stone and he has a way through, the wall is made good (`mend`).
 import { ROOMS, T } from '../../../src/rooms.js';
 import { OTHER } from '../../../src/areas/inverted.js';
-import { Mason, turned, layTurned, Img, TILE, C, E } from '../mason.mjs';
+import { Mason, TURN, turned, layTurned, Img, TILE, C, E } from '../mason.mjs';
 const { max, min, floor, round, abs, sin } = Math;
 const COLD = ['#0d2148', '#1f4a8c', '#5aa0dc', '#a8dcf6', '#eefaff'];
-// what a room wants of its own: moon, the light there is everywhere; key and k, the colour and strength of its lamps; pools: [x, y, r, k, key] more light where the castle has none
+// what a room wants of its own: bare: its great lamps are not painted, for they are alive in it (src/turnwork.js); moon, the light there is everywhere; key and k, the colour and strength of its lamps; pools: [x, y, r, k, key] more light where the castle has none
 const OWN = {
-  inverted_e: { moon: 0.62, pools: [[640, 520, 330, 1.1, 3], [180, 560, 240, 0.9, 3], [1100, 560, 240, 0.9, 3], [640, 180, 260, 1.2, 3]] },
-  inverted_b: { moon: 0.44 }, inverted_c: { moon: 0.42 }, inverted_7: { moon: 0.46 }, inverted_f: { moon: 0.42 },
+  inverted_e: { bare: 1, moon: 0.62, pools: [[640, 520, 330, 1.1, 3], [180, 560, 240, 0.9, 3], [1100, 560, 240, 0.9, 3], [640, 180, 260, 1.2, 3]] },
+  inverted_5: { bare: 1 }, inverted_d: { bare: 1 },
+  inverted_b: { moon: 0.44 }, inverted_c: { moon: 0.42, bare: 1 }, inverted_7: { moon: 0.46 }, inverted_f: { moon: 0.42 },
 };
 async function other(id) { const src = ROOMS[OTHER[id]], area = src.area || src.id; src.at(0, 0); const { PAINTERS } = await import('../rooms.mjs'); return [src, await PAINTERS[area]()]; }
 const ready = {}; export const has = (r) => !!OTHER[r.id];
 export const prepare = async (r) => { ready[r.id] ||= await other(r.id); };
 export function paint(r) {
-  const [src, m] = ready[r.id], A = turned(m.paint, src), { floorAt, rockAt, rock, body, ceilAt, timberAt, ...S } = A.S, o = OWN[r.id] || {}, B = new Mason(r, { ...S, moon: o.moon ?? 0.38 }), { K, P } = B, H = P.H;
+  const [src, m] = ready[r.id], o = OWN[r.id] || {}, A = (TURN.bare = o.bare, turned(m.paint, src)), { floorAt, rockAt, rock, body, ceilAt, timberAt, ...S } = A.S, B = new Mason(r, { ...S, moon: o.moon ?? 0.38 }), { K, P } = B, H = P.H;
   K.hung = []; if (A.K.opens) K.opens = []; if (A.P.oneK) P.oneK = A.P.oneK; layTurned(B, A, { key: o.key ?? 3, dim: o.k ?? 1.05 });
   // where the castle is solid and this is not: its wall, carried on
   const gone = (x, y) => { const i = x >> 4, j = src.h - 1 - floor((y + src.h * TILE - H) / TILE); return !B.sol(i, y >> 4) && (i >= src.w || (j >= 0 && j < src.h && src.g[j * src.w + i] === T.SOLID)); };
