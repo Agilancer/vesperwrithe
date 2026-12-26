@@ -678,9 +678,9 @@ function swooping(e, st, m) {
   if (m.ph === 1) {
     m.vy = Math.min(m.sp, m.vy + 0.5); if (live) { const a = startOf(an, live[0]), z = startOf(an, live[1] + 1); if (e.at < a || e.at >= z) e.at = a; } e.x += m.vx;
     if (!m.hd && F.strike(e, o.box || [-st.w - 2, -st.h, st.w * 2 + 4, st.h + 2], Math.max(1, Math.round(st.atk * (o.dmg ?? 1))))) m.hd = true; const f = floorAt(e.x, e.y - 2, e.y + m.vy + 1);
-    if (f !== null || m.t > m.wind + 90) { if (f !== null) { e.y = f; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); sfx('thud'); G.shake = Math.max(G.shake, 2); } m.ph = 2; m.n = m.t + (o.stick ?? 34); } else e.y += m.vy; return;
+    if (f !== null || m.t > m.wind + 90) { if (f !== null) { e.y = f; spawnFx('dust', e.x - 6, e.y); spawnFx('dust', e.x + 6, e.y); sfx('thud'); G.shake = Math.max(G.shake, 2); } m.ph = 2; m.n = m.t + (o.stick ?? 34); if (animOf(e, 'alight')) { m.sits = true; setAnim(e, 'alight'); } } else e.y += m.vy; return;   // (a kind with an `alight` clip plays its landing; any other holds the last key of its dive)
   }
-  if (m.ph === 2) { if (an) e.at = animLen(an) - 1; if (m.t > m.n) m.ph = 3; return; }
+  if (m.ph === 2) { if (an && !m.sits) e.at = animLen(an) - 1; if (m.t > m.n) { m.ph = 3; if (m.sits) setAnim(e, 'idle'); } return; }
   e.y -= 1.8; if (e.y <= m.y0 || m.t > m.n + 70 || solid(e.x, e.y - st.h - 2)) { F.releaseToken(e); const cd = o.cd ?? irnd(60, 100); endMove(e); e.cd = Math.max(e.cd || 0, cd); }
 }
 // hold one frame of an animation
