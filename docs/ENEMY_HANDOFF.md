@@ -5,8 +5,10 @@ Written 22 December 2026 by the Claude session that was doing this work, brought
 
 **The job.** Give every ordinary enemy new art and animation that clearly beats what is there, plus one new attack and one new guard where it has not had them. Work in small groups, each group its own pull request.
 
+**In a hurry, or new here: [`docs/enemy_handoff/START_HERE.md`](enemy_handoff/START_HERE.md)** (26 December) says where things stand today, which five come next, and every step of a group with its commands. This file is the whole of it, and the law.
+
 **First steps**
-1. Read this file to the end.
+1. Read `START_HERE.md`, then this file to the end.
 2. Read the owner's directive, `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. Follow it to the letter.
 3. Look at the pictures in `docs/enemy_handoff/pictures/`. They are the bar and the taste.
 4. Set up your own worktree (section 5). In it, read `CLAUDE.md`.
@@ -69,7 +71,7 @@ The first request also asked for unique attack and defence patterns, and for clo
 | Left to do | How many | What to know |
 |---|---|---|
 | Ordinary enemies whose pictures are still the original game's | **60** | The list is under "Then, in this order". Take five, claim them (below), repaint, merge. |
-| Enemies in full armour, waiting for the owner's yes or no | 18 | Section 4 of `ENEMY_LIST.md` and `pictures/in_armour_ask_the_owner_first.png`. They were asked on 23 December and have not answered. Do not start on one without a yes. |
+| Enemies in full armour, waiting for the owner's yes or no | 18 | Section 4 of `ENEMY_LIST.md` and `pictures/in_armour_ask_the_owner_first.png`. They were asked on 23 and again on 25 December and have not answered. Do not start on one without a yes. |
 | Untouched kinds that stand in no room | 18 | `auroraserpent` `mastiff` `bellhermit` `portrait` `firefiend` `flytrap` `seedspitter` `snapper` `thornvine` `ashback` `ashlycan` `greyfang` `nightmane` `bonepillar` `gargoyle` `grotesque` `hanged` `mold`. Last of all, and only if one is given a post. |
 | The "again" list | see `ENEMY_LIST.md`, section 2 | Not ours since the owner said "Make sure you don't update monsters/enemies that already have updates." (row 4 of the table). Ask before you start on one. |
 
@@ -147,7 +149,7 @@ The four robed magi are a good start for other robed ones: `_firepriest.mjs` (ho
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
    - Black Procession 4, 7, 8, 9, 10
    - last, because nobody meets them in any room today: `apprentice` `dressform` `haemomancer` `hexer` `lichpriest`
-2. **The 60 never touched**, five to a group. The poorest pictures first: many of these already have rich art, and one that is not plainly beaten is left alone. Look at them all before choosing (`python3 shots/orig_page.py ../foes-base shots/a.png 2 1800 <kind>:idle <kind>:idle ...`).
+2. **The 60 never touched**, five to a group. The poorest pictures first: many of these already have rich art, and one that is not plainly beaten is left alone. **The order, in twelve groups by family, is in section 2 of `enemy_handoff/START_HERE.md`; first come `emberkite` `inkray` `molarfly` `pinpriest` `rosaryfinch`**, and all sixty are in `pictures/the_sixty_left_originals.png`. Look at a group's clips before you begin (`python3 shots/orig_page.py ../foes-base shots/a.png 2 1800 <kind>:idle <kind>:idle ...`).
    - `glasslung` `gutspool` `hivesexton` `tollhusk` `ossuarch` `ironsting` `treant` `adderquill` `briarhart` `charnelape` `choirdodo` `clotrose` `dirgeorgan` `eelsurgeon` `emberkite` `fleamheron` `gallowibis` `gibbetmoon` `inkray` `kelpieflame`
    - `keystrider` `kingbolete` `mirelynx` `molarfly` `mourninglace` `mousquet` `oastfather` `pailworm` `pallsteed` `pearlwidow` `pinpriest` `rosaryfinch` `saltbison` `sawhelix` `scaldpot` `shiverbun` `squidcrown` `tripepipe` `velvetfan`
    - `brineclaw` `pallchoir` `rackwalker` `bonevise` `clamprelic` `crookjaw` `gravewheel` `ironrook` `lanternwyrm` `organmite` `roselance` `starwarden` `vesperwing` `ironmaw` `rimeback` `duskrend` `rimehowl` `gallwing` `hellcoil` `sumpglutton` `vaultweaver`
@@ -360,5 +362,4 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
 
 ## 12. Opening message for the owner to paste
 
-> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/ENEMY_HANDOFF.md` to the end and follow it. Carry on repainting the ordinary enemies from where it says things stand, in its order. Never touch a knight or a boss. Follow my directive to a T, critique and iterate. Show me before and after
-> pictures of everything you finish, and don't pause for an answer. You may push, open a pull request and merge each group once its checks pass. Never use a paid generator without asking me first.
+It is in [`docs/enemy_handoff/PROMPT_FOR_THE_NEXT_SESSION.md`](enemy_handoff/PROMPT_FOR_THE_NEXT_SESSION.md). It also gives the go-ahead for pushing and merging that section 9 asks for. Keep it true: when the state changes, change the "Where it stands" part of it too.
