@@ -9,7 +9,7 @@ import { Mason, TURN, chain, turned, layTurned, Img, TILE, C, E } from '../mason
 import { readPng } from '../arealib/png.mjs';
 import { C as hex } from '../px.mjs';
 const { max, min, floor, round, abs, sin } = Math;
-const COLD = ['#0d2148', '#1f4a8c', '#5aa0dc', '#a8dcf6', '#eefaff'].map(hex), WARM = new Map([['#ffc23c', 3], ['#fff3a8', 4], ['#d9a633', 2]].map(([c, i]) => [hex(c), COLD[i]]));
+const COLD = ['#16215a', '#24408c', '#74a8e8', '#c2e2ff', '#e8f8ff'].map(hex), cold = (L) => new Map(L.map(([c, i]) => [hex(c), COLD[i]])), WARM = cold([['#ffc23c', 3], ['#fff3a8', 4], ['#d9a633', 2]]), WELL = new Map([...WARM, ...cold([['#e4c690', 4], ['#a8721c', 2]])]);   // (WELL: the cistern's lanterns have two yellows of their own)
 const LOWER = new Map(); for (const R of Object.values(E)) if (Array.isArray(R)) R.forEach((c, i) => { if (i && !LOWER.has(c)) LOWER.set(c, R[i - 1]); });
 // what a room wants of its own: bare: its great lamps are not painted, for they are alive in it (src/turnwork.js); moon, the light there is everywhere; key and k, the colour and strength of its lamps; pools: [x, y, r, k, key] more light where the castle has none
 const OWN = {
@@ -32,9 +32,12 @@ export function paint(r) {
   if (o.build) o.build(B, A); B.masonry(); B.back();
   // what its painter had set on the wall (statues, portraits, hangings), the other way up with the rest: not over a stair of this room, nor on the wall that is made good
   { const L = A.late, onStair = new Uint8Array(P.W * H); for (const q of B.flights) for (let i = 0; i < q.n * TILE; i++) { const x = q.d > 0 ? q.x * TILE + i : (q.x + 1) * TILE - 1 - i, y = (q.y + 1) * TILE - i; for (let v = max(0, y - 44); v < min(H, y + 40); v++) if (x >= 0 && x < P.W) onStair[v * P.W + x] = 1; }
-    for (let y = 0; y < L.h; y++) { const v = H - 1 - y; if (v >= 0) for (let x = 0; x < min(L.w, P.W); x++) { const c = L.get(x, y); if (c >>> 24 && !onStair[v * P.W + x] && !gone(x, v)) P.back.px(x, v, c); } } }
+    // (thing by thing: what a stair of this room would cut across is left out whole)
+    const seen = new Uint8Array(L.w * L.h), on = (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && L.get(x, y) >>> 24; for (let y0 = 0; y0 < L.h; y0++) for (let x0 = 0; x0 < L.w; x0++) { if (seen[y0 * L.w + x0] || !on(x0, y0)) continue; const Q = [[x0, y0]]; seen[y0 * L.w + x0] = 1; let cut = 0;
+      for (let k = 0; k < Q.length; k++) { const [x, y] = Q[k], v = H - 1 - y; if (v >= 0 && x < P.W && onStair[v * P.W + x]) cut = 1; for (let b = -2; b < 3; b++) for (let a = -2; a < 3; a++) if (on(x + a, y + b) && !seen[(y + b) * L.w + x + a]) { seen[(y + b) * L.w + x + a] = 1; Q.push([x + a, y + b]); } }
+      if (!cut) for (const [x, y] of Q) { const v = H - 1 - y; if (v >= 0 && x < P.W && !gone(x, v)) P.back.px(x, v, L.get(x, y)); } } }
   // the flames of its candles: they hang, and the panes of its lanterns burn as cold
-  for (const l of A.P.lights || []) { if (l.x === undefined) continue; const x = round(l.x), y = H - 1 - round(l.y), big = l.lamp || l.big; if (y < 4 || y > H - 8 || gone(x, y) || B.sol(x >> 4, y >> 4)) continue; if (big) for (let v = y - 12; v <= y + 12; v++) for (let u = x - 9; u <= x + 9; u++) { const c = WARM.get(P.back.get(u, v)); if (c) P.back.px(u, v, c); }
+  for (const l of A.P.lights || []) { if (l.x === undefined) continue; const x = round(l.x), y = H - 1 - round(l.y), big = l.lamp || l.big; if (y < 4 || y > H - 8 || gone(x, y) || B.sol(x >> 4, y >> 4)) continue; if (big) for (let v = y - 12; v <= y + 12; v++) for (let u = x - 9; u <= x + 9; u++) { const c = (r.id === 'inverted_1' ? WELL : WARM).get(P.back.get(u, v)); if (c) P.back.px(u, v, c); }
     for (const [dx, dy, c] of big ? [[-1, 0, 2], [0, 0, 4], [1, 0, 2], [-1, 1, 3], [0, 1, 4], [1, 1, 3], [-1, 2, 2], [0, 2, 3], [1, 2, 2], [0, 3, 2], [0, 4, 1]] : [[0, -1, 4], [0, 0, 4], [-1, 0, 2], [1, 0, 2], [0, 1, 3], [0, 2, 2]]) P.back.px(x + dx, y + dy, COLD[c]); }
   // a course of the wall that would pass for a ledge is put into the dark: `dull`, [x0, y0, x1, y1, how many steps down its own ramp]
   for (const [x0, y0, x1, y1, n] of o.dull || []) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { let c = P.back.get(x, y); for (let k = 0; k < n; k++) c = LOWER.get(c) ?? c; P.back.px(x, y, c); }
