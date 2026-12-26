@@ -443,6 +443,19 @@ export const CAST = {
   sunken_a: {0:'sluicecrab',4:'dockhook',5:'mirelynx',6:'sluiceguard'},
   sunken_b: {0:'lashtoad',1:'rimemagus',2:'sluicecrab',3:'sluicecrab'},
   sunken_c: {0:'bosun',1:'bosun',2:'gillwretch',3:'bosun'},
+  carnival_1: {1:'herald',2:'snatcher',3:'doll'},
+  carnival_2: {2:'crow',3:'cherub',4:'valet',5:'clockowl',6:'clockowl',8:'dressform',9:'valet'},
+  carnival_3: {0:'gearspider',1:'candlepage',2:'gearspider',4:'clockowl',6:'puppethand'},
+  carnival_4: {0:'jester',2:'bear',3:'bear',4:'butler'},
+  carnival_5: {0:'clocksoldier',1:'bellwarden',2:'bonesabre',3:'clocksoldier',4:'ape'},
+  carnival_6: {0:'rollingbust',1:'clocksoldier',4:'candlepage',5:'clocksoldier'},
+  carnival_7: {0:'puppethand',1:'ballerina',3:'ballerina',4:'roofrunner',5:'ballerina',6:'coil',7:'caseclock',10:'caseclock'},
+  carnival_8: {0:'ballerina',2:'puppethand',3:'rollingbust',4:'rollingbust'},
+  carnival_9: {0:'jester',2:'emberskull',4:'emberskull',5:'snatcher',6:'ape',7:'jester',8:'jester'},
+  carnival_a: {0:'pendulum',1:'caseclock',2:'jackbox'},
+  carnival_b: {0:'pendulum',1:'ape'},
+  carnival_c: {0:'sawhelix',1:'valet',2:'sawhelix',3:'roofrunner'},
+  carnival_d: {0:'dressform',1:'jester'},
 };
 export const SWORN = {
   cloister_0: [1,'i'], cloister_c: [1,'q'], undercroft_j: [0,'i'], undercroft_l: [0,'q'], undercroft_o: [1,'e'], undercroft_w: [1,'i'], undercroft_11: [0,'q'],
@@ -458,5 +471,6 @@ export const SWORN = {
   cinder_f: [0,'q'], rookeries_7: [2,'i'], barracks_6: [2,'q'], barracks_7: [1,'i'], barracks_9: [0,'e'], barracks_a: [1,'q'], boneyards_6: [2,'i'], boneyards_7: [2,'e'],
   boneyards_8: [0,'q'], boneyards_b: [4,'i'], wharf_7: [1,'q'], tanners_6: [5,'e'], magesrise_9: [1,'i'], magesrise_b: [0,'e'], magesrise_o: [1,'q'], dukesrow_9: [0,'i'],
   dukesrow_e: [0,'q'], approach_l: [1,'e'], approach_m: [1,'i'], mines_2: [5,'q'], mines_5: [1,'i'], mines_7: [2,'q'], mines_b: [4,'i'], gardens_4: [7,'q'],
-  gardens_5: [0,'i'], gardens_7: [2,'q'], gardens_8: [0,'i'], sunken_2: [6,'q'], sunken_5: [3,'i'], sunken_a: [6,'q'],
+  gardens_5: [0,'i'], gardens_7: [2,'q'], gardens_8: [0,'i'], sunken_2: [6,'q'], sunken_5: [3,'i'], sunken_a: [6,'q'], carnival_1: [1,'i'], carnival_8: [4,'e'],
+  carnival_9: [8,'q'], carnival_a: [2,'e'],
 };
