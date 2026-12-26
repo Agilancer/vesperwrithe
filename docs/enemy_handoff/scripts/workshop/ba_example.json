@@ -1,0 +1,5 @@
+{"procession_26": ["KEELBORN", [["idle",0],["anchor",7],["breach",6],["hurt",1],["death",9]], [["idle",0],["fling",0],["crash",1],["lasso",0,"NEW ATTACK"],["plough",0],["guard",1,"NEW GUARD"],["death",6]]],
+"procession_29": ["MOTH CONFESSOR", [["idle",0],["fold",6],["proboscis",7],["hurt",1],["death",9]], [["idle",0],["spread",2],["lick",1],["sweep",2,"NEW ATTACK"],["guard",1,"NEW GUARD"],["death",6]]],
+"procession_34": ["THORNBACK BASILISK", [["idle",0],["tail",7],["gaze",6],["hurt",1],["death",9]], [["idle",0],["lash",1],["bloom",2],["delve",3,"NEW ATTACK"],["guard",1,"NEW GUARD"],["death",6]]],
+"jawjack": ["JAWJACK", [["idle",0],["walk",5],["cast",12],["hurt",1],["death",15]], [["idle",0],["walk",4],["spring",1],["trip",0,"NEW ATTACK"],["guard",1,"NEW GUARD"],["death",6]]],
+"comet": ["COMET HEAD", [["idle",0],["move",2],["hurt",0],["death",3]], [["idle",0],["bright",1],["falllow",0],["lash",0,"NEW ATTACK"],["guard",1,"NEW GUARD"],["death",5]]]}

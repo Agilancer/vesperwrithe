@@ -1,16 +1,19 @@
 # Vesperwrithe: hand-off for repainting the ordinary enemies
 
-Written 22 December 2026 by the Claude session that has been doing this work, for a Claude (Opus 5.6) on any account that takes it over. You have none of our conversation. Everything you need is here, in
+Written 22 December 2026 by the Claude session that was doing this work, brought up to date on 25 December by the one that followed it, for a Claude (Opus 5.6) on any account that takes it over. You have none of our conversation. Everything you need is here, in
 `docs/enemy_handoff/` beside this file, or elsewhere in the repository.
 
 **The job.** Give every ordinary enemy new art and animation that clearly beats what is there, plus one new attack and one new guard where it has not had them. Work in small groups, each group its own pull request.
 
+**In a hurry, or new here: [`docs/enemy_handoff/START_HERE.md`](enemy_handoff/START_HERE.md)** (26 December) says where things stand today, which five come next, and every step of a group with its commands. This file is the whole of it, and the law.
+
 **First steps**
-1. Read this file to the end.
+1. Read `START_HERE.md`, then this file to the end.
 2. Read the owner's directive, `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. Follow it to the letter.
 3. Look at the pictures in `docs/enemy_handoff/pictures/`. They are the bar and the taste.
 4. Set up your own worktree (section 5). In it, read `CLAUDE.md`.
-5. Check section 3 against the open branches, then start on the first thing there that is not finished.
+5. Copy the workshop into `shots/` (`docs/enemy_handoff/scripts/workshop/README.md`): it draws a figure without a bake, films a move, and tries every way out of it. It saves days.
+6. Read "Where the work stopped" at the head of section 3, look at the open pull requests and branches for anything newer, then start there.
 
 ---
 
@@ -52,7 +55,7 @@ The first request also asked for unique attack and defence patterns, and for clo
 | Ordinary enemies | **Yours** |
 | The blood-red guard (`redsword` `redspear` `redshield` `redhalberd` `redbow` `sergeant` `wallarcher` `watchman`), `tools/art/foes/redo/soldiery/_guard.mjs` | Drawn again on 25 December by the enemy session, at the owner's order (row 37) |
 | All 36 knights, lords or not (listed at the foot of `ENEMY_LIST.md`), `tools/art/foes/panoply/` | Finished, by the knight session. Off limits |
-| Every boss, their rooms, and the seven lords of the Black Procession | Another account, from `docs/BOSS_HANDOFF.md`. Off limits |
+| Every boss, their rooms, and the seven lords of the Black Procession | Another account, from `docs/BOSS_HANDOFF.md`: 23 of the 24 main lords done by 25 December, the Gaoler and those seven left. Off limits |
 | The Capstan Bull | Finished, and locked by the owner |
 | Rooms and scenery | Room-art sessions. A remote branch `<area>-remake` that is not merged means that area is being painted now |
 
@@ -62,11 +65,23 @@ The first request also asked for unique attack and defence patterns, and for clo
 
 **The full list is [`docs/enemy_handoff/ENEMY_LIST.md`](enemy_handoff/ENEMY_LIST.md)**: every enemy, its state, how many of it stand in the game, and where. A script writes it from the game itself (section 7), so it can be brought up to date after each merge.
 
-### Do this first
-<!-- STATE: keep this table true after every merge -->
-| # | What | State on 23 December |
+### Where the work stopped, 25 December 2026
+**Nothing is half finished and nobody holds the next group.** All of the work below is on `main`; no branch of it is waiting.
+
+| Left to do | How many | What to know |
 |---|---|---|
-| 1 | **Nothing is half finished.** Take the next of the "again" list below: `hangman` | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
+| Ordinary enemies whose pictures are still the original game's | **60** | The list is under "Then, in this order". Take five, claim them (below), repaint, merge. |
+| Enemies in full armour, waiting for the owner's yes or no | 18 | Section 4 of `ENEMY_LIST.md` and `pictures/in_armour_ask_the_owner_first.png`. They were asked on 23 and again on 25 December and have not answered. Do not start on one without a yes. |
+| Untouched kinds that stand in no room | 18 | `auroraserpent` `mastiff` `bellhermit` `portrait` `firefiend` `flytrap` `seedspitter` `snapper` `thornvine` `ashback` `ashlycan` `greyfang` `nightmane` `bonepillar` `gargoyle` `grotesque` `hanged` `mold`. Last of all, and only if one is given a post. |
+| The "again" list | see `ENEMY_LIST.md`, section 2 | Not ours since the owner said "Make sure you don't update monsters/enemies that already have updates." (row 4 of the table). Ask before you start on one. |
+
+**How a group is claimed.** Several sessions work at once. Put a note `docs/enemy_handoff/reference/in_progress_task_<first kind>.md` on `main` with the five names (in the pull request of the group before, or alone), and take it out in the pull request that finishes them. Before you choose, read such notes and the open pull requests, and compare each kind's picture with the original (`python3 shots/orig_page.py`, or the two atlases pixel by pixel): what differs has been done by somebody.
+
+### What has been done, row by row
+<!-- STATE: keep this table true after every merge -->
+| # | What | State on 25 December |
+|---|---|---|
+| 1 | **Nothing is half finished.** What to take next is under "Where the work stopped" above | **Every enemy of the first four areas who is not a knight or a boss has been done with Opus 5.6.** If a branch whose name begins with `foes-` is newer than this page, look at it first: it is a painter's unfinished work. |
 | 2 | **All 92 finished enemies (Walker and Mourner among them) were measured against the directive on 22 December** | Soft pixels, palette, size, hurt boxes, warnings, soles: all hold. A fresh critic then looked at the three whose last corrections nobody had judged: Procession 35 passes, Procession 15 was corrected. The Valet had three faults and was corrected. |
 | 3 | **Settled: nine jailers and servants who had drifted from their originals.** The owner left it to us ("Do what you think should be done") | **Kept**, because they still read as the same person with the same trade: Butler, Chambermaid, Seamstress, Turnkey, Valet. **To be repainted toward the originals**, because they became somebody else and three of them grim: Hangman (the original is a stout man in a purple hood and cape, a coil of rope at his chest: no skull, no gallows on his back), Flagellant (a deep red hood, a pale apron, a ball in his fist: no bare whipped body), Pilloried Wretch (a black-masked brawler, an iron shoulder, the board carried on his back: not a naked prisoner locked in it), Marionette (ice blue and white, a pointed crown, on its strings: not a red Punch). Similar in feeling, not copies; better drawn; no gore. |
 | 4 | **The owner, 23 December: "Make sure you don't update monsters/enemies that already have updates."** | Said to the session that did the three skeletons. That session took it to rule out the whole "again" list as well, and works only on enemies whose pictures are still the original game's. If you are about to start on the "again" list, ask the owner first whether they still want it. Six the list calls never remade already have other pictures than the original's: `rootmaw` `bosun` `tidepriest` `frostarcher` `astronomer` `lich`. |
@@ -121,27 +136,37 @@ The first request also asked for unique attack and defence patterns, and for clo
 | 48 | **Done, 25 December: three engines, a chandelier and a puffer fish**, `pendulum` `chandelier` `bombard` `turret` `bloat` | Never touched before. Clay, one new attack and one new guard each (the clock goes up on its toes, strikes twelve and sits down on its own axe; the chandelier spins along the floor in a hoop of its own four flames; the mortar puts its muzzle between its feet and goes up on its own shot; the hatch shoots three bolts out of the room and the places they come down in are marked; the puffer drops like a ball and rolls). Their fights are the gameplay overhaul's own. The chandelier's chain is drawn live, link by link, from the vault to its crown (`under` in its controller), so it meets the beam in any room. Three rounds: both critics approve all five and say they beat their originals: `pictures/pendulum_and_four_more_old_and_new.png`. |
 | 49 | **Done, 25 December: an anvil, a suit with a fist on a chain, a heap of snow, a bear and a basilisk**, `anvilhead` `irongolem` `snowgolem` `bear` `basilisk` | Never touched before. Clay, one new attack and one new guard each (the anvil strikes its own head and four hot sparks fly out over the floor; the iron man throws his arms wide and brings his fists together at head height; the snow lies down as a drift, runs to him and stands up under him; the bear rises with its arms wide and shuts them at breast height; the basilisk takes its tail in its mouth and rolls at him as a hoop). Their fights are the gameplay overhaul's own. Three rounds of critics: `pictures/anvilhead_and_four_more_old_and_new.png`. The lessons: **a STATE is never named after a word of `_own.js`'s own table** (`under`, `wide`, `poise`, `ring` ...: a state called `under` was taken for the draw hook and the game fell over) nor after one the core takes for liberty (`wait`, `drift`): the clip may be called what it likes, `begin()` takes a state's name of its own now; a sleeve's open end is never turned to the eye (it reads as a gun or a doughnut); two sockets with a bridge between them, never one dark bar (it reads as sunglasses); a raised limb is rooted in its shoulder without a line, bends at an elbow and shows its claws apart; claws leave three thin tracks, a blade leaves a crescent. |
 | 50 | **Done, 25 December: a barrow giant, a bull of the pit, a drake with a furnace in it, a dog with two heads and a heap of rats**, `bonegiant` `hornbrute` `cinderdrake` `twinhound` `ratking` | Never touched before. Clay, one new attack and one new guard each (the giant takes off his own skull and bowls it along the floor, and it comes home to him; the bull whirls with both claws out at chest height and is dizzy after; the drake arches its back and shoots cinders out of the seam, their places marked; the hound's two heads quarrel over a bone till it snaps, and both halves fly; the rats climb on one another's shoulders and the whole tower falls on him). Their fights are the gameplay overhaul's own. Three rounds of critics: `pictures/bonegiant_and_four_more_old_and_new.png`. The lessons: **a track a claw or a horn leaves is thin, pale and without ink, and starts 2 px clear of what made it** (an inked steel sickle reads as a real blade); a tired or a stunned beast has a silhouette of its own (sits, sways, chin on the floor), not idle with its eyes dim, and a dead one never the silhouette of its guard; the far legs of a gallop run a quarter of the beat behind the near ones; a head or a bone held out shows the neck or the arm that carries it; a weapon for two hands has two fists on it; a heap of beasts shows noses, ears and feet, or it is a pile of cannonballs; slabs thrown up by a quake are cut flat at the floor's line. |
+| 51 | **Done, 25 December: three of the Black Procession, a man in a trap and a comet**, `procession_26` (the Keelborn) `procession_29` (the Moth Confessor) `procession_34` (the Thornback Basilisk) `jawjack` `comet` | Never touched before. Clay, one new attack and one new guard each (the Keelborn throws his anchor over a man's head, it bites, and he hauls himself up its chain with his bows down; the Confessor whirls his censer and lets it out along the floor and home; the Basilisk drives the ball of its tail into the floor and three briers come up on their marks; Jawjack lies down as an open trap; the comet winds itself in its own mane and lets it go all round at head height). Their fights are the gameplay overhaul's own. Critics: two rounds; in the second one approved all five, and the other three outright and the last two once three named fixes were made (a leaning hand, bilge in place of blood, a trap-man who lies on his belly when he lets go of the floor): made, and not shown again: `pictures/comet_and_four_more_old_and_new.png`. The three of the Procession are remade as ordinary kinds (section 6 says where their files live); where they stand has not changed. The lessons: **a second warning comes by itself** when a clip's first `hit` is on key 1 or later and no `tell` is still running at the key before it (`autoTell`, `src/foes.js`): let the wind-up's `tell` run a few ticks past the end of its clip; two pale leaves standing up on a round head are a rabbit's ears whatever they are meant for: splay them, one forward and one back, bend them, make them dark and toothed; a red ring with a pale middle reads as an eye, on a skull above all; a shot with no `frames` is drawn as a small orange square: give it `draw() {}` while it is not to be seen; a warning is never narrower than the creature at rest; a thing let fall in a death stays where it fell in every key after; a swing drawn flat (squashed) keeps its thickness only if it is laid along the curve's own normal (`crescent` in `redo/small/_dead.mjs`); a tail, a chain and a tongue are one length in every key; a crawler who lifts his hands lies down on his belly; what flies off a dying foe is its own stuff (`fluid` in its stats, and `shell(e, F)` in `_own.js` for its planks or shards). |
 
 **See what the first remake did to the characters** in `pictures/next_eight_originals_above_today_below.png`: a red-hooded acolyte became a bald butcher, a horned witch with a great bone became a beggar with a sack, a necromancer in green became a grave digger. `pictures/blinker_and_fire_adept_old_and_new.png` and `pictures/necromancer_and_cultist_old_and_new.png` show how it is put right: the original's character at a glance, better drawn.
 The four robed magi are a good start for other robed ones: `_firepriest.mjs` (hood, cape, robe, stole), `_dandy.mjs`, `_acolyte.mjs` (hood, coif, cape, robe, boots) `_bonewitch.mjs` (old woman, long gown) and `_necromancer.mjs` (bone cap, long beard, staff) in `tools/art/foes/redo/magi/`, `_cultist.mjs` beside them in `casters/`, all on the robbers' body `redo/rogues/_men.mjs`.
 
 ### Then, in this order
-1. **The 36 of the "again" list** (section 2 of `ENEMY_LIST.md`): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
+1. **What is left of the "again" list, if the owner says yes** (section 2 of `ENEMY_LIST.md` is the live list; much of it has been done by others since): mages, gaol folk, dolls, five of the Black Procession. Remade before Opus 5.6, and drifted from the originals. **Repaint only**: same clips, keys, times, events, boxes and anchor names. This is the cheap way. Sensible groups:
    - first `hangman` `flagellant`; `pillory` `marionette` (row 3 above says what each should be)
    - `rimemagus` `stormmagus` `wardweaver` `blindaugur`
    - `scribe` `rimescholar`; `witch` `astrologer` `illusionist` `alchemist`; `augur` `stormcaller` `thurifer`
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
    - Black Procession 4, 7, 8, 9, 10
    - last, because nobody meets them in any room today: `apprentice` `dressform` `haemomancer` `hexer` `lichpriest`
-2. **Black Procession 26, 29, 34** (Keelborn, Moth Confessor, Thornback Basilisk). Never remade. An early try at the Keelborn turned a crowned sea-king into a boat with severed arms on it: do not look for it, start from the original.
-3. **The 252 others never remade**, family by family. My advice is to take the most met first, which is how the list is ordered: bones, heads, slimes, bats, constructs, demons, mimics, beasts, spectres, soldiery, insects, and so on. Inside a family take two to four kinds of the same build at a time, the most met first.
-   Tell the owner that this is the order, in case they would rather follow the journey.
+2. **The 60 never touched**, five to a group. The poorest pictures first: many of these already have rich art, and one that is not plainly beaten is left alone. **The order, in twelve groups by family, is in section 2 of `enemy_handoff/START_HERE.md`; first come `emberkite` `inkray` `molarfly` `pinpriest` `rosaryfinch`**, and all sixty are in `pictures/the_sixty_left_originals.png`. Look at a group's clips before you begin (`python3 shots/orig_page.py ../foes-base shots/a.png 2 1800 <kind>:idle <kind>:idle ...`).
+   - `glasslung` `gutspool` `hivesexton` `tollhusk` `ossuarch` `ironsting` `treant` `adderquill` `briarhart` `charnelape` `choirdodo` `clotrose` `dirgeorgan` `eelsurgeon` `emberkite` `fleamheron` `gallowibis` `gibbetmoon` `inkray` `kelpieflame`
+   - `keystrider` `kingbolete` `mirelynx` `molarfly` `mourninglace` `mousquet` `oastfather` `pailworm` `pallsteed` `pearlwidow` `pinpriest` `rosaryfinch` `saltbison` `sawhelix` `scaldpot` `shiverbun` `squidcrown` `tripepipe` `velvetfan`
+   - `brineclaw` `pallchoir` `rackwalker` `bonevise` `clamprelic` `crookjaw` `gravewheel` `ironrook` `lanternwyrm` `organmite` `roselance` `starwarden` `vesperwing` `ironmaw` `rimeback` `duskrend` `rimehowl` `gallwing` `hellcoil` `sumpglutton` `vaultweaver`
+   Look at `git log -- src/foes/redo/index.js` too: other sessions take kinds from this list. **Never the great centipede `rootmaw`**, nor `bosun` `tidepriest` `frostarcher` `astronomer` `lich`, whose pictures are already not the original's.
+   `ENEMY_LIST.md` counts 83 never remade: these 60, the 18 that stand in no room, and `rootmaw` `bosun` `tidepriest` `frostarcher` `lich` (`astronomer` was done by another session and counts as done).
+3. **The Black Procession is finished**, but for 4, 7, 8, 9 and 10 of the "again" list (ask first) and its seven lords (another account's).
 4. **Kinds that stand in no room today** (marked in the list) come last of all. They may be called up by others or be out of use: look before you spend anything on one.
 
 ### Ask the owner first
 **Eighteen enemies in full armour** (section 4 of the list, `pictures/in_armour_ask_the_owner_first.png`): the owner has forbidden all work on knights, and these look like knights. Show the picture and ask which, if any, are yours.
 
 ### Things learned about the old families
+- **States the core takes for standing about** (`LIBERTY`, `src/foes.js`): idle walk wait hover move run stalk pace perch circle flee back block strain sit prowl orbit drift chase hunt above float crawl roam patrol follow keep home ride swim glide. A blow, a wind-up or a held pose is never given one of these as its STATE, nor a word of `_own.js`'s own table (`under` `wide` `ring` `poise` `fell` `open` `may` `shell` `size` `low` ...). The clip may be called what it likes. `node shots/liberty.mjs` lists offenders.
+- **What the critics have said most often**, so that they need not say it again: a tired or stunned foe has a silhouette of its own; a corpse is not its guard lying down; the drawn limb and the red box meet; smears are thin and pale and start 2 px clear of a claw or horn, and are one broad tapering blade for a weapon; a raised arm bends at an elbow and is rooted in a shoulder; far legs a quarter of the beat behind near ones; hurt never looks like a warning; every warning, guard and charge is told from standing still in solid black; small details painted anew for each key flicker (stamp them instead).
+- **`free()` in `_own.js` is not asked once he is more than 460 px off.** A kind that crosses the room and leaves it (the comet, the crow flock) does its flying in `each()`, or it stops in the air out of his sight and never goes.
+- **A test in a freshly entered room starts with a step.** Every foe is held (`G.graceT`) until he has moved.
+- **A last-moment dodge slows the foes' time**: a test that dashes and then walks on may walk into one that is still striking. That is the test's doing.
 - **Start a new kind's controller from main's CURRENT fight in the old family module, never from `e9c2786`.** The gameplay overhaul gave nearly every kind a longer score in `src/foes/_beats.js` (`begin, runs, open, pays, firm, lane`); a controller written from the original game throws that away. Give it `hit(e, dmg, a, F) { pays(e, F, dmg, a); if (open(e)) return true; }` and put `spent`, `stuck` and `dazed` in `e.harmless`.
 - **A clip with a `tell` of 0 ticks shows no warning at all**: it cancels the hold the game would have given. Write `wind: [key, ticks]` instead (`bakeTable` in `heads/_heads.mjs`) and the mark stays until the blow.
 - **`e.lx` is the core's**, written every time a foe is drawn. A controller that aims with it flies off across the room. (`deep.js`'s bolt and `frost.js`'s comet still do.) Use a name of your own.
@@ -229,6 +254,10 @@ python tools/serve.py 8475     # leave it running in the background
 | Bake it | `node tools/bake_packs.mjs foe_rd_KK` | `node tools/bake_packs.mjs foe_procession_NN` |
 | Where it stands | the area files, unchanged | `src/foes/procession_cast.js` |
 
+**Numbers 26, 29 and 34 of the Procession are remade as ordinary kinds**, on the newer clay: painter `tools/art/foes/redo/procession/procession_NN.mjs`, fight `src/foes/redo/procession_NN.js`, listed in `src/foes/redo/index.js`, baked by `node tools/art/foes/redo/procession/_bake.mjs procession_NN` into `assets/packs/foe_rd_procession_NN.png` (its pack is `tools/art/packs/procession_rd.mjs`; `bake_packs.mjs` does not know them). Who stands where is still `src/foes/procession_roster.js`, and `check_procession.mjs` holds it. Their old sheets `foe_procession_NN` stay: the measuring tools use them.
+
+**The clay**, which everything since row 6 is made of: `tools/art/foes/redo/_clay.mjs` (solid forms lit by the one light, every pixel one ramp colour), joints and smears in `redo/small/_small.mjs` and `redo/small/_dead.mjs`, faces in `redo/_visage.mjs`; the fight's small shared engine is `src/foes/redo/_own.js`, its beats `src/foes/_beats.js`. A small whole example to copy: `tools/art/foes/redo/frost/comet.mjs` with `src/foes/redo/comet.js`; a man on legs: `procession_29`; a beast on four: `procession_34`.
+
 - A remade kind becomes a family of its own; `KINDS[KK].was` is its old one. The old family's file and art stay, because its other kinds and the measuring tools use them.
 - A bake that names nothing now stops with an error. Look for the line `foe_rd_KK ... frames`: without it nothing was baked.
 - The bake turns any color that is not in `palette.mjs` into plain ink, so soft inner lines come out harsher than in a preview. Judge the baked sheet. `tools/art/foes/redo/magi/_ramps.mjs` shows how two kinds keep their inner lines.
@@ -261,6 +290,9 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 - `tools/shot.mjs` must print `no console errors`. `x` and `y` in its query count tiles, not pixels.
 - `fight.mjs` prints the original and the remade one side by side. It takes the original's pictures from `../foes-base` (section 5). For a kind not yet remade, or one of the Procession, put `NEW=1` before it.
 
+### The workshop
+`docs/enemy_handoff/scripts/workshop/` holds the scripts the last hundred and sixty were made with, and its README says what each is for: a look without a bake, box sheets, films of the live game, **ways out of every move tried by a script**, deaths at both sizes, the gates of section 8 run four at a time. Copy it into `shots/` before you begin.
+
 ### Traps
 - **Never run the whole `tools/bake.mjs`** for one group.
 - `foe_sheets.mjs` stops half way, with an error about a size, for some one-of-a-kind foes (the Kiln Badger is one). For those, judge the clips from `_look.mjs` and from film.
@@ -282,7 +314,9 @@ Run from your worktree, with `NODE_PATH` and `PORT` set and your server running.
 Run these four at a time, not one after another.
 
 `check_woods` `check_sallowrun` `check_castle` `check_phobos` `check_scen` `bake_stairs` `check_doors` `check_kit` `test_lore` `check_materials` `check_vigil` `check_enemy_techniques` `test_attack_art` `test_encounter_art` `test_encounter_pixels` `test_encounter_rigs` `check_comments`
-(each is `node tools/<name>.mjs`; `bake_stairs` without `--write` only reports). For the Procession also `check_procession`.
+(each is `node tools/<name>.mjs`; `bake_stairs` without `--write` only reports). For the Procession also `check_procession`. **Since then also**: `check_panoply` `check_feats` `check_faces` (a new kind goes in one of its three lists), `bake_night.mjs --check`, and `bake_hunt.mjs --check`: the Hunter's Book keeps a portrait of every foe, so run `node tools/bake_hunt.mjs` after the last bake of a group and commit `assets/hunt/` and `src/huntbook.js` with it. `bash shots/gate_dry.sh` (the workshop) runs all of these but the Procession's.
+
+For kinds with `armour: true`: `node tools/foe_duel.mjs <kinds> --stagger --dry` must report 0 faults.
 
 Then `node tools/check_foe_nav.mjs <kinds>`, and the slow ones in the background: `node tools/check_rooms.mjs all` (every room clean) and `node tools/mem_walk.mjs all 2` (memory must level off).
 
@@ -297,7 +331,7 @@ Then play each kind once in a room where it stands, to its death, at 960 x 540 a
 1. Send the owner one before-and-after picture of the group, at exact pixels, never shrunk. Do not wait unless they object.
 2. Say in plain words what changed, what was checked, and **what was not tested** (a real phone, a controller, the Xbox, sound by ear).
 3. Fetch main again just before merging. If it moved, merge it in, bake again and rerun the checks it touches.
-4. Merge with `gh pr merge <number> --squash`. Do not turn on auto-merge.
+4. Merge with `gh pr merge <number> --squash`. Do not turn on auto-merge. (In a cloud session only `gh api` works: `gh api -X POST repos/agilancer/vesperwrithe/pulls ...`, then `gh api -X PUT repos/agilancer/vesperwrithe/pulls/<n>/merge -f merge_method=squash -f sha=<head>`.)
 
 Get the owner's go-ahead for pushing and merging in your own conversation. The opening message in section 12 gives it.
 
@@ -328,5 +362,4 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
 
 ## 12. Opening message for the owner to paste
 
-> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/ENEMY_HANDOFF.md` to the end and follow it. Carry on repainting the ordinary enemies from where it says things stand, in its order. Never touch a knight or a boss. Follow my directive to a T, critique and iterate. Show me before and after
-> pictures of everything you finish, and don't pause for an answer. You may push, open a pull request and merge each group once its checks pass. Never use a paid generator without asking me first.
+It is in [`docs/enemy_handoff/PROMPT_FOR_THE_NEXT_SESSION.md`](enemy_handoff/PROMPT_FOR_THE_NEXT_SESSION.md). It also gives the go-ahead for pushing and merging that section 9 asks for. Keep it true: when the state changes, change the "Where it stands" part of it too.

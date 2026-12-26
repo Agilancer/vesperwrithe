@@ -7,7 +7,7 @@ import fs from 'node:fs'; import { readPng } from './art/arealib/png.mjs'; impor
 const list = (s) => s.trim().split(/\s+/);
 const FACE = list(`convict turnkey flagellant brute boltwarden butler maid valet herald seamstress candlepage witch rimescholar stormcaller haemomancer apprentice footpad hedgeknife
   waylayer knifeman bravo chainman bruiser wardweaver stormmagus rimemagus blinker bonewitch bloodacolyte temptress astronomer harpy mothnun jackofclubs yokewife glacierabbot windwraith stormherald skylancer
-  redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer longlink shortlink copyist glazier ferryman watchman pillory procession_05`);
+  redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer longlink shortlink copyist glazier ferryman watchman pillory procession_05 procession_26`);
 const COVERED = list('garrotter dockhook snatcher');
 const NONE = list(`livingstair bonelobber knitbones bonespear bonearcher boneshield bonegiant bonecrawler bonecantor bonesabre bonehound bonepillar boneserpent shade banshee wraith hollowplate lanternghost headless chorister
   fettered waltzer shroud inkshade corpsecandle gorgon emberskull wailmask bellhead spithead chatterskull plaguebeak janus gazehead putto crownhead rollingbust headsman brander ironwidow hangman
@@ -28,7 +28,7 @@ const NONE = list(`livingstair bonelobber knitbones bonespear bonearcher boneshi
   gallowibis mousquet eelsurgeon stagreeve oastfather dirgeorgan charnelape thornreeve sablepike oxbell vesperwing gibbetkey frostprior candlemass gildedasp tidehook ashmantle chimesplitter ivoryhart
   veilrazor ironabbot brackenram clamprelic lanternwyrm ironrook gravewheel organmite bonevise roselance crookjaw starwarden procession_01 procession_02 procession_03 procession_04 procession_06
   procession_07 procession_08 procession_09 procession_10 procession_11 procession_12 procession_13 procession_14 procession_15 procession_16 procession_21 procession_22 procession_23 procession_24
-  procession_25 procession_26 procession_27 procession_28 procession_29 procession_30 procession_31 procession_32 procession_33 procession_34 procession_35 procession_36 procession_steed kiteknight`);
+  procession_25 procession_27 procession_28 procession_29 procession_30 procession_31 procession_32 procession_33 procession_34 procession_35 procession_36 procession_steed kiteknight`);
 const args = process.argv.slice(2), V = args.includes('-v'), only = args.filter((a) => a !== '-v'), A = JSON.parse(fs.readFileSync('assets/art.json', 'utf8')).atlases, pics = {};
 const lum = (c) => 0.3 * (c & 255) + 0.59 * ((c >> 8) & 255) + 0.11 * ((c >> 16) & 255), on = (c) => c >>> 24 > 0;
 function faceIn(I, f, nose) {

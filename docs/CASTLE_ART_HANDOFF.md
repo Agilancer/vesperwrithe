@@ -250,6 +250,9 @@ session gives you.
   dark, thin and well off the height of the real ledges (the critics' chief finding); the floor's first and last 46 px stay bare. In a
   room 50 rows high only what lies below about y 400 is seen. A fight that lays a piece of the room back over its lord takes it with
   `layerBit` (`src/layerbit.js`), which reads packed layers. Capstan Bull's room and Velscour's were not touched.
+  **Since then** (24 and 25 December) the lords themselves have been made again, all but the Gaoler, and stand in these rooms as they were painted. Four of the pictures were changed a little for them, so that the lord stands
+  out: the Colossus's pit (`ossuary_3y`), the Archivist's desk (`stacks_28`), Mother Nettle's back wall (`conservatory_51`) and the Leviathan's channel (`aqueduct_3f`). The Reflection's standing mirrors (`mirrors_66`) are live pieces of his own now, silver
+  where they were gold.
 - **Done by the other Claude:** the Vesper Road, the Grand Entrance, the Library, the Marble Cloister (`tools/art/castle/cloister.mjs`, its
   kit in `marble.mjs`) and the Undercroft (`tools/art/castle/undercroft.mjs`, its casks, bins, drains, ice and lanterns in `cellars.mjs`, its far
   vaults in `cellar_deep.mjs`). The Royal Chapel is done too (`tools/art/castle/chapel.mjs`,
