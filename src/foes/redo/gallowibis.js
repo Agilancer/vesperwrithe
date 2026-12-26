@@ -5,7 +5,7 @@
 import { wader, play, rest, set } from './_waders.js';
 const NOOSE = set('gallowibis', 'noose', 3), SHUT = set('gallowibis', 'shut', 1), CORD = set('gallowibis', 'strand', 2), OUT = 64;
 // where the end of its bill is, by the clip and the key of it
-const BILL = { noose: [[63, 46], [57, 40]], haul: [[46, 36], [42, 40], [46, 36], [42, 40]] };
+const BILL = { noose: [[53, 49], [52, 44]], haul: [[37, 34], [34, 40], [37, 34], [34, 40], [37, 34], [34, 40]] };
 const bill = (e, F) => { const b = BILL[e.anim]; if (!b) return [44, 40]; const i = F.frame(e) - (e.anim === 'noose' ? 7 : 0); return b[Math.max(0, Math.min(b.length - 1, i))]; };
 function cord(ctx, s, sx, sy, F) {
   const e = s.from; if (e.dead || e.dying) return; const b = bill(e, F), ax = sx + e.x + e.face * b[0] - s.x, ay = sy + e.y - b[1] - s.y, bx = sx - e.face * 7, n = Math.max(1, Math.round(Math.hypot(bx - ax, sy - ay) / 3)), sag = s.back ? 5 : 1;
@@ -24,5 +24,5 @@ export default wader('gallowibis', { peck: 74, gap: 50, lag: [74, 108], move: 'n
   wide: 15,
   ev(e, F, v, x) { e.cord = F.shoot(e, { x, y: e.y - 44, x0: x, vx: e.face * 3.4, vy: 0, r: 5, life: 60, parry: true, token: true, draw: cord, think: out, onEnd: ends }); },
   noose(e, F) { if (F.done(e)) { F.releaseToken(e); play(e, F, 'haul', 'dazed'); } },
-  dazed(e, F) { if ((e.tm > 40 && !e.cord) || e.tm > 200) rest(e, F, F.irnd(50, 90)); },
+  dazed(e, F) { if (e.anim === 'don') { if (F.done(e)) rest(e, F, F.irnd(44, 80)); } else if ((e.tm > 40 && !e.cord) || e.tm > 200) { e.cord = null; play(e, F, 'don', 'dazed'); } },
 });

@@ -2,7 +2,7 @@
 // curve between breast and skull, and a wing laid along the side feather by feather. Bodies are clay (../_clay.mjs); feathers are flat hard-edged pieces (../portent1/_sails.mjs).
 //   const q = stand(st, p, B)      the clay, and the frames everything is hung on: q.T the body's, q.Y the floor's
 //   leg(q, side, [x, up, toes], id, B.leg)     neck(q, {...}) -> { H, at }     laid(L, q, side, rows, ink)
-import { S, TAU, lerp, clamp, clay, bar, ball, join, rope, STUFF, frame3, turn3, go, limb, at3, stride, mul } from '../small/_dead.mjs';
+import { S, TAU, lerp, clamp, clay, bar, ball, join, rope, STUFF, frame3, turn3, go, limb, at3, stride, mul, crescent } from '../small/_dead.mjs';
 import { quill } from '../portent1/_sails.mjs';
 export * from '../portent1/_sails.mjs';
 const G = Math.PI / 180;
@@ -12,10 +12,10 @@ export const stand = (st, p, { yaw = 24, pt = -8 } = {}) => { const y = p.yaw ??
 export const leg = (q, s, v, id, o) => {
   const { c, T, Y, MY, yaw, p } = q, far = s < 0, A = T.p([o.hip[0] + s * (o.split ?? 4.6), o.hip[1], s * o.hip[2]]), k = o.k || 1, free = p.air || p.lies, sole = 1.5 * k, w = o.w ?? o.hip[2], B = free ? go(MY, [v[0], v[1], s * w], T.at) : Y([v[0], -sole - (v[1] || 0), s * w]);
   const tm = turn3([yaw + s * (o.out ?? 5), v[2] || 0]), e = (r, b) => { const z = go(tm, r); return b.map((n, i) => n + z[i]); }, L = o.l[0], RM = o.ramps, J0 = [];
-  const j = limb(c, A, B, o.l, go(MY, v[3] || [-1, 0.1, s * 0.1]), o.r, { R: o.R, lo: far ? 0 : 1, d: far ? -2 : o.lit ?? 0, cap: far ? 4 : undefined, th: o.th || STUFF.wet, id, grow: 4 + (o.gr || 0), ramps: RM, k: o.soft ?? 0.7, more: (i) => { J0.push(i.J, i.B); return [ball(i.J, o.r[1] + (o.knob ?? 0.5))]; },
+  const j = limb(c, A, B, o.l, go(MY, v[3] || [-1, 0.1, s * 0.1]), o.r, { R: o.R, lo: far ? 0 : 1, d: far ? o.fd ?? -2 : o.lit ?? 0, cap: far ? o.fc ?? 4 : undefined, th: o.th || STUFF.wet, id, grow: 4 + (o.gr || 0), ramps: RM, k: o.soft ?? 0.7, more: (i) => { J0.push(i.J, i.B); return [ball(i.J, o.r[1] + (o.knob ?? 0.5))]; },
     tone: (t) => { const d = Math.hypot(t.x - A[0], t.y - A[1], t.z - A[2]), [J, E] = J0, a = E.map((n, i) => n - J[i]), u = ((t.x - J[0]) * a[0] + (t.y - J[1]) * a[1] + (t.z - J[2]) * a[2]) / (a[0] ** 2 + a[1] ** 2 + a[2] ** 2); if (o.down && u < 0.2 && d < L * (o.dn ?? 0.7)) return { R: o.down, d: (far ? -2 : -1) + (o.dd || 0) + (((d + 40) % 2.6) < 0.8 ? -1 : 0), th: STUFF.matte }; const h = J.map((n, i) => n - A[i]), v9 = clamp(((t.x - A[0]) * h[0] + (t.y - A[1]) * h[1] + (t.z - A[2]) * h[2]) / (h[0] ** 2 + h[1] ** 2 + h[2] ** 2)), w9 = clamp(u), D = (O, m, n) => Math.hypot(t.x - O[0] - m[0] * n, t.y - O[1] - m[1] * n, t.z - O[2] - m[2] * n); return o.band && D(J, a, w9) < D(A, h, v9) ? o.band(w9, far) : 0; } });
   const F = j.B, G3 = [-1, 0, 1].map((z) => [e([(3.6 - Math.abs(z) * 0.6) * k, 0.7 * k, z * 1.7 * k], F), e([(6 - Math.abs(z) * 1.1) * k, 1 * k, z * 2.7 * k], F)]); if (!free && !(v[1] > 0)) for (const g of G3.flat()) g[1] = Math.min(g[1], -0.8);
-  c.body({ f: join(0.3, ball(F, o.r[2] + 0.5), ...G3.flatMap(([a, b]) => [bar(F, a, 1.15 * k, 0.95 * k), bar(a, b, 0.95 * k, 0.6 * k)]), bar(F, e([-2.8 * k, 0.7, 0], F).map((n, i) => (i === 1 && !free ? Math.min(n, -0.8) : n)), 0.95 * k, 0.5 * k)), at: [0, 0, 0], mid: F, r: 9 * k, R: o.R, lo: far ? 0 : 1, d: far ? -2 : o.lit ?? 0, cap: far ? 4 : undefined, th: o.th || STUFF.wet, id, ramps: RM });
+  c.body({ f: join(0.3, ball(F, o.r[2] + 0.5), ...G3.flatMap(([a, b]) => [bar(F, a, 1.15 * k, 0.95 * k), bar(a, b, 0.95 * k, 0.6 * k)]), bar(F, e([-2.8 * k, 0.7, 0], F).map((n, i) => (i === 1 && !free ? Math.min(n, -0.8) : n)), 0.95 * k, 0.5 * k)), at: [0, 0, 0], mid: F, r: 9 * k, R: o.R, lo: far ? 0 : 1, d: far ? o.fd ?? -2 : o.lit ?? 0, cap: far ? o.fc ?? 4 : undefined, th: o.th || STUFF.wet, id, ramps: RM });
   if (o.claw) c.body({ f: join(0, ...G3.map(([, m]) => bar(m, e([1.7 * k, 0.7, 0], m).map((n, i) => (i === 1 && !free ? Math.min(n, -0.4) : n)), 0.75 * k, 0.3))), at: [0, 0, 0], mid: e([5 * k, 1, 0], F), r: 6 * k, R: o.claw, lo: 1, d: far ? -2 : 0, id: id + 41, ramps: RM });
   return j;
 };
@@ -36,6 +36,10 @@ export const laid = (L, q, s, { root, tilt = 0, yaw = 0, sp = 0, rows }, ink) =>
 };
 // a bird's walk, i of n: the skull holds its place in the air while the body comes up under it, twice to a round, and then goes ahead at once. R half a stride, up how high a foot goes
 export const pace = (i, n, R, up, at = 0) => { const t = i / n, a = stride(t, R, up, 0.52), b = stride(t + 0.5, R, up, 0.52), u = (t * 2) % 1, k = u < 0.75 ? lerp(1, -1, u / 0.75) : lerp(-1, 1, (u - 0.75) / 0.25); return { fn: [at + a[0], -a[1], a[2]], ff: [at + b[0], -b[1], b[2]], k, rise: S(u * Math.PI), t: t * TAU }; };
-// what a thrust leaves in the air: a thin pale line over the neck and one under it, from x0 to x1 at u over the floor
-export const dash = (L, [x0, x1, u, g = 5], C) => { for (const [k, a, b, r] of [[-g, 0.3, 0.9, 1], [-g - 1, 0.62, 0.84, 0], [g, 0.5, 1, 1], [g + 1, 0.76, 0.96, 0]]) for (let x = Math.round(lerp(x0, x1, a)); x <= lerp(x0, x1, b); x++) L.dot([x, Math.round(-u + k)], C[r]); };
+// what a thrust leaves in the air, laid in after with no ink round it and only where nothing is painted: one wedge over the neck, a px thick at its tail and three behind the head, from x0 to x1, its foot at up over the floor
+export const wake = (st, V, C) => (L) => { for (const [x0, x1, up] of V) for (let x = Math.round(x0); x <= x1; x++) { const t = (x - x0) / (x1 - x0), n = t < 0.36 ? 1 : t < 0.74 ? 2 : 3, [u, v] = st.P([x, -up]).map(Math.floor); for (let k = 0; k < n; k++) if (!L.a(u, v - k)) L.px(u, v - k, C[n === 1 ? 1 : k === n - 1 ? 3 : 2]); } };
+// a swung thing's way through the air, without ink: about q (px from the feet), r its outer edge, from a0 to a1 (degrees, y down) where it now is
+export const arcs = (st, V, C) => (L) => { for (const [q, r, a0, a1, w = 3] of V) crescent(st, q, r, a0, a1, w, [C[3], C[2], C[1]])(L); };
+// where a foot has to be put so that it stands at a px whatever the body does
+export const pin = (x, a) => (a - x) / 0.927;
 void mul;
