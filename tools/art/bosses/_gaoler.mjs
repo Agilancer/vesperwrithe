@@ -26,12 +26,12 @@ const C7 = [0.1, 0.23, 0.38, 0.56, 0.78, 0.97], CI = [0.14, 0.32, 0.54, 0.76, 0.
 // fN fF: the feet [x, lift, z]; tN tF toes turned out; kN kF the foot tipped (toes down); knee: how far the knees are thrown out
 // hN hF: his hands [x, height, z]; eN eF where the elbows go; cN cF how far shut; dN pN dF pF: the way a hand points and its palm looks (left out: on along the arm)
 // fire 0 out, 1 burning, 2 roaring; door: the stove's door, degrees open; hot: 0, or 1 when the iron about the fire runs red; ph: where the fire is in its flicker
-// hook: the meat hook: 1 in his near fist, 2 hanging off that wrist by its chain, 0 thrown; ha: how it hangs, degrees off plumb; cage: the little one on his back (1; 2 its door burst and nobody in it); lit: its candle
+// hook: the meat hook: 1 in his near fist, 2 hanging off that wrist by its chain, 3 hung on his belt, 0 thrown; ha: how it hangs, degrees off plumb; cage: the little one on his back (1; 2 its door burst and nobody in it); lit: its candle
 // pk the peak of the hood, sw the keys, cw the chain off his cuffs, sag the apron: how far each is behind him, never keyed (`swing` in _gaoler_clips.mjs)
-// jam: a gibbet stuck over his head and shoulders; bar: a gibbet stood on the floor before him, at x
+// jam: a gibbet stuck over his head like a bucket, 0 or how far down it is (1: on his shoulders); bar: a gibbet before him, [x, how far off the floor, how far it leans]; kr: the keys are in his near hand
 export const BASE = { hip: [-10, 71], yaw: 40, lean: 4, bend: 48, twist: 0, hy: 8, hd: 14, hr: 0, jaw: 0, breath: 0, fN: [-24, 0, 20], fF: [22, 0, -16], tN: 8, tF: -22, kN: 0, kF: 0, knee: 0.5,
   hN: [-4, 41, 62], hF: [84, 94, -30], eN: [-1, 0.1, 0.5], eF: [0.1, -1, -0.4], cN: 1, cF: 1, dN: null, pN: null, dF: null, pF: null,
-  fire: 1, door: 0, hot: 0, ph: 0, hook: 1, ha: 0, cage: 1, lit: 1, pk: 0, sw: 0, cw: 0, sag: 0, jam: 0, bar: null, look: 1 };
+  fire: 1, door: 0, hot: 0, ph: 0, hook: 1, ha: 0, cage: 1, lit: 1, pk: 0, sw: 0, cw: 0, sag: 0, jam: 0, bar: null, kr: 0, look: 1 };
 export const P = (o) => ({ ...BASE, ...o });
 export const UPA = 46, FOA = 47, THI = 42, SHI = 40, AH = 11, HK = 1.24;
 const mod = (a, b) => ((a % b) + b) % b;
@@ -143,7 +143,7 @@ function arm(S, a, add, mk) {
   const flip = (q) => q && V.unit([q[0], -q[1], q[2]]), D = flip(p['d' + nm]) || d2, pal = flip(p['p' + nm]) || V.unit(V.cross([0, 0, 1], D)), Nn = V.unit(V.add(pal, D, -V.dot(pal, D))), c = p['c' + nm], O = V.add(a.wr, D, -0.6), Xh = V.unit(V.cross(D, Nn)), open = c < 0.5;
   add('hand' + nm, open ? paw(O, D, Nn, c, HK * k) : hand(O, D, Nn, c, HK * k, { thin: 1.24 }), (q, n, v) => { if (open) return flesh(0.08 + dv, 26)(q, n, v); const e = V.sub(q, O), t = V.dot(e, D) / (HK * k), s = V.dot(e, Xh) / (HK * k), kn = t > 7.4 && c > 0.6 && abs(s) < 5.6, cut = kn && abs(mod(s + 1.5, 3) - 1.5) > 1.04, m = flesh(0.1 + dv, 26)(q, n, v); return cut ? { ...m, d: -2 } : t > 8.6 && t < 11.8 && kn ? { ...m, v: m.v + 0.14 } : m; }, { eps: 0.4, selfSeam: 1.2, ao: 0.6 });
   mk['hand' + nm] = V.add(V.add(a.wr, D, 9 * HK), Nn, 3);
-  if (!far && p.hook === 1) hookIn(add, mk.handN, p.ha, mk);
+  if (!far && p.hook === 1) hookIn(add, mk.handN, p.ha, mk); if (!far && p.hook === 3) hookIn(add, S.bl.at(8, -11, 33), p.sw * 0.7, mk);
 }
 // the meat hook, hanging from his fist by its eye: a shank, a bend, a point
 export function hookOf(o, ang, z = 0) { const g = ang * rad, dn = V.unit([-sin(g), cos(g), 0]), X = V.unit([cos(g), sin(g), z]), q = (t, s) => V.add(V.add(o, dn, t), X, s), L = [q(3, 0), q(14, 0)]; for (let i = 0; i <= 9; i++) { const b = (180 - i * 25) * rad; L.push(q(18 - 9.4 * sin(b + PI) * 1.02, 9 + 9.4 * cos(b))); } return [...ringOf(q(0, 0), dn, X, 3, 1.3, 10), ...L.slice(1).map((e, i) => cone(L[i], e, i > 8 ? 2.4 - (i - 8) * 0.7 : 2.4, i > 7 ? max(0.5, 2.4 - (i - 7) * 0.7) : 2.4, 0.4))]; }
@@ -164,7 +164,7 @@ function legs(S, l, far, add) {
 function apron(S, add, mk) {
   const { pel, bl, p } = S, N = 9, A0 = -62, A1 = 50, ang = (i) => (A0 + ((A1 - A0) * i) / (N - 1)) * rad, L = 40, O = pel.at(2, 0), F = [cos(p.yaw * rad), 0, sin(p.yaw * rad)], R = [-F[2], 0, F[0]], inn0 = [0, 0.5, 1, 0, 0, 1, 0, 0.8, 0], is = Array.from({ length: N }, (_, i) => i), D = (a) => V.add(V.mul(F, cos(a)), R, sin(a));
   const A = is.map((i) => bl.at(4 + cos(ang(i)) * 25, -13, sin(ang(i)) * 27)), hm = [0, 3, -2, 2, 5, 1, 3, -3, 1], B = is.map((i) => { const a = ang(i), f = cos(a), r = sin(a), k = 1 - inn0[i] * 0.2; return [O[0] + F[0] * f * 28 * k + R[0] * r * 29 * k - p.sag * (0.7 + 0.4 * (1 - abs(f))), min(-5, O[1] + L + hm[i] - abs(p.sag) * 0.2), O[2] + F[2] * f * 28 * k + R[2] * r * 29 * k]; });
-  const over = (A, B, a, m) => { let go = 0; for (const l of [S.lN, S.lF]) { const k = l.kn[1] > B[1] ? V.mix(l.top, l.kn, clamp((B[1] - l.top[1]) / ((l.kn[1] - l.top[1]) || 1))) : l.kn, t = clamp((k[1] - A[1]) / ((B[1] - A[1]) || 1), 0.45, 1), z = V.dot(V.sub(k, V.mix(A, B, t)), V.cross([0, 1, 0], D(a))); if (abs(z) > 24) continue; go = max(go, (V.dot(V.sub(k, V.mix(A, B, t)), D(a)) + m) / t); } return min(go, 9 + 31 * clamp(D(a)[2] * 1.6, 0, 1)); };
+  const over = (A, B, a, m) => { let go = 0; for (const l of [S.lN, S.lF]) { const k = l.kn[1] > B[1] ? V.mix(l.top, l.kn, clamp((B[1] - l.top[1]) / ((l.kn[1] - l.top[1]) || 1))) : l.kn, t = clamp((k[1] - A[1]) / ((B[1] - A[1]) || 1), 0.45, 1), z = V.dot(V.sub(k, V.mix(A, B, t)), V.cross([0, 1, 0], D(a))); if (abs(z) > 24) continue; go = max(go, (V.dot(V.sub(k, V.mix(A, B, t)), D(a)) + m) / t); } return min(go, 22 + 18 * clamp(D(a)[2] * 1.6, 0, 1)); };
   const g = B.map((b, i) => max(0, over(A[i], b, ang(i), 2 + 16 * clamp(D(ang(i))[2] * 1.5, 0, 1) - inn0[i] * 3))); for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) g[i] = max(g[i], 0.46 * ((g[i - 1] ?? g[i]) + (g[i + 1] ?? g[i]))); const E = B.map((b, i) => (g[i] > 0 ? V.add(V.add(b, D(ang(i)), g[i]), [0, -1, 0], g[i] * 0.2) : b));
   const T = is.map((i) => { const c = cone(A[i], E[i], 4, 3.6, 4); c.i = i; return c; }), w = hide(TAR, -0.08, 7, CT), web = []; for (let i = 0; i < N - 1; i++) for (const t of [0.3, 0.5, 0.68, 0.84, 1]) web.push(cone(V.mix(A[i], E[i], t), V.mix(A[i + 1], E[i + 1], t), t === 1 ? 3 : 3.4, t === 1 ? 3 : 3.4, t === 1 ? 1.5 : 4));
   const side = (q, k, t) => { const c = V.add(k.a, k.d, clamp(t)), n = V.sub(T[min(N - 1, k.i + 1)].a, T[max(0, k.i - 1)].a), m = V.unit([n[0], 0, n[2]]); return V.dot(V.sub(q, c), m); };
@@ -174,7 +174,7 @@ function apron(S, add, mk) {
     if (inn0[k.i] > 0.7 && t > 0.2 && abs(s) < 1 + 1.4 * t) return { ...w(q, n, v2 - 0.14), d: -1 }; return w(q, n, v2); }, { selfSeam: 2.6 });
   mk.hem = E[4];
   // every key of the place, at his near hip on a ring as big as a plate, swinging
-  const o = bl.at(-4, -12, 32), g2 = p.sw * rad, dn = V.unit([-sin(g2), cos(g2), 0.06]), X = V.unit(V.cross(dn, [0, 0, 1])), q0 = (t, s, z = 0) => V.add(V.add(V.add(o, dn, t), X, s), [0, 0, 1], z);
+  const o = p.kr ? V.add(V.add(S.aN.wr, S.aN.d, 11), [0, 1, 0], 4) : bl.at(-4, -12, 32), g2 = p.sw * rad, dn = V.unit([-sin(g2), cos(g2), 0.06]), X = V.unit(V.cross(dn, [0, 0, 1])), q0 = (t, s, z = 0) => V.add(V.add(V.add(o, dn, t), X, s), [0, 0, 1], z);
   add('keyring', [...ringOf(q0(10, 0), dn, X, 8.4, 1.5, 16), cone(q0(-2, 0), q0(3, 0), 2.2, 2, 0)], iron(0.24, 0.5, 35, 0.9), { eps: 0.35 });
   [[-58, 19, 1], [-26, 23, 0], [2, 21, 1], [30, 24, 1], [60, 18, 0]].forEach(([a, l, gold], i) => { const an = a * rad, r = q0(10 + 8.4 * cos(an), -8.4 * sin(an), i & 1 ? 1.4 : -1), d = V.unit(V.add(V.mul(dn, cos(an * 0.5)), X, -sin(an * 0.5))), x = V.unit(V.cross(d, [0, 0, 1])), at = (t, s) => V.add(V.add(r, d, t), x, s), R = gold ? GOLD : IRON; key(add, 'key' + i, at, d, x, l, R); });
   mk.keys = q0(24, 0);
@@ -202,17 +202,26 @@ function pack(S, add, mk) {
   mk.lamp = at(-3, 19, 0); mk.top = at(0, Hh, 0);
 }
 
+export const CAGE = { r: 21, h: 78 };   // the cages of the place: a man stands up in one
+export const caging = (dv = 0) => (q, n, v) => iron(0.16 + dv, 0.5, 61, 0.7)(q, n, v);
+// one of them before him, or down over his own head
+function caged(S, add) {
+  const { p, hd } = S;
+  if (p.bar) { const [x, up, a] = p.bar, g = a * rad, fr = { F: [cos(g), sin(g), 0], U: [sin(g), -cos(g), 0], N: [0, 0, 1] }, o = [x, -2 - up, 20]; add('gate', gibbet(o, fr, CAGE.r, CAGE.h, { bars: 9, w: 1.5 }), caging(0.04), { eps: 0.4, noShadow: true }); add('plate', [ell(o, [CAGE.r - 1, 2.4, CAGE.r - 1], fr, 0)], caging(-0.1), { eps: 0.4, noShadow: true }); }
+  if (p.jam) { const fr = frameOf(hd.at(0, 0), p.yaw, p.hd * 0.6 - 6, [0, 0, 0], p.hr * 1.3), o = fr.at(1, -30 + (1 - p.jam) * 44); add('gate', gibbet(o, fr, 23, 58, { bars: 9, w: 1.3, dome: 0.3, hoops: [0, 0.46, 0.7] }), caging(0.1), { eps: 0.4, noShadow: true }); }
+}
+
 // ---------------------------------------------------------------- the lantern: as big as a man's trunk, six sides of horn in an iron frame, a spike under it. o its ring, d the way it hangs from there
 // lit: 0 dark, 1 burning; how: 0 whole, 1 what is left of it (the frame, a red wick, oil afire on the iron)
 export const LANT = { ring: 0, cap: 7, top: 15, foot: 36, tip: 42 };
 export function lantern(add, o, d, lit = 1, how = 0, ph = 0) {
   const X = V.unit([d[1], -d[0], 0]), N = V.unit(V.cross(d, X)), fr = { F: X, U: V.mul(d, -1), N: N[2] < 0 ? V.mul(N, -1) : N }, at = (t, s, n = 0) => V.add(V.add(V.add(o, d, t), X, s), fr.N, n), hex = (r, t, k = 0) => Array.from({ length: 6 }, (_, i) => { const a = (i * 60 + 12 + k) * rad; return at(t, r * cos(a), r * sin(a)); }), I = iron(0.12, 0.42, 51, 0.72), loop = (P, w) => P.map((q, i) => cone(q, P[(i + 1) % 6], w, w, 0));
   add('lring', ringOf(at(2, 0), d, X, 4, 1.4, 12), I, { eps: 0.4 });
-  const T = hex(12, LANT.top), B = hex(11, LANT.foot - 3); add('lcap', [cone(at(LANT.cap, 0), at(LANT.top - 1, 0), 3.4, 11.6, 0), ...loop(T, 1.9)], (q, n, v) => { const t = V.dot(V.sub(q, o), d); return { ...I(q, n, v), d: abs(t - 10.5) < 0.7 ? -2 : 0 }; }, { eps: 0.45 });
-  add('lfoot', [cone(at(LANT.foot - 2, 0), at(LANT.foot + 0.5, 0), 11, 9, 0), ...loop(B, 1.9), cone(at(LANT.foot + 1, 0), at(LANT.tip, 0), 4, 0.8, 0)], I, { eps: 0.45 });
+  const T = hex(12, LANT.top), B = hex(11, LANT.foot - 3); add('lcap', [cone(at(LANT.cap, 0), at(LANT.top - 1, 0), 3.4, 11.6, 0), ...loop(T, 1.9)], (q, n, v) => { const t = V.dot(V.sub(q, o), d); return { ...I(q, n, v), d: abs(t - 10.5) < 0.7 ? -2 : 0 }; }, { eps: 0.45, keep: (x, y, z) => V.dot(V.sub([x, y, z], o), d) < LANT.top + 2.2 });
+  add('lfoot', [ell(at(LANT.foot - 1, 0), [11, 3.6, 11], fr, 0), ...loop(B, 1.9), cone(at(LANT.foot + 1, 0), at(LANT.tip, 0), 6, 1, 2)], I, { eps: 0.45 });
   const posts = how ? [0, 1, 3, 4] : [0, 1, 2, 3, 4, 5]; add('lposts', posts.map((i) => (how && i === 4 ? cone(B[i], V.mix(B[i], T[i], 0.5), 1.5, 0.9, 0) : how && i === 1 ? cone(T[i], V.add(V.mix(B[i], T[i], 0.5), fr.N, 4), 1.5, 1, 0) : cone(T[i], B[i], 1.1, 1.1, 0))), I, { eps: 0.4, noShadow: true });
   if (!how) add('horn', [cone(at(LANT.top + 1, 0), at(LANT.foot - 3, 0), 10.2, 9.8, 0)], (q) => { const e = V.sub(q, o), t = V.dot(e, d), s = V.dot(e, X); if (!lit) return { R: WAX, v: 0, i: abs(s) < 3 ? 1 : 0, fix: 1 }; const y = (t - 27) / 9, x = s / 5.4, k = hypot(x, y - 0.12 * sin(ph * 2)); return { R: FIRE, v: 0, i: k < 0.62 ? 5 : k < 1.1 ? 4 : k < 1.8 ? 3 : 2, fix: 1 }; }, { eps: 0.4, noShadow: true, keep: (x, y, z) => { const t = V.dot(V.sub([x, y, z], o), d); return t > LANT.top && t < LANT.foot - 2; } });
-  else { add('lwick', [cone(at(LANT.foot - 4, 0), at(LANT.foot - 11 - (ph & 1) * 2, 1), 4.6, 1, 0), cone(at(LANT.foot - 3, -6), at(LANT.foot - 9 + (ph & 1) * 2, -6.4), 2.8, 0.8, 0), cone(at(LANT.foot - 3, 6), at(LANT.foot - 8, 6.6), 2.6, 0.8, 0)], (q) => { const t = LANT.foot - 3 - V.dot(V.sub(q, o), d); return { R: FIRE, v: 0, i: t < 1.6 ? 4 : t < 4 ? 3 : t < 6.4 ? 2 : 1, fix: 1 }; }, { eps: 0.4, noShadow: true }); }
+  else { const fl = (s, n, l, r, w) => cone(at(LANT.foot - 4, s, n), at(LANT.foot - 4 - l, s + w, n), r, 0.8, 0), k = (ph & 1) * 3; add('lwick', [fl(0, 3, 13 - k, 4.6, 1 - k * 0.6), fl(-6, 0, 8 + k, 3.2, -1), fl(6, 0, 7 + k * 0.6, 3, 1.4)], (q) => { const t = LANT.foot - 3 - V.dot(V.sub(q, o), d); return { R: FIRE, v: 0, i: t < 2.4 ? 4 : t < 6 ? 3 : t < 10 ? 2 : 1, fix: 1 }; }, { eps: 0.4, noShadow: true }); }
   return at(27, 0);
 }
 export function chainOf(add, nm, a, b) { const d = V.unit(V.sub(b, a)), L = V.len(V.sub(b, a)), n = max(1, round(L / 5.6)), X = V.unit([d[1], -d[0], 0]), O = []; for (let i = 0; i < n; i++) { const c = V.add(a, d, (i + 0.5) * L / n); O.push(...(i & 1 ? [cone(V.add(c, d, -2.6), V.add(c, d, 2.6), 1.3, 1.3, 0)] : ringOf(c, d, X, 3.8, 1.1, 10, 2.6))); } add(nm, O, iron(0.2, 0.5, 52, 0.85), { eps: 0.4 }); }
@@ -222,7 +231,7 @@ export function chainOf(add, nm, a, b) { const d = V.unit(V.sub(b, a)), L = V.le
 function warm(mat, fb, k) { return (q, n, v) => { const m = mat(q, n, v); if (m.fix || !k) return m; const e = V.sub(fb, q), l = V.len(e); if (l > 44 * k) return m; const w = V.dot(n, e) / (l || 1) * (1 - l / (52 * k)); return w > 0.42 && v < 0.5 ? { R: HEAT, v: 0, i: w > 0.62 ? 4 : 3, fix: 0 } : w > 0.24 && v < 0.4 ? { R: HEAT, v: 0, i: 2 } : m; }; }
 export function build(p) {
   const S = solve(p), G = [], mk = {}, fb = S.bl.at(36, 5), add = (name, solids, mat, o = {}) => { G.push({ name, solids, mat: /^(fire|wick|bars|mouth)$/.test(name) ? mat : warm(mat, fb, p.fire ? (p.fire > 1 ? 1.25 : 0.95) : 0), ...o }); };
-  back(S, add, mk); stove(S, add, mk); head(S, add, mk); legs(S, S.lN, 0, add); legs(S, S.lF, 1, add); apron(S, add, mk); arm(S, S.aN, add, mk); arm(S, S.aF, add, mk); if (p.cage) pack(S, add, mk);
+  back(S, add, mk); stove(S, add, mk); head(S, add, mk); legs(S, S.lN, 0, add); legs(S, S.lF, 1, add); apron(S, add, mk); arm(S, S.aN, add, mk); arm(S, S.aF, add, mk); if (p.cage) pack(S, add, mk); if (p.bar || p.jam) caged(S, add);
   if (p.lan) { const o = V.add(mk.handF, [0, 1, 0], p.lan), d = [0, 1, 0]; chainOf(add, 'chain', mk.handF, o); lantern(add, o, d); }   // (for a still: in the fight it is drawn live)
   return { S, G, mk };
 }
