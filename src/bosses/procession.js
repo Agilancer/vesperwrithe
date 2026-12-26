@@ -32,7 +32,7 @@ export const WALL = [1712, 2496];   // the faces of the two great piers, that th
 const HALF = 0.55, REACH = 98, LO = WALL[0] + REACH + 4, HI = WALL[1] - REACH - 4;   // REACH: from the middle of the bier to the noses of the rams
 const POLE = 50, LOW = 23, HIGH = 65, FLOOR = 3, AT = [54, 4, -46, 32, -18, -66];   // how high its poles are, and where along it each man walks: three on this side, three on that
 const TELL = { ram: 34, swing: 34, heave: 32, timber: 30, smite: 27, low: 26, bid: 40, lay: 36, run: 36 };
-const DMG = { ram: 1, censer: 0.9, coal: 0.55, hand: 0.95, heave: 1.05, timber: 1.1, smite: 1.05, low: 0.95, bid: 0.85, lay: 1.1, run: 0.9 };   // shares of his attack
+const DMG = { ram: 0.95, censer: 0.88, coal: 0.55, hand: 0.92, heave: 0.98, timber: 1, smite: 0.98, low: 0.92, bid: 0.85, lay: 1, run: 0.9 };   // shares of his attack
 const OPEN = { crash: 128, spill: 122, pinned: 132, sleep: 112 };
 const OAK = ['#3a2226', '#6e4438', '#a87850'], WAXC = ['#c9b68a', '#efe2c0'], STONE = ['#5d556c', '#8a8194', '#b9b0b4'], FL = ['#7a1608', '#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'];
 const ATK = new Set(['ramWind', 'ramHold', 'ram', 'swingWind', 'swingHold', 'swing', 'hand', 'heaveWind', 'heaveHold', 'heave', 'raise', 'stood', 'timberWind', 'timber', 'unraise', 'topple', 'break', 'rise', 'wheel',
@@ -40,7 +40,7 @@ const ATK = new Set(['ramWind', 'ramHold', 'ram', 'swingWind', 'swingHold', 'swi
 
 const boss = {
   area: 'procession_19', id: 'procession_19', name: 'The Last Procession', pages: [TWO], field: FIELD, remains: true, tall: 150,
-  hp: 520, atk: 12, def: 2, xp: 120, gold: [40, 70], w: 40, h: 96, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true,
+  hp: 660, atk: 11.2, def: 2, xp: 120, gold: [40, 70], w: 40, h: 96, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true,
 
   init(e, F) {
     Object.assign(e, { state: 'wait', cd: 70, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, cutN: 0, face: e.face || -1, coals: [], fires: [], puffs: [], lid: null, wave: null, bits: [], sinceUp: 0 });
@@ -86,7 +86,7 @@ const boss = {
         const P0 = 27, n = floor(e.tick / P0), u = (e.tick % P0) / P0, ease = 0.5 - 0.5 * cos(u * PI), s = n % 2 ? -1 : 1; if (n >= 3) { c.w = 0; c.a = 1.2; rock(c, 0); rest(e, F, 38); break; }
         c.a = s * (-1.2 + 2.4 * ease); rock(c, s > 0 ? 6 * sin(u * PI) : -4 * sin(u * PI)); if (n % 2 === 0 && u > 0.1 && u < 0.8 && inside(e.x + e.face * 1.6)) move(e, F, e.face * 1.5);
         if (e.tick % P0 === 1 && n) { e.hitOnce = false; F.sfx('swing'); } if (e.tick % P0 === 24 && n % 2 === 0) cast(e, F, n);
-        const q = censerAt(e, F); if (abs(c.a) < 0.95) hitWith(e, F, [q[0] - 12, q[1] - 9, 24, 18], 'censer'); break;
+        const q = censerAt(e, F); if (abs(c.a) < 0.95) { const y0 = q[1] - 9; hitWith(e, F, [q[0] - 12, y0, 24, max(4, min(18, -39 - y0))], 'censer'); } break;
       }
 
       // ---- his hand
@@ -265,7 +265,7 @@ function company(e, F) {
   if (e.ph === 2 && c.mode === 'away' && e.men.every((m) => m.st === 'wall')) c.mode = 'wall'; if (e.kneel) e.kn = (e.kn || 0) + 1; else e.kn = 0;
   if (e.ph === 2 && !e.dying) across(e, F);
 }
-const spot = (i) => WALL[0] + 62 + i * 132;
+const GRAVE = [1761, 1859, 1957, 2251, 2349, 2447], spot = (i) => GRAVE[i];   // (each of them by the one that was cut for him: tools/art/castle/cortegework.mjs)
 const back = (e) => { for (const m of e.men) if (m.st !== 'on') { if (m.st === 'lie' || m.st === 'fall') { m.st = 'up'; m.at = 0; } } };
 // one of them is cut out from under it
 function fell(e, F) {
@@ -310,7 +310,7 @@ const bit = (e, n, x, y, vx, vy) => e.bits.push({ n, x, y, vx, vy, t: 0 }), puff
 function hookAt(e, F) { const c = e.co, A = clipOf(e, F, ONE, pic(e)), h = (A && A.hook && A.hook[0]) || [97, -95]; return [c.x + h[0] * c.face, e.fl + h[1] + (base(e) - c.h)]; }
 function censerAt(e, F) { const c = e.co, h = hookAt(e, F); return [(h[0] - e.x) * e.face + sin(c.a) * c.len, h[1] - e.fl + cos(c.a) * c.len]; }
 function cast(e, F, n) {
-  const q = censerAt(e, F), x = e.x + q[0] * e.face, y = e.fl + q[1]; F.sfx('spark'); for (let i = 0; i < 3; i++) { const tx = max(WALL[0] + 14, min(WALL[1] - 14, x + e.face * (46 + i * 54 + (n ? 26 : 0)))), N = 34 + i * 5, g = 0.15; e.coals.push({ x, y, vx: (tx - x) / N, vy: (e.fl - 3 - y) / N - g * N / 2, g, t: 0, k: i }); F.rune(tx, e.fl, N, { w: 22 }); }
+  const q = censerAt(e, F), x = e.x + q[0] * e.face, y = e.fl + q[1]; F.sfx('hiss'); for (let i = 0; i < 3; i++) { const tx = max(WALL[0] + 14, min(WALL[1] - 14, x + e.face * (46 + i * 54 + (n ? 26 : 0)))), N = 34 + i * 5, g = 0.15; e.coals.push({ x, y, vx: (tx - x) / N, vy: (e.fl - 3 - y) / N - g * N / 2, g, t: 0, k: i }); F.rune(tx, e.fl, N, { w: 22 }); }
 }
 function loose(e, F) {
   const p = F.p, c = e.co;
@@ -320,7 +320,7 @@ function loose(e, F) {
   for (const q of e.puffs) { q.t++; q.x += q.vx; q.y += q.vy; q.vx *= 0.97; } e.puffs = e.puffs.filter((q) => q.t < 54);
   if (e.ph === 1 && c.up < 0 && c.t % (/^swing/.test(e.state) ? 5 : 13) === 0) { const q = censerAt(e, F); puff(e, e.x + q[0] * e.face, e.fl + q[1] - 10, -e.face * 0.12, -0.42); }
   const w = e.wave; if (w) { w.t++; const f = 12 + w.t * 5.1; for (const s of [-1, 1]) if (!e.hitOnce && !p.dead && F.overlap(hb(p), [w.x + s * f - 7, e.fl - 62, 14, 22])) { e.hitOnce = true; F.hurt(share(e, F, 'bid'), w.x); } if (f > 640) { e.wave = null; e.kneel = 0; } }
-  const l = e.lid; if (l && l.fly) { const k = floor(l.a / (PI / 4)), tall = 8 + 66 * abs(sin((k * 45 + 20) * PI / 180)); l.vy += 0.28; l.x += l.vx; l.y += l.vy; l.a += l.hit ? 0.1 : 0.2; if (l.y > e.fl - tall) { l.y = e.fl - tall; if (!l.hit) { l.hit = 1; F.sfx('thud'); F.shake(5); F.spawnFx('dust', l.x, e.fl - 2); } l.vy = min(l.vy, 0); l.vx *= 0.8; if (tall < 40) { l.fly = 0; l.flat = 1; F.sfx('knock'); F.shake(3); F.spawnFx('dust', l.x - 50, e.fl - 2); F.spawnFx('dust', l.x + 50, e.fl - 2); } } }
+  const l = e.lid; if (l && l.fly) { const k = floor(l.a / (PI / 4)), tall = 8 + 66 * abs(sin((k * 45 + 20) * PI / 180)); l.vy += 0.28; l.x += l.vx; l.y += l.vy; l.a += l.hit ? 0.1 : 0.2; if (l.hit || l.y > e.fl - tall) { l.y = e.fl - tall; if (!l.hit) { l.hit = 1; F.sfx('thud'); F.shake(5); F.spawnFx('dust', l.x, e.fl - 2); } l.vy = 0; l.vx *= 0.8; if (tall < 40) { l.fly = 0; l.flat = 1; F.sfx('knock'); F.shake(3); F.spawnFx('dust', l.x - 50, e.fl - 2); F.spawnFx('dust', l.x + 50, e.fl - 2); } } }
 }
 
 // ---------------------------------------------------------------- drawn
@@ -373,15 +373,16 @@ function drawLoose(Q, tk) {
   for (const q of e.puffs) { const k = q.t / 54, x = round(q.x + sin(q.t * 0.12 + q.x) * 2 - cx), y = round(q.y - cy), S = SMOKE[min(3, floor(k * 4.4))]; if (k > 0.8 && (q.t & 1)) continue; ctx.fillStyle = q.k || k < 0.3 ? '#b9b2c8' : k < 0.62 ? '#8a8194' : '#5d556c'; for (const [a, b, w] of S) ctx.fillRect(x + a, y + b, w, 1); }
   for (const q of e.coals) one(Q, 'coal_' + ((q.t >> 2) + q.k) % 3, q.x, q.y); for (const q of e.bits) if (q.t < 90 || q.t & 2) one(Q, q.n, q.x, q.y);
   for (const q of e.fires) { const u = q.t < 8 ? q.t / 8 : q.t > 72 ? max(0, (90 - q.t) / 18) : 1, x = round(q.x - cx), y = round(e.fl - cy); ctx.fillStyle = '#140d1f'; ctx.fillRect(x - 12, y - 1, 24, 3); ctx.fillStyle = FL[1]; ctx.fillRect(x - 10, y - 1, 20, 2); COLS.forEach((h0, i) => { const h = round((h0 + ((i * 5 + (q.t >> 2) * 3) % 4)) * u), a = x - 10 + i * 3; if (h < 1) return; ctx.fillStyle = FL[1]; ctx.fillRect(a, y - h, 3, h); if (h > 3) { ctx.fillStyle = FL[2]; ctx.fillRect(a, y - h + 2, 3, h - 2); } if (h > 6) { ctx.fillStyle = FL[3]; ctx.fillRect(a, y - h + 5, 3, h - 5); } }); }
-  const l = e.lid; if (l && !l.flat) { if (l.held) one(Q, 'lid_flat', l.x, l.y + 6, e.face < 0); else if (l.fall) one(Q, 'lid_2', l.x, l.y, e.face < 0); else one(Q, 'lid_' + (((floor(l.a / (PI / 4)) % 8) + 8) % 8), l.x, l.y); } else if (l && l.flat && e.state === 'reel') { /* (under his feet: laid by draw) */ }
+  const l = e.lid; if (l && !l.flat) { if (l.held) one(Q, 'lid_flat', l.x, l.y + 6, e.face < 0); else if (l.fall) one(Q, 'lid_up', l.x, l.y, e.face < 0); else one(Q, 'lid_' + (((floor(l.a / (PI / 4)) % 8) + 8) % 8), l.x, l.y); } else if (l && l.flat && e.state === 'reel') { /* (under his feet: laid by draw) */ }
   const w = e.wave; if (w) waveOf(Q, w); void tk;
 }
-// what goes out from the foot of the sceptre: a crescent of gold light at the height of a standing man's head, the light thinning out behind it in long threads
-const BOW = [0, 3, 5, 7, 8, 9, 9, 8, 7, 5, 3, 0];
+// what goes out from the foot of the sceptre: a thin bow of gold light at the height of a standing man's head, and two more after it, each fainter and more broken than the last
+const BOW = [0, 4, 7, 9, 11, 12, 13, 13, 13, 12, 11, 9, 7, 4, 0];
 function waveOf(Q, w) {
-  const { ctx, e, cx, cy } = Q, f = 12 + w.t * 5.1, y = round(e.fl - 64 - cy); for (const s of [-1, 1]) { const X = round(w.x + s * f - cx), bar = (c, x, j, n, h = 2) => { ctx.fillStyle = c; ctx.fillRect(s > 0 ? X + x - n : X - x, y + j * 2, n, h); };
-    BOW.forEach((d, j) => { const n = 6 + round(d * 1.3), tail = min(f - 14, 26 + ((j * 23 + (w.t >> 1) * 7) % 34)); if (tail > 8 && j % 2 === 0) { for (let q = 0; q < tail; q += 7) bar(q > tail * 0.55 ? '#8a6420' : '#c8a038', d - n - q, j, 5, 1); } bar('#140d1f', d + 1, j, n + 2); bar('#c8a038', d, j, n); bar('#f0d87a', d, j, max(3, n - 5)); bar('#fffadc', d, j, 3); }); }
+  const { ctx, e, cx, cy } = Q, f = 12 + w.t * 5.1, y = round(e.fl - 67 - cy), n = BOW.length; for (const s of [-1, 1]) { const X = round(w.x + s * f - cx), bar = (c, x, j, k) => { ctx.fillStyle = c; ctx.fillRect(s > 0 ? X + x - k : X - x, y + j * 2, k, 2); };
+    for (const [at, c, need, cut] of [[-20, '#8a6420', 34, 3], [-11, '#c8a038', 20, 5]]) if (f > need) for (let j = 1; j < n - 1; j++) if ((j + (w.t >> 2)) % cut) bar(c, at + BOW[j], j, 2);
+    BOW.forEach((d, j) => { const m = min(j, n - 1 - j), k = 2 + min(4, m); bar('#140d1f', d + 1, j, k + 2); bar('#c8a038', d, j, k); if (m > 0) bar('#f0d87a', d, j, k - 1); if (m > 1) bar('#fffadc', d, j, 2); }); }
 }
 
-export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(crash|spill|pinned|sleep|reel)$/.test(e.state), hide: 0.06, open: 62, hugN: 1e9, floor: (e) => e.fl, glint: (e) => [e.ph === 1 ? (e.co.up >= 0 && e.piv !== undefined ? e.piv : e.x) : e.x + (e.state === 'sleep' ? e.face * 70 : 0), e.box ? e.box[1] - 14 : e.y - 130] });
+export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(crash|spill|pinned|sleep|reel)$/.test(e.state), hide: 0.06, open: 48, hugN: 1e9, floor: (e) => e.fl, glint: (e) => [e.ph === 1 ? (e.co.up >= 0 && e.piv !== undefined ? e.piv : e.x) : e.x + (e.state === 'sleep' ? e.face * 70 : 0), e.box ? e.box[1] - 14 : e.y - 130] });
 void T;

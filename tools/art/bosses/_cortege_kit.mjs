@@ -16,6 +16,7 @@ export function kit(pk) {
     add('roof', [cone(c.at(0, 3, 0), c.at(0, 9, 0), 7.4, 2, 0.6), ell(c.at(0, 11, 0), [2, 2, 2], c, 0)], GOLD, CG, { dv: 0.02 }); }), 22, 22, 'censer'); }
   // the lid, thrown; and lying on the floor with its face up, a bed for a tired man
   const X = LONG.b - LONG.a; for (let i = 0; i < 8; i++) { const a = i * 45 + 20, l0 = frameOf([0, 0, 0], 26, a), l = frameOf(l0.at(-X / 2, -LONG.lh / 2, 0), 26, a); pk.put('lid_' + i, solid(190, 190, 95, 95, (add) => lidS(l, add, X, { face: 1 })), 95, 95, 'lid'); }
+  { const l0 = frameOf([0, 0, 0], 26, 90); pk.put('lid_up', solid(80, 190, 40, 95, (add) => lidS(frameOf(l0.at(-X / 2, -LONG.lh / 2, 0), 26, 90), add, X, { face: 1 })), 40, 95, 'lid'); }
   pk.put('lid_flat', solid(200, 60, 100, 40, (add) => lidS(frameOf([-X / 2, -3, 0], 13, 0), add, X, { face: 1 }), 2), 100, 40, 'lid');
   // his crown, on its way somewhere without him; his sceptre
   { const I = new Img(420, 320); crownAt(I, 0, 0); I.outline(OUTLINE); pk.put('crown_0', I.crop(OX - 18, OY - 20, 36, 26), 18, 20, 'crown'); }
