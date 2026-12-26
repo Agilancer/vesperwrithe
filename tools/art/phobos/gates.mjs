@@ -2,6 +2,8 @@
 // drawBar from its `look`), and the keys, seals and levers its lords keep (relic_<flag>, on the plinth of a lord's
 // room). One atlas, `phobos`, loaded with the game. A gate frame is drawn with its foot at the floor and its middle
 // on the barred column (16 px wide, 80 tall: five rows).
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { Img, Atlas } from '../px.mjs';
 import { ENV as E, ARMS as AR, ZOMBIE as Z, FOES_DEAD as PB } from '../palette.mjs';
 import { Town, M, A } from '../town_light.mjs';
@@ -48,6 +50,11 @@ export function bakeCity() {
   icon('ph_quiet', (im) => { for (let j = 0; j < 12; j++) for (let i = 0; i < 14; i++) im.px(2 + i, 6 + j, T(AR.ash, 3 + (j === 0 ? 1 : 0) + (i === 13 ? 1 : 0))); for (let i = 0; i < 7; i++) { im.px(2 + i, 6 + Math.round(i * 0.7), T(AR.ash, 1)); im.px(15 - i, 6 + Math.round(i * 0.7), T(AR.ash, 1)); } for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) im.px(7 + i, 12 + j, T(E.leaf, 2)); });
   // the skimming irons: a broad flat plate turned up at the toe, like a skate for a pond that has not frozen, and the ring it leaves on the water
   icon('ph_skim', (im) => { for (let x = 1; x <= 15; x++) { const y = 9 - (x > 11 ? (x - 11) : 0); im.px(x, y, T(I, x > 12 ? 5 : 4)); im.px(x, y + 1, T(I, x > 12 ? 4 : 3)); im.px(x, y + 2, T(I, 1)); } for (const x of [3, 8]) for (let y = 4; y < 9; y++) { im.px(x, y, T(E.gold, y === 4 ? 5 : 3)); im.px(x + 1, y, T(E.gold, 2)); } for (let x = 3; x < 10; x++) im.px(x, 4, T(E.gold, 4)); const W = E.ice; for (const [a, b, y, c] of [[2, 14, 14, 5], [0, 4, 16, 3], [12, 17, 16, 3], [4, 12, 17, 4], [6, 10, 19, 3]]) for (let x = a; x <= b; x++) im.px(x, y, T(W, c)); for (const [x, y] of [[1, 13], [0, 12], [15, 13], [16, 11], [16, 12]]) im.px(x, y, T(W, 6)); });
+  // the tumbler's sash: a band of red silk thrown down in three folds, its gold fringe at one end, singed black at the other
+  icon('ph_tumble', (im) => { const g = ['...4555543......', '.44555554443....', '4455332244444...', '455.......3444..', 'GGG........2334.', 'g.g.......11223.', '....22222222222.', '..3333333333221.', '.4444333332211..', '4455...........', '4553............', '34444...........', '.3444455444.....', '..22334445554...', '....112233444d..', '..........33dDD.', '............D.D.'];
+    g.forEach((row, y) => [...row].forEach((c, x) => { if (c !== '.') im.px(x + 1, y + 2, c === 'G' ? T(E.gold, 5) : c === 'g' ? T(E.gold, 3) : c === 'd' ? T(E.deep, 3) : c === 'D' ? T(E.deep, 1) : T(E.blood, +c)); })); });
+  // his own reflection: a hand mirror, its glass dark, and one long lick of light down it
+  icon('ph_twin', (im) => { for (let y = 0; y < 14; y++) for (let x = 2; x < 16; x++) { const d = Math.hypot((x - 8.5) / 6.4, (y - 6.5) / 6.6); if (d < 1.03) im.px(x, y, d > 0.78 ? T(E.gold, x + y < 13 ? 5 : x + y < 17 ? 4 : 2) : T(E.ice, d > 0.62 ? 0 : 1)); } for (const [x, y, c] of [[6, 4, 5], [6, 5, 5], [5, 6, 4], [5, 7, 4], [5, 8, 3], [7, 3, 4], [10, 9, 3], [11, 8, 3]]) im.px(x, y, T(E.ice, c)); for (let y = 14; y < 21; y++) { im.px(8, y, T(E.gold, y === 14 ? 5 : 4)); im.px(9, y, T(E.gold, 2)); } for (const [x, c] of [[7, 5], [8, 5], [9, 4], [10, 2]]) { im.px(x, 15, T(E.gold, c)); im.px(x, 20, T(E.gold, c)); } });
   // the breaker irons: a boot-heel's plate with a wedge forged down out of it, and the board it has gone through
   icon('ph_break', (im) => { for (let x = 3; x <= 14; x++) { im.px(x, 2, T(I, x > 11 ? 6 : 5)); im.px(x, 3, T(I, x > 11 ? 5 : 4)); im.px(x, 4, T(I, 2)); } for (const x of [5, 12]) im.px(x, 2, T(E.gold, 5)); for (let y = 5; y < 15; y++) { const w = 4.6 - (y - 5) * 0.46; for (let x = Math.round(9 - w); x <= Math.round(8.5 + w); x++) im.px(x, y, T(I, x > 9 + w * 0.3 ? 5 : x > 8 ? 4 : x > 9 - w * 0.6 ? 3 : 1)); } for (const [a, b] of [[0, 5], [12, 17]]) for (let x = a; x <= b; x++) { const e = a ? x - a : b - x, y = 10 + (e < 2 ? 2 - e : 0); im.px(x, y, T(E.wood, 5)); im.px(x, y + 1, T(E.wood, 4)); im.px(x, y + 2, T(E.wood, 3)); if (e > 0) im.px(x, y + 3, T(E.wood, 1)); } for (const [x, y] of [[6, 16], [7, 16], [11, 15], [12, 16], [8, 18], [9, 18]]) im.px(x, y, T(E.wood, 4)); });
   // a heel-iron: the plate that is nailed to the boot, a coil of blued steel, the shoe it lands on
@@ -55,4 +62,10 @@ export function bakeCity() {
   icon('ph_wards', (im) => { for (let j = 0; j < 20; j++) { const hw = j < 6 ? j * 0.7 : j < 14 ? 4 : (20 - j) * 0.6; for (let i = Math.round(-hw); i <= Math.round(hw); i++) im.px(9 + i, 1 + j, T(E.ice, 3 + (i > 0 ? 2 : 0) + (j < 3 ? 1 : 0))); } });
   icon('ph_gilded', (im) => { for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (Math.hypot(i - 3, j - 3) < 3.6 && Math.hypot(i - 3, j - 3) > 1.4) im.px(2 + i, 2 + j, T(E.gold, 3 + (i > 4 ? 1 : 0))); for (let i = 0; i < 9; i++) { im.px(8 + i, 5, T(E.gold, 5)); im.px(8 + i, 6, T(E.gold, 2)); } for (const x of [12, 14, 16]) for (let j = 7; j < 10; j++) im.px(x, j, T(E.gold, 3)); });
   return { atlas: a, meta: {} };
+}
+// node tools/art/phobos/gates.mjs     bakes the gates, levers and relics' icons alone (packs/phobos.png), into assets/art.json as it stands, under its lock
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const f = 'assets/art.json', lock = 'assets/.art.lock', t0 = Date.now(), g = bakeCity(), b = g.atlas.build(); b.img.save('assets/packs/phobos.png'); console.log('phobos', b.img.w, 'x', b.img.h, Object.keys(b.frames).length, 'frames');
+  for (;;) { try { fs.mkdirSync(lock); break; } catch (e) { if (e.code !== 'EEXIST') throw e; if (Date.now() - t0 > 60000) throw new Error('assets/.art.lock is held: bake again'); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); } }
+  try { const now = JSON.parse(fs.readFileSync(f, 'utf8')); now.atlases.phobos = { ...g.meta, src: 'packs/phobos.png', frames: b.frames, lazy: false }; fs.writeFileSync(f + '.tmp', JSON.stringify(now)); fs.renameSync(f + '.tmp', f); } finally { fs.rmSync(lock, { recursive: true, force: true }); }
 }

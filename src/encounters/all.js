@@ -35,3 +35,4 @@ export { default as gardens } from './gardens.js';   // (the Hanging Gardens, un
 export { default as woods } from './woods.js';
 export { default as ways } from './ways.js';
 export { default as carnival } from './carnival.js';   // (the Carnival of Ash, outside the city's west wall)
+export { default as inverted } from './inverted.js';   // (the castle's own reflection, once the journey is done)

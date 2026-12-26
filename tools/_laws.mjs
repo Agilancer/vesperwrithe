@@ -16,7 +16,7 @@ export function restful(r) {
 }
 const near = (w, f) => { const dx = Math.abs(f.x - w.x), dy = Math.abs(f.y - w.y); return { dx, dy, ahead: w.dir === 0 || Math.sign(f.x - w.x) === w.dir }; };
 // what is wrong with a foe standing here, whoever else is in the room: the ways in, and the ground under him
-export function placeFaults(r, f, ways = waysOf(r), stand = standIn(r)) {
+export function placeFaults(r, f, ways = waysOf(r).filter((w) => !w.out), stand = standIn(r)) {
   const out = [], w = wayOf(f.kind), hush = r.w <= 40 ? HUSH_SMALL : HUSH; if (!w) return ['no such kind'];
   const X = Math.round(f.x), Y = Math.round(f.y);
   if (KINDS[f.kind] && (KINDS[f.kind].was || KINDS[f.kind].family) === 'merfolk') { if (!(r.liquids || []).some((l) => X >= l.x0 && X <= l.x1)) out.push('is a thing of the water, and there is none here'); }
@@ -39,7 +39,7 @@ export function placeFaults(r, f, ways = waysOf(r), stand = standIn(r)) {
 export const firstView = (r) => (screensOf(r) >= 3 ? 4 : 3);   // how many foes the first view of a room may hold
 const seen = (v, f) => f.x >= v[0] && f.x < v[2] && f.y >= v[1] && f.y <= v[3] + 1;
 export function faultsOf(r) {
-  const out = [], F = foesOf(r), ways = waysOf(r), S = screensOf(r), stand = standIn(r); if (r.kind === 'boss') return out;
+  const out = [], F = foesOf(r), ways = waysOf(r).filter((w) => !w.out), S = screensOf(r), stand = standIn(r); if (r.kind === 'boss') return out;
   const special = (f) => /^(procession_|vigil_)/.test(f.kind) || (KINDS[f.kind] && KINDS[f.kind].room);
   for (const f of F) if (!special(f) && !(f.s && f.s.type === 'foe')) for (const x of placeFaults(r, f, ways, stand)) out.push(`${f.kind} at ${f.x},${f.y} ${x}`);
   // no cluster in the first view

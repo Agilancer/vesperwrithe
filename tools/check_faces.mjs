@@ -7,7 +7,7 @@ import fs from 'node:fs'; import { readPng } from './art/arealib/png.mjs'; impor
 const list = (s) => s.trim().split(/\s+/);
 const FACE = list(`convict turnkey flagellant brute boltwarden butler maid valet herald seamstress candlepage witch rimescholar stormcaller haemomancer apprentice footpad hedgeknife
   waylayer knifeman bravo chainman bruiser wardweaver stormmagus rimemagus blinker bonewitch bloodacolyte temptress astronomer harpy mothnun jackofclubs yokewife glacierabbot windwraith stormherald skylancer
-  redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer longlink shortlink copyist glazier ferryman watchman pillory procession_05 procession_26`);
+  redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer longlink shortlink copyist glazier ferryman other watchman pillory procession_05 procession_26`);
 const COVERED = list('garrotter dockhook snatcher');
 const NONE = list(`livingstair bonelobber knitbones bonespear bonearcher boneshield bonegiant bonecrawler bonecantor bonesabre bonehound bonepillar boneserpent shade banshee wraith hollowplate lanternghost headless chorister
   fettered waltzer shroud inkshade corpsecandle gorgon emberskull wailmask bellhead spithead chatterskull plaguebeak janus gazehead putto crownhead rollingbust headsman brander ironwidow hangman

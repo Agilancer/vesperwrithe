@@ -182,6 +182,7 @@ import moonhowler from './moonhowler.js';
 import moth from './moth.js';
 import necromancer from './necromancer.js';
 import nix from './nix.js';
+import other from './other.js';
 import pendulum from './pendulum.js';
 import pillory from './pillory.js';
 import pinpriest from './pinpriest.js';
@@ -297,12 +298,12 @@ export const REDONE = [
   dockhook, doll, drakeshaman, dressform, drip, drowned, duskbat, dustdevil, emberadept, emberkite, emberskull,
   embertortoise, eyeooze, falcon, ferryman, fettered, firenewt, flagellant, flitter, folio, footman, footpad,
   frillspitter, frostmoth, furnace, gallowshade, garrotter, gazehead, gearspider, gelcube, gillwretch, glazier,
-  gorehide, gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headless, headsman,
-  hedgeknife, hellhound, herald, hexer, homunculus, hornbrute, hound, icewraith, illusionist, imp, inkblot, inkray,
-  inkshade, inquisitor, irongolem, ironwidow, jackbox, janus, jawjack, jester, kilnbadger, kiteknight, kiterider,
-  knifeman, knitbones, lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, livingstair,
-  lizardman, lizjavelin, locust, longlink, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul,
-  mirror, molarfly, mole, monitor, moonhowler, moth, necromancer, nix, pendulum, pillory, pinpriest, pitcher,
+  gorehide, gorgon, gravehound, gremlin, grindylow, grub, haemomancer, hangman, harpy, headless, headsman, hedgeknife,
+  hellhound, herald, hexer, homunculus, hornbrute, hound, icewraith, illusionist, imp, inkblot, inkray, inkshade,
+  inquisitor, irongolem, ironwidow, jackbox, janus, jawjack, jester, kilnbadger, kiteknight, kiterider, knifeman,
+  knitbones, lamprey, lankghast, lanternbat, lanternghost, lashtoad, lectern, lichpriest, livingstair, lizardman,
+  lizjavelin, locust, longlink, lycan, lycanwhelp, maid, mandrake, mantis, marionette, merrow, mireghoul, mirror,
+  molarfly, mole, monitor, moonhowler, moth, necromancer, nix, other, pendulum, pillory, pinpriest, pitcher,
   pitchlobber, pitgargoyle, plaguebeak, plaguedead, poacher, procession_26, procession_29, procession_34, puddle,
   puppethand, putto, quicksilver, quillhog, rat, ratking, raven, redbow, redhalberd, rednotary, redshield, redspear,
   redsword, retortimp, rimemagus, rimescholar, rimewolf, risen, roller, rollingbust, roofrunner, rootgnawer,

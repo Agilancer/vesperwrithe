@@ -21,6 +21,6 @@ const F = {
   knitbones: c('KNITBONES', 'bones', '#ece4c8', '#8a7a4a', '#c8b67a', { pace: 0.6 }), hollowplate: c('THE SUIT', 'plate', '#d4dae4', '#5f6c88', '#96a6c8', { pace: 0.5, tall: 66 }), hound: c('THE HOUND', 'beast', '#e0d0bc', '#7a4a2a', '#c08850', { tall: 40 }), doll: c('A DOLL', 'doll', '#f4e4ec', '#a8486c', '#e88cac', { tall: 50, pace: 0.5 }),
   gremlin: c('THE FOREMAN', 'imp', '#e4e4bc', '#7a8a2a', '#b8c860', { tall: 42 }), imp: c('IMP', 'imp', '#f4d4b8', '#b04a1a', '#f08a4a', { tall: 40, pace: 0.62 }), clocksoldier: c('CLOCKWORK SENTRY', 'clock', '#ecdcae', '#946a22', '#d6a848', { tall: 66, pace: 0.7 }),
   turnkey: c('THE TURNKEY', 'corpse', '#d8d0bc', '#6a5a3a', '#ac9868', { pace: 0.5 }), footman: c('THE FOOTMAN', 'pomfret', '#e8dcd4', '#8a2436', '#cc5a64', { pace: 0.5 }), rimescholar: c('THE RIME SCHOLAR', 'pike', '#dcecf4', '#4a7ca4', '#8cc0e4', { pace: 0.52 }),
-  halberdier: c('THE TALL ONE', 'plate', '#d8dce8', '#5c6890', '#94a4d0', { tall: 74, pace: 0.56 }), shieldknight: c('THE WIDE ONE', 'odo', '#e4dcd0', '#7a5c4a', '#b8947c', { tall: 66, pace: 0.54 }),
+  halberdier: c('THE TALL ONE', 'plate', '#d8dce8', '#5c6890', '#94a4d0', { tall: 74, pace: 0.56 }), other: c('THE OTHER STRAKER', 'S', '#e2ecf6', '#a81d2b', '#8cc4d2', { pace: 0.5 }), shieldknight: c('THE WIDE ONE', 'odo', '#e4dcd0', '#7a5c4a', '#b8947c', { tall: 66, pace: 0.54 }),
 };
 export const foeVoice = (kind) => F[kind] || F.walker;

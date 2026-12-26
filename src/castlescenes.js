@@ -6,6 +6,7 @@
 //   when(save, seen)  may it be played yet            after: '<area>'   that area's lord has fallen
 //   near: 120         how close he comes (px)         man: -56          the dx he walks to            mid: 20   the dx the view stands on
 //   who: { KEY: what stands there }                   lamp: [dx, look]  Gribb's machine stands there, dark (look: 1 it throws on past the stage, -1 back)
+//   late: 1           only once the journey has been to its end (the Inverted Keep's: src/scenes/water.js)   cold: 1   the man is no sending but a reflection: blue, and no machine throws him
 //   flat: 1 or -1     it always faces east, or west   give(save, { found, grant })   what he comes away with   dim: 0.5   how far the room goes down behind a sending (1)
 //   stay: { KEY: 'WHAT IS SAID' or null }   who is still there when it is over, and whenever he comes back, until until(seen); a word from them as he goes by }
 // WHO: { f: 'ormolu' } one of the castle's folk | { foe: 'squire' } one of the game's foes, no danger until it is let loose | { prop: 'crate' } a picture of
@@ -44,7 +45,7 @@ export function castlePlay(on, id, from = 1) {
 // (once Lord Velscour has fallen nothing that was not said is said: a sending of a dead man, and a rival with nobody to kill)
 // (a cracked floor that he has already gone through is no stage any more: nobody is stood over the hole)
 const whole = (s) => { const c = G.room.crack; return !c || !(G.save.broken || {})[G.room.id] || Math.abs(c.y0 - s.at[1]) > 1 || c.x1 < s.at[0] - 9 || c.x0 > s.at[0] + 9; };
-const due = (s) => s.room === G.room.id && whole(s) && (TRY ? TRY === s : !(G.save.bosses || {}).spire && !G.save.cleared && !seen(s.id) && (!s.after || !!(G.save.bosses || {})[s.after]) && (!s.when || s.when(G.save, seen))) && (!lordly(s) || !!(G.boss && G.boss.asleep && !G.boss.dead && !alternate));
+const due = (s) => s.room === G.room.id && whole(s) && (TRY ? TRY === s : (s.late ? !!(G.save.cleared || G.save.crown) : !(G.save.bosses || {}).spire && !G.save.cleared) && !seen(s.id) && (!s.after || !!(G.save.bosses || {})[s.after]) && (!s.when || s.when(G.save, seen))) && (!lordly(s) || !!(G.boss && G.boss.asleep && !G.boss.dead && !alternate));
 const lordly = (s) => Object.values(s.who || {}).some((o) => o.lord);
 
 // called as any room is entered (src/main.js goRoom, passInto), when its foes have been set down
@@ -136,8 +137,8 @@ function loose(a) { if (!a.e || a.freed) return; a.on = false; a.freed = true; c
 
 function play() {
   A.sign = G.banner && G.banner.text === G.room.name ? G.banner : null; A.state = 'play'; A.gins = (G.gins || []).map((g) => g.t); for (const g of G.gins || []) if (g.off && g.T) g.t = 0; A.rest = G.enemies; A.freed = []; G.enemies = []; G.foeShots = []; const Q = A.Q, cast = {}, east = A.d > 0; for (const a of A.m.values()) if (!a.prop) cast[a.k] = castOf(a);
-  const man = (q) => [() => (q() ? [q().x, A.y - 72] : [A.x + A.d * 60, A.y - 60]), () => (q() ? [q().x - 13, A.y - 67, 26, 28] : null)];
-  Object.assign(cast, { S: { ...STRAKER, lean: east ? A.S.lean ?? 0.62 : 1 - (A.S.lean ?? 0.62), at: () => [G.player.x, G.player.y - 62 + (A.low || 0)], head: () => (A.low ? null : STRAKER.head()) }, V: L.manCast(...man(() => Q.man), { lean: 0.5 }), V2: L.manCast(...man(() => Q.two), { lean: 0.5 }),
+  const up = A.S.cold ? 80 : 72, man = (q) => [() => (q() ? [q().x, A.y - up] : [A.x + A.d * 60, A.y - 60]), () => (q() ? [q().x - 13, A.y - 67, 26, 28] : null)];
+  Object.assign(cast, { S: { ...STRAKER, lean: east ? A.S.lean ?? 0.62 : 1 - (A.S.lean ?? 0.62), at: () => [G.player.x, G.player.y - 62 + (A.low || 0)], head: () => (A.low ? null : STRAKER.head()) }, V: L.manCast(...man(() => Q.man), { lean: 0.5, ...(A.S.cold ? L.COLD : {}) }), V2: L.manCast(...man(() => Q.two), { lean: 0.5 }),
     H: { ...L.headCast(Q, () => { const [x, y] = headAt(), [mx, my] = L.mouthOf(x, y, !east); return [mx - A.d * 4, my - 26 - (A.S.high || 0)]; }), side: east ? 'left' : 'right' }, G: { ...L.GRIBB, at: () => (A.lamp ? [A.lamp.x, A.y - 84] : [A.x + A.d * 150, A.y - 60]) } });
   film(flat(A.S.script(kit())), { duck: A.S.duck ?? 0.34, quick: true, solid: true, tick, cast, end: done, passed: settle, camera: (C) => { const bw = (C.bars * 16) / G.view.k, band = G.wh - 2 * bw, big = Q.head > 0.4 && C.last === 'H' && band < 280; return [A.x + A.d * A.mid, big ? headAt()[1] + 76 + band : A.y + 46 - lifted(band), 0.05]; } });
 }
@@ -172,13 +173,13 @@ function kit() {
     by: (k) => (text, as, o = {}) => ['say', k, text, { ...o, ...(o.lean === undefined ? {} : { lean: toHim ? o.lean : 1 - o.lean }), on: () => { const q = who(k); if (!q || q.ent) return; if (q.lord) { if (as) act(k, as, o); return; } const c = as || (q.e ? null : 'talk'); if (o.then) q.then = o.then; if (c) { act(k, c, { then: q.then, sound: o.sound }); q.said = !o.keep && !q.e; } }, off: () => { const q = who(k); if (q) q.said = false; } }],
     // the machine, and what it throws
     lamp: (dx, look) => run(() => { A.lamp = lampAt(dx, look); }), slide: () => run(() => { L.chunk(); if (A.lamp) A.lamp.next = 14; }), jolt: (n = 16) => run(() => { if (A.lamp) A.lamp.jolt = n; sfx('clang'); }), burn: (on = 1) => run(() => { A.burn = on; }),
-    man: (dx, clip = 'idle', o = {}) => [run(() => { L.wake(); Q.flare = 1; const m = (Q.man = L.man(clip, o.away ? !toHim : toHim)); m.x = at(dx); m.in = 0; }), ['till', () => !Q.man || Q.man.in >= 1, 60]],
+    man: (dx, clip = 'idle', o = {}) => [run(() => { if (A.S.cold) sfx('orbChime'); else { L.wake(); Q.flare = 1; } const m = (Q.man = L.man(clip, o.away ? !toHim : toHim)); m.cold = A.S.cold; m.x = at(dx); m.in = 0; }), ['till', () => !Q.man || Q.man.in >= 1, 60]],
     two: (dx, clip = 'idle') => run(() => { L.crackle(3); const m = (Q.two = L.man(clip, toHim)); m.x = at(dx); m.in = 0; }),
     go: (dx, clip = 'idle', o = {}) => [run(() => { if (Q.man) L.goTo(Q.man, at(dx), clip, o.away ? !toHim : toHim); }), ...(o.on ? [] : [['till', () => !Q.man || Q.man.to === null, 260]])],
     pose: (clip, o = {}) => run(() => man('man', clip, o)), pose2: (clip, o = {}) => run(() => man('two', clip, o)), knock: (n) => run(() => { if (Q.man) Q.man.shake = n; if (n) L.crackle(3); }),
     head: (dx = 26, mood = 'calm') => [run(() => { L.wakeBig(); Object.assign(Q, { at: dx, big: 1, shut: 0, tear: 0, melt: 0, meltT: 0, lum: 0, head: 1, mood, flare: 1, man: null }); }), ['till', () => Q.lum >= 1, 60]],
     mood: (m) => run(() => { Q.mood = m; }), melt: (n) => run(() => { Q.meltT = n; }), tear: (n) => run(() => { Q.tear = n; if (n) L.crackle(4); }),
-    out: () => [run(() => { L.die(); for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; }), ['till', () => !Q.man && Q.head <= 0, 40]],
+    out: () => [run(() => { if (A.S.cold) sfx('orbChime'); else L.die(); for (const m of [Q.man, Q.two]) if (m) m.dead = true; Q.big = 0; }), ['till', () => !Q.man && Q.head <= 0, 40]],
     // those who stand there
     act: (k, clip, o) => run(() => act(k, clip, o)), rest: (k, clip) => run(() => { const q = who(k); if (q && q.lord) lordRest(q); else if (q) { q.once = null; q.still = false; q.then = clip; setClip(q, clip); } }),
     show: (k, o = {}) => run(() => { const q = who(k); if (!q) return; q.on = true; if (o.at !== undefined) q.x = at(o.at); if (o.face) q.face = d * o.face; if (o.clip) { q.then = o.clip; setClip(q, o.clip); } if (o.drop) { q.fall = { y: q.y, v: 0, sound: o.sound || 'thud' }; q.y -= o.drop; } }),

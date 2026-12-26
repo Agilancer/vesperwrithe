@@ -28,7 +28,7 @@ const NAMES = ['', 'The Second Night', 'The Third Night', 'The Fourth Night', 'T
 export const nightName = (sv) => NAMES[((sv.night && sv.night.n) || 0) + 1] || 'Another Night';
 // the new journey, out of the one he has finished
 export function nextNight(sv) {
-  const s = newSave(); for (const k of KEEP) if (sv[k] !== undefined) s[k] = JSON.parse(JSON.stringify(sv[k])); s.hp = s.hpMax; s.mp = s.mpMax; s.crown = false; s.gate = s.keep = 1; s.vials = clamp(s.vials || 0, 3, 9);
+  const s = newSave(); for (const k of KEEP) if (sv[k] !== undefined) s[k] = JSON.parse(JSON.stringify(sv[k])); s.hp = s.hpMax; s.mp = s.mpMax; s.crown = false; if (sv.abil && sv.abil.ph_twin) s.abil.ph_twin = 1; s.gate = s.keep = 1; s.vials = clamp(s.vials || 0, 3, 9);
   const was = G.save; G.save = s; s.night = { n: ((sv.night && sv.night.n) || 0) + 1, lvl: s.lvl, ...heNow() }; G.save = was; return s;
 }
 // as a journey is taken up (src/main.js start): G.night while it is one of these, and nothing else
@@ -40,9 +40,10 @@ export function nightfall() {
 
 // ---- the sworn
 const TELL = { q: 'ONE OF THEM IS SWORN. GOLD FLAMES: IT IS FASTER, AND RESTS HALF AS LONG.', i: 'ONE OF THEM IS SWORN. A BLUE FLAME: LIGHT BLOWS WILL NOT STOP IT. A HEAVY ONE WILL, OR THE HEEL.', e: 'ONE OF THEM IS SWORN. RED FLAMES: STAND CLEAR WHEN IT FALLS, OR LEAVE THE OTHERS TO IT.' };
+const swornHere = () => G.night || G.room?.area === 'inverted';   // (the reflection has them on any night: src/encounters/inverted.js)
 const WAIT = 52, WIDE = 46, HIGH = 44; let blasts = [], room = '';
 export function updateNight() {
-  if (!G.night) return; if (room !== G.roomId) { room = G.roomId; blasts = []; } const p = G.player;
+  if (!swornHere()) return; if (room !== G.roomId) { room = G.roomId; blasts = []; } const p = G.player;
   for (const e of G.enemies) { if (!e.sworn) continue;
     if (!e.swore) { e.swore = 1; const k = e.sworn === 'i' ? 1.5 : 1.2; e.hp = Math.round(e.hp * k); if (e.hpMax) e.hpMax = Math.round(e.hpMax * k); }
     if (e.dead || e.dying || e.state === 'death') { if (e.swore === 1) { e.swore = 2; fell(e); } continue; }
@@ -63,7 +64,7 @@ function fell(e) {
 const cut = (L) => L.map((t) => t.split('|')), BIG = cut(['...o...|..oBo..|..oBo..|.oCBo..|.oCBBo.|oCBABo.|oCBAABo|oCAAABo|oCBAABo|.oCBBo.|..ooo..', '...o...|..oBo..|...oBo.|..oBBo.|.oCBBo.|.oCBABo|oCBAABo|oCBAAAo|oCBAABo|.oCBBo.|..ooo..']), SMALL = cut(['..o..|.oBo.|.oBo.|oCBBo|oCABo|oCAAo|oCABo|.ooo.', '..o..|.oBo.|..oBo|.oBBo|oCBAo|oCAAo|oCABo|.ooo.']);
 const TONES = { q: GOLD.slice(1), i: RAMP.frost, e: RAMP.bleed }, pal = {}, palOf = (v) => (pal[v] = pal[v] || { o: INK, A: TONES[v][4], B: TONES[v][3], C: TONES[v][v === 'e' ? 2 : 1] });
 export function drawNight(w, cx, cy) {
-  if (!G.night) return; const still = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, at = (k) => (still ? 0 : ((G.tick >> 3) + k) & 1);
+  if (!swornHere()) return; const still = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, at = (k) => (still ? 0 : ((G.tick >> 3) + k) & 1);
   for (const e of G.enemies) {   // over the top of what is painted of it, and over its gold bar while that shows
     if (!e.sworn || e.dead || e.dying || e.state === 'death' || e.untargetable) continue; const x = Math.round(e.x) - cx, y = Math.round(foeTop(e)) - (e.shk && e.shk.v > 0 ? 11 : 5) - cy; if (x < -20 || x > G.ww + 20) continue; const P = palOf(e.sworn);
     if (e.sworn === 'i') { grid(w, x - 3, y - 13, BIG[at(0)], P); continue; } const d = e.sworn === 'q' ? 4 : 9;   // two of gold, one of blue, three of red: told apart by their number too
