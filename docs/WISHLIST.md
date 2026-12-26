@@ -35,6 +35,6 @@ Still in no room, because their pictures are older than the game's now and want 
 ## Ways to play
 1. **A boss rush** and **a time trial** for each area's main way, with his own ghost to race. (DONE: the Trials, on a journey's page on the title, `src/trials.js`.)
 2. **A hunter's book** (DONE: the Hunt page of the book, `src/hunt.js`): a bounty for each kind of foe (fell it unhurt, with its own weapon, by the Heel), a small gift for each page filled.
-3. **Heel upgrades** found late: a kick that breaks cracked floors, one that skips along water.
+3. **Heel upgrades** (DONE: the Breaker Irons in the Whispering Mines, the Skimming Irons in the Drowned Quarter) found late: a kick that breaks cracked floors, one that skips along water.
 4. **A harder journey** after the first: other casts in the same rooms, from a second line in the encounter book (DONE: the Second Night, `src/night.js`).
 5. **Room challenges marked on the map** (DONE: `src/feats.js`): a gold corner on a room crossed without touching the floor or taking a blow.
