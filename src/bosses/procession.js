@@ -40,7 +40,7 @@ const ATK = new Set(['ramWind', 'ramHold', 'ram', 'swingWind', 'swingHold', 'swi
 
 const boss = {
   area: 'procession_19', id: 'procession_19', name: 'The Last Procession', pages: [TWO], field: FIELD, remains: true, tall: 150,
-  hp: 660, atk: 11.2, def: 2, xp: 120, gold: [40, 70], w: 40, h: 96, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true,
+  hp: 610, atk: 11.2, def: 2, xp: 120, gold: [40, 70], w: 40, h: 96, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true,
 
   init(e, F) {
     Object.assign(e, { state: 'wait', cd: 70, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, cutN: 0, face: e.face || -1, coals: [], fires: [], puffs: [], lid: null, wave: null, bits: [], sinceUp: 0 });
@@ -107,11 +107,11 @@ const boss = {
       case 'heaveHold': { const w = dx * e.face; if (e.tick < 16 && abs(w) > 20 && inside(e.x + e.face * sign(w) * 1.5)) move(e, F, e.face * sign(w) * 1.1); c.shake = (e.tick >> 1) & 1; if (e.tick >= TELL.heave) { c.shake = 0; go(e, 'heave'); e.hitOnce = false; c.to = FLOOR; c.sp = 12; F.sfx('swingHeavy'); } break; }
       case 'heave': c.mode = 'let'; if (c.h === FLOOR && !e.fired) { e.fired = 1; F.sfx('slam'); F.shake(10); F.freeze(3); c.pic = 'bang'; c.at = 0; for (const x of [-84, -40, 6, 50, 92]) F.spawnFx('dust', e.x + e.face * x, e.fl - 2); F.debris(e.x, e.fl - 6, 8, OAK); hitWith(e, F, [-88, -44, 180, 44], 'heave'); e.down = e.tick; } if (e.fired && e.tick < e.down + 3) hitWith(e, F, [-88, -40, 180, 40], 'heave'); if (e.fired && e.tick > e.down + 10) go(e, 'puffed'); break;
       case 'puffed': c.mode = 'puffed'; if (e.tick === 24) F.sfx('sigh'); if (e.tick > 74) go(e, 'take'); break;
-      case 'take': c.mode = 'carry'; back(e); c.to = POLE; c.sp = e.tick < 10 ? 0 : 1.7; if (e.tick === 10) F.sfx('creak'); if (c.h === POLE) { e.state = 'wait'; e.tick = 0; e.cd = F.irnd(24, 40); after(e, F); } break;
+      case 'take': c.mode = 'carry'; back(e); c.to = POLE; c.sp = e.tick < 10 ? 0 : 1.7; if (e.tick === 10) F.sfx('creak'); if (c.h === POLE) { if (c.out) F.sfx('candle'); c.out = 0; e.state = 'wait'; e.tick = 0; e.cd = F.irnd(24, 40); after(e, F); } break;
       case 'spill': c.mode = 'spilt'; if (e.tick === 46) { c.pic = 'bang'; c.at = 0; F.sfx('knock'); } if (--e.hold <= 0) go(e, 'take'); break;
 
       // ---- the coffin on its end
-      case 'raise': c.mode = 'stand'; c.up = min(6, floor(e.tick / 5)); if (e.tick === 1) { F.sfx('creak'); e.piv = e.x - e.face * 91; } if (e.tick === 11) { F.sfx('hiss'); const A = clipOf(e, F, ONE, 'up2'); for (let i = 0; i < 4; i++) { const q = A && A['wick' + i] && A['wick' + i][0]; if (q) for (let j = 0; j < 2; j++) puff(e, e.piv + q[0] * e.face, e.fl + q[1] - 3, (j - 0.5) * 0.3, -0.5 - j * 0.25); } } if (e.tick === 30) { F.sfx('slam'); F.shake(4); } if (e.tick >= 36) { go(e, 'stood'); e.hold = 170; e.pecks = 0; } break;
+      case 'raise': c.mode = 'stand'; c.up = min(6, floor(e.tick / 5)); if (e.tick === 1) { F.sfx('creak'); e.piv = e.x - e.face * 91; } if (e.tick === 11) { c.out = 1; F.sfx('hiss'); const A = clipOf(e, F, ONE, 'up2'); for (let i = 0; i < 4; i++) { const q = A && A['wick' + i] && A['wick' + i][0]; if (q) for (let j = 0; j < 2; j++) puff(e, e.piv + q[0] * e.face, e.fl + q[1] - 3, (j - 0.5) * 0.3, -0.5 - j * 0.25); } } if (e.tick === 30) { F.sfx('slam'); F.shake(4); } if (e.tick >= 36) { go(e, 'stood'); e.hold = 170; e.pecks = 0; } break;
       case 'stood': {
         const w = (p.x - e.piv) * e.face; c.mode = 'stand'; c.up = [6, 6, 6, 5, 6, 6, 7, 6][(e.tick >> 4) & 7]; if (w > 40 && (e.piv + e.face * 2 - WALL[0]) * (WALL[1] - e.piv - e.face * 2) > 0) { e.piv += e.face * 0.3; c.way += 0.3; } if (e.tick % 40 === 20) F.sfx('knock');
         if (w < -26) { e.openT = max(e.openT, 3); if (e.tick % 20 === 4) F.sfx('step'); }   // (nobody is minding their backs)
@@ -368,7 +368,7 @@ function drawCompany(Q, tk, rim, live) {
   for (const m of L) if (!front(m)) drawMan(Q, m, tk);
   const over = c.mode === 'pinned' || c.mode === 'topple'; if (over) for (const m of L) if (front(m)) drawMan(Q, m, tk);
   put(Q, ONE, A, i, X, dy, f < 0, e.ph === 1 && live && e.state !== 'remains' ? undefined : null); const w = (k) => { const q = A[k] && A[k][i]; return q && [round(X + q[0] * f - cx), round(e.fl + q[1] + dy - cy)]; };
-  if (!rim) for (let k = 0; k < 4; k++) { const q = w('wick' + k); if (q && !(c.mode === 'spilt') && c.up < 2) flame(ctx, q[0], q[1], tk + k * 7, c.mode === 'rush' ? -f * 2 : c.mode === 'walk' ? -f : 0); }
+  if (!rim) for (let k = 0; k < 4; k++) { const q = w('wick' + k); if (q && !(c.mode === 'spilt') && !c.out) flame(ctx, q[0], q[1], tk + k * 7, c.mode === 'rush' ? -f * 2 : c.mode === 'walk' ? -f : 0); }
   if (!over) for (const m of L) if (front(m)) drawMan(Q, m, tk);
   if (A.hook) censer(Q, [X + A.hook[i][0] * f, e.fl + A.hook[i][1] + dy], f);
 }

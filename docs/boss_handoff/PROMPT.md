@@ -59,7 +59,7 @@ Look at the pictures too, not only the words: `docs/boss_handoff/pictures/gaoler
 - **Update the handoffs in the same pull request**: sections 0 and 2 of `docs/BOSS_HANDOFF.md`, his line in `docs/BOSS_OVERHAUL.md`, the lords' paragraph at the top of `docs/HANDOFF.md`, and his move list into `docs/boss_handoff/workbench/lords/`.
 
 ## 6. After him
-The seven lesser lords of the Black Procession, one at a time, a pull request each: Cathedral Hound (`procession_18`, done), The Last Procession (`_19`), Throne Without a King (`_20`), The Siege Bride (`_37`), The Bell Diver (`_38`), The Unburied Giant (`_39`), Maestro Malrec (`_40`).
+The seven lesser lords of the Black Procession, one at a time, a pull request each: Cathedral Hound (`procession_18`, done), The Last Procession (`_19`, done), Throne Without a King (`_20`), The Siege Bride (`_37`), The Bell Diver (`_38`), The Unburied Giant (`_39`), Maestro Malrec (`_40`).
 **You have my go for all of them, and for their rooms**: repaint each one's ordinary room to fit the boss and his fight. The questions still waiting for me are at the end of section 13 of the handoff.
 
 ## 7. Rules that must not be broken
