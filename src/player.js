@@ -21,6 +21,7 @@ import { G, WEAPONS, HARD, xpFor, raise, wound, lesson, clamp, rnd, irnd, overla
 import { held, pressed, touchActive, touchUI, label } from './input.js';
 import { floorAt, floorHit, flightFoot, wallAt, solid, tile, treadDy, ride } from './world.js';
 import { daisLift, drawLit } from './wayring.js';
+import { oathAt } from './shrines.js';
 import { T, TILE, deckHead, flightAt } from './rooms.js';
 import { roomLv } from './castle.js';
 import { spawnFx, number, blood, scatter } from './fx.js';
@@ -120,7 +121,7 @@ function flourish(p) {
     if (age >= 0 && age < animLen(ART.atlases.hero.anims[p.flightMove])) return [p.flightMove, age];
   }
   if (!p.onGround) return null;
-  if (G.rite && G.rite.kind === 'save' && G.rite.set) return ['vesperOath', Math.max(0, G.rite.t - 1)];
+  if (G.rite && G.rite.kind === 'save' && G.rite.set) return ['vesperOath', oathAt(G.rite.t)];
   if (p.anim !== 'idle' || G.rite) return null;
   const reply = G.tick - p.bellAt;
   if (reply >= 0 && reply < 24) return ['bellguard', reply];

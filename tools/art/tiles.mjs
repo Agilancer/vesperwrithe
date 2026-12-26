@@ -4,7 +4,6 @@
 // here is drawn to join its neighbours: fill and back are periodic, edge strips tile along their run.
 // Rules as for the hand-painted rooms (docs/ART_BIBLE.md): master ramps only, one light from the upper right,
 // texture in clusters, back wall two or three steps under anything you can stand on.
-import { shrineFrames } from './shrines.mjs';
 import { Img, Atlas, hash, rng, grid, clamp, lerp } from './px.mjs';
 import { ENV as E, ZOMBIE as Z, HERO as HP, INK } from './palette.mjs';
 import { idx, bellDevice, cylTone, archD, shifter } from './env.mjs';
@@ -1459,7 +1458,6 @@ export function bakeGates() { const a = new Atlas(512);
   put(a, 'sealGaol', gSealGaol(), 16, 80); put(a, 'sealKeep', gSealKeep(), 16, 80);
   put(a, 'ring', gRing(), 8, 0); put(a, 'chain', gChain(), 0, 0);
   put(a, 'vesselL', gVessel(E.glassR, HEART), 7, 18); put(a, 'vesselM', gVessel(E.glass, STAR), 7, 18);
-  for (const f of shrineFrames()) put(a, f.name, f.img, f.ox, f.oy);   // the Heartfont (tools/art/shrines.mjs)
   return { atlas: a, meta: {} }; }
 // the pieces, for the tilesets of the lands on the way to the castle (tools/art/phobos/)
 export { Tex, courses, bond, coursedP, cells, weather, paint, vary3, wpx, Shape, render, stamp, ol, edgeSet, ledgeSet, stairSet, doorSet, colSet, crackTile, crumbleTile, strut, corbel, ironL, chainV, chainS, flame, candle, brazier, chandelier, hangBanner, archWindow, nightView, barrelUp, caskEnd, crate, skull, boneH, shield, up, dn, put, H128 };

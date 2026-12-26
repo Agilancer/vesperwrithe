@@ -14,6 +14,18 @@ The owner's order: every lord who is not a knight redone one at a time, art, ani
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
+### The Heartfont, and the Pilgrims' Court in Bellmourn · 24 December 2026
+The owner's order: the save point done again from nothing and significantly cooler, by the same art directive as the doors; and the first one set by the
+teleporter in Bellmourn, in a place made for the two of them, a little way down the street.
+- **What it is now**: a heart of blood-glass, mended with gold, that beats over a font whose blood climbs UP to it. Its guard is shut till he comes near and then opens: the
+  castle's iron ribs (in a chapel of its own in the rest rooms), the city's gauntlet, the woods' briar, Bellmourn's leaves. He rests: his blood goes across to it, it holds a beat, it burns, the
+  signs are written round its lip, the blood comes home and the rose window of his oath opens behind him. The one that holds his place (`save.heart`) stays full and lit.
+- **The Pilgrims' Court**: the market is 25 tiles longer (145); between the smith's end and the first stall stand the footings and one broken gable of an old pilgrims' chapel, the way ring
+  under open sky, the font in the arch that still stands. The font that was in the inn's yard is gone. What was east of it moved 400 px, in the ending's morning (`src/dawn.js`) too.
+- **How it is built**: CLAUDE.md, "The Heartfont". Two critics looked at it (art; pixel craft and code), and what they asked was done.
+- Small moves made for it: `ramparts_8d`'s chest stands under its stair; the undercroft's rest rooms have their middle bay centred on the font and no carving over it; `barbican_f`'s font
+  stands in its niche, where the altar and a banner were.
+
 ### The gameplay overhaul · 23 to 24 December 2026
 The owner's order: far more fun, truly challenging, platforming a bigger part of it, never a cluster of foes at a way in, no big room empty, every
 fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, the study behind them `docs/research/`; what was changed is
@@ -996,7 +1008,7 @@ listed below.
   point is a shard of blood-glass over a stone font: resting draws his blood into it and back (`G.rite`, saved at the
   flare). The warp is a rune-cut dais he stands ON (`daisLift` in the player's draw); it carries him in a column of
   cold light (`startWarp` / `arriveWarp`, `p.gone`). Castle rest and way rooms get an apse and a hung halo; Bellmourn
-  has its own stele and way-stones; the woods and Phobos use the plain pieces. (The Wayring's part of this is history: see 22 December.)
+  has its own stele and way-stones; the woods and Phobos use the plain pieces. (All of this is history: the Wayring was made again on 22 December, the Heartfont on 24 December.)
 - **Humanoid foes: begun, not done.** The owner wants every human-shaped foe redrawn on the hero's body and in his
   style, with weapon swings taken from his one-handed sword (`slash_*`) and mace (`crush_*`). The kit is ready:
   `tools/art/humanoid.mjs` `heroAnim(name)` hands his keyed frames to the folk rig (`heroIK`). The brief is
@@ -1099,7 +1111,7 @@ three iterations have passed, then a PR and a merge, then the next group. The ow
 #### Next iteration: Bellmourn (the critics' leftover notes; the level art's own are under "Level art to the environmental directive" at the top)
 - The Wayring stands in front of the tower door and reads as a trough at rest in town: move it a few tiles, keep its
   runes faintly lit, thin its rim. A small door lantern throws warm light across it; only cold light should live there.
-- The town Heartfont is cramped between the wagon lamp and the cross: give it a tile of air. The red shutters behind
+- (Done, 24 December 2026: the town's Heartfont stands in the Pilgrims' Court.) The red shutters behind
   its stele read as banners: make them banners or recolour them. During the rite Straker's back overlaps the lamp-post.
 - The HUD's level badge is still a gold bell; decide whether the bell stays as the town's emblem only.
 - Smith: no visible fist on the tongs' reins in idle and walk; the tongs do not swing with the arm; he stands on top of

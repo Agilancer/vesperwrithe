@@ -80,7 +80,7 @@ const STALL = {
   glints: (g, x, y, t) => { for (let i = 0; i < 5; i++) { const L = 150 + i * 41, u = frac(t / L + i * 0.31) * L, m = floor(t / L + i * 0.31); if (u > 18) continue; const X = round(x - 26 + hash(i, m) * 52), Y = round(y - 3 - hash(m, i) * 8), k = u < 6 || u > 12 ? 1 : 2; box(g, MOON[2], X - k, Y, k * 2 + 1, 1); box(g, MOON[2], X, Y - k, 1, k * 2 + 1); } },
   charm: (g, x, y, t) => { for (let i = 0; i < 5; i++) { const a = t * 0.017 + i * 1.257, X = round(x + cos(a) * 24), Y = round(y - 20 + sin(a * 2) * 6), k = sin(t * 0.06 + i * 2); if (k > -0.2) { halo(g, '#7c6cb4', X, Y, 4, 0.16); box(g, '#c2e2ff', X, Y - 1, 1, 3); box(g, '#c2e2ff', X - 1, Y, 3, 1); } } },
   motes: (g, x, y, t) => { for (let i = 0; i < 5; i++) { const u = frac(t / (200 + i * 23) + i * 0.21), X = round(x - 20 + i * 10 + sin(u * 9 + i) * 4), Y = round(y - 6 - u * 34), h = clamp(3 - floor(u * 4), 0, 3); g.globalAlpha = min(1, (1 - u) * 3); box(g, FLAME[h], X, Y, 2, 1); box(g, FLAME[max(0, h - 1)], X + 1, Y + 1, 1, 1); } g.globalAlpha = 1; } };
-const STALLS = [[46, 'charm'], [62, 'vapour'], [81, 'glints'], [97, 'glints'], [111, 'motes']];
+const STALLS = [[71, 'charm'], [87, 'vapour'], [106, 'glints'], [122, 'glints'], [136, 'motes']];
 export const fogs = (g, L, cx, cy) => { const t = G.tick; L.forEach(([x0, x1, y, a], n) => { for (let i = 0; i < 4; i++) { const W = x1 - x0 + 160, x = (((i * W) / 4 + t * (0.07 + (i % 2) * 0.05) + n * 60) % W) - 80, e = min(1, (x + 80) / 90, (W - 80 - x) / 90); if (e <= 0) continue; const X = x0 + x - cx; if (X < -80 || X > G.ww + 80) continue; g.globalAlpha = a * e * (0.75 + 0.25 * sin(t * 0.012 + i * 2)); draw(g, A, 'fog' + (i % 3), round(X), round(y - cy + 2 * sin(t * 0.009 + i))); } }); g.globalAlpha = 1; };
 // dust in a bar of light: it hangs, turns over and catches it for a moment
 const BARS = [[198, 220, 150, 192], [224, 246, 150, 192], [511, 527, 236, 366], [531, 547, 236, 366], [551, 567, 236, 366]];
@@ -90,7 +90,7 @@ export function drawTownAir(g, cx, cy) {
   const r = inTown(); if (!r || motion?.matches) { pool.room = null; return; } if (pool.room !== r) { pool.room = r; pool.P = []; pool.t = G.tick; } const air = G.art.air || {}, t = G.tick, f = FLOOR(), id = G.roomId.slice(10);
   if (id === 'lodge') { dust(g, cx, cy); return; }
   if (id === 'market') for (const [tx, k] of STALLS) { const x = tx * TILE - cx; if (x > -70 && x < G.ww + 70) STALL[k](g, x, f - 40 - cy, t); }
-  if (id === 'market') { const x = 1447 - cx; if (x > -80 && x < G.ww + 80) STALL.petals(g, x, f - 96 - cy, t); }
+  if (id === 'market') { const x = 1847 - cx; if (x > -80 && x < G.ww + 80) STALL.petals(g, x, f - 96 - cy, t); }
   if (id === 'cathedral') fogs(g, [[10, 170, f - 1, 0.4]], cx, cy);
   if (id === 'gate') { fogs(g, [[150, 640, f - 1, 0.42], [330, 640, f - 14, 0.26]], cx, cy); for (const q of FLY) firefly(g, q, t, cx, cy); }
   moths(g, air.moths || [], cx, cy); leaves(g, air.leaves || [], cx, cy); pool.t = t;

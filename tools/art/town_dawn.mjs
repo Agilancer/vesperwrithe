@@ -125,8 +125,8 @@ SUN.far = (img, o = {}) => { const S = o.S || FARS, L = o.L || FARL; for (let i 
 
 // ---------------------------------------------------------------- the two rooms
 export const SCENES = {
-  // the houses over the way, as they fall on the market's fronts: [from, to, eaves, ridge, g a gable to us or s its long slope]
-  market: { room: 'bellmourn_market', crowns: [[1447, 90, 232]], over: [[-60, 60, 96, 122, 's'], [60, 180, 80, 172, 'g'], [180, 292, 92, 116, 's'], [196, 212, 116, 140, 's'], [292, 384, 84, 178, 'g'], [560, 706, 90, 116, 's'], [590, 606, 110, 138, 's'], [706, 846, 80, 162, 'g'], [946, 1096, 84, 166, 'g'], [1096, 1300, 88, 112, 's'], [1130, 1146, 110, 134, 's'], [1262, 1278, 110, 130, 's'], [1372, 1400, 84, 96, 's'], [1512, 1650, 82, 156, 'g'], [1650, 1744, 90, 112, 's'], [1700, 1714, 110, 132, 's'], [1826, 1960, 92, 120, 's']] },
+  // the houses over the way, as they fall on the market's fronts (nothing stands over against the Pilgrims' Court: it has the sun): [from, to, eaves, ridge, g a gable to us or s its long slope]
+  market: { room: 'bellmourn_market', crowns: [[1847, 90, 232]], over: [[-60, 60, 96, 122, 's'], [60, 180, 80, 172, 'g'], [180, 292, 92, 116, 's'], [196, 212, 116, 140, 's'], [292, 384, 84, 178, 'g'], [560, 690, 90, 116, 's'], [590, 606, 110, 138, 's'], [1106, 1246, 80, 162, 'g'], [1346, 1496, 84, 166, 'g'], [1496, 1700, 88, 112, 's'], [1530, 1546, 110, 134, 's'], [1662, 1678, 110, 130, 's'], [1772, 1800, 84, 96, 's'], [1912, 2050, 82, 156, 'g'], [2050, 2144, 90, 112, 's'], [2100, 2114, 110, 132, 's'], [2226, 2360, 92, 120, 's']] },
   gate: { room: 'bellmourn_gate', over: null, crowns: [[586, 80, 250]] },
 };
 export const paintDawn = async (which) => (await painterOf(which))();

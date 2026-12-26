@@ -143,7 +143,7 @@ const ROOM = {
   // Madame Oriel's wagon: she saw it coming, and nobody asked her, because it was a penny.
   carnival_f(r, K) {
     K.air(1, 3, 38, 22).air(8, 0, 13, 2).air(8, 2, 22, 2); flight(K, 30, 22, 21, -1); lip(K, 8, 9);
-    K.ent('save', 33.5, 23, { id: r.id }); K.candles(23, 4, 37);
+    K.ent('save', 33.5, 23, { id: r.id }); K.candles(23, 4, 20.5);
   },
 };
 
