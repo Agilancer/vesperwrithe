@@ -10,7 +10,7 @@ The owner's order: every lord who is not a knight redone one at a time, art, ani
 **All 24 main lords are done**; the last was the Gaoler of the Oubliette (#802).
 - **Where to read**: `docs/BOSS_HANDOFF.md` (who is done with their pull requests, who is left, how one is made, the commands, the traps, what each still owes), `docs/BOSS_OVERHAUL.md` (every lord's fight and numbers), and the tools in
   `docs/boss_handoff/workbench/` (its README; copy them into `shots/`).
-- **Next**: the lesser lords of the Black Procession, one at a time, each with his ordinary room repainted round him (the owner's answer of 26 December, and the go). The Cathedral Hound is done (#PRN); The Last Procession is next, and five after him.
+- **Next**: the lesser lords of the Black Procession, one at a time, each with his ordinary room repainted round him (the owner's answer of 26 December, and the go). The Cathedral Hound is done (#804); The Last Procession is next, and five after him.
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
