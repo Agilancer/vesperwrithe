@@ -287,6 +287,7 @@ session gives you.
   hatch and out of the way of a flight's foot; a new stair may stand where a sentry of the Red Vigil stood (`node tools/check_vigil.mjs`).
 - **Changed in the Royal Chapel for a lord** (26 December 2026): the narthex, `chapel_15`, was painted round the Cathedral Hound: the great window broken open on the garth, his bed, claws, paw prints and the pegs, in `tools/art/castle/houndwork.mjs`
   (`burst` a hole with nothing left hanging on nothing, `fallen` stones that lie one by one, `bed`, `paw`, `pegs`, `splinters`, `hassock`, `heap`, `shoe`). Its moon is a veiled one of its own (`cg_moon`, `o.moon` of `garthSky`).
+- **Changed in the Ossuary for a lord** (26 December 2026): the nave, `ossuary_3v`, was painted round The Last Procession: kings in their niches with their arms over them, painted walls of men carrying a bier, and a great niche in the middle, in `tools/art/castle/cortegework.mjs`. A wall painting stands behind a lord in his own colours: sink it well under him (0.6 and 1.3 of a step here), and look at the two together before it is called done.
 - **Learnt in the Royal Chapel:** lay a tall room as bays (`bays(B, xs, floor, What)` in `chapel.mjs`): one line a bay, open, glass or wall, and the piers,
   ribs and coloured light follow; a window throws its own colours down the wall (`B.wins`; `B.keep` spares the furniture under it); cloth or a
   painted field on a wall needs the stones erased first; a far strip's top fades to the plain dark behind it, or a room three screens deep shows

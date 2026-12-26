@@ -17,7 +17,7 @@ import { teach } from './magic.js';
 const FOE = { of: 0.7, time: 66, slip: 0.34, turned: 0.07, wait: 150, drain: 0.008, bite: 1.15 }, GROW = 1.5;
 const LORD = { of: 0.3, time: 72, slip: 0.15, wait: 420, drain: 0.0012, most: 2, cap: 0.08 };
 const REST = /(^|_)(idle\d?|walk\d?|march2?|hover|drift|glide|stand|idleBare|walkBare)$/, POSE = ['stagger', 'reel', 'daze', 'dazed', 'flinch', 'hurt'];
-const OWN = { alpha: 1, hall: 1, clock: 1, armoury: 1, keep: 1, aqueduct: 1, ossuary: 1, mirrors: 1, spire: 1, barbican: 1, undercroft: 1, cloister: 1, lab: 1, chapel: 1, conservatory: 1, menagerie: 1, foundry: 1, procession_18: 1 };
+const OWN = { alpha: 1, hall: 1, clock: 1, armoury: 1, keep: 1, aqueduct: 1, ossuary: 1, mirrors: 1, spire: 1, barbican: 1, undercroft: 1, cloister: 1, lab: 1, chapel: 1, conservatory: 1, menagerie: 1, foundry: 1, procession_18: 1, procession_19: 1 };
 const HEAVY = { crush: 1.35 };
 
 const fits = (e, st) => (e.boss ? !OWN[e.area] : !!st.armour && !st.named && !st.rooted && e.fam) && !e.untargetable;
