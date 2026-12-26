@@ -48,7 +48,7 @@ export const WAYS = {
   inverted_3: [[[34, 25], [0], [48, 17, 'up']], [[34, 25], [0], [55, 26]], [[53, 26], [0], [31, 25]], [[67, 26], [1], [84, 25]], [[80, 25], [1], [65, 26]], [[50, 17], [], [58, 12]]],
   inverted_4: [[[23, 23], [1], [41, 23]], [[39, 23], [1], [21, 23]], [[95, 23], [3, 4], [122, 23]], [[120, 23], [4, 3], [93, 23]], [[149, 23], [6, 7, 8, 9], [178, 23, 'low']]],
   inverted_5: [[[17, 25], [0, 1, 2], [43, 12]], [[103, 25], [5, 4, 3], [77, 12]]],
-  inverted_a: [[[59, 48], [0, 1], [43, 19]], [[61, 18], [1], [43, 19]], [[59, 48], [0, 1], [62, 18]], [[65, 18], [2], [76, 18]]],
+  inverted_a: [[[59, 48], [0, 1], [43, 17]], [[61, 18], [1], [43, 17]], [[59, 48], [0, 1], [62, 18]], [[65, 18], [2], [76, 18]]],
   inverted_d: [[[28, 48], [0], [28, 48]], [[41, 48], [0, 1], [53, 48, 'low']]],
   inverted_c: [[[42, 23], [0, 2, 3], [6, 11]]],
 };
@@ -95,12 +95,12 @@ const ROOM = {
   },
   // The Armoury, Overhead: racks and mannequins for a ceiling. Nothing to climb: a floor to fight on, and four strongboxes on their chains over it, that stay where they are put.
   inverted_9(r, K) {
-    stone(K, [36, 2, 41, 11], [1, 25, 24, 26]); K.plat(25, 34, 25); flight(K, 57, 47, 23, -1); arms(r, K, 72, 48);
+    stone(K, [36, 2, 41, 11], [1, 25, 24, 26]); K.plat(25, 34, 25); flight(K, 57, 47, 23, -1); arms(r, K, 74, 48);
   },
   // The Great Hall, Upturned: the set piece. The high table's feast floats the length of the hall, and the hall's own glass stands before the hearth.
   inverted_a(r, K) {
     stone(K, [88, 2, 108, 4]); K.plat(1, 27, 26).plat(94, 118, 25); flight(K, 49, 47, 22, -1); for (const x of [61, 75, 89, 104]) K.plat(x, x + 4, 18, 'own'); flight(K, 72, 47, 23, 1);
-    gold(r, K, 6, 26); K.plat(40, 44, 19); arms(r, K, 42, 19, 'b');   // (from lamp to lamp to the table that floats, and over: or up on the table from below, when the glass lets it go)
+    gold(r, K, 6, 26); K.plat(40, 44, 17); arms(r, K, 42, 17, 'b');   // (from lamp to lamp to the table that floats, and over: or up on the table from below, when the glass lets it go)
   },
   // The Long Way Down: the keep's shaft. Its stair goes round and round it; the hoists, which are wardrobes, do not.
   inverted_b(r, K) {

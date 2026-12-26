@@ -28,7 +28,7 @@ function again(e, F, lag, from) {
 const glass = (ctx, e, n, x, y, flip) => { twoTone(e.atlas, 'glassy', '#c2e2ff', '#3d6cc0', 96); draw(ctx, e.atlas, n, x, y, flip, 'glassy'); };
 function begin(e, F, a) {
   play(e, F, a === 'leap' ? 'jump' : a, a); F.face(e); e.hot = null; const hurtShare = e.hp / e.hpMax; e.log = []; e.acts = (e.acts || 0) + 1;
-  if (e.shade) return; const late = e.sat && hurtShare < 0.24 && e.acts - (e.sat0 || 0) > 2; if (!e.sat) again(e, F, LAG, 0); else if (late) { again(e, F, LAG, 0); again(e, F, LAG + 26, 1); } else again(e, F, LAG, e.acts % 3 ? 1 : 0);
+  if (e.shade) return; const late = e.sat && hurtShare < 0.24 && e.acts - (e.sat0 || 0) > 2; if (!e.sat) again(e, F, LAG, 0); else if (late) { again(e, F, LAG, 0); again(e, F, LAG + 26, 1); } else again(e, F, LAG, e.acts - e.sat0 < 3 || e.acts % 3 ? 1 : 0);
 }
 const note = (e, F) => { if (!e.log || e.log.shut) return; const an = F.an(e); e.log.push({ x: e.x, y: e.y, f: e.face, n: an.frames[F.frame(e)], h: live(e, F), s: e.noise }); e.noise = null; };
 const free = (e, F, cd) => { if (e.log) e.log.shut = true; F.releaseToken(e); e.tg = null; e.hot = null; e.hang = false; e.cd = cd; play(e, F, 'idle'); };
