@@ -35,7 +35,7 @@ function check(r, from) {
   const free = (x0, x1, y0, y1) => { for (let y = Math.max(0, y0); y <= y1; y++) for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) if (!passT(at(x, y))) return false; return true; };
   const drop = (x, y) => { for (let yy = Math.max(1, y); yy < H; yy++) if (stand(x, yy)) return yy; return -1; };
   const wet = new Set(); for (const q of r.liquids || []) if (!q.wade && q.look !== 'sunk') for (let y = q.y0; y <= q.y1; y++) for (let x = q.x0; x <= q.x1; x++) wet.add(x + ',' + y);
-  const up = 4;
+  const [up, over] = r.area === 'inverted' ? [7, 8] : [4, 6];   // (nobody comes to the Inverted Keep without the Raven Step: it opens when the journey has been to its end)
   const reach = (sx, sy) => {
     const seen = new Set([sx + ',' + sy]), q = [[sx, sy]];
     while (q.length) {
@@ -48,7 +48,7 @@ function check(r, from) {
         else if (passT(at(nx, y - 1)) && passT(at(nx, y - 2)) && passT(at(nx, y - 3))) { const f = drop(nx, y + (at(nx, y) === T.PLAT ? 1 : 0)); if (f >= 0) push(nx, f); }
       }
       if (at(x, y) === T.PLAT) { const f = drop(x, y + 1); if (f >= 0) push(x, f); }
-      for (let ty = y - up; ty <= y + 6; ty++) for (let tx = x - 6; tx <= x + 6; tx++) {
+      for (let ty = y - up; ty <= y + 6; ty++) for (let tx = x - over; tx <= x + over; tx++) {
         if ((tx === x && ty === y) || !stand(tx, ty)) continue;
         if (ty < y) { if (free(x, x, ty - 4, y - 1) && free(x, tx, ty - 4, ty - 1)) push(tx, ty); }
         else if (free(x, tx, y - 4, y - 1) && free(tx, tx, y - 4, ty - 1)) push(tx, ty);
