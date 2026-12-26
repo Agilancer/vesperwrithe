@@ -215,11 +215,12 @@ function burst(e, F, c) { c.gone = true; c.st = 'up'; F.sfx('clang'); F.sfx('thu
 function fist(e, F) { const h = pt(e, F, 'handF', [90, -96]), k = e.belt || 0; if (!k) return h; const q = pt(e, F, 'hip', [-10, -71]); return [h[0] + (q[0] + e.face * 34 - h[0]) * k, h[1] + (q[1] - 8 - h[1]) * k]; }
 // the lantern: hung from his fist, or going round over his head, or on its way down, or lying where it fell
 function lantern(e, F) {
-  const L = e.lan, r = L.r, b = L.b; if (!L.show) return; const h = fist(e, F); e.belt = F.clamp((e.belt || 0) + (BELT.test(e.st) ? 0.14 : -0.14), 0, 1);
+  const L = e.lan, r = L.r, b = L.b; if (!L.show) return; const h = fist(e, F); e.belt = F.clamp((e.belt || 0) + (BELT.test(e.st) && !(e.st === 'intro' && e.at > at(F, e, 'up') - 8) ? 0.14 : -0.14), 0, 1);
   if (L.mode === 'round') { const c = cos(L.a), s = sin(L.a), l = hypot(c, 0.2 + 0.28 * s, s), dx = (c / l) * e.face, dy = (0.2 + 0.28 * s) / l; set(r, h[0] + dx * ROUND, h[1] + dy * ROUND); set(b, r.x + dx * LAN, r.y + dy * LAN); return; }
   if (L.mode === 'slam') { const [fx, fh] = along(FALL, L.u), x = e.x + e.face * fx, y = e.fl - fh, l = hypot(x - h[0], y - h[1]) || 1, dx = (x - h[0]) / l, dy = (y - h[1]) / l; const by = min(y - dy * 4, e.fl - 10); set(b, x - dx * 8, by); set(r, b.x - dx * LAN, min(b.y - dy * LAN, e.fl - 13)); return; }
   if (hypot(r.x - h[0], r.y - h[1]) > 260 && L.mode === 'hang') { set(r, h[0], h[1] + HANG); set(b, h[0], h[1] + HANG + LAN); }
   for (const q of [r, b]) { const vx = (q.x - q.px) * (q.y > e.fl - 13 ? 0.7 : 0.94), vy = (q.y - q.py) * 0.94; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + 0.46; }
+  if (L.mode === 'hang' && hypot(r.x - h[0], r.y - h[1]) < HANG + 12) { r.y = max(r.y, min(h[1] + HANG * 0.62, r.y + 5)); b.y = max(b.y, min(r.y + LAN * 0.7, b.y + 7)); }   // (it is forty pounds of iron: it swings from his fist, and never stands up over it)
   for (let k = 0; k < 10; k++) { if (L.mode === 'hang') { const l = hypot(r.x - h[0], r.y - h[1]); if (l > HANG) { r.x = h[0] + ((r.x - h[0]) / l) * HANG; r.y = h[1] + ((r.y - h[1]) / l) * HANG; } } const l = hypot(b.x - r.x, b.y - r.y) || 1, d = ((l - LAN) / l) * 0.5; r.x += (b.x - r.x) * d; r.y += (b.y - r.y) * d; b.x -= (b.x - r.x) * d; b.y -= (b.y - r.y) * d; r.y = min(r.y, e.fl - 12); b.y = min(b.y, e.fl - 9); }
 }
 const set = (q, x, y) => { q.px = q.x; q.py = q.y; q.x = x; q.y = y; };
