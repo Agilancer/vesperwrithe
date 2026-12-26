@@ -137,7 +137,7 @@ const ROOM = {
     K.down(37, 23, 10, 34).solid(47, 33, 69, 34).solid(73, 33, 88, 34).solid(56, 35, 65, 36);                 // down the rock onto the bridge, its span broken, on its spur
     K.down(89, 33, 8).solid(93, 41, 118, 42).up(86, 47, 7);                                                   // to the east wall's shelf, and back west under the bridge
     K.solid(68, 48, 118, 49).solid(80, 50, 118, 51).solid(94, 52, 118, 55).solid(104, 56, 118, 61);           // the cutters' walk on its overhang
-    K.up(49, 67, 19);                                                                                          // and down off its end to the shrine's mound
+    K.up(49, 67, 20);                                                                                          // and down off its end to the shrine's mound
     K.solid(47, 68, 92, 72).up(42, 72, 5, 72).down(93, 68, 5, 72);                                            // the shrine's mound
     K.up(8, 72, 12).plat(20, 22, 61).down(7, 48, 13).solid(1, 48, 6, 50);                                     // up the west wall to the crawl
     K.ent('sign', 34, 23, { text: 'THE CRAG. THE WARDWRIGHTS CUT THEIR STONES OUT OF IT. THE LOWER GATE IS AT ITS FOOT.' }).ent('chest', 115, 41, { item: 'arms', id: r.id }).ent('vessel', 4, 48, { what: 'mana', id: r.id });

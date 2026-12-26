@@ -7,7 +7,7 @@ export default {
   cinder_1: { why: 'cross: the scorched porch: one of the burnt alone by the ash, and a thief behind the pier with the coals at his back', foes: [['burnt', 46, 23], ['snatcher', 25, 23]] },
   cinder_4: { why: 'hunt: nothing in the loft but three heaps of ash, and each of them gets up', foes: [['ashrisen', 36, 23], ['ashrisen', 21, 23], ['ashrisen', 28, 23]] },
   cinder_2: { why: 'climb: past the brand who owns the yard and what gets up out of its ash, up the burnt tenement under a pitch-man on its landing, and back over the chandlery on what is left of its upper floor: stubs, pier heads, a hearthstone, and at the end of each stub two burnt boards that hold a breath, with pitch coming from the coal line and a runner on the tub there',
-    foes: [['pyrebrand', 72, 48], ['ashrisen', 49, 48], ['burnt', 22, 48], ['pitchlobber', 18, 36], ['roofrunner', 94, 19, { sp: 'edge' }], ['pitchlobber', 96, 23], ['ashrisen', 83, 48]],
+    foes: [['pyrebrand', 72, 48], ['ashrisen', 49, 48], ['burnt', 22, 48], ['pitchlobber', 18, 36], ['roofrunner', 94, 19, { sp: 'edge' }], ['pitchlobber', 96, 23], ['ashrisen', 83, 48], ['crow', 19, 23]],
     gins: [{ k: 'slab', x: 52, y: 23, w: 2, skin: 'oak' }, { k: 'slab', x: 77, y: 23, w: 2, skin: 'oak' }] },
   cinder_j: { why: 'rest: the wayring in the garret', calm: 1, foes: [] },
   cinder_7: { why: 'dodge: the casting pit is full, and the only way over it is the slag pans: the tap opens between them and a vent before the far bank, each in its turn, and a man on that bank throws pitch at whoever waits. Past it the quench house, a knife by the trough and an adept on the pipe walk with what he keeps',

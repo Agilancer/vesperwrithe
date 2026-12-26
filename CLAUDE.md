@@ -286,6 +286,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   on past it and back over its second step) is walked straight across along that floor; he goes down it by holding DOWN
   within two tiles of its head (a small gold mark shows it) and up it from its foot as ever. Never stop a flight short of its floor or stand
   a step at its foot.
+- `node tools/check_flights.mjs` walks every stair in the game from foot to head and must report 0 faults: lay a `well` BEFORE the `flight` that comes up through it, or it wipes out the top step.
 - **Rooms run into one another**: the flight under a hatch goes on through the vault and comes up flush in the floor of the
   room over it (`throughHatches` in `src/stairs.js`; which hatches is `THROUGH` in `src/stairplans.js`, baked by
   `tools/bake_stairs.mjs --write`; `--hatches` lists those that still cannot and why: something built over the head, or

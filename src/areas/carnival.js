@@ -87,8 +87,8 @@ const ROOM = {
   // The Long Drop: the scenic railway, less a good deal of the scenery and most of the railway.
   carnival_6(r, K) {
     out(r, K, 23, { fx: 0.4 });
-    slab(K, 14, 1, 20); flight(K, 17, 22, 9, -1); well(K, 14, 10, 15);
-    K.solid(31, 14, 36, 17).solid(47, 12, 52, 17).solid(63, 15, 69, 17).solid(79, 13, 81, 17); K.solid(95, 14, 118, 15); flight(K, 103, 22, 9, 1); well(K, 14, 105, 110);
+    slab(K, 14, 1, 20); well(K, 14, 10, 15); flight(K, 17, 22, 9, -1);
+    K.solid(31, 14, 36, 17).solid(47, 12, 52, 17).solid(63, 15, 69, 17).solid(79, 13, 81, 17); K.solid(95, 14, 118, 15); well(K, 14, 105, 110); flight(K, 103, 22, 9, 1);
     K.candles(14, 4, 100); K.candles(23, 44, 76); gold(r, K, 34, 14); arms(r, K, 80, 13);
     K.ent('sign', 7, 14, { text: 'KEEP YOUR HANDS INSIDE THE CAR. FIND THE CAR.' });
   },
@@ -132,7 +132,7 @@ const ROOM = {
   },
   // The Waxworks: the famous dead, as like as life. Since the fire they are less like, and more lively.
   carnival_d(r, K) {
-    K.air(1, 3, 78, 22); K.air(48, 2, 61, 2); flight(K, 39, 22, 21, 1); K.air(56, 0, 61, 2); lip(K, 60, 61);
+    K.air(1, 3, 78, 22); K.air(48, 2, 61, 2).air(56, 0, 61, 2); flight(K, 39, 22, 21, 1); lip(K, 60, 61);
     K.solid(10, 21, 14, 22).solid(24, 21, 28, 22); K.candles(23, 5, 34, 74); gold(r, K, 72, 23);
   },
   // The Way Out: it turns one way.
@@ -142,7 +142,7 @@ const ROOM = {
   },
   // Madame Oriel's wagon: she saw it coming, and nobody asked her, because it was a penny.
   carnival_f(r, K) {
-    K.air(1, 3, 38, 22); flight(K, 30, 22, 21, -1); K.air(8, 0, 13, 2).air(8, 2, 22, 2); lip(K, 8, 9);
+    K.air(1, 3, 38, 22).air(8, 0, 13, 2).air(8, 2, 22, 2); flight(K, 30, 22, 21, -1); lip(K, 8, 9);
     K.ent('save', 33.5, 23, { id: r.id }); K.candles(23, 4, 37);
   },
 };

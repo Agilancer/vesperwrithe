@@ -31,6 +31,6 @@ export const RACES = {
   dukesrow: {"x":10,"y":23,"face":1,"secs":32.7,"via":["dukesrow_f","dukesrow_2","dukesrow_d","dukesrow_c","dukesrow_b","dukesrow_h"]},
   mines: {"x":8,"y":2,"face":1,"secs":55.9,"via":["mines_1","mines_2","mines_3","mines_4","mines_5","mines_9","mines_a","mines_7"]},
   gardens: {"x":8,"y":2,"face":1,"secs":30.9,"via":["gardens_6","gardens_1","gardens_a","gardens_4","gardens_9"]},
-  sunken: {"x":67,"y":3,"face":1,"secs":81,"via":["sunken_4","sunken_3","sunken_2","sunken_1","sunken_6","sunken_a","sunken_b","sunken_f"]},
+  sunken: {"x":67,"y":3,"face":1,"secs":80.9,"via":["sunken_4","sunken_3","sunken_2","sunken_1","sunken_6","sunken_a","sunken_b","sunken_f"]},
   carnival: {"x":120,"y":23,"face":-1,"secs":69.7,"via":["carnival_1","carnival_2","carnival_3","carnival_4","carnival_5","carnival_9","carnival_e"]},
 };

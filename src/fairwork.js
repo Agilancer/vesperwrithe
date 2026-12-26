@@ -72,7 +72,7 @@ export function workFair(g, p, hb, ab, live) {
     ask(g.x * TILE + 8, g.y * TILE, poor ? 'A TURN IS ' + c + ' GOLD' : '↑ PLAY AGAIN: ' + c + ' GOLD'); if (pressed.up) { if (poor) sfx('deny'); else { G.save.gold -= c; storeSave(); sfx('coin'); playAgain(c); } } return;
   }
   if (g.k === 'masks') {
-    if (p.mask > 0) { p.mask--; if (p.atk || p.state === 'hurt' || p.state === 'flinch' || p.dead || p.mask === 0 || robbed()) { const melt = p.mask === 0; p.mask = 0; if (!p.dead) { debris(p.x, p.y - 52, 7, ['#e2dccc', '#bba98a', '#7a6a5e', '#c83a0c']); sfx(melt ? 'hiss' : 'smash'); G.msg = { text: melt ? 'THE WAX HAS RUN. THEY ARE LOOKING AT YOU.' : 'YOUR FACE HAS SLIPPED. THEY KNOW YOU NOW.', t: 0, x: p.x, y: p.y, life: 220 }; } } }
+    if (p.mask > 0) { p.mask--; if (p.atk || p.state === 'hurt' || p.state === 'flinch' || p.dead || p.mask === 0 || robbed()) { const melt = p.mask === 0; p.mask = 0; G.graceT = max(G.graceT || 0, G.tick + 32); if (!p.dead) { debris(p.x, p.y - 52, 7, ['#e2dccc', '#bba98a', '#7a6a5e', '#c83a0c']); sfx(melt ? 'hiss' : 'smash'); G.msg = { text: melt ? 'THE WAX HAS RUN. THEY ARE LOOKING AT YOU.' : 'YOUR FACE HAS SLIPPED. THEY KNOW YOU NOW.', t: 0, x: p.x, y: p.y, life: 220 }; } } }
     else if (live && !busy(p) && !G.scen && abs(p.x - g.x * TILE - 8) < 26 && abs(p.y - g.y * TILE) < 6) { ask(g.x * TILE + 8, g.y * TILE, '↑ PUT ON A FACE'); if (pressed.up) { p.mask = g.worn ?? WORN; sfx('relic'); spawnFx('dust', p.x, p.y - 50); teach('masks', 'WITH A FACE ON YOU ARE A GUEST. STRIKE NOBODY, AND NOBODY WILL MIND YOU.'); } }
   }
 }
