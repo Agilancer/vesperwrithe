@@ -91,6 +91,14 @@ const SFX = {
   sing0: () => sung(110, 0.42), sing1: () => sung(165, 0.4), sing2: () => sung(262, 0.38), sing3: () => sung(330, 0.42), sing4: () => { sung(988, 0.7, 0.7); tone('sine', 1976, 2350, 0.6, 0.03, { a: 0.1 }); }, choir: () => { for (const f of [110, 165, 262, 330]) sung(f, 0.8, 0.7); },
   ting: () => { tone('sine', 1568, 1560, 0.5, 0.07); tone('sine', 4200, 4180, 0.25, 0.025); }, smash: () => { noise(0.35, 0.4, 5200, 2200, 1.4); for (let i = 0; i < 6; i++) tone('sine', 1900 + Math.random() * 2600, 0, 0.16, 0.045, { at: 0.03 + i * 0.05 }); noise(0.12, 0.3, 700, 160, 0.8, 'lowpass'); },
   gasp: () => noise(0.6, 0.16, 500, 2600, 1.6), bubble: () => { tone('sine', 320, 760, 0.07, 0.12); tone('sine', 460, 980, 0.06, 0.07, { at: 0.07 }); }, plunge: () => { noise(0.34, 0.34, 1500, 260, 0.8, 'lowpass'); noise(0.18, 0.16, 3800, 1600, 1.2, 'bandpass', 0.05); tone('sine', 150, 60, 0.16, 0.18); }, flood: () => { noise(2.6, 0.42, 240, 900, 0.7, 'lowpass'); noise(2.4, 0.12, 2400, 900, 0.8, 'bandpass', 0.2); tone('sine', 58, 40, 2.2, 0.2); },   // the Drowned Quarter's (src/tide.js)
+  // an old hound the size of a house (src/bosses/hound.js): what he says low in his chest, once, at the vault, out of breath, and when he has lost something
+  growl: () => { for (let i = 0; i < 11; i++) tone('sawtooth', 62 + (i % 3) * 5, 50, 0.06, 0.11 + 0.05 * Math.sin(i * 0.5), { at: i * 0.05 }); noise(0.6, 0.16, 260, 150, 1.2, 'lowpass'); },
+  bark: () => { for (const at of [0, 0.24]) { tone('sawtooth', 190, 88, 0.13, 0.2, { a: 0.008, at }); tone('square', 380, 150, 0.09, 0.05, { at }); noise(0.1, 0.3, 900, 300, 1, 'lowpass', at); } },
+  howl: () => { sung(147, 0.5, 0.9); tone('sawtooth', 150, 392, 0.5, 0.06, { a: 0.12 }); tone('sine', 392, 370, 1.1, 0.16, { a: 0.1, at: 0.42 }); tone('triangle', 784, 740, 1, 0.05, { a: 0.12, at: 0.44 }); tone('sine', 370, 196, 0.7, 0.12, { a: 0.05, at: 1.4 }); },
+  pant: () => { for (let i = 0; i < 3; i++) { noise(0.1, 0.13, 700, 1500, 1.4, 'bandpass', i * 0.26); noise(0.1, 0.1, 1300, 500, 1.4, 'bandpass', i * 0.26 + 0.13); } },
+  whine: () => { tone('sine', 620, 880, 0.24, 0.08, { a: 0.05 }); tone('sine', 880, 560, 0.3, 0.07, { a: 0.03, at: 0.22 }); tone('triangle', 1240, 1120, 0.4, 0.02, { a: 0.06, at: 0.05 }); },
+  sigh: () => { noise(1, 0.2, 900, 200, 0.9, 'lowpass'); tone('sine', 98, 62, 0.9, 0.12, { a: 0.1 }); },
+  flap: () => { for (let i = 0; i < 9; i++) noise(0.04, 0.16 * (1 - i / 11), 900 + (i % 2) * 500, 400, 1.2, 'bandpass', i * 0.055); },
   raspberry: () => { for (let i = 0; i < 9; i++) tone('sawtooth', 128 - i * 7, 96 - i * 6, 0.05, 0.16 - i * 0.012, { at: i * 0.062 }); noise(0.6, 0.12, 420, 160, 1.4, 'lowpass'); },
 };
 // a sung vowel: a reed with two formants over it, a little unsteady

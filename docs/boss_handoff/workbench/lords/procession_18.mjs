@@ -1,0 +1,21 @@
+// The Cathedral Hound's moves, by name, for shots/lordmoves.mjs (served: this checkout)
+const RE = `e.loreWake = true; e.bolt = null; e.perchT = e.calmT = e.hugT = e.hugTell = 0; G.enemies.forEach((c) => { if (c.maker === e) c.dead = true; }); G.runes = []; G.graceT = 0; p.vy = 0; p.state = 'idle'; e.y = e.fl; p.y = e.fl; e.vx = 0; e.vy = 0; e.ground = true; e.bell = null; e.panes = null; e.slates = []; e.next = null; e.has = false; e.hitOnce = false; e.openT = 0; e.took = 0; e.last = ''; e.force = null; e.brood = 9999; e.ph = m.ph === 2 ? 2 : 1; e.alight = m.ph === 2; e.stp = null; e.state = 'wait'; window.__F.need('boss_procession_18_two'); e.atlas = m.ph === 2 ? 'boss_procession_18_two' : 'boss_procession_18'; window.__F.anim(e, 'idle', true); e.st = undefined;`;
+const hold = 'window.__ax = null; window.__each = (e, p) => { if (window.__ax == null) window.__ax = p.x; p.x = window.__ax; p.inv = 9999; };', dmg = 'window.__each = null;';
+const f = (n, x = hold) => `e.cd = 1; e.force = '${n}'; ${x}`;
+const inp = (each) => `import('/src/input.js').then((m) => { window.__IN = m; }); window.__k = 0; window.__each = (e, p, G) => { let go = null; ${each} if (window.__IN) window.__IN.force(go); };`;
+const stp = (x, d) => `e.stp = { x: ${x}, d: ${d}, t: 0, fly: 0 };`;
+export default { x: 900, into: 700, w: 480, h: 300, reset: RE, moves: [
+  { name: 'idle', dx: 150, n: 8, ev: 10, js: hold }, { name: 'idleL', dx: -150, n: 4, ev: 10, js: hold }, { name: 'walk', x: 800, dx: 300, n: 12, ev: 6, w: 640, js: 'e.cd = 999;' + hold }, { name: 'turn', dx: -150, n: 12, ev: 3, js: 'e.face = 1; e.cd = 60; e.turnT = 0;' + hold },
+  { name: 'bite', dx: 150, n: 20, ev: 4, js: f('bite') }, { name: 'bitehit', dx: 150, n: 14, ev: 5, js: f('bite', dmg) },
+  { name: 'bounds', x: 800, dx: 200, n: 48, ev: 6, w: 640, js: f('bounds') }, { name: 'toll', dx: 170, n: 44, ev: 4, js: f('toll') },
+  { name: 'fetch', dx: 104, n: 66, ev: 6, w: 640, js: `e.cd = 1; e.force = 'toll';` + inp(`p.inv = 9999; if (e.state === 'tollHold') { p.x = e.x + e.face * 104; p.face = -e.face; go = window.__k++ % 26 < 2 ? { attack: true } : null; }`) },
+  { name: 'light', dx: 200, n: 40, ev: 7, w: 640, js: f('light') }, { name: 'shake', dx: -60, n: 24, ev: 4, js: f('shake') }, { name: 'howl', dx: 160, n: 16, ev: 6, js: f('howl') },
+  { name: 'curl', dx: 160, n: 18, ev: 6, js: f('curl') }, { name: 'curlbroken', dx: 100, n: 22, ev: 5, js: `e.cd = 1; e.force = 'curl';` + `window.__each = (e, p) => { p.inv = 9999; if (e.state === 'curl' && e.tick === 40) window.__hit(e, { cls: 'heavy', kind: 'sword', dmg: 20, id: null, hits: new Set() }, p, () => {}); };` },
+  { name: 'idle2', ph: 2, dx: 150, n: 8, ev: 10, js: hold }, { name: 'break', ph: 2, dx: 260, n: 40, ev: 5, w: 640, js: `e.ph = 1; e.alight = false; e.atlas = 'boss_procession_18'; e.hp = e.hpMax * 0.5;` + hold },
+  { name: 'stick', ph: 2, x: 840, dx: 230, n: 56, ev: 5, w: 640, js: stp('e.x + 112', 1) + `e.cd = 1; e.force = 'stick'; e.lastS = 'low';` + hold },
+  { name: 'jam', ph: 2, x: 1000, dx: 232, n: 48, ev: 6, w: 640, js: stp('e.x + 112', 1) + `e.cd = 1; e.force = 'stick'; e.lastS = 'low';` + hold }, { name: 'jamL', ph: 2, x: 880, dx: -196, n: 40, ev: 6, w: 640, js: stp('e.x - 112', -1) + `e.cd = 1; e.force = 'stick'; e.lastS = 'stick';` + hold },
+  { name: 'crash', ph: 2, dx: 110, n: 24, ev: 4, js: f('crash') }, { name: 'bounds2', ph: 2, x: 800, dx: 200, n: 32, ev: 6, w: 640, js: f('bounds') }, { name: 'shake2', ph: 2, dx: 60, n: 20, ev: 5, js: 'e.brood = 0;' + f('shake') },
+  { name: 'biteduck', dx: 150, n: 14, ev: 4, js: "e.cd = 1; e.force = 'bite';" + inp(`p.inv = 0; go = { down: true };`) }, { name: 'tolljump', dx: 170, n: 24, ev: 4, js: "e.cd = 1; e.force = 'toll';" + inp(`p.inv = 0; if (e.state === 'toll' && e.tick < 16) go = { jump: true };`) },
+  { name: 'stickduck', ph: 2, x: 840, dx: 230, n: 30, ev: 5, w: 640, js: stp('e.x + 112', 1) + `e.cd = 1; e.force = 'stick'; e.lastS = 'low';` + inp(`p.inv = 0; if (/^stick/.test(e.state)) go = { down: true }; else if (e.state === 'low' && e.tick < 14) go = { jump: true };`) },
+  { name: 'death', ph: 2, skip: 2, dx: 170, n: 48, ev: 8, js: "e.hp = 1; e.openT = 60; window.__hit(e, { cls: 'slash', kind: 'sword', dmg: 9999, id: null }, p, () => {});" },
+] };

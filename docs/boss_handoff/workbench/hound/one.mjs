@@ -1,0 +1,3 @@
+// node shots/hound/one.mjs <out.png> "@clip:i" : one pose, cut close, 1x, no ground
+import { P } from '../../tools/art/bosses/_hound.mjs'; import { draw } from '../../tools/art/bosses/_hound.mjs'; import { clips } from '../../tools/art/bosses/_hound_clips.mjs'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const [out, s = '@idle:0'] = process.argv.slice(2), w = s[1] === '2' ? 'two' : 'one', [c, i] = s.replace(/^@2?/, '').split(':'), I = draw(clips()[w][c].p[+i]).L; fs.writeFileSync('/tmp/one.raw', Buffer.from(I.d.buffer, I.d.byteOffset, I.d.byteLength)); execFileSync('python3', ['-c', `from PIL import Image; im=Image.frombytes('RGBA',(${I.w},${I.h}),open('/tmp/one.raw','rb').read()); im.crop(im.getbbox()).save('${out}')`]);

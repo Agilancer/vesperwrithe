@@ -1,5 +1,7 @@
 # The prompt for the next session
 
+**The Gaoler, whom this was written for, is done (#802).** Its rules and its way of working still hold for the seven lesser lords; the short prompt for them is in section 13 of `docs/BOSS_HANDOFF.md`.
+
 For the owner: start a new session with the Vesperwrithe repository attached, and paste everything below the line.
 
 ---
@@ -57,8 +59,8 @@ Look at the pictures too, not only the words: `docs/boss_handoff/pictures/gaoler
 - **Update the handoffs in the same pull request**: sections 0 and 2 of `docs/BOSS_HANDOFF.md`, his line in `docs/BOSS_OVERHAUL.md`, the lords' paragraph at the top of `docs/HANDOFF.md`, and his move list into `docs/boss_handoff/workbench/lords/`.
 
 ## 6. After him
-Seven lesser lords of the Black Procession are left: Cathedral Hound (`procession_18`), The Last Procession (`_19`), Throne Without a King (`_20`), The Siege Bride (`_37`), The Bell Diver (`_38`), The Unburied Giant (`_39`), Maestro Malrec (`_40`). They stand in ordinary rooms. **Before you start on them, ask me whether those rooms are to be
-repainted too**, and wait for that one answer. The other questions waiting for me are at the end of section 13 of the handoff.
+The seven lesser lords of the Black Procession, one at a time, a pull request each: Cathedral Hound (`procession_18`, done), The Last Procession (`_19`), Throne Without a King (`_20`), The Siege Bride (`_37`), The Bell Diver (`_38`), The Unburied Giant (`_39`), Maestro Malrec (`_40`).
+**You have my go for all of them, and for their rooms**: repaint each one's ordinary room to fit the boss and his fight. The questions still waiting for me are at the end of section 13 of the handoff.
 
 ## 7. Rules that must not be broken
 - **Never use a paid generator** (Tripo, Meshy, Blender's `generate_3d`, any other) without my yes to that exact call. All the art so far is painted by our own scripts.

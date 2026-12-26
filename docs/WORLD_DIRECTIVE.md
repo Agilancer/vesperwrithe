@@ -93,7 +93,7 @@ is written honestly into `docs/HANDOFF.md`.
 16 px tiles, a 640 x 360 view (40 x 22.5 tiles). He is 12 px wide and 54 tall (34 crouched, 22 sliding); doorways are cut 4
 tiles. Run 2 px a tick. Jump: 5.5 px a tick against 0.215 gravity = 70 px, so **4 tiles up** (build climbs in 3s),
 about **6 tiles across** on the level, more when dropping. One-way ledges are jumped up through and dropped through
-(DOWN + jump). Open stairs: walked onto by themselves where they are the way, jumped onto where a way runs under. In Phobos he has nothing more (no Raven Step). From the castle hall on:
+(DOWN + jump; a stair never drops him). Open stairs: walked onto by themselves where they are the way, jumped onto where a way runs under. In Phobos he has nothing more (no Raven Step). From the castle hall on:
 Raven Step (a second jump, 8 tiles up), then by area Slide (2-row gaps), Black Iron Sigil, Grave Dive (cracked floors),
 Reading Glass (false walls), Mist Form (grates), Wall Kick (smooth shafts), Tidebreath (deep water), Briar Grapple
 (ring chasms), Ember Ward, Shade Step, Wolf's Stride, Spire Leap (high hatches), Bat Wing, the Gaoler's Key, Soul

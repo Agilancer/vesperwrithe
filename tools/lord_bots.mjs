@@ -24,8 +24,9 @@ const req = createRequire(import.meta.url), PW = ['/opt/node-tools/node_modules/
 const { chromium } = req(PW);
 const [areaArg = 'clock', botArg = 'masher,hopper,parkL,parkR,idle,reader', seedArg = '3', secArg = '150'] = process.argv.slice(2);
 const TRACE = !!process.env.TRACE, LOG = !!process.env.LOG || TRACE, PORT = process.env.PORT || 8410, SEEDS = +seedArg, TICKS = +secArg * 60;
-// how each lord is read, where the plain stand-off does not do: `behind` stands that far behind his back between moves
-const READ = { oubliette: { behind: 56 } };
+// how each lord is read, where the plain stand-off does not do: `behind` stands that far behind his back between moves; `stand` [least, most] is
+// how far off he is waited out (the Gaoler's lantern lands at just the plain distance: he is waited out in under it; the Hound's steeple reaches past it: from beyond)
+const READ = { oubliette: { stand: [94, 114] }, procession_18: { stand: [196, 232] } };
 const b = await chromium.launch({ args: ['--no-sandbox'] });
 
 async function fight(area, bot, seed) {
@@ -67,8 +68,8 @@ async function fight(area, bot, seed) {
           if (cue && (Math.abs(cue[0] - e.x) > 110 || open || e.cueSafe)) { const cx = cue[0] + (cue[2] || 0) * 16 - p.x; if (Math.abs(cx) > 10) want[cx > 0 ? 'right' : 'left'] = true; else { if (cue[2] && (p.face || 1) !== -cue[2]) want[cue[2] > 0 ? 'left' : 'right'] = true; if (cue[1] < p.y - 50 && p.onGround) want.jump = true; strike(); } }
           else if (open) { if (ad > reach - 14) want[toward] = true; else { face(); strike(); } }
           else if (R.behind) { const bx = e.x - (e.face || 1) * R.behind, d = bx - p.x; if (Math.abs(d) > 12) want[d > 0 ? 'right' : 'left'] = true; }
-          else if (ad > 175) want[toward] = true;
-          else if (ad < 125) { want[away] = true; if (p.x < 40 || p.x > G.rw - 40) { want.dash = true; want[toward] = true; } }
+          else if (ad > (R.stand ? R.stand[1] : 175)) want[toward] = true;
+          else if (ad < (R.stand ? R.stand[0] : 125)) { want[away] = true; if (p.x < 40 || p.x > G.rw - 40) { want.dash = true; want[toward] = true; } }
           if (shots.length && p.onGround) want.jump = true;
           if (e.tell > 0 && ad < 120 && p.onGround && !open) want.jump = true;
           break;

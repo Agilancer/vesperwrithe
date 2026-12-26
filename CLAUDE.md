@@ -122,7 +122,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   the owner asks, by `docs/VELSCOUR_V_HANDOFF.md` (examples, sizes, what to bake); `node tools/v_marks.mjs` lists every one left.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). **The lords who are not knights were made again from 22 December 2026**
-  (`docs/BOSS_HANDOFF.md`: who is done, who is left (the Gaoler and the seven lesser lords), how, and what they still owe): solid figures on `tools/art/bosses/_solid.mjs` and `_figure.mjs`, one to three atlases a lord,
+  (`docs/BOSS_HANDOFF.md`: who is done, who is left (six of the seven lesser lords; the Cathedral Hound, `src/bosses/hound.js`, is their worked example, room and all), how, and what they still owe): solid figures on `tools/art/bosses/_solid.mjs` and `_figure.mjs`, one to three atlases a lord,
   his bones, keys and loose pieces in `_<name>.mjs`, `_<name>_clips.mjs`, `_<name>_kit.mjs` (the Wyvern's are the newest example); bake one sheet, film a move with its boxes and play the bots with `docs/boss_handoff/workbench/`
   (copy it into `shots/`, read its README). An older boss painter builds its figure with the forge
   (`tools/art/bosses/_forge.mjs`: snapped part frames, forms modelled from their silhouettes, trim, drapery, weapons
@@ -286,7 +286,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **Open stairs** (slope tiles with nothing built under them) need no button. `flightAt` in `src/rooms.js` reads each
   flight from the room: a *bridge* (the way between two places: a short way past its foot ends at a wall or a drop) is
   walked onto by itself; a *ledge* (a way runs on under it, or it leads to a door or a thing) is walked under and jumped
-  onto like a one-way platform (DOWN + jump drops through); a *landing* (switchback flights) is climbed from its foot,
+  onto like a one-way platform (but DOWN + jump never drops him through a stair of any kind: `check_flights` holds it); a *landing* (switchback flights) is climbed from its foot,
   and the flight he just came down is walked under to the next one. A *deck* head (`deckHead`: flush in a floor that runs
   on past it and back over its second step) is walked straight across along that floor; he goes down it by holding DOWN
   within two tiles of its head (a small gold mark shows it) and up it from its foot as ever. Never stop a flight short of its floor or stand

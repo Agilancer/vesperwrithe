@@ -5,12 +5,12 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
-### The bosses made again · 22 to 26 December 2026, handed on to the next session
+### The bosses made again · 22 to 26 December 2026: the main lords are done
 The owner's order: every lord who is not a knight redone one at a time, art, animation, fight and room, a pull request each, to the owner's monster art directive.
-**23 of 24 main lords are done and merged**; the last was the Rampart Wyvern (#791). The work was then handed on: the prompt for whoever takes it up is `docs/boss_handoff/PROMPT.md`, and a message like it from the owner is the go.
+**All 24 main lords are done**; the last was the Gaoler of the Oubliette (#802).
 - **Where to read**: `docs/BOSS_HANDOFF.md` (who is done with their pull requests, who is left, how one is made, the commands, the traps, what each still owes), `docs/BOSS_OVERHAUL.md` (every lord's fight and numbers), and the tools in
   `docs/boss_handoff/workbench/` (its README; copy them into `shots/`).
-- **Next**: the Gaoler (`oubliette`), not begun; his start sheet, with the old fight measured and filmed, is `docs/boss_handoff/GAOLER.md`. Then the seven lesser lords of the Black Procession: **ask the owner first** whether the ordinary rooms they stand in are to be repainted too.
+- **Next**: the lesser lords of the Black Procession, one at a time, each with his ordinary room repainted round him (the owner's answer of 26 December, and the go). The Cathedral Hound is done (#804); The Last Procession is next, and five after him.
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
@@ -202,7 +202,7 @@ later); foes were moved and `r.calm` boxes widened, never thinned.
 * **Stairs, game-wide** (three critic rounds; `tools/check_stairs.mjs`, `src/stairs.js`, `src/plates.js`). Flights are
   trial-walked with the room's doorways in place, kept off figure bands, closed by newel piers at open ends; a **deck**
   head (`deckHead`, `src/rooms.js`: a flight's head in a floor doored at both ends) is walked straight across and left by
-  DOWN+jump, so tower decks stay whole. Rooms bare of a showpiece that had one: 64 to 9. Left over:
+  holding DOWN, so tower decks stay whole. Rooms bare of a showpiece that had one: 64 to 9. Left over:
   - 272 plans in 217 rooms are the planner's fallback (`r.unlog`; check_stairs lists them): `flightAt` reads a first
     flight that rises from a hall floor and runs on 5+ tiles to a wall or door as a ledge by rule.
   - Ladders of ledges still standing: barbican_i, rookeries_1, tanners_6 (six-wide hatch shafts), chainmarket_b (crates
@@ -950,7 +950,7 @@ hit-making designer), at most two rounds, then a PR and a merge, then the next. 
   herringbone. Rat, mold, dusk bat and slime were redrawn (the slime's last two fade frames have no highlight).
 * **Open stairs (all areas).** No button climbs a flight any more. `flightAt` (`src/rooms.js`) reads every open flight
   as a *bridge* (the only way between two places: walked onto by itself), a *ledge* (a way runs on under it, or its
-  foot is by a door or a thing: walked under, jumped onto like a one-way platform, DOWN + jump drops through) or a
+  foot is by a door or a thing: walked under, jumped onto like a one-way platform; since 26 December 2026 DOWN + jump drops through no stair) or a
   *landing* (switchbacks: climbed from the foot; the flight he just came down, `p.cameDown`, is walked under to the
   next). `floorAt(.., noOver, skip, land)` in `src/world.js` and the grounded branch of `src/player.js` carry it out;
   the reach checkers walk a bridge the same way. Stairs built solid underneath are walked as before. On a stair he and

@@ -112,9 +112,11 @@ const patterns={
  observatory:['Celestial veil','Retrograde','Syzygy','air',null,violet,
   a=>{a.aim(-.15,4,0,'return');a.aim(.3,3.5,7,'return')},
   a=>{a.drop(0,0,3.7,'stop');a.side(-1,33,4,16);a.side(1,33,4,16)}],
- oubliette:['Cage lock','Manacle','Prison bars','front',null,fire,
+ // The Gaoler fetches a cage down between the two of them and stands behind it, his fist in the bars (`guard`, a clip of its own that no tell or
+ // opening of his uses): only facing Straker, with none of his cages on its way and nobody shut in one (src/bosses/oubliette.js).
+ oubliette:['Cage lock','Manacle','Prison bars','front','guard',fire,
   a=>a.line(30,4.4,0,'return'),
-  a=>{for(let s of [-1,1])a.rise(55*s,0,3.6,'stop');a.drop(0,24,4.5)}],
+  a=>{for(let s of [-1,1])a.rise(55*s,0,3.6,'stop');a.line(24,4.2,24)}],
  // The Forge Tyrant stands his sledge on its head before him and gets behind it (`guard`, a clip of its own that no tell or
  // opening of his uses). Never while a sword of his is on its way or the iron holds his hammer, and not for two seconds
  // after (src/bosses/foundry.js). The answer weighs .5 of his blow: 40 at the foundry, 16 through the 25 a hero of that
@@ -273,6 +275,7 @@ function canStart(e,F){
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  if(e.area==='lab')return /^(idle|walk)$/.test(e.state)&&!e.harmless&&!e.score&&F.dx(e)*e.face>0;   // (its curtain: `curtain` in src/bosses/lab.js)
  if(e.area==='stacks')return /^(idle|drift)$/.test(e.state)&&!e.harmless&&!e.line&&F.dx(e)*e.face>0;   // (he lifts the Ledger and reads: `guard` in src/bosses/stacks.js)
+ if(e.area==='oubliette')return e.st==='fight'&&neutral.test(e.anim)&&!e.harmless&&!e.hb&&!(e.cages||[]).some(c=>c.st!=='down')&&abs(F.dx(e))>84&&F.dx(e)*e.face>0;   // (the cage comes down between them, so there has to be room for it)
  if(e.area==='ramparts')return /^(wait|fight)$/.test(e.st)&&/^(stand|idle)$/.test(e.anim)&&!e.harmless&&F.dx(e)*e.face>0;   // (on the stones only: one wing let down before it, `gale`)
  if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
@@ -488,7 +491,7 @@ function token(ctx,b,x,y){
 export function drawResponse(ctx,e,cx,cy){
  const q=e.counterArt;if(!q||e.dead||e.dying)return;
  const C=responses[e.area].colours,age=q.age,X=(q.guardX??q.x)-cx,Y=(q.guardY??q.y)-cy;
- if(!q.cancelled&&age<q.lead&&e.area!=='lab'&&e.area!=='menagerie'){   // (the Choir's guard is the curtain itself, and the Chimera's its own mane, up, with the goat's horns down over it)
+ if(!q.cancelled&&age<q.lead&&e.area!=='lab'&&e.area!=='menagerie'&&e.area!=='oubliette'){   // (the Choir's guard is the curtain itself, and the Chimera's its own mane, up, with the goat's horns down over it; the Gaoler's is a cage)
   const r=Math.min(1,age/12),guard=q.blocked?Math.max(0,1-(age-q.blocked)/8):r;
   const radius=18+4*sin(age*.13);
   // Separated plates shut around the vulnerable side.
