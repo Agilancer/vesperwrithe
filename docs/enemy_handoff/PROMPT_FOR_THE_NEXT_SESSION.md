@@ -16,8 +16,8 @@ You are taking over the repainting of the ordinary enemies in my game, Vesperwri
 
 **Where it stands**
 - All finished work is merged. Nothing is half done, no branch is waiting, the notes `in_progress_task_*.md` say who holds which group.
-- 55 enemies still have the original game's pictures. They are your work. They are in one picture, with the five of group 1, which are done: `docs/enemy_handoff/pictures/the_sixty_left_originals.png`.
-- They are sorted into twelve groups of five in section 2 of `START_HERE.md`. Group 1 is done. **Your first group is group 2: `choirdodo`, `fleamheron`, `gallowibis`, `keystrider` and `velvetfan`**: five birds on foot of one old family, `portent5`.
+- 50 enemies still have the original game's pictures. They are your work. They are in one picture, with the ten of groups 1 and 2, which are done: `docs/enemy_handoff/pictures/the_sixty_left_originals.png`.
+- They are sorted into twelve groups of five in section 2 of `START_HERE.md`. Groups 1 and 2 are done. **Your first group is group 3: `briarhart`, `mirelynx`, `pallsteed`, `saltbison` and `shiverbun`**: five beasts on four legs, of the old families `portent4` and `portent0`.
 
 **What I want for each enemy**
 - New art and animation that plainly beats the original's: the same creature at a glance, with the same body plan, size and main colours, better drawn. Similar in feeling, not a replica. Not everything has to be gruesome.
@@ -26,7 +26,7 @@ You are taking over the repainting of the ordinary enemies in my game, Vesperwri
 - If a new picture does not plainly beat the old one after two tries, keep the old one and tell me.
 
 **What you must not touch**
-- Any enemy that already has an update. Only the 55 on the list. Before each group, check that no other session has done or claimed one of them: look at the open pull requests, at the recent commits to `src/foes/redo/index.js`, and at the notes `docs/enemy_handoff/reference/in_progress_task_*.md`.
+- Any enemy that already has an update. Only the 50 on the list. Before each group, check that no other session has done or claimed one of them: look at the open pull requests, at the recent commits to `src/foes/redo/index.js`, and at the notes `docs/enemy_handoff/reference/in_progress_task_*.md`.
 - Any knight, any boss, any room art, the Capstan Bull, the great centipede (`rootmaw`), `src/roomedits.js`.
 - The 18 enemies in full armour, unless I say yes in this conversation. I have not answered that yet. Ask me too before you begin `vesperwing` or `oastfather`, which look close to knights.
 
