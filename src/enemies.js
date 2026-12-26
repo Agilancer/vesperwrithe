@@ -664,6 +664,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil, at = ['relics', 'props', 'phobos'].find((a) => ART.atlases[a] && ART.atlases[a].frames[rf]); if (at) draw(ctx, at, rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // the castle's relics: atlas relics; the city's keys: atlas phobos
     else if (e.type === 'chart') draw(ctx, 'charts', 'stand_' + (e.taken ? 1 : 0), x, y);   // the surveyor's stand (src/charts.js)
+    else if (e.type === 'pic') { if (need(e.atlas)) draw(ctx, e.atlas, e.f, x, y); }   // a thing that is only looked at
     else if (e.type === 'plaque') draw(ctx, 'props', 'plinth', x, y);   // a stone of the tale, to be read (src/lore.js)
     else if (e.type === 'mech') drawMech(ctx, e, x, y, cy);
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }

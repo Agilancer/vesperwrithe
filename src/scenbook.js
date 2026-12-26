@@ -30,7 +30,7 @@ export const SCENBOOK = {
   magesrise_2: { type: 'wager', dealer: 'jackofclubs' },
   magesrise_6: { type: 'shadow', zone: [0, 38, 118, 48] },
   tanners_7: { type: 'procession', bearers: ['plaguedead'], pool: ['bonewitch', 'plaguedead'], title: 'THE PLAGUE BIER', text: 'THE SICK ARE CARRYING ONE OF THEIR OWN OUT, AND HE IS NOT QUITE DEAD. DO NOT LET THE BIER THROUGH THE FAR DOOR.' },
-  inverted_2: { type: 'volley', gins: 1, archer: 'crossbowman', title: 'SHOT FROM THE MIRROR', text: 'TWO BOWS THAT NEVER MISSED IN THE CASTLE. HERE THEY AIM AT WHERE YOU ARE NOT. LEAP THE LOW ONE, DUCK UNDER THE HIGH.' },
+  inverted_2: { type: 'volley', gins: 1, zone: [0, 27, 79, 48], archer: 'crossbowman', title: 'SHOT FROM THE MIRROR', text: 'TWO BOWS THAT NEVER MISSED IN THE CASTLE. HERE THEY AIM AT WHERE YOU ARE NOT. LEAP THE LOW ONE, DUCK UNDER THE HIGH.' },
   inverted_6: { type: 'breath', gins: 1, kind: 'mirror', pool: ['valet', 'maid'], title: 'WHICH OF YOU IS REAL', text: 'ONE OF THE FIGURES CAME OUT OF ITS GLASS. TURN YOUR BACK AND IT COMES ON. TURN ROUND AND TELL IT SO.' },
   inverted_d: { type: 'dance', gins: 1, zone: [22, 28, 70, 48], pool: ['waltzer', 'footman', 'maid'], title: 'THE COURT DANCES', text: 'HE HAS TOLD THEM TO DO AS HE DOES. HE MEANT THE OTHER ONE. THEY MOVE WHEN YOU MOVE, AND THE TUNE IS NOT A LONG ONE.' },
   dukesrow_a: { type: 'dance', pool: ['redsword', 'bravo', 'watchman'] },

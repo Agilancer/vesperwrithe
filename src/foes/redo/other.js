@@ -57,15 +57,15 @@ export default {
   stats: { bits: ICE },
   init(e, F) {
     e.harmless = e.straight = e.anchored = e.noNav = true; e.esc = 1e9; e.fl = e.y; e.cd = 40; e.dodge = 0; if (e.shade) { play(e, F, 'idle'); return; }
-    e.hx = 640; e.x = e.hx; e.y = e.fl - SEAT; e.hang = true; e.untargetable = true; e.face = 1; e.over = !!mem(F).iv_other; play(e, F, 'sit', 'sit');
+    e.seat = F.G.roomId === 'inverted_e' ? SEAT : 0; e.hx = e.seat ? 640 : e.x; e.x = e.hx; e.y = e.fl - e.seat; e.hang = true; e.untargetable = true; e.face = 1; e.over = !!mem(F).iv_other; play(e, F, 'sit', 'sit');
   },
   think(e, F) {
-    if (e.over) { leave(e, F); F.gone(e); return; } if (!F.an(e)) return; const p = F.p, G = F.G, dx = p.x - e.x, d = abs(dx), s = e.state, st = F.st(e); lines(e); if (e.cd > 0) e.cd--; if (e.dodge > 0) e.dodge--;
+    if (e.over) { leave(e, F); if (e.seat && mem(F).sc_w_chair) F.G.ents.push({ type: 'pic', atlas: 'turnwork', f: 'plant', x: e.hx, y: e.fl - e.seat, t: 0 }); F.gone(e); return; }   // (his reflection has put a plant on it: src/scenes/water.js) if (!F.an(e)) return; const p = F.p, G = F.G, dx = p.x - e.x, d = abs(dx), s = e.state, st = F.st(e); lines(e); if (e.cd > 0) e.cd--; if (e.dodge > 0) e.dodge--;
     if (s === 'sit') { hold(e, F, 'sit'); if (d < 40 && !p.dead) e.face = sign(dx) || e.face; else if (!p.dead) F.face(e); if (p.dead || !p.onGround || p.state === 'hurt' || G.cine || G.fade > 0.1 || d > 170) return;
       if (mem(F).iv_met) { say(e, 'I KEPT IT WARM.'); play(e, F, 'sit', 'rising'); return; }
       const X = e.hx - (sign(dx) || 1) * -104; talk(e, F, [() => ['walk', X], () => ['do', () => { p.face = sign(e.x - p.x); }], ...FIRST].map((q) => (C) => q(e, F, C)), 58, () => { mem(F).iv_met = 1; F.storeSave(); p.safe = [p.x, p.y]; play(e, F, 'sit', 'rising'); }); return; }
     if (s === 'rising') { if (since(e) > 24) { arc(e, F, inRoom(F, e.hx + (sign(dx) || 1) * (d > 90 ? 34 : -70)), e.fl, 30, 26, 'land'); G.banner = { text: 'THE OTHER STRAKER', t: 0 }; F.teach('other', 'WHATEVER HE DOES IS DONE AGAIN, A MOMENT AFTER, WHERE HE DID IT.'); } return; }
-    if (s === 'arc') { if (fly(e)) { const to = e.lp.to; if (to === 'chair') { e.x = e.hx; e.y = e.fl - SEAT; F.face(e); e.wave = 0; e.kids = []; play(e, F, 'sit_talk', 'chair'); say(e, 'YOU SEE TO IT. I\'M SITTING.'); e.tm = 0; } else { e.hang = false; e.ground = true; e.untargetable = false; e.y = e.fl; F.sfx('land'); F.spawnFx('dust', e.x, e.y); play(e, F, 'land'); } } return; }
+    if (s === 'arc') { if (fly(e)) { const to = e.lp.to; if (to === 'chair') { e.x = e.hx; e.y = e.fl - e.seat; F.face(e); e.wave = 0; e.kids = []; play(e, F, 'sit_talk', 'chair'); say(e, 'YOU SEE TO IT. I\'M SITTING.'); e.tm = 0; } else { e.hang = false; e.ground = true; e.untargetable = false; e.y = e.fl; F.sfx('land'); F.spawnFx('dust', e.x, e.y); play(e, F, 'land'); } } return; }
     if (s === 'land') { if (F.done(e)) free(e, F, 22); return; }
     if (s === 'chair') { e.tm++; F.face(e); if (e.tm > 70 && e.anim !== 'sit') F.anim(e, 'sit', true); if (p.dead) return; e.kids = e.kids.filter((z) => !z.dead && !z.dying && G.enemies.includes(z)); if (e.kids.length) { e.gap = 40; return; } if (e.gap-- > 0) return; if (e.tm < 60) return;
       if (e.wave < 2) { e.wave++; if (e.wave === 2) { say(e, 'BOTH OF YOU, THEN.'); F.anim(e, 'sit_talk', true); e.tm = 0; } shades(e, F, e.wave); e.gap = 40; return; }
@@ -75,7 +75,7 @@ export default {
     if (s === 'up') { if (F.done(e)) free(e, F, 10); return; }
     if (s === 'hurt') { if (F.done(e)) free(e, F, min(e.cd, 8)); return; }
     // half his life gone: he has had enough of standing
-    if (!e.shade && !e.sat && e.hp < e.hpMax * 0.5 && !ACTS.test(s) && !p.dead) { e.sat = true; if (e.log) e.log.shut = true; G.foeShots = (G.foeShots || []).filter((q) => q.from !== e); arc(e, F, e.hx, e.fl - SEAT, 44, 60, 'chair'); return; }
+    if (!e.shade && !e.sat && e.hp < e.hpMax * 0.5 && !ACTS.test(s) && !p.dead) { e.sat = true; if (e.log) e.log.shut = true; G.foeShots = (G.foeShots || []).filter((q) => q.from !== e); arc(e, F, e.hx, e.fl - e.seat, 44, 60, 'chair'); return; }
     if (s === 'back') { const k = since(e); F.step(e, -e.face * max(0, 5.2 - k * 0.24)); if (k % 4 === 0) F.afterimage(e, 'ghost', 9); if (k > 12) e.untargetable = false; if (k > 21) { e.untargetable = false; free(e, F, 5); e.after = 1; } return; }
     if (s === 'cut' || s === 'stab' || s === 'low' || s === 'rise') { const i = fresh(e, F); if (i === 0) F.telegraph(e, 'glint', 24, { hold: false, tip: TIP[s] }); if (i === (s === 'stab' ? 1 : 2)) sound(e, F, 'swing'); if (s === 'stab' && i === 1) e.dash = 4.4; if (e.dash > 0.3) { F.step(e, e.face * e.dash); e.dash *= 0.7; }
       if (s === 'rise' && F.frame(e) >= 1) { const u = min(1, (e.up = (e.up || 0) + 1) / 34); e.hang = true; e.y = e.fl - sin(PI * u) * 30; if (u >= 1) { e.y = e.fl; e.hang = false; } } blow(e, F); note(e, F); if (F.done(e)) { e.y = e.fl; e.up = 0; free(e, F, e.shade ? F.irnd(40, 70) : LAG + F.irnd(2, 16)); } return; }

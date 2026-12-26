@@ -12,6 +12,7 @@
 // The journey is marked `cleared` (the title gives it a crown), once; the ending plays once a journey. `?ending` shows it
 // at once, for trying it (a journey that has not slain Velscour is not marked); `?ending=credits` goes straight to the cards,
 // `?ending=dawn` to the morning.
+import { teach } from './magic.js';
 import { G, storeSave } from './state.js';
 import { veil, screen, canvasOf } from './assets.js';
 import { text, textW, title, titleW, read, readW, wrap, sentence } from './font.js';
@@ -158,6 +159,8 @@ function drawEmbers(ctx, E) {
     S.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') ctx.fillRect(x0 + i, y0 + j, 1, 1); });
   }
 }
+// the way to what comes after (src/areas/inverted.js), told him once as he goes about the place when it is over
+export const after = () => { const s = G.save; if (s && s.cleared && !G.trial && !G.practice && G.room && !['inverted', 'spire'].includes(G.room.area) && !(s.abil && s.abil.ph_twin)) teach('under', 'FAR BELOW, THE BLACK WATER UNDER THE DROWNED AQUEDUCT HAS GONE STILL. THERE ARE LAMPS LIT IN IT.'); };
 const OPTS = ['Walk on in Velscour', 'Home to Bellmourn', 'Return to the Title'];
 function choose(i) {
   const E = G.ending; sfx('ok');

@@ -56,7 +56,7 @@ import { drawFamFloor, drawFamBehind } from './familiars.js';
 import { drawSpellsUnder, drawSpellsTop } from './spellfx.js';
 import { makePostFx } from './postfx.js';
 import { updateOrb, drawOrb, drawOrbUnder, spawnOrb } from './soulorb.js';
-import { watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js';
+import { after, watchEnding, beginEnding, updateEnding, drawEnding } from './ending.js';
 import { filmTick, filmCamera, drawFilm, filmOut, drawOut } from './cine.js';   // a scene: who says what, and the camera on it
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
@@ -164,7 +164,7 @@ function goRoom(id, x, y, face) {
   if (!p) { G.player = makePlayer(x, y); if (face) G.player.face = face; } else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   if (!G.room.passing) G.save.room = id;   // (a place a scene goes through is not where the journey stands: src/dawn.js)
   G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); camera(true); markSeen(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); camera(true); markSeen(); armScenario(); after();
   arriveArea(); G.fade = 1; storeSave();
 }
 // Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and his stride, and the view climbs or
@@ -196,7 +196,7 @@ function passInto(t, x, y, ox, oy, n) {
   const p = G.player, W0 = G.ww, H0 = G.wh, pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
   enterRoom(t.id); carry(p, x - p.x, y - p.y); p.x = x; p.y = y; p.flight = p.cameDown = p.ride = p.well = p.gr = null;
   G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); armScenario();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); armScenario(); after();
   if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, n, x: cam.x, y: cam.y }; else { if (pic) was.width = was.height = 0; G.fade = 0.7; }
   G.swapped = true; return cam;
 }
