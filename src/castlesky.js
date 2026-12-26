@@ -12,3 +12,6 @@ export const wallSky = (o = {}) => { const S = phobosSky({ near: false, moon: o.
 // o.fx, o.y the moon (o.moon false: none of it from here); o.up how high over the foot of the picture the room is; o.sea how high the cloud stands over the foot of the view; o.roofs: the observatory's own roofs, close below
 export const clearSky = (o = {}) => { const h = o.sea ?? 168; return { night: 'woods_nightA', up: o.up || 0, L: [{ s: 'ob_river', p: 0.006, y: o.river ?? 420, dx: o.dx || 0 }, { air: 'stars', p: 0.01, y: 8 }, { air: 'aurora', s: 'ob_aurora', p: 0.012, y: o.lights ?? 4, drift: 0.02 }, ...(o.moon === false ? [] : [{ s: 'woods_moonL', moon: 1, fx: o.fx ?? 0.7, y: o.y ?? 84 }]),
   { s: 'ob_sea', p: 0.03, y: h, drift: 0.03 }, { s: 'ob_peaks', p: 0.05, y: h + (o.peaks ?? 24), dx: o.dx || 0 }, { s: 'ob_bank', p: 0.09, y: h - 52, drift: 0.08 }, ...(o.roofs ? [{ s: 'ob_domes', p: 0.24, y: o.roofs, dx: o.rdx || 0 }] : [])] }; };
+
+// The Inverted Keep's (src/areas/inverted.js): what is under the black water is more of it, and the moon where a moon in water is, low down
+export const underSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: [{ s: 'woods_moonS', moon: 1, fx: o.fx ?? 0.6, y: o.y ?? 206 }, { s: 'ph_veil', p: 0.05, y: 210, drift: 0.03 }, { s: 'ph_veil', p: 0.12, y: 60, drift: -0.05 }] });

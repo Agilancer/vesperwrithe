@@ -53,7 +53,7 @@ const ROOM = {
     K.solid(1, 23, 35, 24).solid(1, 36, 30, 37); flight(K, 42, 47, 12, -1); well(K, 23, 14, 20); flight(K, 9, 35, 13, 1);
     K.plat(52, 61, 44).plat(56, 60, 40).plat(48, 53, 19);                            // the wash-house's lean-to and its ridge; the bridge's own crow's nest
     K.ent('sign', 98, 23, { text: 'THE WASHING GALLERIES. MIND THE LINES.' }).ent('brazier', 66, 48).ent('candle', 28, 36).ent('candle', 6, 23).ent('candle', 112, 23).ent('candle', 108, 48);
-    K.ent('chest', 3, 23, { item: 'gold', id: r.id }).ent('chest', 51, 19, { item: 'gold', id: r.id + ':nest' });
+    K.ent('chest', 10, 23, { item: 'gold', id: r.id }).ent('chest', 51, 19, { item: 'gold', id: r.id + ':nest' });
     K.foe('snatcher', 88, 23).foe('roofrunner', 54, 23).foe('duskrend', 72, 48).foe('roofrunner', 24, 36).foe('knifeman', 48, 48).foe('snatcher', 26, 23);
   },
   // The Low Road Gate: the east end of the Rookeries, the wharf's gate beyond. A chimney of a shaft goes up out of
@@ -72,16 +72,16 @@ const ROOM = {
     K.candles(23, 6, 40, 72); K.candles(48, 5, 34, 60);
     K.ent('chest', 24, 40, { item: 'gold', id: r.id }).ent('chest', 72, 44, { item: 'gold', id: r.id + ':low' });
     K.foe('bruiser', 26, 48).foe('knifeman', 44, 23).foe('censerknight', 54, 48).foe('snatcher', 70, 23);
-    r.scen = { type: 'vigil', title: 'THE HOUSE WAKES', text: 'EVERY CURTAIN IN THE WARD HAS MOVED. OUTLAST THE HOUSE.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 23), P(68, 23), P(20, 48), P(50, 48), P(70, 48)], max: 3, every: 90 };
+    r.scen = { type: 'vigil', title: 'THE HOUSE WAKES', text: 'EVERY CURTAIN IN THE WARD HAS MOVED. OUTLAST THE HOUSE.', time: 1500, pool: ['snatcher', 'roofrunner', 'snatcher'], points: [P(40, 23), P(68, 23), P(20, 48), P(58, 48), P(70, 48)], max: 3, every: 90 };
   },
   // The Rope Walks: out of the court by a yard, up over three roofs and two bridges to the elm's lowest bough. The trap in
   // the first yard goes down into Fever Row. The Roof King's men hold it, and a ward burns on their lamps.
   rookeries_5(r, K) {
     r.outdoor = true; r.wsky = phobosSky({ moon: { fx: 0.74, y: 58 }, up: 60, roofs: 240 }); K.air(1, 0, 118, 22);
     flight(K, 15, 22, 6, 1); K.solid(21, 17, 38, 22).plat(39, 59, 17).solid(60, 17, 74, 22); flight(K, 44, 22, 6, -1); flight(K, 71, 16, 4, 1); K.solid(75, 13, 84, 22).plat(85, 94, 13).solid(95, 13, 103, 14); flight(K, 113, 22, 10, -1);
-    K.plat(63, 68, 13).plat(28, 33, 13);                                             // the water butt's stand; a chimney's pots
+    K.plat(63, 68, 12).plat(28, 33, 13);                                             // the water butt's stand; a chimney's pots
     K.candles(23, 8, 90); K.candles(17, 24, 62); K.candles(13, 80, 100);
-    K.ent('chest', 66, 13, { item: 'gold', id: r.id }).ent('chest', 92, 23, { item: 'arms', id: r.id + ':yard' });
+    K.ent('chest', 66, 12, { item: 'gold', id: r.id }).ent('chest', 92, 23, { item: 'arms', id: r.id + ':yard' });
     K.foe('bravo', 34, 17).foe('roofrunner', 64, 17).foe('knifeman', 80, 13).foe('snatcher', 94, 23).foe('roofrunner', 100, 13);
     r.scen = { type: 'snuff', title: 'THE ROOF KING\'S LAMPS', text: 'A WARD BURNS ON THE LAMPS OF THE WALKS. PUT OUT EVERY ONE.', pool: ['snatcher', 'knifeman'], points: [P(30, 17), P(68, 17), P(99, 13)], max: 3, every: 110 };
   },

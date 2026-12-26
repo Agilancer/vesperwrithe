@@ -32,7 +32,7 @@ let PAL = null;
 const snap = (h) => { if (!PAL) { PAL = []; for (const g of Object.values((ART && ART.palette) || {})) for (const rr of Object.values(g)) for (const c of rr) PAL.push([c, ...rgb(c)]); }
   if (!PAL.length) return h; const [R, G, B] = rgb(h); let best = h, bd = Infinity; for (const [c, r2, g2, b2] of PAL) { const d = (R - r2) ** 2 + (G - g2) ** 2 + (B - b2) ** 2; if (d < bd) { bd = d; best = c; } } return best; };
 // the stuff a district's stairs are made of, where its tones do not say it (a room's floor can still make it timber)
-const AREA = { lab: 'iron', cinder: 'iron', rookeries: 'timber', wharf: 'timber', stacks: 'timber' };
+const AREA = { lab: 'iron', cinder: 'iron', rookeries: 'timber', gardens: 'iron', sunken: 'iron', mines: 'timber', carnival: 'timber', wharf: 'timber', stacks: 'timber' };
 const OWN = new Set(['stacks']);   // areas whose tileset steps are too dark to stand on a string: the stair lays its own
 const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const warm = (tn) => { const [R, G, B] = rgb(tn[1]); return R - B > 28 && R >= G; };
@@ -288,7 +288,7 @@ export function paintStairs(t, b, r, sx, sw, S, own, src) {
     let carried = false;
     for (let k = 3; k < f.n - 1; k += 5) {
       const tx = f.i + f.d * k, ty = f.j - k; if (!openAt(tx, ty)) continue;
-      const fy = floorUnderOwn(f, tx, ty); if (fy < 0 || fy - ty > 15) continue;
+      const fy = floorUnderOwn(f, tx, ty); if (fy < 0 || fy - ty > 15 || (r.at(tx, fy) !== T.SOLID && r.at(tx, fy + 1) !== T.SOLID)) continue;   // (never stood on a trap)
       const cx = tx * TILE + 8, s0 = soffit(cx) ?? 0; let clear = !meets(windows, cx - 11, s0, cx + 11, fy * TILE) && !meets(wallart, cx - 11, s0, cx + 11, fy * TILE) && !meets(avoid, cx - 11, s0, cx + 11, fy * TILE);
       for (let x = cx - 7; x <= cx + 7 && clear; x++) { const s1 = soffit(x); if (s1 === null) { clear = false; break; } if (inOther(x, s1, fy * TILE, id)) clear = false; }
       if (!clear) continue;

@@ -5,6 +5,7 @@
 // Faces right, soles on y = 0. Painted on the redo stage with the forge; nothing is turned or scaled as a bitmap. The
 // surcoat's two tails, her sash and the loose threads off her fingers and the hoop are cloth the game hangs on her
 // (src/foes/redo/wardweaver.js): this painter gives their hoists.
+import { WARD, eyes, W0 } from '../_visages3.mjs';
 import { clip, joint, sculpt, drape, smear, inlay, haft, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV } = PAL;
@@ -15,30 +16,10 @@ const K = { w: 8, h: 54, n: 7 };
 const GLOW = new Set([LIGHT[2], LIGHT[3], LIGHT[4], SILVER[6], GOLD[5]]);
 
 // ---------------------------------------------------------------- hand-pixelled parts
-// the head: c C the tall white cap, g G its gold band, h her hair drawn back in a knot, s S the face, l L the lens over
-// her eye in its brass rim b, k the brow and the strap, n the nose, o the mouth
-const HEAD = [
-  '......cCCCCc',
-  '....ccCCcCCCCc',
-  '...cCCCcCCCcCCc',
-  '...cCcCCCCcCCCc',
-  '...gGGGGGGGGGGg',
-  '..ccssSSSSSS',
-  '.cCc.kkkkbbbbS',
-  'cCc..ssSblLbSn',
-  'cc...ssSbbbbSn',
-  '.c...ssSSSSSS',
-  '......sSSooS',
-  '.......sSSS'];
-const TILT = { level: 0, down: 1, up: -1 };
-const cache = new Map();
-function head(tilt, eye) {
-  const id = tilt + eye; let g = cache.get(id); if (g) return g;
-  const n = HEAD.length, t = TILT[tilt], off = (i) => R(((n - 1) / 2 - i) * 0.26 * t);
-  g = grid(HEAD.map((r, i) => ('.'.repeat(4 + off(i)) + r).padEnd(22, '.')).join('\n'), { c: SUR[2], C: SUR[4], g: GOLD[2], G: GOLD[4], h: BLK[1], s: SKIN[2], S: SKIN[4], k: BLK[0], b: BRASS[4], l: eye ? LIGHT[3] : BLK[2], L: eye > 1 ? LIGHT[4] : eye ? SILVER[6] : BLK[3], n: SKIN[5], o: SASH[2] });
-  g.pivot = [4 + 8 + off(n - 1), n - 1]; g.knot = [4 + 1 + off(8), 8];
-  cache.set(id, g); return g;
-}
+// her head, on Lord Straker's skull (../_visages3.mjs): the tall white cap in its gold band, the knot of her hair, the brass lens
+// before the eye. eye 0 shut, 1 as she goes about it, 2 lit by her work
+const cache = new Map(), LOOK = { hat: SUR.slice(0, 5), hair: SUR.slice(0, 5), trim: [GOLD[4], GOLD[2]], jewel: [BRASS[4], BRASS[2]] }, FACE = WARD(SKIN, LOOK), LITF = WARD(SKIN, { ...LOOK, eye: [W0, LIGHT[3]] });
+function head(tilt, eye) { const h = (eye > 1 ? LITF : FACE)(tilt, eye ? 'n' : 'blink'), g = h.g; g.pivot = [11, h.piv[1]]; return g; }
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] ?? S[4] });
 const BOOT = `
@@ -131,7 +112,7 @@ const T = {
   },
   hurt: {
     hip: [[-2, 0], [-4, 1], [-3, 1], [-1, 0]], lean: [-9, -15, -6, 0], head: ['up', 'up', 'level', 'level'],
-    nh: [[17, -42], [19, -45], [17, -40], [16, -38]], ang: [162, 153, 162, 168], fh: [[-6, -34], [-9, -38], [-4, -34], [5, -31]], eye: [2, 2, 2, 1], lit: [0, 0, 1, 1],
+    nh: [[17, -42], [19, -45], [17, -40], [16, -38]], ang: [162, 153, 162, 168], fh: [[-6, -34], [-9, -38], [-4, -34], [5, -31]], eye: [1, 1, 1, 1], lit: [0, 0, 1, 1],
     ff: [[-8, 0], [-10, 0], [-9, 0], [-7, 0]], nf: [[4, 2], [2, 0], [2, 0], [4, 0]],
   },
   // struck, the threads on her fingers part; the staff goes from her hand and she folds down beside it (the heap of
@@ -142,7 +123,7 @@ const T = {
     nh: [[17, -44], [14, -38], [10, -30], [10, -18], [14, -8], [18, -3]], fh: [[-8, -36], [-4, -34], [2, -28], [6, -16], [12, -6], [16, -2]],
     loose: [null, [[13, -1], 165], [[13, -1], 150], [[14, -1], 129], [[15, -2], 105], [[16, -2], 93]],
     nf: [[4, 0], [5, 0], [7, 0], [3, 0], [-5, 0], [-10, 0]], ff: [[-8, 0], [-8, 0], [-9, 0], [-12, 0], [-15, 0], [-18, 0]],
-    eye: [2, 1, 1, 0, 0, 0], lit: [2, 1, 1, 0, 0, 0], snap: [1, 2, 1, 0, 0, 0], low: [0, 0, 0, 1, 1, 1],
+    eye: [1, 1, 1, 0, 0, 0], lit: [2, 1, 1, 0, 0, 0], snap: [1, 2, 1, 0, 0, 0], low: [0, 0, 0, 1, 1, 1],
   },
   jump: { hip: [[0, 6], [0, -2], [0, 0]], lean: [18, 0, -3], head: ['level', 'up', 'down'], nf: [[6, 0], [4, 6], [7, 2]], ff: [[-7, 0], [-6, 3], [-4, 6]], nh: [[16, -32], [15, -44], [14, -46]], ang: [165, 177, 183], fh: [[8, -26], [2, -34], [-5, -44]] },
   land: { hip: [[0, 7], [0, 3]], lean: [21, 12], head: ['down', 'level'], nf: [[7, 0], [6, 0]], ff: [[-8, 0], [-7, 0]], nh: [[17, -31], [16, -35]], ang: [162, 168], fh: [[9, -25], [8, -28]] },
@@ -233,7 +214,7 @@ function paint(st, f) {
   if (p.lat) st.part((L) => { const q = P([p.hip[0] + 30, 0]); if (p.lat === 4) { for (let i = 0; i < 6; i++) thread(L, [q[0] - 8 + i * 4, q[1] - 6 - ((i * 13) % 40)], [q[0] - 12 + i * 5 + ((i & 1) ? 6 : -5), q[1] - 14 - ((i * 13) % 40)], false); motes(L, [q[0], q[1] - 30], 5, 3, 20); } else lattice(L, q, 20, 60, [0, 0.45, 0.8, 1][p.lat], p.lat === 3 && (j & 1)); });
   if (p.snap) st.part((L) => { const b = P(fh); for (let i = 0; i < 2 + p.snap; i++) { const a = [b[0] + ((i * 7) % 9) - 4, b[1] + 3 + i * 3]; thread(L, a, [a[0] + (i & 1 ? 5 : -4), a[1] + 5], false); } motes(L, hc, 2 + p.snap, j, 8); });
   st.aim(tip);
-  return st.done({ body: [p.hip[0] - 7, p.low ? -44 : -54, 16, p.low ? 44 : 54], keep: (c) => GLOW.has(c), anch });
+  return st.done({ body: [p.hip[0] - 7, p.low ? -44 : -54, 16, p.low ? 44 : 54], keep: (c) => GLOW.has(c) || eyes(c), anch });
 }
 // the end of her: the white surcoat a low heap, her tall cap fallen by it, the staff lying across with the loom dark
 function heap(st, f) {
@@ -251,7 +232,7 @@ function heap(st, f) {
   const JS = joint(P([-30, -13 * s - 2]), 96, 3);
   st.part((L) => { staff(L, JS); const c = JS.at(...CROOK), hc = [c[0] + 3, Math.min(P([0, -8])[1], c[1] + 6)]; hoop(L, hc, 6.5, k < 1 ? 1 : 0, 0); }, { sep: SILVER[0] });
   if (k < 2) st.part((L) => motes(L, P([30, -16 - k * 6]), 3 - k, j, 10));
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { tailN: [-16, -4], tailF: [-10, -5], sash: [-2, -6], thread: [26, -3], loom: [30, -6] } });
+  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c) || eyes(c), anch: { tailN: [-16, -4], tailF: [-10, -5], sash: [-2, -6], thread: [26, -3], loom: [30, -6] } });
 }
 
 // ---------------------------------------------------------------- her missiles

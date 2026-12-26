@@ -107,7 +107,7 @@ export function spawnOrb(x, y, lv, area, clear = x) {
   let top = y; while (top > y - 180 && top > 24 && !solid(x, top - 10)) top -= 4;   // the ceiling over it
   const view = G.cam ? G.cam.y + (G.wh || 360) * 0.3 : 0;   // it bursts a third of the way down the view, clear of the banner
   const h = clamp(Math.min(y - top - 36, y - view, 110), 24, 150);
-  G.orb = { st: 'rise', t: 0, x, y, vy: -Math.sqrt(2 * RISE_G * h), tx: x, base: y, clear, lv, n: levelsFor(lv), area, trail: [], rings: [], flash: null, motes: null, glow: 0 };
+  G.orb = { st: 'rise', t: 0, x, y, vy: -Math.sqrt(2 * RISE_G * h), tx: x, base: y, clear, lv, n: G.night ? 1 : levelsFor(lv), area, trail: [], rings: [], flash: null, motes: null, glow: 0 };
   (G.save.orbs = G.save.orbs || {})[area] = { lv, x: Math.round(x), y: null };
   sfx('orbRise');
 }
@@ -115,7 +115,7 @@ export function spawnOrb(x, y, lv, area, clear = x) {
 export function restoreOrb(area, fx, fy) {
   const o = G.save.orbs && G.save.orbs[area]; if (!o) return;
   const x = o.x ?? fx, base = o.y ?? (fy - HOVER);
-  G.orb = { st: 'hover', t: 0, x, y: base, vy: 0, tx: x, base, lv: o.lv ?? 0, n: levelsFor(o.lv ?? 0), area, trail: [], rings: [], flash: null, motes: null, glow: 0 };
+  G.orb = { st: 'hover', t: 0, x, y: base, vy: 0, tx: x, base, lv: o.lv ?? 0, n: G.night ? 1 : levelsFor(o.lv ?? 0), area, trail: [], rings: [], flash: null, motes: null, glow: 0 };
 }
 // where it may come to rest: over floor he can stand on, clear of walls, out of any liquid; the nearest such place
 // (the ground first: a ledge or a gallery a lord has laid in its arena only if there is no ground anywhere near)

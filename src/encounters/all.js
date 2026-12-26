@@ -29,5 +29,10 @@ export { default as tanners } from './tanners.js';
 export { default as town } from './town.js';
 export { default as undercroft } from './undercroft.js';
 export { default as wharf } from './wharf.js';
+export { default as sunken } from './sunken.js';
+export { default as mines } from './mines.js';
+export { default as gardens } from './gardens.js';   // (the Hanging Gardens, under the Rookeries)
 export { default as woods } from './woods.js';
 export { default as ways } from './ways.js';
+export { default as carnival } from './carnival.js';   // (the Carnival of Ash, outside the city's west wall)
+export { default as inverted } from './inverted.js';   // (the castle's own reflection, once the journey is done)

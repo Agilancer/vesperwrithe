@@ -1,0 +1,1 @@
+const a = await import('../../tools/art/bosses/_wyvern_clips.mjs'); const A = { ...a.clips(0), ...a.clips(1) }; for (const n of ['stuck', 'crash', 'rake', 'loomF', 'talons', 'keel', 'topple']) console.log(n, A[n].d.reduce((x, y) => x + y, 0), JSON.stringify(A[n].key));

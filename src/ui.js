@@ -3,6 +3,9 @@
 // Everything here is pixel art drawn at runtime onto small cached canvases from the master palette: no image files,
 // no alpha blends (things appear and leave as ordered-dither wipes; the touch controls alone are see-through, as far
 // as the player asks), nothing scaled.
+import { PLACES as HUNT_PLACES, placeName, pageOf, statsOf, bounties, soreWords, huntPic, dropHunt, pagesFilled, PAGES_ALL, PAID, pays } from './hunt.js';
+import { HUNTBOOK } from './huntbook.js';
+import { cornerState, stillUnder, cornersOf, cornerCount, hasPosts, ALOFT, CLEAN } from './feats.js';
 import { atkOf } from './heft.js';
 import { ART, draw, canvasOf, screen, veil, need, swept } from './assets.js';
 import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
@@ -37,7 +40,7 @@ import { charted, CHARTS, CHART_IDS, areaOf, chartCount } from './charts.js';
 export const INK = '#140d1f', NIGHT = '#04030c';
 const IRON = ['#090a14', '#141828', '#232a40', '#3a4560', '#5d6c88', '#93a3b8'];
 export const GOLD = ['#3b2010', '#6e4312', '#a8721c', '#d9a633', '#f7d868', '#fff6c4'];
-const RED = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'];
+export const RED = ['#2a0613', '#4d0a1c', '#7a1124', '#a81d2b', '#d2433a', '#ee7a55'];
 export const BLUE = ['#0c1030', '#16215a', '#24408c', '#3d6cc0', '#74a8e8', '#c2e2ff'];
 export const PURPLE = ['#24103f', '#3f1b6e', '#6a30a6', '#9a57d8', '#c995ff'];
 export const DEEP = ['#0a0814', '#110e20', '#1a1730', '#252342', '#333358', '#45486e'];
@@ -227,7 +230,7 @@ function drawCaption(ctx, m, safe) {
   const x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : G.boss && !G.boss.asleep && !G.boss.dead && !G.boss.noBar ? 14 : 0);   // (clear of a lord's life, too)
   // over his head; where the head of the screen leaves no room for that, under his feet
   const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
-  let y = over - 4 - h, tail = true; if (y < top || fray) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b ? under : top; }   // on a phone the foot of the screen is the pad's and the keys'
+  let y = over - 4 - h, tail = true; if (m.top) { tail = false; y = top; } else if (y < top || fray || m.low) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b + (m.low ? 12 : 0) ? Math.min(under, G.vh - 2 - safe.b - h) : top; }   // on a phone the foot of the screen is the pad's and the keys'
   const k = inOut(m.t, 8, m.life || MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
   if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
 }
@@ -276,17 +279,20 @@ const cutRead = (t, w) => { if (readW(t) <= w) return t; while (t.length > 3 && 
 // the book of the tale, for a tab that says the Codex has something new in it: a purple binding, a gold band, the page edges
 const CODEX_ICON = ['.oooooooooo.', 'o3PPPPPPPPPo', 'o3pppppppppo', 'o3pp4444pppo', 'o3pp2222pppo', 'o3pppppppppo', 'o3pppppppppo', 'o3pppppppppo', 'o3pppppppppo', 'o3kkkkkkkkko', 'o355555555so', '.oooooooooo.'];
 const WAY_ICON = ['.......w......', '...w...i..w...', '...i..w...i...', 'oo.....i....oo', 'o4o.i....i.o4o', '.o4oiiiiiio4o.', '.o3444444443o.', '..o23iwwi32o..', '...oo2ii2oo...', '....odddddo...', '..oooooooooo..'];
+// a hunting horn on its cord (the Hunter's Book); a room's square with one corner gold
+const HUNT_ICON = ['.....oooo.....', '...oorrrroo...', '..orro..orro..', '.oro......oro.', '.oqo......oqo.', '.oqo......ooo.', 'o44o.....o55o.', 'o33oo...o544o.', '.os5oooo4433o.', '.osss54443ro..', '..oss544s2o...', '...oosssoo....', '.....ooo......'];
+const CORNER_ICON = ['oooooooooooo..', 'o5555555kkko..', 'o54444444kko..', 'o544oooookko..', 'o54okkkkkkko..', 'o54okkkkkkko..', 'o54okkkkkkko..', 'okkkkkkkkkko..', 'okkkkkkkkkko..', 'okkkkkkkkkko..', 'oooooooooooo..'];
 function codexTab(b, room) {
-  const full = b.way ? titled(b.way).replace(/^The /, '') : b.codex, left = (h) => room - NAME_X - TAB_PAD - 1 - readW(h) - 5, head = !b.way ? 'Codex updated:' : readW(full) <= left('Wayring woken:') ? 'Wayring woken:' : 'Woken:', nm = cutRead(full, Math.max(40, left(head))), w = (NAME_X + readW(head) + 5 + readW(nm) + TAB_PAD + 1) & ~1, h = TAB_H, a = canvasOf(w, h), c = a.getContext('2d');
+  const N = b.note, full = N ? N[1] : b.way ? titled(b.way).replace(/^The /, '') : b.codex, left = (h) => room - NAME_X - TAB_PAD - 1 - readW(h) - 5, head = N ? N[0] : !b.way ? 'Codex updated:' : readW(full) <= left('Wayring woken:') ? 'Wayring woken:' : 'Woken:', nm = cutRead(full, Math.max(40, left(head))), w = (NAME_X + readW(head) + 5 + readW(nm) + TAB_PAD + 1) & ~1, h = TAB_H, a = canvasOf(w, h), c = a.getContext('2d');
   for (let j = 0; j < h; j++) { const ins = tabIns(j); R(c, INK, ins, j, w - ins * 2, 1); if (j < h - 1) R(c, DEEP[1], ins + 1, j, w - ins * 2 - 2, 1); }
   { const ins = tabIns(h - 3), rw = w - ins * 2 - 4, t = Math.round(rw / 3); R(c, GOLD[1], ins + 2, h - 3, rw, 1); R(c, GOLD[3], ins + 2 + t, h - 3, rw - 2 * t, 1); }
   R(c, INK, WELL + 1, 1, 18, 20); R(c, INK, WELL, 2, 20, 18); R(c, DEEP[3], WELL + 1, 2, 18, 18); R(c, DEEP[2], WELL + 1, 2, 18, 1); R(c, DEEP[2], WELL + 1, 2, 1, 18);
-  if (b.way) grid(c, WELL + 3, 6, WAY_ICON, { ...GP, i: '#5296b4', w: '#cceeee', d: '#2e6c94' }); else grid(c, WELL + 4, 5, CODEX_ICON, { ...GP, s: STONE[6] });
+  if (N) grid(c, WELL + 3, 4, N[2] === 'corner' ? CORNER_ICON : HUNT_ICON, { ...GP, s: STONE[6], r: RED[3], q: RED[1] }); else if (b.way) grid(c, WELL + 3, 6, WAY_ICON, { ...GP, i: '#5296b4', w: '#cceeee', d: '#2e6c94' }); else grid(c, WELL + 4, 5, CODEX_ICON, { ...GP, s: STONE[6] });
   read(c, head, NAME_X, 8, DIM); read(c, nm, NAME_X + readW(head) + 5, 8, GOLD[4]);
   return { img: a, ready: true };
 }
 function tabArt(b, room) {
-  if (b.codex || b.way) return codexTab(b, room);
+  if (b.codex || b.way || b.note) return codexTab(b, room);
   const id = b.item || null, it = id ? ITEM(id) : null, k = id ? kindOf(id) : 'draught', rare = !!(it && it.rare), grand = rare || k === 'spell' || k === 'fam';
   const name = id ? (k === 'chart' ? it.name.replace(/ Chart$/i, '') : it.name) : DRAUGHT.name, gap = (f, i) => (i ? (f[2] ? 3 : 11) : 0), fw = (fs) => fs.reduce((n, f, i) => n + readW(f[0]) + gap(f, i), 0);
   const wOf = (nw, fs = []) => (NAME_X + nw + (fs.length ? 14 + fw(fs) : 0) + TAB_PAD + 1) & ~1, nameRoom = room - NAME_X - TAB_PAD - 1;
@@ -376,8 +382,16 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null, own = null) 
     for (const d of r.doors) { const left = d.x <= 0, i = left ? 0 : r.mapW - 1, j = clamp(Math.floor((d.y + d.h / 2) / ((r.h * TILE) / r.mapH)), 0, r.mapH - 1); if (!has(i, j)) continue;
       const x = ox + (r.mapX + (left ? 0 : r.mapW)) * w, y = oy + (r.mapY + j) * h + (h >> 1) - s; R(ctx, floorOf(i, j), left ? x : x + 1 - t, y + 1, t, 2 * s - 1); }
   }
+  // the gold corners (src/feats.js), over the pins: won, or in iron on the book's map where a room's posts are still open
+  for (const r of Object.values(ROOMS)) { if (!r.mapW || (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1]))) continue; const c = cornersOf(r.id), open = K === CHART && !hot && hasPosts(r.id) && !(c & ALOFT); if (!c && !open) continue; const was = (i) => seen[r.mapX + i + ',' + r.mapY], y = oy + r.mapY * h;
+    if (c & CLEAN && was(0)) gilt(ctx, ox + r.mapX * w, y, 1, true, s < 3 && K === MINI); if ((c & ALOFT || open) && was(r.mapW - 1)) gilt(ctx, ox + (r.mapX + r.mapW) * w, y, -1, !open, s < 3 && K === MINI); }
   // the ways he could not pass (src/barred.js), over everything: a shut lock, or an open one in gold once he has what it wants (the Wayrings' map shows only those: where it is worth going back to)
   for (const q of barredList()) if ((!hot || q.open) && (!view || (q.x >= view[0] && q.x <= view[2] && q.y >= view[1] && q.y <= view[3]))) { const x = ox + q.x * w + (w >> 1) - 2, y = oy + q.y * h + (h >> 1) - 3, k = G.inkLock && G.inkLock.id === q.r.id ? G.tick - G.inkLock.t : 99; if (k > 40 || (k >> 2) & 1) lock(ctx, x, y, q.open); }
+}
+// a corner of a room's square turned gold: the left one for a room gone through without a scratch, the right for one crossed off its floor (dull: it could be)
+function gilt(ctx, x, y, d, won, bare = false) {   // bare: on the wall's own line, for the small map
+  const X = (n, k) => (d > 0 ? x + n : x - n - k + 1), a = won ? GOLD[4] : IRON[5]; if (bare) { R(ctx, a, X(0, 5), y, 5, 1); R(ctx, a, X(0, 1), y, 1, 5); return; }
+  R(ctx, INK, X(0, 5), y, 5, 1); R(ctx, INK, X(0, 1), y, 1, 5); R(ctx, a, X(1, 4), y + 1, 4, 1); R(ctx, a, X(1, 1), y + 1, 1, 4); if (won) { R(ctx, GOLD[5], X(1, 2), y + 1, 2, 1); R(ctx, a, X(2, 1), y + 2, 1, 1); }
 }
 // a lock, 7 x 7 with its ink: shut and iron, or sprung and gold (it catches the light now and then)
 const LOCK = ['.ooooo.', '.oaaao.', '.oaoao.', 'obbbbbo', 'obbkbbo', 'obbbbbo', 'ooooooo'], SPRUNG = ['ooooo..', 'oaaao..', 'oaooooo', 'obbbbbo', 'obbkbbo', 'obbbbbo', 'ooooooo'];
@@ -399,13 +413,16 @@ function miniMap(ctx, right, top) {
   ctx.save(); ctx.beginPath(); ctx.rect(x + 3, y + 3, w - 6, h - 6); ctx.clip();
   drawMap(ctx, x + 4 - vx * CW, y + 4 - vy * CH, 1, MINI, [vx - 1, vy - 1, vx + NW + 1, vy + NH + 1]);
   ctx.restore();
+  for (const [i, j] of stillUnder()) { const X = x + 4 + Math.round((i - vx) * CW), Y = y + 4 + Math.round((j - vy) * CH); if (X > x + 4 && X < x + w - 6 && Y > y + 4 && Y < y + h - 6) { R(ctx, INK, X - 1, Y - 1, 4, 4); R(ctx, (G.tick >> 4) & 1 ? IRON[5] : STONE[7], X, Y, 2, 2); } }   // a foe still under the earth, in a room he has not been touched in
   marker(ctx, x + 4 + 2 * CW + 4, y + 4 + CH + 3, false);
+  // what this room may still win him, at the head of the plate: the left corner while he is unhurt and its foes stand, the right in a room with posts; red as it is lost, bright once won
+  cornerState().forEach((k, i) => { if (!k || (k === 2 && (G.tick >> 2) & 1)) return; const X = (n, l) => (i ? x + w - n - l : x + n), c = k === 3 ? GOLD[5] : k === 2 ? RED[4] : IRON[5], e = k === 3 ? GOLD[4] : k === 2 ? RED[3] : IRON[3]; R(ctx, INK, X(0, 9), y, 9, 4); R(ctx, INK, X(0, 4), y, 4, 9); R(ctx, c, X(1, 7), y + 1, 7, 1); R(ctx, e, X(1, 7), y + 2, 7, 1); R(ctx, c, X(1, 1), y + 1, 1, 7); R(ctx, e, X(2, 1), y + 2, 1, 6); });
 }
 
 // ---- the pause book
-const PAGES = ['Status', 'Equipment', 'Outfit', 'Relics', 'Map', 'Codex'], OUTFIT_PAGE = 2, RELIC_PAGE = 3, MAP_PAGE = 4, CODEX_PAGE = 5, CONTROLS_PAGE = 6;
+const PAGES = ['Status', 'Equipment', 'Outfit', 'Relics', 'Map', 'Codex', 'Hunt'], OUTFIT_PAGE = 2, RELIC_PAGE = 3, MAP_PAGE = 4, CODEX_PAGE = 5, HUNT_PAGE = 6, CONTROLS_PAGE = 7;
 const pages = () => (touchUI.on ? [...PAGES, 'Controls'] : PAGES);   // the touch controls' page, on a screen that has them
-const setMenu = (m) => { G.menu = m; document.body.classList.toggle('menu', !!(m || G.got)); };
+const setMenu = (m) => { if (!m) dropHunt(); G.menu = m; document.body.classList.toggle('menu', !!(m || G.got)); };
 // the book opens on its first page, or (from the notice of a relic just found) on the Relics page with that relic chosen
 export function openMenu(page = 0, relic = null) { setMenu({ page, slot: 0, focus: 'slots', sel: 0, cols: 8, hot: [], rsel: relic ? Math.max(0, allKept().indexOf(relic)) : 0 }); taps.length = 0; sfx('ok'); }
 // what he has that fits a place on him, in the order the list is sorted; every place but the first weapon may also be
@@ -448,7 +465,7 @@ export function updateMenu() {
   // on the equipment page left and right walk the row of places first, and only turn the page from its ends
   const was = m.page;
   if (pressed.pageL || pressed.pageR) { const sl = m.slot, os = m.oslot; turn(pressed.pageR ? 1 : -1); m.slot = sl; m.oslot = os; m.sure = null; return; }   // two keys that turn it from anywhere, and leave each page as it stood
-  if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && m.page !== CODEX_PAGE && !(m.page === MAP_PAGE && held.attack) && !(m.page === CONTROLS_PAGE && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
+  if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && m.page !== CODEX_PAGE && m.page !== HUNT_PAGE && !(m.page === MAP_PAGE && held.attack) && !(m.page === CONTROLS_PAGE && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
   if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; m.ofocus = 'slots'; m.cf = -1; sfx('tick'); }
   else if (m.page === CONTROLS_PAGE && was === CONTROLS_PAGE) {
     // the touch controls: how see-through, how big, and where (the editor). Up and down choose; left and right set a
@@ -496,6 +513,18 @@ export function updateMenu() {
     else if (repeat(m, 'down') && (m.csel || 0) < n - 1) m.csel = (m.csel || 0) + 1;
     else if (repeat(m, 'up') && (m.csel || 0) > 0) m.csel--;
     if (m.page === CODEX_PAGE) { m.csel = clamp(m.csel || 0, 0, Math.max(0, codexOf(m.cx).length - 1)); if (m.csel !== was2) sfx('tick'); }
+  }
+  else if (m.page === HUNT_PAGE && was === HUNT_PAGE) {
+    // left and right walk the places and turn the page from the ends; up and down walk the kinds
+    m.hold = held.up || held.down ? (m.hold || 0) + 1 : 0; huntAt(m); const n = huntOf(m.hx).length, was2 = m.hsel, go = (d) => { m.hx = clamp(m.hx + d, 0, HUNT_PLACES.length - 1); m.hsel = 0; m.htop = 0; sfx('tick'); };
+    if (act && act.hplace) { if (HUNT_PLACES[m.hx + act.hplace]) go(act.hplace); }
+    else if (act && act.hentry !== undefined) m.hsel = act.hentry;
+    else if (act && act.hscroll) { m.hsel = clamp(m.hsel + act.hscroll * (m.hrows || 8), 0, n - 1); m.htop = (m.htop || 0) + act.hscroll * (m.hrows || 8); }
+    else if (pressed.left) { if (m.hx === 0) turn(-1); else go(-1); }
+    else if (pressed.right) { if (m.hx === HUNT_PLACES.length - 1) turn(1); else go(1); }
+    else if (repeat(m, 'down') && m.hsel < n - 1) m.hsel++;
+    else if (repeat(m, 'up') && m.hsel > 0) m.hsel--;
+    if (m.hsel !== was2) sfx('tick');
   }
   else if (m.page === RELIC_PAGE && was === RELIC_PAGE) {
     // the arrows walk the grid of relics (every place in it, found or not); left and right turn the page from its ends
@@ -570,7 +599,7 @@ const bookArt = (W, H) => cached('book' + W + 'x' + H, W, H, (c) => {
   for (const [x, y] of [[W >> 1, H - 5], [4, H >> 1], [W - 5, H >> 1]]) grid(c, x - 3, y - 3, ['..ooo..', '.o454o.', 'o45p32o', 'o4ppp2o', 'o3pp21o', '.o221o.', '..ooo..'], GP);
 });
 // a sunk panel on the page
-function panel(ctx, x, y, w, h) {
+export function panel(ctx, x, y, w, h) {
   ctx.drawImage(cached('panel' + w + 'x' + h, w, h, (c) => {
     R(c, DEEP[3], 1, 0, w - 2, h); R(c, DEEP[3], 0, 1, w, h - 2); R(c, DEEP[0], 1, 1, w - 2, h - 2); R(c, INK, 1, 1, w - 2, 1); R(c, INK, 1, 1, 1, h - 2); R(c, DEEP[4], 2, h - 1, w - 4, 1); R(c, DEEP[4], w - 1, 2, 1, h - 4);
     for (const [fx, fy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) grid(c, fx ? w - 4 : 0, fy ? h - 4 : 0, ['.ggg', 'gg..', 'g...', 'g...'], { g: GOLD[1] }, !!fx, !!fy);
@@ -716,14 +745,17 @@ export function drawMenu(ctx) {
   // page names across the head; the castle's bell hangs between them and the way out
   let tx = x + 30;
   // the page names share the head with the way out: as many pages as there are, a little closer when they must be
-  const pg = pages(), room = W - 30 - (touch ? 50 : textW(label('menu') + ' CLOSE') + 24), gap = clamp(Math.floor((room - pg.reduce((n, p) => n + titleW(p), 0)) / pg.length), 6, 24);
-  pg.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } m.hot.push({ x: tx - (gap >> 1), y: y + 4, w: w + gap, h: 30, page: i }); tx += w + gap; });
+  const pg = pages(), wide = pg.reduce((n, p) => n + titleW(p), 0), roomy = (t) => W - 30 - textW(t) - 24, shut = label('menu') + (touch || roomy(label('menu') + ' CLOSE') >= wide + pg.length * 6 ? ' CLOSE' : ''), room = touch ? W - 80 : roomy(shut), gap = clamp(Math.floor((room - wide) / pg.length), 6, 24);
+  // more of them than the head can hold (a small phone): they run along behind it, the open one kept in the middle, an arrow at an end that has more
+  const over = wide + (pg.length - 1) * gap - room, runs = over > 0; if (runs) { let at = 0; for (let i = 0; i < m.page; i++) at += titleW(pg[i]) + gap; const off = clamp(at + (titleW(pg[m.page]) >> 1) - (room >> 1), 0, over); tx -= off; const Y0 = y + 17; if (off > 0) grid(ctx, x + 19, Y0, ['...4', '..44', '.444', '..44', '...4'], GP); if (off < over) grid(ctx, x + 30 + room + 5, Y0, ['4...', '44..', '444.', '44..', '4...'], GP); ctx.save(); ctx.beginPath(); ctx.rect(x + 26, y + 6, room + 7, 30); ctx.clip(); }
+  pg.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } { const a = Math.max(x + 14, tx - (gap >> 1)), b = Math.min(tx + w + gap - (gap >> 1), x + 30 + room + 12); if (!runs || b - a > 8) m.hot.push({ x: runs ? a : tx - (gap >> 1), y: y + 4, w: runs ? b - a : w + gap, h: 30, page: i }); } tx += w + gap; });
+  if (runs) ctx.restore();
   if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
-  else text(ctx, label('menu') + ' CLOSE', x + W - 16, y + 17, FAINT, { align: 1 });
-  { const bx = Math.min(x + W - 16 - (touch ? 30 : textW(label('menu') + ' CLOSE') + 8) - 12, Math.max(tx, x + (W >> 1) - 4)); if (bx >= tx - gap + 2) grid(ctx, bx, y + 13, BELL_S, GP); }   // the bell, where the page names leave it room
+  else text(ctx, shut, x + W - 16, y + 17, FAINT, { align: 1 });
+  { const bx = runs ? 0 : Math.min(x + W - 16 - (touch ? 30 : textW(shut) + 8) - 12, Math.max(tx, x + (W >> 1) - 4)); if (bx >= tx - gap + 2) grid(ctx, bx, y + 13, BELL_S, GP); }   // the bell, where the page names leave it room
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
   const TURN = '    ' + label('pageL') + ' ' + label('pageR') + ': TURN THE PAGE';
-  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE' + TURN) : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE' + TURN : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION' + TURN : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ALL AS WORN' + TURN) : m.page !== 1 ? TURN.trim() : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ORDER' + TURN, x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE' + TURN) : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE' + TURN : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION' + TURN : m.page === HUNT_PAGE ? '↑ ↓ CHOOSE    ← → A PLACE' + TURN : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ALL AS WORN' + TURN) : m.page !== 1 ? TURN.trim() : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ORDER' + TURN, x + W / 2, y + H - 21, FAINT, { align: 0.5 });
   if (m.page === 0) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
@@ -808,6 +840,7 @@ export function drawMenu(ctx) {
   } else if (m.page === OUTFIT_PAGE) drawOutfit(ctx, m, s, X, Y, Wc, Hc, touch);
   else if (m.page === RELIC_PAGE) drawRelics(ctx, m, s, X, Y, Wc, Hc, touch);
   else if (m.page === CODEX_PAGE) drawCodex(ctx, m, s, X, Y, Wc, Hc, touch);
+  else if (m.page === HUNT_PAGE) drawHunt(ctx, m, s, X, Y, Wc, Hc);
   else if (m.page === CONTROLS_PAGE) drawControlsPage(ctx, m, X, Y, Wc, Hc);
   else {
     // the chart of the castle, a grid of screens inked on parchment
@@ -834,6 +867,7 @@ export function drawMenu(ctx) {
     { let lx = X + 38 + textW('YOU') + 9; if ((s.charts || []).length) { R(ctx, CHART.gwall, lx - 1, Y + Hc - 15, 8, 7); R(ctx, CHART.ghost, lx, Y + Hc - 14, 6, 5); R(ctx, CHART.glit, lx, Y + Hc - 14, 6, 1); text(ctx, 'UNEXPLORED', lx + 10, Y + Hc - 14, HALL[3], { shadow: null }); lx += 10 + textW('UNEXPLORED') + 9; }
       const B = barredCount(s, (r) => landOf(r) === land);   // the ways he could not pass in this land, and those he could now
       for (const [n, open, nm] of [[B.open, true, 'CAN OPEN '], [B.shut, false, 'BARRED ']]) if (n) { lock(ctx, lx + 1, Y + Hc - 15, open); text(ctx, nm + n, lx + 10, Y + Hc - 14, open ? INK : HALL[3], { shadow: null }); lx += 10 + textW(nm + n) + 9; }
+      { const n = cornerCount(s); if (n) { gilt(ctx, lx, Y + Hc - 15, 1, true); text(ctx, 'CORNERS ' + n, lx + 8, Y + Hc - 14, INK, { shadow: null }); lx += 8 + textW('CORNERS ' + n) + 9; } }
       for (const [k, label] of [['save', 'REST'], ['warp', 'WAYRING'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
 }
@@ -992,6 +1026,34 @@ function drawCodex(ctx, m, s, X, Y, Wc, Hc, touch) {
   text(ctx, q.where || '', px, y, PURPLE[4]); y += 10; R(ctx, DEEP[3], px, y, pw, 1); y += 5;
   const body = k ? sentence(q.text) : sentence(q.k === 'plaques' ? 'NOT YET READ. A STONE WAITS TO BE READ THERE.' : q.k === 'letters' ? 'NOT YET HELD. A KEY OR TOKEN OF THE CITY, TAKEN FROM ITS LORD OR WON FROM ITS WORKS.' : q.k === 'bosses' ? 'NOT YET FALLEN.' : q.k === 'relic' ? 'NOT YET FOUND.' : 'NOT YET MET. IT KEEPS TO THAT PLACE, AND IS WRITTEN HERE ONCE IT IS SLAIN.');
   for (const l of wrap(body, pw, readW)) { if (y + 10 > top + h - 4) break; read(ctx, l, px, y, k ? PALE : FAINT); y += 11; }
+}
+
+// ---- the Hunter's Book (src/hunt.js): a page for every kind of foe, place by place. Its picture, what it is worth, what it cannot bear (once one has been felled), its three
+// bounties. One he has never felled is a row of question marks and a shape in ink.
+const huntOf = (i) => Object.keys(HUNTBOOK[HUNT_PLACES[clamp(i | 0, 0, HUNT_PLACES.length - 1)]]);
+const huntAt = (m) => { if (m.hx === undefined) { m.hx = Math.max(0, HUNT_PLACES.indexOf(G.room.area || G.room.theme || G.room.id)); m.hsel = 0; } m.hsel = clamp(m.hsel || 0, 0, huntOf(m.hx).length - 1); };
+const TICK = ['......o', '.....oa', 'o...oao', 'ao.oao.', 'oaoao..', '.oao...', '..o....'];
+let inked = null;   // the shape of one he has not met: its picture filled with ink, kept while it is the one shown
+function shapeOf(im, k, q) { if (inked && inked.k === k) return inked.c; const c = canvasOf(q[4], q[5]), g = c.getContext('2d'); g.drawImage(im, q[2], q[3], q[4], q[5], 0, 0, q[4], q[5]); g.globalCompositeOperation = 'source-in'; g.fillStyle = DEEP[0]; g.fillRect(0, 0, q[4], q[5]); inked = { k, c }; return c; }
+function drawHunt(ctx, m, s, X, Y, Wc, Hc) {
+  huntAt(m); const a = HUNT_PLACES[m.hx], L = huntOf(m.hx), n = L.length, H = s.hunt || {}, paid = (k) => !!(H[k] && H[k][1] & PAID), done = L.filter(paid).length;
+  // the place, between its two arrows, and how the whole book stands
+  { const nm = placeName(a), num = done + '/' + n, w = textW(nm) + 6 + textW(num), x = X + 14; if (m.hx > 0) { grid(ctx, X + 3, Y + 3, ['...4', '..44', '.444', '..44', '...4'], GP); m.hot.push({ x: X - 4, y: Y - 4, w: 18, h: 20, hplace: -1 }); } if (m.hx < HUNT_PLACES.length - 1) { grid(ctx, x + w + 6, Y + 3, ['4...', '44..', '444.', '44..', '4...'], GP); m.hot.push({ x: x + w, y: Y - 4, w: 20, h: 20, hplace: 1 }); }
+    text(ctx, nm, x, Y + 3, GOLD[4]); text(ctx, num, x + textW(nm) + 6, Y + 3, done === n ? GOLD[4] : PURPLE[4]); const all = pagesFilled(s); text(ctx, (Wc > 330 ? 'PAGES ' : '') + all + '/' + PAGES_ALL + '   RANK ' + Math.floor(all / 10) + (Wc > 330 ? ', THE NEXT AT ' + (Math.floor(all / 10) + 1) * 10 : ''), X + Wc - 4, Y + 3, DIM, { align: 1 }); }
+  const top = Y + 14, h = Hc - 14, lw = clamp(Math.floor(Wc * 0.38), 118, 160), rows = Math.max(3, Math.floor((h - 8) / 11)), sel = m.hsel; m.hrows = rows; m.htop = clamp(m.htop ?? 0, Math.max(0, sel - rows + 1), Math.min(sel, Math.max(0, n - rows))); panel(ctx, X, top, lw, h);
+  const cut = (t, w) => { if (readW(t) <= w) return t; while (t.length > 3 && readW(t + '.') > w) t = t.slice(0, -1); return t.trimEnd() + '.'; };
+  for (let r = 0; r < rows && m.htop + r < n; r++) { const i = m.htop + r, k = L[i], v = H[k] || [0, 0], y = top + 4 + r * 11, on = i === sel; if (on) { R(ctx, PURPLE[1], X + 3, y - 1, lw - 6, 11); R(ctx, GOLD[3], X + 3, y - 1, 1, 11); }
+    read(ctx, v[0] ? cut(statsOf(k).name.replace(/^The /, ''), lw - 38) : '? ? ?', X + 8, y, on ? GOLD[4] : v[0] ? PALE : FAINT); for (let j = 0; j < 3; j++) { const on3 = v[1] & (1 << j), bx = X + lw - 24 + j * 6; R(ctx, INK, bx, y + 2, 5, 5); R(ctx, on3 ? GOLD[4] : DEEP[4], bx + 1, y + 3, 3, 3); if (on3) R(ctx, GOLD[5], bx + 1, y + 3, 2, 1); else R(ctx, DEEP[1], bx + 2, y + 4, 1, 1); } m.hot.push({ x: X, y: y - 1, w: lw, h: 11, hentry: i }); }
+  if (m.htop > 0) { grid(ctx, X + (lw >> 1) - 2, top + 1, ['..4..', '.444.', '44444'], GP); m.hot.push({ x: X + (lw >> 1) - 12, y: top - 4, w: 24, h: 14, hscroll: -1 }); }
+  if (m.htop + rows < n) { grid(ctx, X + (lw >> 1) - 2, top + h - 5, ['44444', '.444.', '..4..'], GP); m.hot.push({ x: X + (lw >> 1) - 12, y: top + h - 10, w: 24, h: 14, hscroll: 1 }); }
+  // its page
+  const k = L[sel], q = pageOf(k), st = statsOf(k), v = H[k] || [0, 0], met = v[0] > 0, dx = X + lw + 4, dw = X + Wc - dx, B = bounties(k); panel(ctx, dx, top, dw, h);
+  const lines = B.map((t, i) => wrap(sentence(t) + (i === 0 && !(v[1] & 1) ? ' (' + Math.min(v[0], q[1]) + ')' : ''), dw - 32, readW).slice(0, 2)), low = lines.reduce((t, l) => t + l.length * 10 + 2, 0) + 5, ph = Math.max(40, h - low - 8), pw = Math.min(100, dw >> 1), px = dx + 5, py = top + 5, im = huntPic(a);
+  R(ctx, INK, px, py, pw, ph); R(ctx, DEEP[4], px + 1, py + 1, pw - 2, ph - 2); R(ctx, DEEP[3], px + 2, py + 2, pw - 4, ph - 4); R(ctx, DEEP[2], px + 2, py + ph - 9, pw - 4, 7); R(ctx, DEEP[4], px + 2, py + ph - 9, pw - 4, 1);   // the plate it is drawn on
+  if (im) { const w = Math.min(q[4], pw - 4), hh = Math.min(q[5], ph - 7), sx = q[2] + ((q[4] - w) >> 1), x = px + ((pw - w) >> 1), y = py + (st.fly || hh > ph - 14 ? Math.max(3, (ph - hh) >> 1) : ph - 5 - hh); if (met) ctx.drawImage(im, sx, q[3], w, hh, x, y, w, hh); else ctx.drawImage(shapeOf(im, k, q), (q[4] - w) >> 1, 0, w, hh, x, y, w, hh); }
+  let ty = py + 1; const tx = px + pw + 7, tw = dx + dw - 7 - tx; if (met && titleW(st.name) <= tw) { title(ctx, st.name, tx, ty - 2, GOLD[4]); ty += 13; } else for (const l of wrap(met ? st.name : '? ? ?', tw, readW).slice(0, 2)) { read(ctx, l, tx, ty, met ? GOLD[4] : FAINT); ty += 11; } R(ctx, DEEP[4], tx, ty + 1, tw, 1); ty += 6;
+  if (met) { text(ctx, 'FELLED ' + v[0], tx, ty, PALE); ty += 10; if (!(v[1] & PAID)) { text(ctx, 'PAYS ' + pays(k) + ' GOLD', tx, ty, GOLD[3]); ty += 10; } const w = soreWords(k); if (w && ty + 20 < py + ph) { text(ctx, 'CANNOT BEAR', tx, ty, DIM); ty += 9; for (const l of wrap(sentence(w), tw, readW)) { if (ty + 9 > py + ph) break; read(ctx, l, tx, ty, PURPLE[4]); ty += 10; } } } else for (const l of wrap('Not yet felled.', tw, readW)) { read(ctx, l, tx, ty, FAINT); ty += 10; }
+  let y = top + h - low; lines.forEach((l, i) => { const on = v[1] & (1 << i); R(ctx, INK, px, y, 11, 11); R(ctx, on ? GOLD[3] : DEEP[4], px + 1, y + 1, 9, 9); R(ctx, DEEP[0], px + 2, y + 2, 7, 7); if (on) grid(ctx, px + 2, y + 1, TICK, { o: GOLD[1], a: GOLD[5] }); l.forEach((t, j) => read(ctx, t, px + 16, y + 1 + j * 10, on ? GOLD[4] : PALE)); y += l.length * 10 + 2; });
 }
 
 // ---- the notice of a thing found. The world stops; a plate says what he has picked up and what it does, and how to

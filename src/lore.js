@@ -52,6 +52,11 @@ export const PLAQUES = [
   { id: 'ph_harbour', room: 'wharf_g', x: 9, y: 23, name: 'The Harbour Book', text: 'THE HARBOUR BOOK, ITS LAST PAGE WATER-STAINED: NO SHIP IN TWO HUNDRED YEARS. THE TIDE STILL COMES IN, AND BRINGS THE DROWNED BACK WITH IT.' },
   { id: 'ph_green', room: 'tanners_g', x: 9, y: 23, name: 'Under the Green Seal', text: 'PINNED UNDER A DYE VAT\'S LID, A GREEN SEAL: THE QUIET WATCH SEES. SAY NOTHING. WALK AS IF YOU BELONG TO HIM AND NOBODY WILL STOP YOU.' },
   { id: 'ph_wells', room: 'magesrise_h', x: 9, y: 23, name: "The Wardwright's Measure", text: 'A WARDWRIGHT\'S LEDGER: SO MANY MEASURES OF MAGIC A NIGHT DRAWN FROM THE CITY\'S WELLS AND SENT UP TO THE CASTLE. THE WELLS RUN LOWER EVERY YEAR.' },
+  { id: 'ph_daybook', room: 'gardens_b', x: 33, y: 23, name: 'The Gardener\'s Daybook', text: 'THE GARDENER\'S DAYBOOK. MONDAY: WATERED. TUESDAY: WATERED. WEDNESDAY: A DUKE FELL OFF THE CLOVER. THURSDAY: WATERED.' },
+  { id: 'ph_silver', room: 'mines_5', x: 108, y: 48, name: 'The Overman\'s Slate', text: 'A SLATE HUNG AT THE STOPE: SILVER RAISED THIS YEAR, ALL OF IT. SENT TO THE CASTLE FOR LOOKING GLASSES, ALL OF IT. SENT BACK TO US, ONE LOOKING GLASS. WE HAVE HUNG IT WHERE THE ROOF IS WORST, SO THAT IT CAN SEE WHAT IT COST.' },
+  { id: 'ph_fairbill', room: 'carnival_2', x: 36, y: 48, name: 'The Last Night\'s Bill', text: 'PASTED UP CROOKED: TONIGHT, THE LAST NIGHT. HIS LORDSHIP OF THE CASTLE WILL TRY OUR STRONGMAN\'S MACHINE. UNDER IT, IN CHALK: THE BELL DID NOT RING. HE HAS TAKEN IT BADLY. UNDER THAT: NOBODY HAS RUNG CLOSING TIME, SO WE ARE OPEN YET.' },
+  { id: 'iv_rules', room: 'inverted_3', x: 62, y: 48, name: 'The Rules of the House', text: 'PAINTED ON THE FLOOR, WHICH IS HIS CEILING: GUESTS WILL KINDLY CHAIN WHATEVER THEY SIT ON. THE GLASS IS NOT TO BE TOUCHED. IT HAS BEEN TOUCHED TWICE, AND WE ARE STILL FINDING SPOONS.' },
+  { id: 'ph_tidebook', room: 'sunken_4', x: 56, y: 23, name: 'The Keeper\'s Order', text: 'AN ORDER UNDER GLASS IN THE SLUICE HOUSE: SHUT THE RIVER GATES AT MIDNIGHT. THE LOW QUARTER HAS BEEN EMPTIED. BELOW IT, IN THE KEEPER\'S OWN HAND: IT HAD NOT.' },
   { id: 'ph_dinner', room: 'dukesrow_j', x: 9, y: 23, name: 'A Dinner Card', text: 'A CARD FROM THE GREAT HOUSES: THE DUKES DINE AT THE CASTLE AT MIDNIGHT. GUESTS ARE ASKED NOT TO REMARK ON WHAT IS SERVED.' },
   { id: 'ph_mile', room: 'approach_g', x: 30, y: 23, name: 'The Last Milestone', text: 'THE LAST MILESTONE: CASTLE VELSCOUR, ONE MILE. UNDER IT SOMEBODY HAS SCRATCHED: NO FURTHER. PLEASE.' },
   // Castle Velscour
@@ -104,7 +109,7 @@ export const BOSS_LINES = {
   stacks: { wake: 'SOMEBODY IN THESE STACKS STILL READS. I WILL FIND HIM AFTER YOU.', phase: 'I WILL FILE YOU UNDER THE DEAD.' },
   lab: { wake: 'WE ARE MADE. WE DO NOT DIE. HE PROMISED.', phase: 'MORE OF US. ALWAYS MORE.', fall: 'WE ARE OUT. NOBODY EVER SAID THERE WAS AN OUT.' },
   aqueduct: { wake: 'THE WATER RISES, AND SOMETHING RISES WITH IT.', phase: 'IT HEAVES UP OUT OF THE SLUICE.' },
-  ossuary: { wake: 'THE BONES OF THE OSSUARY STAND UP TOGETHER.', phase: 'IT PULLS ITSELF TOGETHER AGAIN.' },
+  ossuary: { wake: 'THE BONES OF THE OSSUARY STAND UP TOGETHER.', phase: 'IT STANDS, AND EVERY SKULL IN THE HEAP OPENS ITS EYES.' },
   armoury: { wake: 'TWO KEYS TO EVERY RACK. WE HOLD BOTH.', phase: 'BROTHER. TOGETHER, NOW.' },
   conservatory: { wake: 'NOTHING WILTS IN MY GARDEN. I WOULD NOT HEAR OF IT.', phase: 'THEN BE COMPOST.' },
   menagerie: { wake: 'ALL ITS HEADS TURN AT ONCE.', phase: 'IT SHRIEKS WITH EVERY THROAT.' },
@@ -134,6 +139,7 @@ export function bossSays(e) {
   const seen = (s.loreSeen = s.loreSeen || {}), at = { x: e.x, y: e.y - Math.min(60, (e.h || 60) - 40) };
   if (e.lore0 === undefined) e.lore0 = e.ph;
   const awake = !e.asleep && e.st !== 'wait' && e.st !== 'throne' && e.st !== 'seat' && e.st !== 'remains';
+  { const N = G.night && G.night.line(area), k = 'night' + (G.night ? G.night.n : 0) + '_' + area; if (awake && N && !e.loreWake) { e.loreWake = true; if (!seen[k]) { seen[k] = 1; sayBoss(G, N, 230, at); } return; } }   // (he has met him before: src/night.js)
   if (awake && L.wake && !e.loreWake) { e.loreWake = true; if (!seen['boss_' + area]) { seen['boss_' + area] = 1; sayBoss(G, L.wake, 230, at); } return; }
   if (e.ph !== e.lore0 && e.ph !== undefined) {
     const line = L.ph ? L.ph[e.ph] : e.lorePh ? null : L.phase, k = 'boss_' + area + '_' + e.ph; e.lorePh = true;
@@ -167,7 +173,8 @@ export const PELL = {
       'HE KEEPS HIS SWORD ON THE DAIS. IT IS BLACK GLASS, THE SAME AS EVERYTHING HE MAKES.'],
     5: ['THE LEDGER IS CLOSED. I WROTE THE LAST LINE MYSELF: THE LORD OF THIS HOUSE, DEAD BY DAWN.',
       'I MAY GO HOME TO BELLMOURN. JORY WILL HAVE GROWN. I HAVE MISSED ALL OF IT.',
-      'PIP BLEW HIS HORN THIS MORNING. TWICE. HE SAYS IT WAS FOR YOU.'],
+      'PIP BLEW HIS HORN THIS MORNING. TWICE. HE SAYS IT WAS FOR YOU.',
+      'THERE IS A CASTLE IN THE WATER UNDER THE AQUEDUCT. IT IS OURS. BUT ITS LAMPS ARE LIT.'],
   },
 };
 
@@ -321,6 +328,9 @@ export const LETTERS = {
   ph_quiet: { name: 'The Green Letter', text: "UNDER THE QUIET WATCH'S GREEN SEAL: THE BEARER IS ONE OF OURS. LET HIM THROUGH TO DUKES' ROW, AND FORGET HIS FACE." },
   ph_parade: { name: "Varkoth's Seal", text: "GENERAL VARKOTH'S OWN SEAL, IN RED WAX. THE PARADE GATE OPENS TO IT, ONTO THE CASTLE APPROACH." },
   ph_wards: { name: 'The Ward-Glass', text: "A SHARD OF THE GLASS THAT HELD THE CITY'S MAGIC FOR THE CASTLE. CRACKED, IT LEAKS A LITTLE BACK INTO THE WELLS." },
+  ph_skim: { name: 'The Skimming Irons', text: 'A COBBLER OF THE LOWEST STREET IN PHOBOS MADE THEM THE WEEK THE RIVER ROSE, AND LEFT A LIGHT IN THE WINDOW SO THAT SOMEBODY WOULD FIND THEM. NOBODY WHO SAW THE LIGHT COULD GET TO IT.' },
+  ph_break: { name: 'The Breaker Irons', text: 'THE SMITH OF THE WHISPERING MINES BET A WEEK\'S SILVER THAT HE COULD SHOE A MAN SO HE WOULD NEVER SLIP. HE WAS RIGHT. THE MAN WENT STRAIGHT DOWN, THROUGH THREE LEVELS, AND CAME UP THE LADDERS TO COLLECT.' },
+  ph_spring: { name: 'The Springheel Irons', text: 'THE HEAD GARDENER OF THE HANGING GARDENS HAD THEM MADE WHEN HIS GRACE WOULD NOT PAY FOR A LADDER. HE WAS NEVER SEEN TO USE A STAIR AGAIN.' },
   ph_gilded: { name: 'The Gilded Key', text: "DUKE ORMOLU'S KEY TO HIS REDOUBT. HE DINED AT THE CASTLE ON IT FOR YEARS, AND NEVER ASKED WHAT WAS SERVED." },
 };
 export const LORDS = {
@@ -341,7 +351,7 @@ export const LORDS = {
   stacks: 'THE LAST ARCHIVIST HUNTED THE STACKS FOR ANYONE WHO STILL READ. HE NEVER FOUND THE PELLS.',
   lab: 'THE CHOIR OF THE LABORATORY: MADE, NOT BORN, AND PROMISED THEY WOULD NEVER DIE.',
   aqueduct: 'A THING OF THE SLUICES, FED ON WHAT THE AQUEDUCT CARRIED DOWN FROM THE CASTLE. A GATE TOOK ITS JAW, SO IT TOOK THE GATE. IT SEES BADLY AND HEARS EVERYTHING.',
-  ossuary: 'THE OSSUARY\'S SHELVES RAN OUT, AND THE BONES BUILT THEMSELVES A KEEPER.',
+  ossuary: 'THE OSSUARY\'S SHELVES RAN OUT, AND THE BONES BUILT THEMSELVES A KEEPER. IT WEARS THE CHANDELIER THAT FELL ON IT, AND IS FOREVER LOSING ITS HEAD.',
   armoury: 'TWO CASTELLANS, ONE KEY EACH, AND NINETY-FOUR LOCKS BETWEEN THEM.',
   conservatory: 'MOTHER NETTLE KEPT THE GARDEN FROM WILTING, AND KEPT IT SO FOR TWO HUNDRED YEARS.',
   menagerie: 'A BEAST OF MANY BEASTS, BRED IN THE MENAGERIE FROM WHAT WOULD NOT STAY DEAD.',

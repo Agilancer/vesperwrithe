@@ -7,6 +7,7 @@
 // coat's two tails, the jabot at his throat and the rosary of garnets at his hip are cloth the game hangs on him
 // (src/foes/redo/haemomancer.js): this painter gives their hoists.
 import { clip, joint, sculpt, smear, inlay, angOf, ikp, add, sub, dir, dim, grid, Img, R, PAL, hash, min, max, hypot } from '../_kit.mjs';
+import { HAEMO, poses, eyes } from '../_visages.mjs';
 
 const { FOES_GARRISON: G, FOES_DEAD: D, FOES_BEASTS: Z, ENV } = PAL;
 const COAT = Z.vamp, VEST = G.rose, BLK = G.black, SKIN = D.porcelain, GOLD = ENV.gold, BLOOD = ENV.blood, HOT = ENV.carpet, STEEL = G.steel, LINEN = G.linen;
@@ -18,28 +19,9 @@ const GLOW = new Set([BLOOD[3], HOT[4], HOT[5], LINEN[4], STEEL[6], GOLD[5]]);
 // ---------------------------------------------------------------- hand-pixelled parts
 // the head: h H the black hair, q its ribbon, s S T the bled face, k the brow and the hollow of the eye, e E the eye,
 // n the nose's edge, o the mouth
-const HEAD = [
-  '...hhHHh',
-  '..hhHHHHHh',
-  '.hhHHHsSSTT',
-  'qhhHHsSSSTTT',
-  'qqhHssSkkkTT',
-  '.qhhssSSkeTT',
-  '.qhhsSSSSSTTn',
-  '..hhscSSSSTn',
-  '..hhssccSSS',
-  '...hsSoooS',
-  '....ssSSs',
-  '.....sss'];
-const TILT = { level: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], down: [2, 2, 1, 1, 1, 0, 0, 0, -1, -1, -2, -2], up: [-2, -2, -1, -1, -1, 0, 0, 0, 0, 1, 1, 2] };
+const LOOK = { hair: BLK.slice(0, 5), jewel: [COAT[4], COAT[2]], brow: BLK[1], eye: [HOT[5], BLOOD[2]] }, VS = [HAEMO(SKIN, LOOK), HAEMO([SKIN[1], ...SKIN.slice(2), SKIN[5]], LOOK)];
 const cache = new Map();
-function head(tilt, eye, pale) {
-  const id = tilt + eye + (pale ? 'p' : ''); let g = cache.get(id); if (g) return g;
-  const off = TILT[tilt], rows = HEAD.map((r, i) => ('.'.repeat(3 + off[i]) + r).padEnd(20, '.'));
-  g = grid(rows.join('\n'), { h: BLK[1], H: BLK[3], q: COAT[4], s: SKIN[pale ? 3 : 2], S: SKIN[pale ? 4 : 3], T: SKIN[pale ? 5 : 4], k: BLK[1], c: SKIN[1], e: eye > 1 ? HOT[5] : eye ? BLOOD[3] : BLK[1], n: SKIN[5], o: COAT[2] });
-  g.pivot = [8 + off[10], 11]; g.throat = [10 + off[11], 11];
-  cache.set(id, g); return g;
-}
+const HEADS = {}, head = (tilt, eye, pale) => (HEADS[tilt + eye + (pale ? 'p' : '')] ||= (() => { const h = poses(VS[pale ? 1 : 0], { h: [tilt, eye > 1 ? 'talk' : eye ? 'n' : 'blink'] }).h, g = h.g; g.pivot = h.piv; g.throat = [h.piv[0] + 1, h.piv[1]]; return g; })());
 const mk = (id, px, pal) => { let g = cache.get(id); if (!g) cache.set(id, (g = grid(px, pal))); return g; };
 const SP = (S) => ({ a: S[1], b: S[2], c: S[3], d: S[4], e: S[5] });
 const BOOT = `
@@ -176,7 +158,7 @@ function paint(st, f) {
       else { gout(L, c[0], c[1], 10, 54, 12); gout(L, c[0] + 4, c[1] - 34, 8, 22, 14, false); eyeAt(L, [c[0] + 5, c[1] - 50]); }
     });
     st.aim([0, -30]);
-    return st.done({ body, keep: (c2) => GLOW.has(c2), anch: { tailN: [-6, -6], tailF: [-4, -6], jabot: [3, -6], rosary: [2, -4] } });
+    return st.done({ body, keep: (c2) => eyes(c2) || GLOW.has(c2), anch: { tailN: [-6, -6], tailF: [-4, -6], jabot: [3, -6], rosary: [2, -4] } });
   }
   const arm = (L, sh, hand, far, kind) => {
     const C = far ? COAT_F : COAT, S = far ? SKIN_F : p.pale ? [SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5], SKIN[5]] : SKIN, el = ikp(sh, hand, 9, 9.5, 1).mid, d = sub(hand, el), l = hypot(d[0], d[1]) || 1, wr = add(hand, d, -2 / l);
@@ -245,7 +227,7 @@ function paint(st, f) {
   if (p.drop) st.part((L) => { const q = P([[18, -30], [22, -12], [24, -3]][p.drop - 1]), g = cup(); if (p.drop < 3) L.blit(g, R(q[0]) - 3, R(q[1]) - 7); else { fallen(L, q); } });
   if (name === 'transfuse' && p.col === 6) st.part((L) => { const c = P([p.hip[0], 0]); gout(L, c[0], c[1] + 2, 13, 5, 4, false); beads(L, [c[0], c[1] - 30], 8, 6, 20); });
   st.aim(tip);
-  return st.done({ body, keep: (c) => GLOW.has(c), anch });
+  return st.done({ body, keep: (c) => eyes(c) || GLOW.has(c), anch });
 }
 // the chalice on its side, what was in it run out before it
 function fallen(L, q) {
@@ -265,7 +247,7 @@ function heap(st, f) {
   st.part((L) => { const q = P([-13, -h + 1]), g = head('down', 0, 1); L.blit(g, R(q[0]) - 8, R(q[1]) - 6); }, { sep: BLK[0] });
   st.part((L) => { const q = P([12, -2]); L.blit(mk('open0p', OPEN, SP([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5], SKIN[5]])), R(q[0]) - 2, R(q[1]) - 5); fallen(L, P([19, -1])); });
   if (k < 3) st.part((L) => { const q = P([4, -h]); strand(L, [[q[0], q[1]], [q[0] + 2, q[1] - 8 + k * 2], [q[0] - 1, q[1] - 15 + k * 4]]); });
-  return st.done({ body: [-12, -12, 24, 12], keep: (c) => GLOW.has(c), anch: { tailN: [-16, -4], tailF: [-12, -5], jabot: [-6, -5], rosary: [6, -3] } });
+  return st.done({ body: [-12, -12, 24, 12], keep: (c) => eyes(c) || GLOW.has(c), anch: { tailN: [-16, -4], tailF: [-12, -5], jabot: [-6, -5], rosary: [6, -3] } });
 }
 
 // ---------------------------------------------------------------- his missiles

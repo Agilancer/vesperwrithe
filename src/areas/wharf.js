@@ -77,15 +77,15 @@ const ROOM = {
   wharf_4(r, K) { K.air(1, 2, 78, 22).solid(28, 2, 78, 6); crossWall(r, 42); flight(K, 39, 22, 21, -1); lip(K, 17, 18); K.candles(23, 8, 48, 70); },
   // The crane loft: quiet. The tread wheel that works the quay's crane, the stair up from the quay beside it.
   wharf_5(r, K) { over(r, { fx: 0.8, y: 96 }, { up: 60 }); K.air(1, 2, 38, 22); K.candles(23, 5, 35); K.ent('vessel', 32, 23, { what: 'life', id: r.id }); },
-  // The Barge Basin: the quay stops at deep water. Across it on the moored barges and a mooring dolphin, along the side of
-  // the ship, to the crane pier and the lofts' stair; one more barge to the far quay under the water-gate. A hook-man on the
+  // The Barge Basin: the quay stops at deep water. Across it on a barge that has slipped her line, a mooring dolphin and one that has
+  // not, along the side of the ship, to the crane pier and the lofts' stair; one more adrift to the far quay under the water-gate. A hook-man on the
   // middle barge, one of the sluice's guards on the far quay.
   wharf_6(r, K) {
     night(r, { fx: 0.24, y: 64 }); K.air(1, 0, 118, 16).solid(1, 17, 118, 22);
     water(r, K, 17, 59, 17, 22, 20); water(r, K, 84, 100, 17, 22, 20);
-    K.plat(20, 32, 18).plat(36, 39, 16).plat(43, 56, 18).plat(86, 98, 18);
+    K.plat(36, 39, 16).plat(43, 56, 18);   // the dolphin, and the one barge still made fast
     K.solid(56, 0, 63, 1).solid(70, 0, 86, 1); flight(K, 80, 16, 15, -1); lip(K, 64, 65);
-    K.ent('sign', 10, 17, { text: 'THE BARGE BASIN. DEEP WATER. KEEP TO THE BARGES.' });
+    K.ent('sign', 10, 17, { text: 'THE BARGE BASIN. DEEP WATER. TWO OF THE BARGES HAVE SLIPPED THEIR LINES.' });
     K.foe('dockhook', 50, 18).foe('sluiceguard', 108, 17);
   },
   // The Net Lofts: over the basin. Up out of the pier's stair among the drying nets; a stair to the gallery where the

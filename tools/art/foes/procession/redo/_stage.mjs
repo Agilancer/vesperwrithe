@@ -32,12 +32,14 @@ export function key(keys, t) {
 
 export function stage(k, f, o = {}) {
   const large = k.elite, w = o.w ?? (large ? 492 : 320), h = o.h ?? (large ? 320 : 224);
-  const frame = new Frame(w, h, o.ox ?? (large ? 222 : 140), h - 16), P = (q) => frame.P(q), boxes = [];
+  const frame = new Frame(w, h, o.ox ?? (large ? 222 : 140), o.oy ?? h - 16), P = (q) => frame.P(q), boxes = [];
   let tip = [0, -k.h * 0.62];
+  // a face laid on a layer (its picture says it is one, ../../redo/_visage.mjs) is remembered, for done
+  const see = (L) => { const b = L.blit.bind(L); L.blit = (g, x, y, q = {}) => { if (g.face) st.face = { g, x: R(x), y: R(y), flip: !!q.flip }; return b(g, x, y, q); }; return L; };
   const st = {
     frame, P, k, f, boxes,
-    part(draw, opt = {}) { frame.part((L) => draw(L), opt); return st; },
-    under(draw) { frame.under((L) => draw(L)); return st; },
+    part(draw, opt = {}) { frame.part((L) => draw(see(L)), opt); return st; },
+    under(draw) { frame.under((L) => draw(see(L))); return st; },
     // a tapered, muscled piece of limb from a to b (world): half-widths w0 -> w1, swelling by `belly` a third along
     limb(L, a, b, w0, w1, Rp, q = {}) {
       const A = P(a), B = P(b), n = Math.hypot(B[0] - A[0], B[1] - A[1]), J = joint(A, angOf(A, B), q.q ?? 3), bl = q.belly ?? 0.18, bs = q.at ?? 0.32;
@@ -57,8 +59,10 @@ export function stage(k, f, o = {}) {
     // rim the moon along the top, clean orphans, outline; `keep` protects glows from the rim and the despeckle
     done({ body, anch, fl, keep, crumbleK, seed, spread, cell } = {}) {
       if (crumbleK > 0) frame.img = crumble(frame.img, crumbleK, frame.oy - 1, { seed: seed ?? 91 * k.n, cell: cell ?? 9, spread: spread ?? 26 });
+      const own = [], hd = st.face; if (hd) for (let y = 0; y < hd.g.h; y++) for (let x = 0; x < hd.g.w; x++) { const c = hd.g.get(hd.flip ? hd.g.w - 1 - x : x, y), X = hd.x + x, Y = hd.y + y; if (c >>> 24 && frame.img.get(X, Y) === c) own.push([X, Y, c]); }   // a face's own pixels (its mouth, its ear) are not dirt
       despeckle(frame.img, { keep: keep ? (c) => keep(c) : undefined });
       rim(frame.img, { cap: 1, keep: (c) => c === INK || (keep && keep(c)) });
+      for (const [x, y, c] of own) frame.img.px(x, y, c);
       frame.finish({}); clipBelow(frame.img, frame.oy);
       const b = body || [-k.w, -k.h, k.w * 2, k.h];
       return { F: frame, boxes, tip: tip.map(R), body: b.map(R), anch, fl };

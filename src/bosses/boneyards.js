@@ -161,17 +161,17 @@ export default lean({
   // hand. Then the earth is over him, and one of them pats it down
   dieThink(e, F) {
     const tm = ++e.tm; tickWorld(e, F); setBox(e, F);
+    if (!F.an(e) && tm < 240) { e.at = 0; return; }   // (his death is on a sheet that may still be on its way)
     if (is(F, e, 'sway')) F.sfx('creak');
     if (e.at === at(F, e, 'drop') - 7) { e.plot.st = 'pit'; F.shake(6); F.sfx('slam'); burst(e.bits, e.x, e.fl - 3, 22, SOIL, { sx: 7, sy: 5 }); puff(e, 'dust', e.x, e.fl, 6); e.fx.push({ n: 'spout', x: e.x, y: e.fl, per: 4, t: 0, life: 20, last: 4 }); }
     if (e.at >= at(F, e, 'drop') && !e.gone) { e.taken = (e.taken || 0) + 1; e.takeY = Math.max(0, 40 - e.taken * 4) + Math.max(0, e.at - at(F, e, 'arm')) * 0.7; if (e.taken % 26 === 1) F.sfx('gore'); }
     if (is(F, e, 'pull')) { F.sfx('groan'); e.jar = 8; } if (is(F, e, 'fist')) F.sfx('creak');
-    if (is(F, e, 'gone') && !e.gone) { e.gone = true; e.plot.st = 'cave'; e.plot.t = 0; F.shake(5); F.sfx('thud'); burst(e.bits, e.x, e.fl - 4, 16, SOIL, { sx: 5, sy: 4 }); puff(e, 'dust', e.x, e.fl, 6); e.goneT = tm; }
+    if ((is(F, e, 'gone') || F.done(e)) && !e.gone) { e.gone = true; e.plot.st = 'cave'; e.plot.t = 0; F.shake(5); F.sfx('thud'); burst(e.bits, e.x, e.fl - 4, 16, SOIL, { sx: 5, sy: 4 }); puff(e, 'dust', e.x, e.fl, 6); e.goneT = tm; }
     if (e.gone) {   // the hands go down after him and the earth falls in on them all; it is quiet; and then the bell
       const t = tm - e.goneT; if (t < 26) { e.taken = (e.taken || 0) + 1; e.takeY = (e.takeY || 0) + 1 + t * 0.26; if (t % 5 === 0) burst(e.bits, e.x + F.rnd(-34, 34), e.fl - 6, 3, SOIL, { sx: 2, sy: 2 }); } else e.taken = 0; if (t === 26) { e.plot.st = 'soft'; e.plot.t = 0; F.sfx('thud'); puff(e, 'dust', e.x, e.fl, 5); }
       e.rung = t > 62 ? t - 62 : 0; if (e.rung === 1) burst(e.bits, e.x + e.face * 26, e.fl - 4, 8, SOIL, { sx: 3, sy: 4 }); if (RING.some((q) => q[3] && e.rung === q[1] - 5)) { F.sfx('clang'); burst(e.bits, e.x + e.face * 26, e.fl - 62, 3, SPARK, { sx: 3, sy: 2 }); }
       if (e.rung > RING[RING.length - 1][1]) { e.rung = 0; e.st = 'remains'; e.remains = true; F.sfx('step'); burst(e.bits, e.x + e.face * 26, e.fl - 3, 6, SOIL, { sx: 2, sy: 3 }); }
     }
-    else if (F.done(e)) e.at = at(F, e, 'gone');
   },
 }, { hide: 0.06, open: 50, hug: 0.1, hugN: 150, glint: (e) => (e.headAt ? [e.headAt[0], Math.max(e.headAt[1], (e.viewTop || 0) + 26)] : null),   // (on a low screen his head is over the top of it: it hangs where it can be seen)
   reel: (e) => (e.st === 'chop' && e.stuckT > 0) || (e.st === 'caught' && e.tm > 8 && e.tm < (e.hangT || CAUGHT[0]) - 40) || (e.st === 'spent' && e.tm < SPENT - 40), bite: (e) => (e.st === 'caught' ? 1.2 : 0.95), atk: (e) => (/^(chop|slap|fling|call|sink|grave|under|smash)$/.test(e.st) && !(e.st === 'chop' && e.stuckT > 0)) || (e.st === 'climb' && e.tm < 6) });

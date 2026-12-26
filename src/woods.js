@@ -374,7 +374,7 @@ const BUILD = {
     for (const [x, cy] of [[11, 3], [20, 1], [28, 3], [36, 1], [52, 2], [58, 1], [66, 3]]) k.tree(x, { foot: 26, crownY: cy, crown: x !== 36 });
     k.bough(40, 55, 24, 7.5); k.bough(32, 39, 21);   // the first over the tops of the wood below him, or he walks on leaves
     k.bough(24, 31, 18); k.bough(15, 24, 15);
-    k.planks(60, 72, 17, 'deck'); k.bough(56, 61, 21);
+    k.planks(60, 72, 17, 'deck'); k.planks(73, 79, 17, 'gang'); k.bough(56, 61, 21);
     k.stand('lookout', 66, { foot: 18, dx: 0, dy: 0 });
     k.ent('vessel', 69.5, 17, { what: 'mana', id: 'woods_vessel_lookout' });   // the hunter's own: what the climb is for
     k.bough(8, 14, 7); k.ent('chest', 11, 7, { item: 'arms', id: 'woods_lookout:arms' }); k.stand('plamp', 14, { foot: 7, dx: 4, dy: 0 });
@@ -468,14 +468,15 @@ const BUILD = {
   woods_end(k) {
     // the road dips through two hollows and climbs a rise where a trunk has come down across it
     k.ground([['f', 14], ['d', 1], ['f', 4], ['u', 1], ['f', 8], ['u', 1], ['f', 22], ['d', 1], ['f', 10], ['d', 1], ['f', 3], ['u', 1]], 20);
-    k.stand('burnt0', 6, { z: 0 }); k.stand('burnt2', 24, { z: 0 }); k.stand('burnt3', 12, { z: 0 }); k.stand('stump1', 31); k.stand('stump0', 46);
+    for (let x = 6; x <= 11; x++) { k.set(x, 20, T.PLAT); for (let y = 21; y <= 24; y++) k.set(x, y, y === 23 ? T.PLAT : T.AIR); }   // the pit-head: boards over the shaft of the Whispering Mines, and its headframe (src/minework.js)
+    k.stand('burnt0', 2, { z: 0 }); k.stand('burnt2', 24, { z: 0 }); k.stand('stump1', 31); k.stand('stump0', 46);
     k.log(35, 40, 17);
     k.stand('pier6', 44); k.stand('cart', 55); k.stand('pier6', 64);
     k.stand('milestone', 67); k.sign(69, 'PHOBOS. THE CITY STATE KEEPS ITS GATES, AND ITS GATES KEEP THE WOOD OUT.');
     k.stand('tollbar', 71);
     k.zones(2, 76, ['footpad', 'waylayer'], { max: 1, every: 320 });
     const at = (kind, x, o) => ({ kind, x: x * TILE + 8, y: k.top(x) * TILE, ...o });
-    k.r.scen = { type: 'ambush', title: 'THE LAST TOLL', text: 'THE ROAD IS HELD AT THE TOLL BAR. CUT DOWN THE THIEVES OF THE ROAD.', waves: [[at('footpad', 50), at('footpad', 74)], [at('waylayer', 30), at('hedgeknife', 60), at('footpad', 72)], [at('poacher', 66, { elite: true }), at('footpad', 28)]] };
+    k.r.scen = { type: 'ambush', gins: 1, title: 'THE LAST TOLL', text: 'THE ROAD IS HELD AT THE TOLL BAR. CUT DOWN THE THIEVES OF THE ROAD.', waves: [[at('footpad', 50), at('footpad', 74)], [at('waylayer', 30), at('hedgeknife', 60), at('footpad', 72)], [at('poacher', 66, { elite: true }), at('footpad', 28)]] };
   },
   // the sett under the roots of Rootfall Hollow: what the badgers left, and what the thieves hid
   woods_sett(k) {

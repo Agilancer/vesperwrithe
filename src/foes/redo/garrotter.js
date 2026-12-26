@@ -6,7 +6,7 @@
 import { own, play, rest, begin } from './_own.js';
 export default own('garrotter', {
   poise: 0.15, ring: 'glint', fell: 'hurt', wide: 18, guard: { odds: 0.3, r: 56 },
-  init(e, F) { if (!e.spawned || e.placed || e.spawned === 'place') { play(e, F, 'lurk'); e.tm = F.irnd(0, 30); } },
+  init(e, F) { if (e.placed || e.spawned === 'place') { play(e, F, 'lurk'); e.tm = F.irnd(0, 30); } },
   each(e, F) { if (e.state === 'snare') { const i = F.frame(e); if ((i === 6 || i === 7) && F.G.tick % 3 === 0) F.spawnFx('dust', e.x + e.face * F.irnd(24, 84), e.y); } },
   lurk(e, F) { if (!F.p.dead && Math.abs(F.dx(e)) < 70 && Math.abs(F.dy(e)) < 30) { F.face(e); if (begin(e, F, 'attack')) return; } if (e.state === 'lurk' && Math.abs(F.dx(e)) < 26) rest(e, F, 6); },
   attack(e, F) { if (F.done(e)) rest(e, F, F.irnd(54, 84)); },

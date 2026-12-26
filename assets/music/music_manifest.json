@@ -296,6 +296,23 @@
       "notes": "Castlevania: Symphony of the Night-inspired neoclassical gothic metal exploration theme with baroque harpsichord, pipe organ, driving electric guitar lead, and strings."
     },
     {
+      "id": "inverted",
+      "title": "The Throne in the Water",
+      "files": {
+        "mp3": "assets/audio/music/the_throne_in_the_water.mp3",
+        "ogg": "assets/audio/music/the_throne_in_the_water.ogg"
+      },
+      "bpm": 120,
+      "duration_seconds": 180.6,
+      "loop": true,
+      "gain": 0.65,
+      "fade_seconds": 1.2,
+      "assigned_areas": [
+        "inverted (The Inverted Keep)"
+      ],
+      "notes": "Vesperwrithe Throne, the castle's own theme, played from its end to its beginning and a little under water (ffmpeg: areverse, a low-pass and a short echo): the castle as its reflection hears it."
+    },
+    {
       "id": "library",
       "title": "The Librarian's Lament",
       "files": {

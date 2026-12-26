@@ -7,11 +7,11 @@
 import { own, play, rest, begin, set } from './_own.js';
 const BLADE = set('sawcart', 'blade', 4);
 function roll(s, F) {
-  const e = s.from, gone = !e || e.dead || e.dying || e.state !== 'bare', f = F.floorAt(s.x, s.y - 2, s.y + 22); if (f !== null) s.y = f - 12;
+  const e = s.from, gone = !e || e.dead || e.dying || !/^(slip|bare)$/.test(e.state), f = F.floorAt(s.x, s.y - 2, s.y + 22); if (f !== null) s.y = f - 12;
   if (gone) { s.dead = true; F.sfx('clank'); F.spawnFx('burst', s.x, s.y); F.debris(s.x, s.y, 5, ['#5465a1', '#8394b4']); return; }
   if (s.t % 4 === 0) F.spawnFx('spark', s.x - Math.sign(s.vx) * 6, s.y + 11); if (s.t % 16 === 0 && F.seen(e, 60)) F.sfx('swing');
-  if (!s.home) { s.vx = s.way * Math.max(0, 3.4 - Math.max(0, Math.abs(s.x - s.x0) - 90) * 0.045); if (Math.abs(s.vx) < 0.5 || f === null || F.wallAt(s.x + s.way * 13, s.y + 8, 4, 14)) { if (f === null) s.x -= s.way * 4; s.home = s.t; s.vx = 0; s.hit = false; F.sfx('grind'); } }
-  else { s.vx = s.t - s.home < 14 ? 0 : -s.way * Math.min(3.2, (s.t - s.home - 14) * 0.16 + 0.4); if ((s.x - e.x) * s.way < 22) { s.dead = true; e.back = true; } }
+  if (!s.rev) { s.vx = s.way * Math.max(0, 3.4 - Math.max(0, Math.abs(s.x - s.x0) - 116) * 0.06); if (Math.abs(s.vx) < 0.5 || f === null || F.wallAt(s.x + s.way * 13, s.y + 8, 4, 14)) { if (f === null) s.x -= s.way * 4; s.rev = s.t; s.vx = 0; s.hit = false; F.sfx('grind'); } }
+  else { s.vx = s.t - s.rev < 14 ? 0 : -s.way * Math.min(3.6, (s.t - s.rev - 14) * 0.3 + 0.4); if ((s.x - e.x) * s.way < 22) { s.dead = true; e.back = true; } }
 }
 export default own('sawcart', {
   poise: 0.25, ring: 'clang', fell: 'clang', wide: 18, guard: { odds: 0.3, r: 72 },

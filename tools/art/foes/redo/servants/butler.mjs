@@ -7,6 +7,7 @@
 import { clip, joint, sculpt, smear, ikp, add, dir, mix, grid, Img, R, INK, PAL } from '../_kit.mjs';
 import { T, walkFeet, plankHip, figure, neckOf, hang, sheet, surface, swept, swivel } from './_body.mjs';
 import { ribbon } from '../../../rig.mjs';
+import { BUTLER, poses, eyes } from '../_visages.mjs';
 
 const K = { w: 8, h: 56 };
 const { FOES_GARRISON: G, FOES_DEAD: D, ENV, PHOBOS: PH, ARMS } = PAL;
@@ -16,153 +17,7 @@ const BLACK_F = down(BLACK), WHITE_F = down(WHITE), HOSE = [WHITE[1], WHITE[2], 
 const TL = 20.4;
 
 // ---------------------------------------------------------------- his head, by hand, at each tilt it is seen at
-const HP = { k: BLACK[0], S: SKIN[5], s: SKIN[4], d: SKIN[3], D: SKIN[2], e: SKIN[1], H: WHITE[4], h: WHITE[3], g: WHITE[2], u: WHITE[1], i: WHITE[5], E: INK, W: WHITE[5], w: WHITE[4], v: WHITE[3], b: BLACK[2], B: BLACK[4] };
-const face = (rows, piv, tilt) => ({ g: grid(rows, HP), piv, tilt });
-const HEADS = {
-  // level: his eye down his nose at you; and the lid come down over it
-  calm: face(`
-....sSSSS.....
-..dsSSSSSSS...
-.ddssSSSSSSS..
-.uddsSSSSSSSS.
-ghudssSSssHHH.
-HHhuddsSshhDDe
-gHHgudssDiES..
-uhhgudsssddSS.
-.gHHgudSSssdSSS
-..uhgudSSSsddSS
-....eDddsssdDd.
-....eDddsdeeD..
-.vw.eDddddsSSs.
-.wWWveDDdssSSW.
-.vwWWWvvvwWWw..
-..vwwWWWWWWv...`, [6, 15], 0),
-  shut: face(`
-....sSSSS.....
-..dsSSSSSSS...
-.ddssSSSSSSS..
-.uddsSSSSSSSS.
-ghudssSSssSSS.
-HHhuddsSsHHHHd
-gHHgudssdDDD..
-uhhgudsssddSS.
-.gHHgudSSssdSSS
-..uhgudSSSsddSS
-....eDddsssdDd.
-....eDddsdeeD..
-.vw.eDddddsSSs.
-.wWWveDDdssSSW.
-.vwWWWvvvwWWw..
-..vwwWWWWWWv...`, [6, 15], 0),
-  // his chin lifted: something here is not as it should be
-  up: face(`
-....SSSSSS.....
-..sSSSSSSSSS...
-.dsSSSSSSSHHd..
-.ddsSSSSSshDDe.
-uddssSSSsDiES..
-uudddsssSsddSSS
-ghuudddssssddSS
-HHHguuddsSSsdDd
-uhHHguddddsdee.
-.uhHgudDddddSS.
-..uguuDDdddsSSS
-....ueDDdddsSW.
-.....eeDDdddWW.
-...wWWWveDWWW..
-...vwWWWWWWv...
-....vvwwwv.....`, [8, 15], 20),
-  // thrown back, the eye screwed shut and the jaw dropped
-  cry: face(`
-....SSSSSS.....
-..sSSSSSSSSS...
-.dsSSSSSSSSHd..
-.ddsSSSSSsHHDe.
-uddssSSSssdDD..
-uudddsssSssdSSS
-ghuudddssssddSS
-HHHguuddsSseDd.
-uhHHgudddseee..
-.uhHgudDdddeeSS
-..uguuDDdddddSS
-....ueDDddddSS.
-.....eeDDDdddW.
-...wWWWveDWWW..
-...vwWWWWWWv...
-....vvwwwv.....`, [8, 15], 20),
-  // his weight behind it, the brow down
-  down: face(`
-....dssSSS.....
-...uddsSSSSS...
-..ghudssSSSSS..
-..HHhdssSSSSSS.
-..HHHudsSSSSSS.
-..hhgudsSSsHHH.
-..gHgudsssDDDe.
-..hHHuddsDiES..
-..uhHgudsSddSS.
-...uhgudSSsdSSS
-.ww..uDdsSssdSS
-wWWv.eDddddedD.
-vWWWveDdddeeD..
-.wWWvDDddssSS..
-...WWveDDdSSs..
-.....WWWWWWv...
-.......ww......`, [4, 14], -20),
-  // bowed right down: the crown first
-  bow: face(`
-......dddss.....
-....uudssSSSS...
-...ghudssSSSSS..
-...HHhudsSSSSSS.
-..ghHgudsSSSSSSS
-..hHHuddsSSSSSSS
-..gHHHudssSSSSSS
-.wwuHHgudsssSSHH
-vWWwuHgudssDDHHh
-wWWWvuudsSSsDDDe
-wwWWveDddSSsdSS.
-.wWWWveDdssddSS.
-..WWWveDdeeddSSS
-...WWveDdddDdSS.
-....WWWwudSSdD..
-......wWWwSS....`, [3, 12], -48),
-  // going over backward, not a hair of him put out
-  fall: face(`
-......SSSS......
-...sSSSSSSHH....
-..SSSSSSSHDDe...
-.SSSSSSSshDdSS..
-.SSSSSSssdDSSSS.
-.sSSSSSSssddsSSS
-ddsssSSSssSsdDDd
-dddddsssSSddeee.
-uuuuuudddduddeSS
-.uhHHguudddddsSS
-..gHHhgudddddSSW
-...uhHguDDddddWW
-.....uuveeDDdWWW
-.......vwweeWWv.
-........vWWWWv..
-.........vwwv...`, [13, 13], 48),
-  // on his back, his nose in the air
-  floor: face(`
-..........S.....
-........SSSd....
-...sHHd.SSSdee..
-..SSHDDdSSSdeeSS
-.SSSHhDdssSddeSW
-.SSSShdssSSsddWW
-SSSSSSsSSssdddvW
-SSSSSSSSSssddDvW
-SSSSSSsssdddDDeW
-sSSSssdddddDDeWW
-dssssduuddDDevWw
-.ddddugHgudevWWw
-..uuugHHhguvWWWv
-...uhHHHhgu.wwv.
-....gHHhgu......`, [15, 9], 90),
-};
+const V = BUTLER([SKIN[2], SKIN[3], SKIN[4], SKIN[5], SKIN[5]], { hair: WHITE.slice(1), hat: WHITE.slice(1), brow: WHITE[2] }), HEADS = poses(V, { calm: ['level'], shut: ['level', 'blink'], up: ['up', 'n', 20], cry: ['up', 'laugh', 20], down: ['down', 'n', -20], bow: ['down', 'strain', -48], fall: ['up', 'strain', 48], floor: ['level', 'blink', 90, -1] }, [0, 2]);
 
 // ---------------------------------------------------------------- what he carries
 const ell = (c, a, b, th, n = 20) => Array.from({ length: n }, (_, i) => { const u = (i / n) * Math.PI * 2, x = Math.cos(u) * a, y = Math.sin(u) * b; return [c[0] + x * Math.cos(th) + y * Math.sin(th), c[1] - x * Math.sin(th) + y * Math.cos(th)]; });
@@ -322,7 +177,7 @@ function poseOf(name, j) {
   } else if (name === 'death') {   // he stiffens, the tower goes, and he falls back like a board: one body from first to last
     const th = k([5, 14, 36, 62, 81, 90, 86, 90, 90, 90]), q = plankHip(th, 31.6, -3); p.hip = [q[0], Math.min(q[1], k([-9, -9, -9, -9, -8, -5, -6.4, -5, -5, -5]))]; p.lean = -th; p.turnN = p.turnF = j ? th * 0.96 : 6; p.feet = [-2 + (th > 60 ? 1 : 0), k([0, 0, 0, 1, 2, 1, 2, 1, 1, 1]), -3 - (th > 60 ? 1 : 0), k([0, 0, 0, 2, 3, 2, 3, 2, 2, 2])];
     p.nearT = k([[4, 5], [6, 5.4], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6], [6, 5.6]]); p.farT = k([[21, 15], [18, 17], [8, 13], [2, 6], [1, 5.4], [1, 5], [1, 5.6], [1, 5], [1, 5], [1, 5]]); p.sv = j ? null : { th: 0.24, b: 1.8 }; p.n = j ? 0 : 5; p.hop = 3; p.jig = 1.6; p.sway = 2; p.handF = 'open';
-    p.hd = k(['cry', 'cry', 'fall', 'fall', 'fall', 'floor', 'floor', 'floor', 'floor', 'floor']); p.nod = [0, k([0, 0, 0, 0, 0, 0, -1, 0, 0, 0])]; p.wreck = j; p.turn = 0; p.laid = j >= 4;
+    p.hd = k(['cry', 'cry', 'fall', 'fall', 'fall', 'floor', 'floor', 'floor', 'floor', 'floor']); p.nod = [0, k([0, 0, 0, 0, 0, -1, -2, -1, -1, -1])]; p.wreck = j; p.turn = 0; p.laid = j >= 4;
   } else if (name === 'jump') { p.hip = [-1, k([-27, -34, -32])]; p.lean = k([8, -5, -1]); p.feet = k([[5, 0, -5, 0], [3, 5, -3, 3], [6, 3, -5, 7]]); p.turnN = k([0, -20, 14]); p.turnF = k([0, -34, -16]); p.far = k([[16, 2], [17, 0], [17, -5]]); p.hop = k([0, 0, 1.6]); p.jig = k([0.6, 0.4, 1.4]); p.hd = k(['down', 'up', 'calm']); p.sway = k([0, 1, -1.4]); }
   else if (name === 'land') { p.hip = [-1, k([-26, -30])]; p.lean = k([9, 0]); p.feet = [6, 0, -6, 0]; p.far = k([[16, 4], [17, 0]]); p.hop = k([1.8, 0.4]); p.jig = k([1.6, -0.8]); p.hd = k(['down', 'shut']); }
   return p;
@@ -383,7 +238,7 @@ function paint(st, f, p, ps) {
     const h = headTip(p); if (j === 6) { const path = swept(headTip, ps[5], p, 0, 12); st.under((L) => streaks(L, path.map(P), [[-1, 0, 0.8, WHITE[4]], [2, 0.15, 0.9, SKIN[4]], [5, 0.3, 1, WHITE[3]]])); }
     st.hit(add(h, [-6, 1]), add(h, [-1, 1]), 7); st.aim(add(h, [3, 0]));
   } else st.aim(p.aim || add(c.N, [8, -4]));
-  return st.done({ keep: (x) => x === HP.i || x === HP.E });
+  return st.done({ keep: eyes });
 }
 function played(name, n, dur, loop) {
   const ps = Array.from({ length: n }, (_, j) => poseOf(name, j)), rest = poseOf('idle', 0), run = (tops, o) => hang(ps.map(tops), dur, { loop, start: loop ? undefined : tops(rest), ...o });

@@ -1,26 +1,52 @@
-// The halberdier of the red line: a white sallet with a red band round it, a halberd taller than he is.
-import { soldier, LIVERY, coif, glint, haft, edgeOf, facet, metal, lum, nq, clamp, add, tone, step, VOID, GD, WD, BRIGHT, PAL } from './_soldier.mjs';
-import { axe, spike } from '../../panoply/arms.mjs';
-const L = LIVERY.red, HS = PAL.HERO.steel, WH = [HS[0], HS[1], HS[2], PAL.ENV.iron[5], HS[3], HS[3], HS[4]], R = L.cloth;
-const SALLET = { square: 0.94, rows: [[-2.4, 4, 4.4, 4.6], [0.4, 4, 4.4, 4.2], [3.6, 4.6, 4.8, 4.5], [5.4, 4.8, 5, 4.7], [4.2, 9.6, 12.6, 6.6], [5.2, 9.4, 12.2, 6.5], [7.2, 6.4, 7.6, 5.7], [9.6, 5.2, 5.6, 5], [11.6, 3.6, 4, 3.6], [12.9, 1.4, 1.6, 1.4], [13.2, 0, 0.2, 0.1]],
-  lift: (h, th) => { const b = Math.max(0, -Math.cos((th * Math.PI) / 180)); return h > 3.9 && h < 8 ? -b * b * 2.4 * clamp((8 - h) / 3) : 0; },
-  paint(c, q) { const { h, th, a, n, w } = q; if (h < 5.4 && w < 5) return coif(c, L, q, { eye: 3.4 }); if (a > 98 && h > 3.62 && h < 7) return h < 3.9 ? L.metal[0] : WH[h < 4.7 ? 2 : w > 6.45 && a > 150 ? 4 : 3]; if (n[1] > 0.35 && h < 5.4) return L.metal[0]; if (h < 5.5) return WH[lum(n) > 0.4 ? 6 : 3]; if (h > 6.7 && h < 8.5) return R[lum(n) > 0.75 ? 4 : lum(n) > 0.2 ? 3 : 2]; if (h > 9 && Math.abs(th) < 7) return WH[6]; return metal(WH, n, a > 100 ? -1 : 0); }, extra(c, J) { glint(c, J, L, 3.4); } };
+// The halberdier of the red line: the big one, a hired man in slashed and puffed sleeves and breeches of red and gold, a black breastplate, a
+// high-combed morion and a great ginger beard; and the halberd.
+import { guard, V3, PAL, M, GD, RED, STEEL, HIDE, clamp, lum, mat, HEADS, SKIRT, fold, drawRings, FG, haft, flatOf, board, off, smooth, arc, crest, flat, laid, faces } from './_guard.mjs';
+const { add } = V3, CU = PAL.ARMS.copper;
+HEADS.redhalberd = { rise: 6, fold: -1, dx: 1, px: `
+  .......DEEEDC......
+  .....CDEDDDDEDC....
+  ....CDDCAAAACDDC...
+  ....DDABBCCBBADD...
+  ....DABCDDDDCBAD...
+  E...ABCDEEDDDCBA...E
+  DE.TTTTTTTTTTTTTT.ED
+  .DDCCCCCCCCCCCCCCCD.
+  ..AABBBBBBBBBBBBBA..
+  ......1223mmmrrrr..
+  ......1122mmmmweL..
+  ......1122ssmmllLl.
+  ......11uvvmVVVv...
+  .......UuvVuV##V...
+  .......UuvVvuVVu...
+  .......UUuvVvVVvu..
+  ........UuvvVvvu...
+  ........UUuvvVvu...
+  .........UUuvvu....
+  ..........UUuu.....` };
+const LOOK = { id: 'redhalberd', skin: PAL.HERO.skin, hair: CU, beard: [CU[0], CU[1], CU[2], CU[3]], hat: STEEL.slice(1), trim: [GD[4], GD[3]], brow: CU[1] };
 export const AT = 34;
-const halberd = (c, h, U, p) => { const W = edgeOf(U, p.wr || 0), k = c.k; haft(c, h, U, -(p.foot || 26), AT + 3, 1.1, { ramp: WD, base: 2, wrap: [[-3, 3, L.leather], [AT - 8, AT - 7, GD]], cap: p.foot ? null : L.metal }); axe(c, h, U, W, AT, { M: BRIGHT, up: 6.8, dn: 8, out: 12.4, cut: 3, blood: null, paint: (a, b, e) => BRIGHT[e < 2.2 ? 6 : e < 4.6 ? 5 : e < 5.3 ? 2 : a > 1.2 ? 4 : 3] }); 
-  c.V.panel(add(h, U, AT * k), U, W, [[1.6, 0], [2.2, -3], [0.6, -6.4], [-3.4, -8.6], [-0.8, -4.4], [-1.6, 0]].map((q) => q.map((v) => v * k)), (a) => BRIGHT[a > 0.2 * k ? 5 : 3], c.G('weapon'), { lift: 0.4 }); spike(c, add(h, U, (AT + 2.4) * k), U, W, 14, 2, { M: BRIGHT }); c.tube([add(h, U, (AT - 2.2) * k), add(h, U, (AT + 2.2) * k)], [1.6, 1.5], (q) => tone(GD, lum(nq(q)), [0.1, 0.6], 2), 'weapon', { flat0: true, flat1: true }); };
-export const RIG = soldier({ id: 'redhalberd', helm: SALLET, weapon: halberd, wlen: AT + 14, body: { tails: { a0: -64, a1: 64, n: 9, len: 17.5 }, cape: { len: 27 } },
-  stand: { hip: [0, 31.9], lean: 3, curl: 2, yaw: 48, hyaw: 42, pn: [-1, 0.35, 0.3], hn: [6, 29, 12], w: 154, both: 11, fn: [9.4, 0, 0], ff: [-8.4, 0, 0] } }, L);
+const EDGE = smooth([[-8.4, 9.4], [-4, 12], [0.6, 12.8], [5, 12], [8.4, 9.4]]);
+const halberd = (c, h, U, p) => { const W = flatOf(U, p.wr || 0), at = (P) => P.map(([a, b]) => [a + AT, b]); haft(c, h, U, -(p.foot || 26), AT + 3, 1.15, M.brown, { wrap: [[-3, 3, M.hide], [AT - 9, AT - 7.4, M.gold]] });
+  board(c, h, U, W, at([[-2.6, 0.8], [-4.4, 5], ...EDGE, [4.4, 5], [2.6, 0.8]]), (a, b) => { const e = off(EDGE, a - AT, b); return e < 1.3 ? STEEL[5] : e < 2.7 ? STEEL[4] : e < 3.5 ? STEEL[1] : STEEL[a - AT > -1.4 ? 3 : 2]; });
+  board(c, h, U, W, at([[1.8, 0], [2.4, -3], [0.6, -6.4], [-3.4, -8.8], [-1, -4.4], [-1.8, 0]]), (a) => STEEL[a - AT > 0.2 ? 5 : 3], { lift: 0.4 }); board(c, h, U, W, at([[2, -1.5], [6, -1.8], [17, 0], [6, 1.8], [2, 1.5]]), (a, b) => (b > 0.3 || a - AT > 13 ? STEEL[5] : STEEL[3]), { lift: 0.3 }); haft(c, h, U, AT - 2.6, AT + 2.8, 1.75, M.gold); };
+const trunk = ({ u, as, full, v, s }) => { if (u < 1.8) return M.wine(v, -1); if (u < 4) return as < 1.6 ? GD[u > 2.8 ? 5 : 3] : M.cream(v, u > 3 ? 0 : -1); if (as > full * 0.3) return M.dull(v, -1); if (u > 14.8) return GD[v > 0.4 ? 4 : 2]; if (as < 0.6) return GD[v > 0.5 ? 4 : 3]; return M.dull(v + (s < 0 ? 0.1 : 0), u < 7.4 ? -1 : 0); };
+const Y = mat(GD, 3, [0.3, 0.7, 0.99]);
+export const RIG = guard({ id: 'redhalberd', head: LOOK, neck: 2.8, weapon: halberd, wlen: AT + 14, trunk, build: { torso: 17.4, shr: 9, ww: 1, wd: 1.04, belly: 1.1, cw: 1.06, foot: 1.06 },
+  legs: { R: M.cream, boot: M.brown, kind: 'shoe', slop: { S: [M.red, Y], band: M.gold } }, arm: { S: M.red, S2: Y, kind: 'puff', F: M.red, band: M.gold, cuff: M.black, cuff0: 0.34, trim: GD, hand: PAL.HERO.skin },
+  cloth: [SKIRT('lap', { a0: -120, a1: 120, n: 8, kn: 4, u: 2.6, rf: 5.8, rs: 7.2, len: 6.5, flare: 0.7, paint: fold(M.dull, { hem: [1.2, GD], pl: 1.6 }) })],
+  over: (c) => drawRings(c.V, c.gf, [[15.4, 5, 6.6, 0.4], [17, 4.4, 5.2, 0.2], [18.4, 3.6, 4.4, 0]], (q) => (q.back ? 0 : M.dull(q.v, q.i > 1.3 ? 0 : -1)), FG.collar, { bias: 4 }),
+  stand: { hip: [0, 33], lean: 2, curl: 2, yaw: 48, hyaw: 42, pn: [-1, 0.35, 0.3], hn: [6, 30, 12], w: 154, both: 11, fn: [8.4, 0, 0], ff: [-7.4, 0, 0] } });
 export const P = RIG.P;
 export const POSES = { IDLE: P(), ATTACK: P({ pn: [-0.6, 0.75, 0.45], hip: [-4, 31], lean: 2, curl: -3, yaw: 64, hyaw: 44, hn: [-14, 49, 13], w: 214, both: -12, fn: [11, 2, -14], ff: [-8.6, 0, 0], ha: 0 }) };
 
 // ---------------------------------------------------------------------------------------------- what he does
-import { arc, flat, dart, crest, blow, march, backOf, maker } from './_clips.mjs';
+import { blow, march, backOf, dart, maker } from './_clips.mjs';
 const T = POSES.ATTACK;
 const LAID = P({ hip: [-4, 27.6], lean: 12, curl: 5, yaw: 88, hyaw: 46, hn: [-13, 30, 11], w: -92, wr: 30, both: -13, fn: [11.6, 1.2, -8], ff: [-11, 0, 0], ha: -6 }), LEVEL = P({ hip: [-7, 28], lean: -5, curl: -1, yaw: 68, hyaw: 44, hn: [-15, 43, 12], w: 88, both: 15, pn: [-0.5, 0.8, 0.4], fn: [10, 1.4, -10], ff: [-15, 0, 0], ha: 2 });
 const TRAIL = P({ hip: [-3, 21.6], lean: 26, curl: 12, yaw: 78, hyaw: 40, hn: [-9, 20, 13], w: -66, wr: 180, both: -13, fn: [12, 0, 0], ff: [-14, 1, 30], ha: 6 }), HAFT = P({ hip: [-4, 31], lean: -5, curl: -2, yaw: 40, hyaw: 40, hn: [4, 40, 13], w: 176, both: -14, fn: [10.4, 1.4, -10], ff: [-10, 0, 0], ha: 2 });
 // the beak set to the flags before his toes, both hands high on the haft
-const HOOK = P({ hip: [-4, 32], lean: 4, curl: 5, yaw: 50, hyaw: 36, hn: [11, 47, 13], w: 18, wr: 180, both: -9, pn: [-0.4, 0.7, 0.6], fn: [9, 0, 0], ff: [-11, 0, 0], ha: 14 });
-export const BAR = P({ hip: [-4, 28.4], lean: 4, curl: 3, yaw: 44, hyaw: 38, hn: [15, 37, 11], w: 206, both: 12, fn: [11, 0, 0], ff: [-13, 0, 0], ha: 2 });
+const HOOK = P({ hip: [-5, 32], lean: 1, curl: 3, yaw: 50, hyaw: 36, hn: [16, 46, 13], w: 16, wr: 180, both: -9, pn: [-0.4, 0.7, 0.6], fn: [9, 0, 0], ff: [-11, 0, 0], ha: 14 });
+export const BAR = P({ hip: [-4, 28.4], lean: 4, curl: 3, yaw: 44, hyaw: 38, hn: [19, 36, 11], w: 200, both: 12, fn: [11, 0, 0], ff: [-13, 0, 0], ha: 2 });
 const W8 = march(P, { adv: 5, dur: 5, h: 30.9, x0: 10, turn: 5, hipTurn: 5, lift: [5, 6, 3], each: (i, { b, late, s }) => ({ lean: 5, curl: 3, hn: [6 + s * 0.8, 28.4 + late * 1.4, 12], w: 154 + late * 3 + s * 2, ha: -b * 1.4, hy: late * 0.8 }) }).frames.map((q) => [5, q.p, { go: 5 }]);
 const fl = (o) => P({ wn: null, handN: 'open', handF: 'open', ...o });
 // dead: over on his side, one knee left up, and his cape come down over his back and his hip, spread on the flags behind
@@ -45,17 +71,17 @@ export const CLIPS = {
   // too near for the axe: the butt of it, up into him
   check: { keys: blow(P, { tell: HAFT, dur: { coil: 3, held: 19, over: 5, found: 6, home: 9 }, live: [[P({ hip: [4.6, 30], lean: 13, curl: 2, yaw: 6, hyaw: 40, hn: [16, 42, 10], w: 224, both: -13, fn: [15, 0, 0], ff: [-11, 1, 18], ha: -6 }), { hit: [3, -42, 24, 16] }]], over: P({ hip: [4, 30], lean: 10, yaw: 14, hn: [14, 38, 11], w: 212, both: -13, fn: [15, 0, 0], ff: [-11, 0.6, 12] }) }) },
   // new: the beak skates out along the flags for an ankle, and is snatched home
-  hook: { keys: blow(P, { tell: HOOK, star: 'glint', at: [22, 10], dur: { in: 6, held: 22, over: 7, found: 8, home: 6 }, into: P({ hip: [-2, 32], lean: 3, yaw: 48, hn: [8, 44, 14], w: 96, wr: 180, both: -12 }), coil: { hn: [10, 48.4, 13], w: 15, hip: [-4.6, 32] }, pre: P({ hip: [0, 28], lean: 18, curl: 6, yaw: 36, hyaw: 38, hn: [14, 36, 13], w: 44, wr: 180, both: -12, fn: [15, 3, -12], ff: [-12, 0, 0] }), live: [[P({ hip: [5, 23.4], lean: 34, curl: 9, yaw: -2, hyaw: 38, hn: [28, 17, 11], w: 78, wr: 180, both: -12, fn: [20, 0, 0], ff: [-17, 1, 28], ha: -8 }), { hit: [30, -14, 42, 14], sm: flat({ x0: 22, x1: 74, y: 3.4, ry: 2.6, th: 2, t0: 150, t1: 14 }) }, 4], [P({ hip: [4.4, 23.8], lean: 31, curl: 9, yaw: 4, hyaw: 38, hn: [25, 17, 11], w: 77, wr: 180, both: -12, fn: [20, 0, 0], ff: [-17, 1, 26], ha: -6 }), { hit: [28, -14, 41, 14] }, 4]],
+  hook: { keys: blow(P, { tell: HOOK, star: 'glint', at: [22, 10], dur: { in: 6, held: 22, over: 7, found: 8, home: 6 }, into: P({ hip: [-2, 32], lean: 3, yaw: 48, hn: [8, 44, 14], w: 96, wr: 180, both: -12 }), coil: { hn: [15, 47.4, 13], w: 14, hip: [-5.6, 32] }, pre: P({ hip: [0, 28], lean: 18, curl: 6, yaw: 36, hyaw: 38, hn: [14, 36, 13], w: 44, wr: 180, both: -12, fn: [15, 3, -12], ff: [-12, 0, 0] }), live: [[P({ hip: [5, 23.4], lean: 34, curl: 9, yaw: -2, hyaw: 38, hn: [28, 15, 11], w: 81, both: -12, fn: [20, 0, 0], ff: [-17, 1, 28], ha: -8 }), { hit: [30, -14, 42, 14], sm: flat({ x0: 22, x1: 74, y: 3.4, ry: 2.6, th: 2, t0: 150, t1: 14 }) }, 4], [P({ hip: [4.4, 23.8], lean: 31, curl: 9, yaw: 4, hyaw: 38, hn: [25, 15, 11], w: 80, both: -12, fn: [20, 0, 0], ff: [-17, 1, 26], ha: -6 }), { hit: [28, -14, 41, 14] }, 4]],
     over: P({ hip: [-3, 26.4], lean: 6, curl: 6, yaw: 46, hyaw: 38, hn: [2, 26, 13], w: 68, wr: 180, both: -12, fn: [18, 2, -14], ff: [-16, 0, 0], ha: 4 }), overX: { ev: 'jerk' }, home: [P({ hip: [-2, 29], lean: 5, yaw: 46, hn: [4, 28, 12], w: 104, both: -11, fn: [13, 0, 0], ff: [-13, 1.4, 10] })] }) },
   // new: the haft held across him; it will take one blow
   guardin: { keys: [[3, P({ hip: [-2, 30], lean: 3, yaw: 46, hn: [10, 28, 12], w: 182, both: 12, ff: [-10.6, 1.4, 8] }), {}], [4, P({ ...BAR, hip: [-4.6, 27.6], w: 212 }), { ev: 'set', pt: [27, 0] }]] },
-  guard: { loop: 1, keys: [0, 1, 2, 3].map((i) => [7, P({ ...BAR, hip: [-4, 28.4 - [0, 0.6, 0.9, 0.5][i]], hn: [15, 37 - [0, 0.6, 1, 0.6][i], 11], w: 206 - [0, 1.4, 2.4, 1][i] }), {}]) },
+  guard: { loop: 1, keys: [0, 1, 2, 3].map((i) => [7, P({ ...BAR, hip: [-4, 28.4 - [0, 0.6, 0.9, 0.5][i]], hn: [19, 36 - [0, 0.6, 1, 0.6][i], 11], w: 200 - [0, 1.4, 2.4, 1][i] }), {}]) },
   guardhit: { keys: [[3, P({ ...BAR, hip: [-7, 27.6], lean: -5, hn: [11, 38, 11], w: 216, ha: 8 }), {}], [6, P({ ...BAR, hip: [-5.4, 28], lean: 1, hn: [13.4, 37.4, 11], w: 211, ha: 5 }), {}]] },
   guardout: { keys: [[4, P({ hip: [-2.4, 30], lean: 3, hn: [10, 28, 12], w: 184, both: 12, ff: [-11.4, 1.4, 10] }), {}], [4, P({ hip: [-0.8, 31.4], lean: 3, hn: [7, 28.6, 12], w: 162 }), {}]] },
   // struck: doubled over the haft, the head of it swinging down past him
-  hurt: { keys: [[4, P({ hip: [-5, 29], lean: 24, curl: 18, yaw: 50, hyaw: 30, hn: [9, 27, 13], w: 128, both: 11, fn: [8, 0, 0], ff: [-10, 2, 14], ha: 22, eye: 1 }), {}], [5, P({ hip: [-5.4, 27], lean: 19, curl: 15, yaw: 48, hyaw: 32, hn: [9, 24, 13], w: 116, both: 11, fn: [8, 0, 0], ff: [-13, 0, 0], ha: 16 }), {}], [4, P({ hip: [-2, 30.4], lean: 9, curl: 7, hn: [7, 27, 12], w: 140, fn: [8.8, 0, 0], ff: [-10, 0, 0], ha: 7 }), {}]] },
+  hurt: { keys: [[4, P({ hip: [-5, 31], lean: -17, curl: -9, yaw: 62, hyaw: 32, hn: [10, 36, 13], w: 182, hf: [15, 47, -8], handF: 'open', fn: [8, 5, -24], ff: [-9, 0, 0], ha: -18, eye: 1 }), {}], [5, P({ hip: [-6, 29], lean: -8, curl: 0, yaw: 56, hyaw: 34, hn: [11, 30, 13], w: 120, hf: [12, 40, -8], handF: 'open', fn: [6, 0, 0], ff: [-13, 0, 0], ha: -4 }), {}], [4, P({ hip: [-2, 30.4], lean: 9, curl: 7, hn: [7, 27, 12], w: 140, fn: [8.8, 0, 0], ff: [-10, 0, 0], ha: 7 }), {}]] },
   // killed: down the haft hand under hand to his knees, and over on his side, curled about the blow
   death: { keys: [[4, P({ hip: [-4, 29], lean: 20, curl: 16, yaw: 50, hyaw: 30, hn: [10, 30, 13], w: 170, both: 11, fn: [8, 0, 0], ff: [-10, 2, 14], ha: 20, eye: 1 }), {}], [6, P({ hip: [-4, 22], lean: 16, curl: 16, yaw: 46, hyaw: 30, hn: [14, 32, 12], w: 176, both: 10, fn: [3, 0, 0], ff: [-14, 1, 44], ha: 20, eye: 2 }), {}], [8, P({ hip: [-5, 16], lean: 18, curl: 20, yaw: 44, hyaw: 30, hn: [15, 26, 12], w: 174, both: 10, fn: [-13, 1, 62], ff: [-18, 1, 64], ha: 26, eye: 2 }), { ev: 'knee', pt: [0, 0] }], [4, fl({ hip: [-6, 14], lean: 34, curl: 22, yaw: 50, hyaw: 34, hn: [12, 16, 13], hf: [14, 13, 4], fn: [-13, 1, 64], ff: [-18, 1, 66], ha: 24, eye: 3, floorW: [20, 18, 128, -4] }), {}],
     [4, fl({ hip: [-8, 10], lean: 62, curl: 14, yaw: 62, hyaw: 40, hn: [20, 8, 13], hf: [23, 7, 2], fn: [-24, 1, 72], ff: [-22, 1, 70], ha: 18, eye: 4, floorW: [22, 8, 104, -8] }), {}], [4, fl({ ...FLAT, hip: [-9, 6.4], ha: 4 }), { ev: 'heap', pt: [10, 0] }], [5, fl({ ...FLAT, hip: [-9, 7], curl: 5, ha: 10 }), {}], [28, fl(FLAT), {}]], after: (a) => { for (const [i, h] of [[4, 21], [5, 16], [6, 15.4], [7, 15]]) a.frames[i].p = { ...a.frames[i].p, cloth: { ...a.frames[i].p.cloth, cape: OVERHIM(h, i === 4 ? 8 : 0) } }; } },
 };
-export const { cooked, ALL, clipOf, bakeKind } = maker(RIG, CLIPS);
+export const { cooked, ALL, clipOf, bakeKind } = maker(RIG, faces(CLIPS));

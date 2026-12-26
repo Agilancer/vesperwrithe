@@ -16,6 +16,7 @@ import { Room, ROOMS, TILE, T } from './rooms.js';
 import { AREA, ABILITIES, GATES, NEEDS, CastleRoom, link, canLink, occ, K, fits, cellsOf, depths, buildRoom, rng, hashStr, addPlace, relink, join, shuffled, CW, CH, FL, DX, DY, OPP } from './castle.js';
 import { KINDS, kindsFor } from './foes/index.js';
 import { bookRoom } from './encounters/index.js';
+import './woods.js';   // (the wood stands before the city: the Whispering Mines go down from it)
 import { DESIGNED, PLANS, SIDES, HANDS } from './areas/index.js';
 import { NIGHT, sky, smokes, vesperSky } from './nightsky.js';
 import { BOSSES, SHAPES as ARENAS } from './bosses/index.js';
@@ -39,6 +40,15 @@ export const DISTRICTS = [
   { id: 'magesrise', name: "Mages' Rise", lv: 4, box: [-13, -14, 11, 10], target: 10, gives: 'ph_wards', hub: [3, 1], shapes: [[3, 1, 4], [2, 1, 3], [4, 1, 2], [1, 3, 3], [1, 4, 2], [1, 2, 2], [2, 2, 1], [1, 1, 2]] },
   { id: 'dukesrow', name: "Dukes' Row", lv: 4, box: [-13, 5, 12, 10], target: 11, gives: 'ph_gilded', hub: [4, 1], shapes: STREETS },
   { id: 'approach', name: 'The Castle Approach', lv: 5, box: [-10, -4, 9, 9], target: 8, gives: null, hub: [3, 1], shapes: [[3, 1, 3], [2, 1, 3], [4, 1, 2], [1, 2, 3], [2, 2, 3], [1, 3, 1], [3, 2, 1]] },
+];
+// Places of the city that are no district: no lord keeps them, no gate of the city's shuts them, and they are laid whole by hand
+// (HANDS in src/areas/index.js) once the districts stand, off rooms those already have. after: the district they come after on the journey.
+export const EXTRAS = [
+  { id: 'mines', name: 'The Whispering Mines', lv: 2, box: [-51, 1, 17, 6], after: 'barbican', gives: 'ph_break' },
+  { id: 'gardens', name: 'The Hanging Gardens', lv: 3, box: [-34, 9, 11, 5], after: 'rookeries', gives: 'ph_spring' },
+  { id: 'sunken', name: 'The Drowned Quarter', lv: 4, box: [-28, 13, 19, 5], after: 'tanners', gives: 'ph_skim' },
+  { id: 'carnival', name: 'The Carnival of Ash', lv: 3, box: [-51, -6, 17, 6], after: 'cinder', gives: 'ph_tumble' },
+  { id: 'inverted', name: 'The Inverted Keep', lv: 26, k: 21, box: [38, 11, 13, 11], after: 'spire', land: 'Under the Black Water', gives: 'ph_twin' },   // (no place of the city's: the castle's own reflection, under it. It opens when the journey is done)
 ];
 // Where each district is entered from and through what: a gatehouse of two cells with the city's gate across it. A
 // room of the district it is entered from (a stub, set down before anything grows) opens into it through a side door
@@ -70,6 +80,11 @@ Object.assign(ABILITIES, {
   ph_quiet: { name: 'The Quiet Word', text: 'THE QUIET WATCH GIVE YOU THEIR WORD. THE GARDEN GATES OF DUKES\' ROW WILL OPEN.' },
   ph_wards: { name: 'The Ward-Breaker', text: 'THE WARDED GATE FALLS OPEN BEFORE YOU.' },
   ph_gilded: { name: 'The Gilded Key', text: 'IT OPENS THE DUKES\' REDOUBT ON THE CASTLE APPROACH.' },
+  ph_spring: { name: 'The Springheel Irons', text: 'THE HEEL THROWS YOU HALF AS HIGH AGAIN. KEEP JUMP HELD AS IT LANDS.' },
+  ph_skim: { name: 'The Skimming Irons', text: 'THE HEEL SPRINGS OFF WATER AS IT DOES OFF A SKULL.' },
+  ph_twin: { name: 'His Own Reflection', text: 'IT COMES AWAY WITH YOU. WHATEVER YOU STRIKE, IT STRIKES A MOMENT AFTER.' },
+  ph_tumble: { name: "The Tumbler's Sash", text: 'THE DODGE, IN THE AIR: HEAD OVER HEELS THE WAY YOU HOLD, ONCE A LEAP.' },
+  ph_break: { name: 'The Breaker Irons', text: 'THE HEEL GOES THROUGH ROTTEN BOARDS AND CRACKED FLOORS.' },
 });
 // each gate: what opens it, what it says, and the frame it is drawn with (atlas `phobos`, tools/art/packs/phobos.mjs)
 const PHG = {
@@ -112,6 +127,8 @@ for (const [i, D] of DISTRICTS.entries()) {
   const B = BOSSES[D.id];
   addPlace({ id: D.id, name: D.name, order: 10 + i, lv: D.lv, k: D.lv + 2, boss: (B && B.name) || D.name, gives: D.gives, land: LAND, build: buildPhobos, box: D.box, target: D.target, phobos: true });
 }
+
+for (const D of EXTRAS) addPlace({ id: D.id, name: D.name, order: AREA[D.after].order + 0.5, lv: D.lv, k: D.k ?? D.lv + 2, gives: D.gives, land: D.land || LAND, build: buildPhobos, box: D.box, phobos: true, extra: true });
 
 // ---------------------------------------------------------------- the plan
 const inBox = (A, x, y, m = 0) => x >= A.box[0] - m && y >= A.box[1] - m && x < A.box[0] + A.box[2] + m && y < A.box[1] + A.box[3] + m;
@@ -288,6 +305,7 @@ function layout() {
     for (const r of A.rooms) if (r.kind === 'room' && R() < 0.22) r.chest = R() < 0.3 ? 'arms' : 'gold';
   }
   for (const D of DISTRICTS) if (PLANS[D.id]) PLANS[D.id]({ relink, join });   // a designed district's own changes to the plan: door heights, hatch columns, loops
+  for (const D of EXTRAS) { const A = AREA[D.id]; A.rooms = []; A.D = D; HANDS[D.id]({ A, room: (x, y, w, h, kind = 'room', o) => Object.assign(put(A, x, y, w, h, kind, undefined, o && o.as), o || {}), join, relink }); A.cells = A.rooms.reduce((n, q) => n + q.cw * q.ch, 0); }
   // the Vesper Road's west end walks into the Castle Gate (an open way off the road's edge, not a painted door)
   const cg = AREA.approach.castlegate, road = ROOMS.road;
   if (road) { road.outdoor = true; road.wsky = vesperSky(); }
@@ -444,4 +462,4 @@ function buildCastleGate(r) {
 }
 
 layout();
-export const PHOBOS_ROOMS = DISTRICTS.flatMap((D) => AREA[D.id].rooms);
+export const PHOBOS_ROOMS = [...DISTRICTS, ...EXTRAS].flatMap((D) => AREA[D.id].rooms);

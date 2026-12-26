@@ -63,7 +63,7 @@ function square(r) {
   for (const x of [2128, 2424]) { bay(K, x, f, 128, 190, { in: 'deep', z: 0, ring: 9, p: 0.5, mt: LIMED }); } crossWindow(K, 2276, f - 48, 40, 60, -2, { lit: 1 });
   for (let x = 2070; x < 2550; x += 80) Q.wallTie(K, x + 18, 470); K.slab(quad(2170, 420, 212, 30), M.oak, { z: 4, bev: 2.2, h: 3, uv: (a, b) => [a, b] }); K.slab(quad(2175, 425, 202, 20), { R: A.crimson, b: 1.6, amp: 1.4, tex: 'wood' }, { z: 5, bev: 1 }); { const s = "THE DUKE'S WEIGHTS"; Q.lettering(K, s, 2276 - 50, 432, GD[4], GD[0]); }
   greatScales(K, 2131, f - 128, 0.62, 8, -4); K.slab(quad(2084, f - 26, 84, 7), M.oak, { z: 10, bev: 1.8, uv: (a, b) => [a, b] }); for (const x of [2092, 2158]) K.timber(x, f - 22, x, f, 6, M.oak, { sq: 1, z: 8, wob: 0 }); for (const [x, w, h, n] of [[2108, 22, 26, 5], [2140, 27, 32, 10]]) weight(K, x, f - 26, w, h, n);
-  bales(K, 2374, f); cask(K, 2468, f, 24, 32);
+  bales(K, 2368, f); cask(K, 2468, f, 24, 32);
   // the fishwives' arches under the east terrace
   K.stones(inRect(1792, 608, 256, f - 608), [1792, 608, E2, f], INW, { ch: [11, 13], cl: [18, 30], z: 2, seed: 34, gone: 0, tone: 0.8 }); for (const x of [1858, 1982]) { bay(K, x, f, 98, 128, { in: 'deep', z: 6, ring: 8, p: 0.4, mt: LIMED }); } stall(K, 1822, f, 74, null, 'fish', 3); stall(K, 1946, f, 74, null, 'fish', 5); lantern(K, 1920, 660, { free: 1, r: 40, k: 0.5 });
   // ---- the mast, stepped in the middle of the paving, and the great chain over it from the chapel to the weigh house

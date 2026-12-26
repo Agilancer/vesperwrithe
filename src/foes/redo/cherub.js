@@ -9,7 +9,7 @@ const ARROW = set('cherub', 'arrow', 16), idx = (vx, vy) => ((Math.round(Math.at
 const lowY = (F) => (F.floorAt(F.p.x, F.p.y - 4, F.p.y + 200) ?? F.p.y) - 9;   // along the floor at his shins
 const turn = ([vx, vy], a) => { const c = Math.cos(a), s = Math.sin(a); return [vx * c - vy * s, vx * s + vy * c]; };
 export default own('cherub', {
-  ring: 'clang', fell: 'slam', lands: 'slam', wide: 18, guard: { odds: 0.26, r: 60 }, low: (e) => e.state === 'stuck',
+  ring: 'clang', fell: 'slam', lands: 'slam', wide: 18, guard: { odds: 0.26, r: 60 },
   init(e, F) { e.side = Math.random() < 0.5 ? -1 : 1; e.pass = F.irnd(170, 250); e.ph = F.rnd(0, 6); e.cd = F.irnd(50, 110); e.fired = 0; },
   each(e, F) { e.harmless = (e.state === 'idle' && e.y > F.p.y - 44) || e.state === 'over' || e.state === 'set' || e.state === 'plunge' || e.state === 'stuck'; },
   ev(e, F, v) {

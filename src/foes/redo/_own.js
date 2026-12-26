@@ -19,12 +19,14 @@ const sized = (e, a) => (e.suf ? a + e.suf : a);   // a kind of several sizes ha
 export function play(e, F, anim, state = anim) { F.anim(e, sized(e, anim), true); e.state = state; e.fi = -1; e.hd = false; e.tm = 0; }
 export function rest(e, F, cd) { F.anim(e, sized(e, 'idle')); e.state = 'idle'; e.fi = F.frame(e); e.hd = false; F.releaseToken(e); if (cd !== undefined) e.cd = cd; }
 // again: the rest a NEW move takes from the moment it begins, so that a blow which breaks it off has bought him that time
-export function begin(e, F, anim, kind = 'melee', ttl = 150, again = 0) { if (!F.claimToken(e, 1, ttl, kind)) { e.cd = F.irnd(14, 26); return false; } F.face(e); play(e, F, anim); if (again) e.ncd = again; return true; }
+export function begin(e, F, anim, kind = 'melee', ttl = 150, again = 0, state = anim) { if (!F.claimToken(e, 1, ttl, kind)) { e.cd = F.irnd(14, 26); return false; } F.face(e); play(e, F, anim, state); if (again) e.ncd = again; return true; }
 export const set = (kind, name, n) => Array.from({ length: n }, (_, i) => `rd_${kind}_s_${name}_${i}`);   // the frames of a missile
 export const ahead = (e, F) => sgn(F.dx(e)) === e.face;
 export const slow = (e, F, k = 0.8) => { e.vx *= k; e.vy *= k; };   // it stops where it is
 // hover at a point beside him (dx off on the side it is on, up above his feet), bobbing
 export function hover(e, F, dx, up, a = 0.05, m = 1.2, face = true) { const p = F.p, s = sgn(e.x - p.x); F.fly(e, p.x + s * dx, p.y - up + Math.sin(e.t * 0.05) * 4, a, m); const w = Math.abs(e.vx) > 0.6 ? 'walk' : 'idle'; if (e.anim !== w) F.anim(e, w); if (face) F.face(e); }
+// how far off him, up to R, a ghost may stand on side s without a wall or a shut gate between them: it goes through them, his blade does not
+export const reach = (F, s, R, up = 20) => { let r = 16; while (r < R && !F.solid(F.p.x + s * (r + 10), F.p.y - up)) r += 6; return Math.min(r, R); };
 export const puff = (e, F, frames, x, y, o = {}) => F.shoot(e, { x, y, r: -99, dmg: 0, ghost: true, pierce: true, frames, dur: 4, life: frames.length * (o.dur || 4) - 1, ...o });
 function run(e, F, B) {
   const an = F.an(e); if (!an) return; const i = F.frame(e), n = an.frames.length;
@@ -61,7 +63,7 @@ export const own = (kind, B, stats = {}, more = {}) => ({
   },
   hit(e, dmg, a, F) {
     a = a || {}; if (B.hit) { const r = B.hit(e, dmg, a, F); if (r !== undefined) return r; }
-    if (e.state === 'guard' && ahead(e, F) && !goes(a) && !(B.open && B.open(e, a))) { play(e, F, 'jolt'); e.kb = sgn(e.x - F.p.x) * 1.7; F.sfx(B.ring || 'knock'); return false; }
+    if (e.state === 'guard' && ahead(e, F) && !goes(a) && !(B.open && B.open(e, a))) { play(e, F, 'jolt'); e.kb = sgn(e.x - F.p.x) * 1.7; F.sfx(B.knell || B.ring || 'knock'); return false; }
     if (e.hp - dmg <= 0 || (B.steady && B.steady(e, a))) return true;
     if (B.poise && e.state !== 'guard' && e.state !== 'jolt' && a.cls !== 'heavy') { e.pz = (e.pz || 0) + dmg; if (e.pz < e.hpMax * B.poise * (FREE[e.state] ? 1 : 2)) return true; e.pz = 0; }   // a scratch does not shake it, and at its blow already, twice as much is needed
     e.tg = null; F.releaseToken(e); if (B.shaken) B.shaken(e, F); play(e, F, 'hurt'); e.kb = sgn(e.x - F.p.x) * (a.cls === 'heavy' ? 2.4 : 1.2); e.cd = Math.max(e.cd, 14); return true;

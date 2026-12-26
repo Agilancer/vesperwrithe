@@ -71,11 +71,17 @@ const SFX = {
   orbChime: () => { tone('sine', 2637, 0, 0.5, 0.03); tone('sine', 3136, 0, 0.4, 0.02, { at: 0.06 }); },
   // the title's bell, struck once when a button is pressed: a low strike, its hum and two partials dying over it
   toll: () => { tone('sine', 98, 0, 3.2, 0.34); tone('sine', 98 * 2.76, 0, 1.8, 0.1); tone('sine', 98 * 5.4, 0, 0.9, 0.04); tone('triangle', 196, 0, 1.4, 0.06); noise(0.08, 0.14, 1800, 500, 2, 'bandpass'); },
+  // a bell he has struck: a great clear stroke, its hum under it; and the Bell-ringer's three, cracked and in a hurry
+  bellgold: () => { for (const [m, v, d] of [[0.5, 0.2, 2.6], [1, 0.3, 2], [1.2, 0.12, 1.5], [1.5, 0.08, 1.2], [2, 0.12, 1], [2.76, 0.06, 0.6]]) tone('sine', 294 * m, 0, d, v); noise(0.05, 0.16, 3200, 1400, 2, 'bandpass'); },
+  bellred: () => { [[466, 0], [349, 0.07], [622, 0.13]].forEach(([f, at]) => { tone('sine', f, 0, 0.7, 0.12, { at }); tone('sine', f * 2.4, 0, 0.35, 0.06, { at }); tone('triangle', f * 0.5, 0, 0.5, 0.05, { at }); }); noise(0.04, 0.1, 2600, 1200, 2, 'bandpass'); },
   // a relic taken up: a low bell under a rising fifth, solemn rather than bright
   relic: () => { tone('sine', 196, 0, 1.6, 0.3); tone('sine', 196 * 2.76, 0, 0.8, 0.06); [392, 587, 784, 1175].forEach((f, i) => tone('triangle', f, 0, 0.7 - i * 0.1, 0.12, { at: 0.12 + i * 0.09 })); noise(0.6, 0.05, 3000, 6000, 3, 'bandpass', 0.1); },
   // a great lever hauled over a ratchet: the pawl clacks tooth by tooth, and at the end the catch drops and the chains run
   lever: () => { for (let i = 0; i < 5; i++) { tone('square', 420 - i * 18, 300, 0.04, 0.06, { at: i * 0.11 }); noise(0.04, 0.16, 2600, 1100, 3, 'bandpass', i * 0.11); } },
   leverHome: () => { tone('sine', 72, 36, 0.4, 0.42); noise(0.25, 0.4, 700, 90, 1, 'lowpass'); tone('triangle', 250, 240, 0.5, 0.07); noise(0.1, 0.18, 3000, 1300, 5, 'bandpass', 0.02); },
+  // a tub over the joint in its rails; and what the pit-props say before the roof comes in
+  rails: () => { noise(0.07, 0.16, 900, 300, 1.4, 'bandpass'); tone('square', 118, 84, 0.05, 0.05); noise(0.06, 0.12, 1500, 500, 2, 'bandpass', 0.07); tone('square', 140, 92, 0.05, 0.04, { at: 0.07 }); },
+  whisper: () => { for (let i = 0; i < 4; i++) noise(0.16, 0.06 + i * 0.02, 2600 - i * 300, 1500 + (i % 2) * 900, 5, 'bandpass', i * 0.13); tone('sawtooth', 96, 128, 0.5, 0.035, { a: 0.2, at: 0.1 }); noise(0.5, 0.07, 340, 180, 2, 'bandpass', 0.2); },
   chainrun: () => { for (let i = 0; i < 16; i++) { noise(0.05, 0.12 * (1 - i / 20), 2000 + (i % 3) * 500, 900, 4, 'bandpass', i * 0.07); tone('square', 260 + (i % 2) * 40, 0, 0.03, 0.025, { at: i * 0.07 }); } noise(1.2, 0.12, 180, 90, 1, 'lowpass'); },
   // a wheel turned against the weight of the water: wood creaks on its axle, the water lets go below
   wheel: () => { tone('sawtooth', 96, 130, 0.5, 0.05, { a: 0.08 }); noise(0.5, 0.06, 900, 1400, 8, 'bandpass'); noise(0.35, 0.1, 240, 120, 1, 'lowpass', 0.1); },
@@ -84,7 +90,8 @@ const SFX = {
   // once; a glass struck, a glass broken; the breath going in; and what a bellows says when it bursts
   sing0: () => sung(110, 0.42), sing1: () => sung(165, 0.4), sing2: () => sung(262, 0.38), sing3: () => sung(330, 0.42), sing4: () => { sung(988, 0.7, 0.7); tone('sine', 1976, 2350, 0.6, 0.03, { a: 0.1 }); }, choir: () => { for (const f of [110, 165, 262, 330]) sung(f, 0.8, 0.7); },
   ting: () => { tone('sine', 1568, 1560, 0.5, 0.07); tone('sine', 4200, 4180, 0.25, 0.025); }, smash: () => { noise(0.35, 0.4, 5200, 2200, 1.4); for (let i = 0; i < 6; i++) tone('sine', 1900 + Math.random() * 2600, 0, 0.16, 0.045, { at: 0.03 + i * 0.05 }); noise(0.12, 0.3, 700, 160, 0.8, 'lowpass'); },
-  gasp: () => noise(0.6, 0.16, 500, 2600, 1.6), raspberry: () => { for (let i = 0; i < 9; i++) tone('sawtooth', 128 - i * 7, 96 - i * 6, 0.05, 0.16 - i * 0.012, { at: i * 0.062 }); noise(0.6, 0.12, 420, 160, 1.4, 'lowpass'); },
+  gasp: () => noise(0.6, 0.16, 500, 2600, 1.6), bubble: () => { tone('sine', 320, 760, 0.07, 0.12); tone('sine', 460, 980, 0.06, 0.07, { at: 0.07 }); }, plunge: () => { noise(0.34, 0.34, 1500, 260, 0.8, 'lowpass'); noise(0.18, 0.16, 3800, 1600, 1.2, 'bandpass', 0.05); tone('sine', 150, 60, 0.16, 0.18); }, flood: () => { noise(2.6, 0.42, 240, 900, 0.7, 'lowpass'); noise(2.4, 0.12, 2400, 900, 0.8, 'bandpass', 0.2); tone('sine', 58, 40, 2.2, 0.2); },   // the Drowned Quarter's (src/tide.js)
+  raspberry: () => { for (let i = 0; i < 9; i++) tone('sawtooth', 128 - i * 7, 96 - i * 6, 0.05, 0.16 - i * 0.012, { at: i * 0.062 }); noise(0.6, 0.12, 420, 160, 1.4, 'lowpass'); },
 };
 // a sung vowel: a reed with two formants over it, a little unsteady
 function sung(f, dur, k = 1) { tone('triangle', f, f * 1.004, dur, 0.17 * k, { a: 0.04 }); tone('sawtooth', f * 1.006, f, dur, 0.035 * k, { a: 0.05 }); tone('sine', f * 3, f * 3.02, dur * 0.8, 0.035 * k, { a: 0.06 }); }
@@ -169,7 +176,7 @@ const TRACKS = {
   phobos: ['midnight_at_phobos_gate', 0.65, 0.8], chainmarket: ['toll_of_the_chainmarket', 0.65, 0.8], cinder: ['stained_glass_vigil', 0.65, 0.85],
   rookeries: ['midnight_spires', 0.65, 0.8], barracks: ['vigil_by_the_iron_gate', 0.65, 0.8], boneyards: ['waltz_of_the_pale_hallows', 0.65, 0.8],
   tanners: ['midnight_at_the_bastion', 0.65, 0.85], magesrise: ['the_obsidian_spire', 0.65, 0.8], phobos_upper: ['midnight_in_the_gilded_hall', 0.65, 0.8],
-  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], library: ['the_librarians_lament', 0.65, 0.8],
+  approach: ['stones_of_the_cursed_gate', 0.66, 0.75], hall: ['vesperwrithe_throne', 0.65, 0.8], inverted: ['the_throne_in_the_water', 0.65, 1.2], library: ['the_librarians_lament', 0.65, 0.8],
   cloister: ['beneath_the_weeping_statues', 0.65, 0.85], chapel: ['beneath_the_stained_glass', 0.65, 0.9], crypt: ['beneath_the_stone_vaults', 0.65, 0.9],
   ossuary: ['beneath_the_bone_arches', 0.65, 0.8], oubliette: ['beneath_the_cathedral_floor', 0.65, 1.0], lab: ['the_alchemists_glass_study', 0.65, 0.8],
   mirrors: ['reflections_in_cursed_silver', 0.65, 0.85], wharf: ['beneath_the_sunken_wharf', 0.65, 0.9], aqueduct: ['liturgy_of_the_flood', 0.65, 0.85],
@@ -211,7 +218,7 @@ export function dealScenSong() { dealt = openPack().shift(); try { localStorage.
 // an area's own theme (rooms carry r.area; a few hand-made rooms are named by id)
 const AREA_TRACK = {
   bellmourn: 'town', woods: 'woods', road: 'road', phobos_gate: 'phobos', barbican: 'phobos', chainmarket: 'chainmarket', cinder: 'cinder',
-  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper',
+  rookeries: 'rookeries', barracks: 'barracks', boneyards: 'boneyards', tanners: 'tanners', magesrise: 'magesrise', dukesrow: 'phobos_upper', gardens: 'conservatory', sunken: 'aqueduct', mines: 'undercroft', carnival: 'mirrors', inverted: 'inverted',
   approach: 'approach', wharf: 'wharf', hall: 'hall', library: 'library', stacks: 'library', cloister: 'cloister', chapel: 'chapel', undercroft: 'crypt',
   ossuary: 'ossuary', oubliette: 'oubliette', lab: 'lab', mirrors: 'mirrors', aqueduct: 'aqueduct', conservatory: 'conservatory', menagerie: 'menagerie',
   foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',

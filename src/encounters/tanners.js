@@ -7,10 +7,10 @@ const thing = (r, type, x, y, far) => { const c = r.ents.find((e) => e.type === 
 const drain = (r, K, x0, x1, y0, y1, dye) => { K.air(x0, y0, x1, y1); r.liquids.push({ kind: 'water', look: 'woods', dye, wade: true, x0, y0: y1, x1, y1 }); };
 export default {
   tanners_1: { why: 'cross: the wash-house: down the lock\'s stair with the first of the plague-dead at the tubs under it, met from over his head; another past the bar, among the stretched hides', foes: [['plaguedead', 28, 23], ['plaguedead', 63, 23]] },
-  tanners_2: { why: 'choose: Skein Lane: along the dye-house terrace past the watch; or up its hide hoist to the drying gallery over them, a lantern on it and the dyers\' box at its end. A dead man lies up under the far porch, and the watch has the stair to it',
-    foes: [['watchman', 66, 20], ['watchman', 50, 14], ['plaguedead', 107, 23], ['watchman', 110, 17], ['bloodacolyte', 46, 20]],
+  tanners_2: { why: 'choose: Skein Lane: along the dye-house terrace past the watch; or up its hide hoist to the drying gallery over them, a lantern on it and the dyers\' box at its end. A dead man lies up under the far porch, and the watch is on the flags under what the lantern road comes to',
+    foes: [['watchman', 66, 20], ['watchman', 50, 14], ['plaguedead', 107, 23], ['watchman', 117, 23], ['bloodacolyte', 46, 20]],
     grid: (r, K) => { K.plat(45, 57, 14, 'timber').plat(61, 67, 14, 'timber').ent('chest', 46, 14, { item: 'gold', id: r.id, far: true }); },
-    gins: [{ k: 'lift', x: 58, y: 19.7, w: 3, dx: 0, dy: -5.7, wait: 1, top: 9.3 }] },
+    gins: [{ k: 'lift', x: 58, y: 19.7, w: 3, dx: 0, dy: -5.7, wait: 1, top: 9.3 }, { k: 'flier', x: 69, y: 11.5, dx: 36, dy: 3, n: 6, from: [66, 14], to: [108, 17] }] },
   tanners_f: { why: 'rest: the wayring at the head of the hill', calm: 1, foes: [] },
   tanners_4: { why: 'climb: down the Great Steps: the first rackwalker on the top terrace between the two drains the vats are let off by, an acolyte at the far end of the middle one; and at the foot, for those who want the tanners\' box, the store, where two drains spit and another acolyte throws over them',
     foes: [['rackwalker', 54, 23], ['bloodacolyte', 4, 35], ['watchman', 47, 48], ['bloodacolyte', 65, 45], ['plaguedead', 33, 48]],
@@ -33,7 +33,7 @@ export default {
     grid: (r, K) => { K.solid(24, 21, 26, 22).solid(54, 21, 55, 22); if (r.scen) r.scen.gins = 1; },
     gins: [{ k: 'jet', x: 19, y: 23, dir: 'up', len: 4, stuff: 'fire' }, { k: 'jet', x: 29, y: 23, dir: 'up', len: 4, stuff: 'fire', ph: 0.5 }] },
   tanners_h: { why: 'rest: the wayring by the Dukes\' gate', calm: 1, foes: [] },
-  tanners_c: { why: 'climb: the Watch\'s own back stair, when the Provost is dead: a garrotter under the lower flight, a lantern on the landing over it', foes: [['garrotter', 20, 48], ['watchman', 23, 23]] },
+  tanners_c: { why: 'climb: the Watch\'s own back stair, when the Provost is dead: a garrotter under the lower flight, a lantern on the landing over it', foes: [['garrotter', 12, 48], ['watchman', 23, 23]] },
   tanners_l: { why: 'rest: the still nobody told the Watch of', calm: 1, foes: [] },
   tanners_j: { why: 'rest: the vats that were walled up', calm: 1, foes: [] },
   tanners_k: { why: 'rest: arms the Watch held back', calm: 1, foes: [] },

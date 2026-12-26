@@ -29,12 +29,13 @@ for (const q of L.PLAQUES) {
   const f = spotFault(W, r, q.x, q.y); ok(!f, `plaque ${q.id} in ${q.room} at ${q.x},${q.y}: ${f}`);
   ok(q.name && q.text, `plaque ${q.id}: no name or text`);
 }
-ok(L.PLAQUES.length >= 24 && L.PLAQUES.length <= 30, `${L.PLAQUES.length} plaques (24 to 30 wanted)`);
+ok(L.PLAQUES.length >= 24 && L.PLAQUES.length <= 36, `${L.PLAQUES.length} plaques (24 to 36 wanted)`);
 
 // ---- the V and T rule
 const hisGround = (room) => { const r = W.ROOMS[room]; return !!r && (L.HIS_GROUND.has(r.area) || L.HIS_GROUND.has(room) || /^ph_|phobos/.test(room)); };
 const onHis = [];   // [where, string]
 for (const q of L.PLAQUES) if (hisGround(q.room)) onHis.push([`plaque ${q.id}`, q.name], [`plaque ${q.id}`, q.text]);
+for (const [a, t] of Object.entries((await import('../src/night.js')).nightLines)) { onHis.push([`second night ${a}`, t]); ok(t.length <= 66, `second night ${a}: ${t.length} letters, more than 66`); ok(a !== 'barbican' && a !== 'spire', `${a} has a line of the second night`); }
 for (const [a, b] of Object.entries(L.BOSS_LINES)) for (const t of [b.wake, b.phase, b.fall, ...Object.values(b.ph || {})]) if (t) onHis.push([`lord ${a}`, t]);
 for (const t of [...L.PELL.hello, ...L.PELL.lines, ...Object.values(L.PELL.stage).flat()]) onHis.push(['Master Pell', t]);
 for (const k of ['WAKE', 'PORTENTS', 'LETTERS']) for (const [id, v] of Object.entries(L[k])) onHis.push([`${k} ${id}`, v.name], [`${k} ${id}`, v.text]);

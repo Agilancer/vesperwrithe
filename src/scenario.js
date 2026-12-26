@@ -48,6 +48,7 @@
 // save.scenT[id]: how often it was lost before it was won.
 // A generated room with no scenario of its own may be given a seeded ambush (autoScen): about one room in seven.
 import { G, irnd, rnd, overlap, storeSave } from './state.js';
+import { tollOut } from './toll.js';
 import { TILE, T } from './rooms.js';
 import { roomLv, rng, hashStr, AREA, CW } from './castle.js';
 import { floorAt, solid, wallAt } from './world.js';
@@ -96,7 +97,7 @@ export function scenOf(r) {
 export function armScenario() {
   dropScenario(); G.sobj = null;
   const r = G.room, def = scenOf(r), p = G.player; G.scenIn = p ? { x: p.x, y: p.y } : null;   // where he came in: nothing comes out near it
-  if (!def) return;
+  if (!def || G.trial) return;   // (nothing is sprung on him in a trial: src/trials.js)
   const s = G.save; s.scen = s.scen || {}; const rec = s.scen[r.id], won = rec === 1 || rec === true, kept = def.type === 'ward';   // (the thing kept waits to be lit again: rest)
   const again = !kept && rec === 2 && ((s.scenT || {})[r.id] || 0) < TRIES;   // lost before it was won: its prize still waits, and it comes at him again
   const live = !G.boss && (!rec || again || ((won || !kept) && Math.random() < SCEN_ODDS) || !!G.forceScen);
@@ -113,6 +114,8 @@ function begin(def, first) {
   const i = G.scenIn || G.player;
   return (G.scen = { def, phase: 'wait', t: 0, wave: -1, foes: [], tells: [], glow: 0, n: 0, first, spent: 0, ran: 0, hits: 0, kills: 0, x0: i ? i.x : undefined, y0: i ? i.y : undefined });
 }
+// at a booth of the fair he may pay to have a room's game over again (src/fairwork.js): the house pays three to one, and nothing else but what a game always pays
+export function playAgain(stake) { const r = G.room, d = scenOf(r), p = G.player; if (!d || G.scen || G.trial || G.boss) return false; dropScenario(); G.scenIn = { x: p.x, y: p.y }; setObjs(d, true, 1); wake(d); const S = begin(d, false); S.stake = stake; spring(S); return true; }
 // it springs: the doors shut, the title, and the kind's own start
 function spring(S) {
   const d = S.def, K = kindOf(d.type);
@@ -286,7 +289,7 @@ export function struck(o) {
 // ---- the marks (src/marks.js): { x, y: the middle of the thing, top: where the point of its mark stands (three pixels
 // over the top of what is painted, two over any bar of its own), k: 'kill' | 'do', main: the one that matters, on: only
 // while it is in sight (what keeps coming, in a kind whose goal is something else) }
-function foeTop(e) {   // the head of what is painted (a crest, a plume, a crescent): its height over its feet eased so a frame's bob does not jitter it, the body itself followed exactly (a drop, a hop, a step back)
+export function foeTop(e) {   // the head of what is painted (a crest, a plume, a crescent): its height over its feet eased so a frame's bob does not jitter it, the body itself followed exactly (a drop, a hop, a step back)
   const h = e.y - (topOf(e) ?? (e.fam ? foeBox(e)[1] : e.y - zst(e).h));
   if (e.markT !== G.tick) { e.markH = e.markH === undefined ? h : e.markH + Math.max(-2, Math.min(2, h - e.markH)); e.markT = G.tick; }
   return e.y - e.markH;
@@ -561,11 +564,10 @@ function light(S, f) {
   f.cold = false; f.heat = 0; spawnFx('burst_big', f.x, f.y - 30); spawnFx('plumes', f.x, f.y - 28); motes(f.x, f.y - 20, 12, ['#f7d868', '#ee7a55', '#fff6c4']); sfx('cast'); G.shake = Math.max(G.shake, 3);
   for (const e of S.foes) if (!gone(e) && Math.abs(e.x - f.x) < 110 && Math.abs(e.y - f.y) < 90) shove(e, f.x, 18, 60);
 }
-// a bell rung: its knell stops dead whatever stands near it, and lays every one of them bare while it sounds (one already rung may be struck again for that)
+// a bell rung: its knell (the same gold ring as any bell he strikes: src/toll.js) stops dead whatever it passes, and lays every one of them bare while it sounds (one already rung may be struck again for that)
 function ring(S, b) {
-  b.rung = true; b.t = 0; S.bare = S.t + BARE; sfx('toll'); G.shake = Math.max(G.shake, 3); const bx = objBox(b), cx = bx[0] + bx[2] / 2, cy = bx[1] + bx[3] * 0.7;
+  b.rung = true; b.t = 0; S.bare = S.t + BARE; G.shake = Math.max(G.shake, 3); const bx = objBox(b), cx = bx[0] + bx[2] / 2, cy = bx[1] + bx[3] * 0.7; tollOut(cx, cy, 'stun', 160);
   motes(cx, cy + 20, 10, ['#f7d868', '#fff6c4', '#d9a633']);
-  for (const e of S.foes) if (!gone(e) && Math.abs(e.x - cx) < 120 && Math.abs(e.y - 20 - cy) < 100) { e.stun = Math.max(e.stun || 0, 70); e.flash = 6; spawnFx('spark', e.x, e.y - 30); }
 }
 // the thing kept takes a blow from a raider
 function hurtKeep(S, e) {
@@ -621,7 +623,7 @@ function rest() {
 export function finish(S, late = false, o = {}) {
   const p = G.player, d = S.def, K = kindOf(d.type), clean = !late && !S.hits && S.ran > 420; root(false); if (K.end) K.end(S, true); S.phase = 'done'; S.t = 0; setLock(false); G.note = null; G.save.scen[G.roomId] = 1; if (S.goal && S.goal.hit) S.goal.dead = true;
   cull(S, true);   // whatever came with it goes with it
-  G.banner = { text: (!late && (o.text || d.won || K.won)) || 'THE WAY IS OPEN', ...(clean ? { sub: 'NOT ONCE TOUCHED. THE PURSE IS DOUBLED.' } : {}), t: 0, gold: true }; sfx('level');
+  G.banner = { text: (!late && (o.text || d.won || K.won)) || 'THE WAY IS OPEN', ...(clean ? { sub: 'NOT ONCE TOUCHED. THE PURSE IS DOUBLED.' } : S.stake ? { sub: 'THE HOUSE PAYS THREE TO ONE.' } : {}), t: 0, gold: true }; sfx('level'); if (S.stake) { G.save.gold += S.stake * 3; sfx('coin'); }
   const n = ((S.first ? 8 : 4) / (late ? 2 : 1)) * (clean ? 2 : 1) + (S.purse || 0);
   for (let i = 0; i < n; i++) G.drops.push({ type: 'coin', x: p.x + irnd(-30, 30), y: p.y - 60, vx: irnd(-12, 12) / 10, vy: -irnd(20, 36) / 10, t: 0, rest: false, v: irnd(4, 9) + roomLv(G.room) * 2 });
   reward(S, late, o); storeSave();

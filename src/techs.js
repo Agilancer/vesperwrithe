@@ -20,6 +20,7 @@ import { number, spawnFx } from './fx.js';
 import { sfx } from './audio.js';
 import { foes, foeBox, smite } from './enemies.js';
 import { afflict, burst, mote, arc, hazard } from './afflict.js';
+import { figureOf } from './player.js';   // (likewise a cycle, called only at run time)
 import { packOf, gift, stat } from './magic.js';   // (a cycle, but only called at run time)
 
 const RAMP = (aff) => AFF_RAMP[aff] || PLAIN_RAMP;
@@ -79,7 +80,7 @@ export function drawGlow(ctx, atlas, name, x, y, flip, aff) {
 const SMEAR = new Map();
 export function drawSmear(ctx, name, x, y, flip, aff) {
   const H = ART.atlases.hero, f = H && H.frames[name]; if (!f) return;
-  if (!aff) { ctx.drawImage(flip ? H.flip : H.img, flip ? H.img.width - f.x - f.w : f.x, f.y, f.w, f.h, Math.round(x) - (flip ? f.w - f.ox : f.ox), Math.round(y) - f.oy, f.w, f.h); return; }
+  if (!aff) { draw(ctx, 'hero', name, x, y, flip); return; }   // (`draw` makes the mirrored sheet if he has never yet been seen facing left)
   const key = name + '|' + aff + (flip ? 'f' : ''); let c = SMEAR.get(key);
   if (!c) {
     const src = framePixels('hero', name); if (!src) return; const R = RAMP(aff).map(rgb), d = src.d.data; c = canvasOf(f.w, f.h); const x2 = c.getContext('2d'), out = x2.createImageData(f.w, f.h), q = out.data;
@@ -116,7 +117,7 @@ export function swingFx(p, a, box) {
 export function blowLanded(e, dmg, w, p) {
   if (!w) return;
   if (w.aff) afflict(e, w.aff, dmg, { heavy: w.cls === 'heavy', from: p.x, hand: true });
-  echoOf(e, w, dmg);
+  echoOf(e, w, dmg); if (G.save.abil.ph_twin && !(e.hp <= 0)) T().push({ kind: 'twinned', z: e, t: 0, life: TWIN[0] + 7, dmg: Math.max(1, Math.round(dmg * TWIN[1])), aff: w.aff, x: e.x, y: e.y, f: p.face });
   if (e.hp <= 0) killed(e, w, p);
 }
 // the echo of a blow: half of what it did (a sworn blade's, a third), struck again a breath behind as a set number: no second
@@ -201,8 +202,15 @@ const angleOf = (i) => { const q = Math.floor(i / 10), [x, y] = RATIOS[i % 10], 
 const spinOrder = (keys) => keys.map((i) => [i, angleOf(i)]).sort((a, b) => a[1] - b[1]);
 
 // ---------------------------------------------------------------- every tick
+// His Own Reflection (ph_twin, won of the Other Straker in the Inverted Keep): he strikes, and a moment after he strikes again, where he stood, and is nobody. His frames
+// and where he was are kept while a swing lasts and shown TWIN[0] ticks after; what the blow did, it does again for that share of it, and that wakes nothing else.
+const TWIN = [15, 0.35]; let swing = null;
+function twin(p) {
+  if (!G.save.abil.ph_twin) return; const a = p.atk; if (!a || a.cls === 'throw' || a.cls === 'shoot') { swing = null; return; }
+  if (!swing || swing.a !== a) { swing = { kind: 'twin', a, log: [], t: 0, life: 90, x: p.x, y: p.y }; T().push(swing); } const [n, i] = figureOf(p), an = ART.atlases.hero.anims[n]; if (an) swing.log.push([an.frames[i], p.x, p.y, p.face]);
+}
 export function updateTechs() {
-  const p = G.player, L = T();
+  const p = G.player, L = T(); twin(p);
   for (const o of L) {
     o.t++;
     switch (o.kind) {
@@ -212,6 +220,8 @@ export function updateTechs() {
         if (o.t >= o.out) { const dx = p.x - o.x, dy = p.y - 36 - o.y, d = Math.hypot(dx, dy) || 1; o.vx += (dx / d) * 0.55; o.vy += (dy / d) * 0.55; const v = Math.hypot(o.vx, o.vy); if (v > 5.6) { o.vx *= 5.6 / v; o.vy *= 5.6 / v; } if (d < 14) { o.t = o.life; sfx('tick'); } } else o.vx *= 0.975;
         o.x += o.vx; o.y += o.vy; hitBox([o.x - 12, o.y - 12, 24, 24], o.dmg, o); if (o.aff && o.t % 3 === 0) burst(o.aff, o.x, o.y, 1, 6); break; }
       case 'cut': if (o.strike && o.t === o.at) { hitBox([o.f > 0 ? o.x - o.r : o.x - o.r, o.y - o.r, o.r * 2, o.r * 2], o.dmg, o); sfx('swing'); if (o.aff) burst(o.aff, o.x, o.y, 3, o.r * 0.6); } break;
+      case 'twin': if (o.t - TWIN[0] >= o.log.length && o !== swing) o.t = o.life; break;
+      case 'twinned': if (o.t === TWIN[0] && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, o.x - o.f * 20, o.z.y - 30, { cls: 'slash', soft: true, echo: true, col: '#c2e2ff' }); sfx('swing'); } break;
       case 'echo': if (o.t === o.at && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, p.x, o.z.y - 30, { cls: 'slash', soft: true, echo: true, aff: o.aff, el: elOf(o.aff), col: RAMP(o.aff)[4] }); sfx('swing'); } break;
       case 'pillar': if (o.t === o.at + 3) { hitBox([o.x - 9, o.y - 64, 18, 64], o.dmg, o); G.shake = Math.max(G.shake, 2); } if (o.t > o.at && o.t < o.at + 16 && o.t % 2 === 0) burst(o.aff || 'burn', o.x + rnd(-6, 6), o.y - rnd(4, 60), 1, 0); break;
       case 'quake': { const nx = o.x + o.vx, fy = floorAt(nx, o.y - 16, o.y + 16); if (fy === null || wallAt(nx, fy, 4, 16)) { o.t = o.life; break; } o.x = nx; o.y = fy; hitBox([o.x - 9, o.y - 24, 18, 24], o.dmg, { ...o, heavy: true }); if (o.t % 3 === 0) mote(o.x, o.y - 4, o.aff || 'quake', { sh: 'chip', vx: rnd(-1.2, 1.2) - o.vx * 0.15, vy: rnd(-3.6, -2), g: 0.22, life: irnd(14, 22) }); if (o.t % 4 === 0) spawnFx('dust', o.x, o.y, { front: false }); break; }
@@ -265,6 +275,7 @@ function prime() {
 export function drawTechsUnder(ctx, cx, cy) {
   const H = ART.atlases.hero, run = H && H.anims.run; if (!run) return;
   for (const o of G.tfx || []) {
+    if (o.kind === 'twin') { const q = o.log[o.t - TWIN[0]]; if (!q) continue; const s = spectre(q[0], q[3] < 0, 'frost', 0); if (s) ctx.drawImage(s.c, Math.round(q[1] - cx) - s.ox, Math.round(q[2] - cy) - s.oy); continue; }
     if (o.kind !== 'host' || o.t < o.at) continue; const x = o.x - cx, y = o.y - cy, aff = o.aff || 'radiance', left = o.life - o.t, s = spectre(run.frames[Math.floor(o.t * 1.25) % run.frames.length], o.f < 0, aff, left > 10 ? 0 : left > 5 ? 1 : 2);
     if (left > 8) A.put(ctx, A.spear(aff, o.f, (o.t >> 2) & 1), x + o.f * 3, y - 14 - ((o.t >> 2) & 1)); if (s) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy);
   }
@@ -278,6 +289,7 @@ export function drawTechs(ctx, cx, cy) {
       case 'hurl': { if (!o.spin.length || !ART.atlases[o.pk]) { px(ctx, R[3], x - 2, y - 2, 4, 4); break; } const [ai, ang] = o.spin[Math.floor(o.t / 2) % o.spin.length], u = [Math.cos(ang), -Math.sin(ang)], gx = x - u[0] * o.reach * 0.45, gy = y - u[1] * o.reach * 0.45, name = `w_${o.id}_${ai}`;
         A.put(ctx, A.spin(o.aff, o.reach * 0.55, o.f, (o.t >> 1) & 3), x, y); drawGlow(ctx, o.pk, name, gx, gy, false, o.aff); need(o.pk); draw(ctx, o.pk, name, gx, gy); break; }
       case 'cut': if (o.t >= o.at && o.t < o.at + 8) A.put(ctx, A.cut(o.aff, o.r, Math.round(o.tilt * 8), o.f, Math.min(5, o.t - o.at)), x, y); break;
+      case 'twinned': { const k = o.t - TWIN[0]; if (k >= 0 && k < 6) A.put(ctx, A.cut('frost', 18, 6, o.f, k), x, y - 4); break; }
       case 'echo': if (o.t >= o.at && o.t < o.at + 9) { const k = o.t - o.at; if (k < 6) A.put(ctx, A.cut(o.aff, 16, 6, 1, k), x, y - 4); if (k > 1 && k < 8) A.put(ctx, A.cut(o.aff, 16, 6, -1, k - 2), x, y - 4); } break;   // the blow again: two cuts crossed, the second on the heels of the first
       case 'ghost': if (o.t >= 0) { const s = spectre(o.frame, o.flip, o.aff, o.t < 6 ? 0 : o.t < 12 ? 1 : 2); if (s) ctx.drawImage(s.c, Math.round(x) - s.ox, Math.round(y) - s.oy); } break;
       case 'pillar': if (o.t >= o.at) { const k = o.t - o.at; A.put(ctx, A.pillar(o.aff, k < 2 ? 0 : k < 4 ? 1 : k < 6 ? 2 : k < 16 ? 3 + ((k >> 1) % 3) : k < 18 ? 6 : k < 20 ? 7 : 8), x, y); } break;

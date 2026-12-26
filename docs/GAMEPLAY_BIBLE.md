@@ -131,23 +131,29 @@ What moves by itself. Its header lists every kind and its numbers. Rules:
 - Decks end level with real floor (a lift's foot flush with the floor it leaves, its head with the gallery it serves), with two free tiles to step off.
 - Never within ten tiles of a way in, never by a font, a wayring, a person or a sealed fight, never in a lord's room.
 - `gust` is out of doors only (there is no wind in the castle).
-- `node tools/check_gins.mjs` must report 0 faults.
+- A **bed** (the Hanging Gardens) goes toward the end he stands at, a tile and a half at most when he only stands, twice that walked out. A leap that needs it walked out says so in the room's `why`, and is never on the road out of a fight.
+- **The tide** (the Drowned Quarter) is one height for every room of it: a wheel turns it everywhere at once. It must be needed (`check_tide` fails if he can have the prize without turning it), a room must be a different room by it, and
+  a bell of air is given only where a breath would not do: he should come to the next with a third of it left, not nine tenths. A race he cannot walk against (`vx` of 2 and over) is a gate he can see. A bell that is the only way waits for him (`waits`).
+- **The mine's machines** (the Whispering Mines): a tub is let off by UP and then runs by itself, so every danger on its line is seen a second ahead, and a missed leap drops him on the low road, never out of the room. A roof tells first (a whisper, grit, a chalk cross), and is as good to him as it is bad: a prop knocked out brings it down on whoever stands there. In a dark level the foes go by light: his own lamp, or a brighter one he strikes alight on the wall and walks away from.
+- **The reflection's machines** (the Inverted Keep): things fall up. A lamp stands on its chain and leans the way he stands on it; furniture floats on its chain; an hourglass, struck, makes all of it fall the way he does till its sand has run. So the same table is a way up (stand on it when the sand runs out) and a blow (have them under it when it starts).
+- **The fair's machines** (the Carnival of Ash): each is one plain verb. A rope gives under him and throws him if he leaps as it rises; a horse or a wheel's car is stood on; the cannon and the ghost train are got into with UP and then go by themselves; the striker's pad is kicked with the Heel, and the higher he falls from, the higher the weight goes. A missed leap drops him to the ground of the same room, never out of it.
+- `node tools/check_gins.mjs` must report 0 faults; `node tools/check_fair.mjs` for the fair; `node tools/check_beds.mjs` for the beds; `node tools/check_tide.mjs` for the tide; `node tools/check_mines.mjs` for the mine.
 
 | Area | Its own machine | Area | Its own machine |
 |---|---|---|---|
 | woods | great caps that throw him (`bounce`), rotten boards | chapel | swinging censers, to ride (`swing`) and to dodge (`bob`) |
-| barbican | arrow slits and the flags that loose them (`darts`) | stacks | rolling ladders on their rails (`lift` with `rail`) |
+| barbican | arrow slits and the flags that loose them (`darts`), a gun he can man (`engine`) | stacks | rolling ladders on their rails (`lift` with `rail`); the great orrery, climbed from world to world (`orrery`) |
 | chainmarket | hoists and counterweights (`lift`, `scale`) | lab | pipes that blow, in turn (`jet`: acid, frost) |
 | cinder | burnt boards over the fire (`slab`, `jet` of fire) | aqueduct | the waterwheels and rafts (`wheel`, `lift` with `raft`) |
-| rookeries | awnings to bounce off (`bounce`) | ossuary | stakes in the floor (`stakes`) |
+| rookeries | awnings to bounce off (`bounce`), rooks that bear a kick (`flier`) | ossuary | stakes in the floor (`stakes`) |
 | barracks | the drill yard's swinging weights (`bob`) | armoury | pendulum blades and dart traps (`bob`, `darts`) |
-| boneyards | tomb slabs that give way (`slab`) | conservatory | hot air and great leaves (`draught`, `bounce`) |
-| wharf | rafts and crane hooks (`lift`) and loose casks (`roll`) | menagerie | cages on chains (`swing`, `lift` with `rail`) |
-| tanners | vats that spit (`jet` of acid), hide hoists | mirrors | floors of light, by turns (`pane`) |
-| magesrise | floors of light (`pane`) and brass lifts | foundry | belts and presses (`belt`, `press`) |
-| dukesrow | lamps to cut down (`drop`) | clock | wheels and pendulums to ride (`wheel`, `swing`) |
+| boneyards | tomb slabs that give way (`slab`), rooks (`flier`) | conservatory | hot air and great leaves (`draught`, `bounce`) |
+| wharf | barges, rafts and crane hooks (`lift`), loose casks (`roll`), gulls (`flier`) | menagerie | cages on chains (`swing`, `lift` with `rail`) |
+| tanners | vats that spit (`jet` of acid), hide hoists, sky lanterns (`flier`) | mirrors | floors of light, by turns (`pane`); foes seen in the glass before they are in the room (`opt: { veil: 1 }`) |
+| magesrise | floors of light (`pane`), brass lifts, sky lanterns (`flier`) | foundry | belts and presses (`belt`, `press`), and bells to strike (`bell`, the Clock's too) |
+| dukesrow | lamps to cut down (`drop`), sky lanterns over the terraces (`flier`) | clock | wheels and pendulums to ride (`wheel`, `swing`) |
 | approach | the wind on the causeway (`gust`), loose cornices | observatory | the orrery's arms (`wheel`) |
-| road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`) |
+| road | the broken bridge's boards (`slab`) | ramparts | wind and falling masonry (`gust`, `slab`), a gun he can man and the bad wall it brings down (`engine`, `breach`) |
 | hall | the great lamp (`drop`) | oubliette | ceilings that come down (`press`, `spikes`) |
 | cloister | the ringers' and masons' hoists (`lift`), slipped flags (`slab`), one `swing` | keep | lamps, hoists and slits together (`drop`, `lift`, `darts`) |
 | undercroft | casks down the ramps (`roll`) | spire | all of it: the exam |

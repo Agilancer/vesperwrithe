@@ -37,7 +37,7 @@ export const HARD = { atk: 1.2, cap: 0.3, xp: 0.8, zones: 1.6, woods: 1.25, crow
 export const depthOf = (lv) => 1 + 0.19 * clamp(lv || 0, 0, 5);
 // What a blow of `atk` takes through `def`: armour turns a share of it, more the lighter the blow, and never all of it. (It
 // was taken off the blow whole, so from the city on nothing in the castle could hurt him.)
-export const wound = (atk, def) => Math.max(1, Math.round((atk * atk) / (atk + 3 * Math.max(0, def))));
+export const wound = (atk, def, k = 1) => Math.max(1, Math.round((k * atk * atk) / (atk + 3 * Math.max(0, def))));   // (k: how much harder it strikes, in the Trials and on a second night: src/match.js)
 // The level the road makes him by the time he stands among foes of level lv (tools/balance.mjs, every foe once and every
 // lord's soul). Experience leans on it (src/player.js gainXp): behind it he learns faster, ahead of it slower, so neither a
 // short way through nor an hour's grinding leaves the castle too hard or too soft.
@@ -107,6 +107,7 @@ export function loadSave(i = slot) {
     s.charts = Array.isArray(raw.charts) ? [...new Set(raw.charts.filter((id) => typeof id === 'string' && /^chart_[a-z]+$/.test(id)))] : [];   // the surveyor's (src/charts.js)
     if (!Array.isArray(s.opened)) s.opened = []; for (const k of ['seen', 'abil', 'thirst', 'famXp']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
     if (typeof s.heart !== 'string' || !/^[a-z0-9_:]{1,40}$/.test(s.heart)) delete s.heart;   // the font that holds his place (src/heartfont.js)
+    for (const [k, ok] of [['hunt', (v) => Array.isArray(v) && v[0] >= 0 && v[1] >= 0], ['corners', (v) => v > 0 && v < 4]]) s[k] = raw[k] && typeof raw[k] === 'object' && !Array.isArray(raw[k]) ? Object.fromEntries(Object.entries(raw[k]).filter((q) => ok(q[1]))) : {};   // the Hunter's Book (src/hunt.js) and the gold corners (src/feats.js)
     if (!raw.barred || typeof raw.barred !== 'object' || Array.isArray(raw.barred)) delete s.barred;   // (an older journey: src/barred.js marks what he has walked up to)
     // the tale (src/lore.js): the Codex's lists (an older journey's is made from the lords it has slain and the keys it
     // holds), the crown of a journey brought to its end, and the lines already said once
@@ -127,4 +128,4 @@ export function storeSave() {
   s.saved = Date.now();
   try { localStorage.setItem(KEYS[slot], JSON.stringify(s)); return true; } catch (e) { return false; /* private mode, or storage is full */ }
 }
-export const wipeSave = (i = slot) => { try { localStorage.removeItem(KEYS[i]); } catch (e) { /* */ } };
+export const wipeSave = (i = slot) => { try { localStorage.removeItem(KEYS[i]); localStorage.removeItem('vesperwrithe.2d.trials' + i); } catch (e) { /* */ } };

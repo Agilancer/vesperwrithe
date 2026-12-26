@@ -5,4 +5,5 @@ import { PEOPLE } from './folk.js';
 import { FOES } from './foes.js';
 import { LORDS } from './lords.js';
 import { CITY } from './city.js';
-export const SCENES = [...VELSCOUR, ...RIVAL, ...PEOPLE, ...FOES, ...LORDS, ...CITY];
+import { WATER } from './water.js';
+export const SCENES = [...VELSCOUR, ...RIVAL, ...PEOPLE, ...FOES, ...LORDS, ...CITY, ...WATER];

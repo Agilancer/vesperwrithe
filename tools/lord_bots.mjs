@@ -2,7 +2,7 @@
 // Serve the game first (python3 tools/serve.py <port>), then:
 //   PORT=8410 node tools/lord_bots.mjs <area,area|...> [bots] [seeds] [seconds]
 // bots: masher, hopper, parkL, parkR, idle, reader (default all), seeds: how many fights each (default 3), seconds: the
-// longest fight (default 150); SEED0=<n> starts at that seed. Each fight is the practice fight (`?practice=<area>`: the lord's room, the hero of its
+// longest fight (default 150); SEED0=<n> starts at that seed, WEAPON=<id> puts that arm in his hand. Each fight is the practice fight (`?practice=<area>`: the lord's room, the hero of its
 // depth with a sword of that tier, no draughts drunk) played by a bot through the game's own input (`force` in
 // src/input.js, read every tick):
 //   masher  walks up to him and strikes as fast as the game takes it, never dodges
@@ -36,7 +36,7 @@ async function fight(area, bot, seed) {
   await page.addInitScript((seed) => {   // a seeded Math.random, so a fight can be played again
     let s = (seed * 2654435761) >>> 0 || 1; Math.random = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }, seed + 1);
-  await page.goto(`http://127.0.0.1:${PORT}/index.html?practice=${area}&film=0`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?practice=${area}&film=0${process.env.WEAPON ? '&weapon=' + process.env.WEAPON : ''}`);
   await page.waitForFunction(() => window.__game && window.__game.G.player && window.__game.G.save, null, { timeout: 60000 });
   await page.evaluate(() => window.__game.stop());
   const res = await page.evaluate(async ({ bot, TICKS, LOG, R, TRACE }) => {
@@ -74,6 +74,8 @@ async function fight(area, bot, seed) {
           break;
         }
       }
+      // whoever walks at a pit of fire jumps it, and whoever is in one jumps out (they used to stand in it till they died)
+      if ((want.left || want.right) && (p.onGround || p.vy < 0) && ((G.room && G.room.liquids) || []).some((l) => l.kind === 'lava' && Math.abs(l.y0 * 16 - p.y) < 40 && p.x > l.x0 * 16 - 24 && p.x < (l.x1 + 1) * 16 + 24 && (p.y > l.y0 * 16 + 4 || (want.right ? p.x < l.x0 * 16 : p.x > (l.x1 + 1) * 16) || !p.onGround))) want.jump = true;
     };
     const proxy = new Proxy({}, { get: (_, a) => { think(); return !!want[a]; } });
     IN.force(proxy);

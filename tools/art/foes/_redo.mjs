@@ -7,9 +7,11 @@
 // Called by tools/bake_packs.mjs for every foe family, after the family's polish (a remade kind is left as painted).
 import fs from 'node:fs';
 import * as palette from '../palette.mjs';
-import { Atlas } from '../px.mjs';
+import { Atlas, C } from '../px.mjs';
 
 const colors = new Set(); (function add(o) { if (typeof o === 'number') colors.add(o); else if (o && typeof o === 'object') Object.values(o).forEach(add); })(palette);
+// the folk's heads (folk/heads.mjs) have an eye white and a tooth of their own, off the ramps: here they are the nearest master colour, never ink (a face lost its eye to that)
+const FACE = new Map([[C('#f4f0ff'), palette.ARMS.silver[4]], [C('#f2e6d0'), palette.FOES_BEASTS.eye[3]]]);
 export const redoKinds = (family) => { const d = new URL(`./redo/${family}/`, import.meta.url); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.mjs') && !f.startsWith('_')).map((f) => f.slice(0, -4)) : []; };
 // `pick`: the kinds to paint, when not the whole family
 export async function applyRedo(r, family, only, pick) {
@@ -22,7 +24,7 @@ export async function applyRedo(r, family, only, pick) {
     const mine = new Set(), others = new Set();
     for (const [k, clips] of Object.entries(r.meta.kinds)) for (const c of Object.values(clips || {})) for (const n of (c && c.frames) || []) (k === kind ? mine : others).add(n);
     r.atlas.items = r.atlas.items.filter((it) => !mine.has(it.name) || others.has(it.name));
-    const clean = (img) => { for (let i = 0; i < img.d.length; i++) if (img.d[i] && !colors.has(img.d[i])) img.d[i] = palette.INK; return img; };
+    const clean = (img) => { for (let i = 0; i < img.d.length; i++) if (img.d[i] && !colors.has(img.d[i])) img.d[i] = FACE.get(img.d[i]) || palette.INK; return img; };
     const own = new Atlas(1536), put = (name, f) => { const img = f.img.d ? f.img : f.img.img; if (!img.bounds()) throw new Error(`${kind} ${name}: an empty frame`); own.add(name, clean(img), { ox: f.ox, oy: f.oy }); return name; };
     const kinds = { _relief: false };
     for (const [name, c] of Object.entries(out.clips)) { const { frames, dur, ...rest } = c; kinds[name] = { frames: frames.map((f, i) => put(`rd_${kind}_${name}_${i}`, f)), dur: Array.isArray(dur) ? dur : frames.map(() => dur), loop: !!c.loop, ...rest }; }

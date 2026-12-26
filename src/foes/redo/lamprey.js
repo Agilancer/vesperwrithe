@@ -19,6 +19,10 @@ export default own('lamprey', {
   shaken(e) { e.sh = 0; },
   free(e, F) {
     const d = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); F.face(e); if (!e.ground) return;
+    if (e.race) {   // it holds a narrow in a race (`race: 1` in the encounter book) and has the measure of what the water brings: it stands up early enough to fall as he comes under it
+      const v = (F.p.x - (e.was ?? F.p.x)) * -Math.sign(F.dx(e)); e.was = F.p.x; e.v = (e.v || 0) * 0.8 + v * 0.2;
+      if (e.cd <= 0 && dy < 110 && e.v > 0.8 && d > 60 && d - 26 < e.v * 50) begin(e, F, 'flail', 'melee', 170); else if (e.cd <= 0 && d < 44 && dy < 26) begin(e, F, 'attack'); else if (e.anim !== 'idle') F.anim(e, 'idle'); return;
+    }
     if (e.cd <= 0 && d < 44 && dy < 26) { if (e.ncd <= 0 && d > 14 && begin(e, F, 'flail', 'melee', 170, F.irnd(460, 700))) return; if (begin(e, F, 'attack')) return; }
     if (e.cd <= 0 && d > 50 && d < 110 && dy < 20 && F.seen(e) && lane(e, F) && begin(e, F, 'flat')) return;
     if (d > 16 && F.walk(e, 0.9)) { if (e.anim !== 'walk') F.anim(e, 'walk'); } else if (e.anim !== 'idle') F.anim(e, 'idle');

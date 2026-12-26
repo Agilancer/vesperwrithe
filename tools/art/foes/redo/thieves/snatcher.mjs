@@ -1,6 +1,7 @@
 // The Cutpurse: the smallest of the four and the quickest, bent low on the balls of his feet with both hands open. A blue-grey
 // scarf wound about his head, a black mask with the eyes bare, a black jerkin with ochre sleeves, an ochre cloth pinned at his
 // shoulder and down his back, and at his belt other men's purses.
+import { eyes } from '../_visage.mjs';
 import { lay, face, bodyBox, puff, onFloor, bodyOf, frameAt, shape, tube, rag, legOf, armTo, finish, stamp, add, sub, dir, len, clamp, R, INK, PAL, SKIN, LEATHER, BOOT, GOLD, NIGHT, down, cloth, pair, leg, hands, strand, OCHRE, HOSE, parse, DUST, at, headOn, k, stride, springs, arc, jab, angOf, glint, bakeClips, finishTable, running, SMEAR, mk, key, grid, Img } from './_thieves.mjs';
 import { SNATCHER as HEAD } from './_faces.mjs';
 export const K = { w: 7, h: 44 };
@@ -83,7 +84,7 @@ export function paint(st, f, pose) {
   lay(st, (L) => stamp(L, HAND[p.nh], aN.wr), { sep: INK });
   for (const [x, y, a] of p.coins || []) lay(st, (L) => { const q = P([x, -y]); if (a) purse(L, q, a); else { L.rect(R(q[0]) - 1, R(q[1]) - 1, 3, 2, GOLD[4]); L.rect(R(q[0]), R(q[1]), 2, 1, GOLD[3]); } }, { sep: INK });
   if (p.trickle) { const f0 = p.fx, T = p.trickle; p.fx = (im, q) => { if (f0) f0(im, q); const [x, y] = add(q.aN.wr, [1, 5]); for (const [dx, dy] of [[0, 0], [1, 4], [-1, 9], [1, 15]].slice(0, T + 1)) im.rect(R(x) + dx, Math.floor(y) + dy + T, 1, 3, DUST[2 - (dy > 6 ? 1 : 0)]); }; }
-  return finish(st, { foot: 60, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => GOLD.slice(3).includes(c), tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
+  return finish(st, { foot: 60, body: p.box || bodyBox(K, st, g.nk, HEAD[p.head]), keep: (c) => eyes(c) || GOLD.slice(3).includes(c), tip: [aN.wr[0] - ox, aN.wr[1] - oy], after: p.fx ? (im) => p.fx(im, g) : 0, air: p.smear || p.dust ? (L) => { if (p.smear) p.smear(L, st, g); if (p.dust) for (const [x, r] of p.dust) puff(L, [ox + x, oy], r, DUST); } : 0 });
 }
 export const POSES = { IDLE, TELL };
 // ---- what he does
@@ -103,7 +104,7 @@ export function tucked(st, p) {
   headOn(st, HEAD, p, F(3.4, 5.4));
   lg(bone([-3.4, -5], [7, 3.6], [4.6, -7], 34), 0);
   lay(st, (L) => { tube(L, F(-1, 6.4), F(5, 0), [[0, 3.2, 3.2], [1, 2.6, 2.6]], OCHRE, 3, { cap0: 2, cap1: 2, map: SLV }); tube(L, F(5, 0), F(9, -3.4), [[0, 2.5, 2.5], [1, 2.1, 2.1]], MITT, 2, { cap0: 1, cap1: 2 }); }, { sep: INK });
-  const ox = st.frame.ox, oy = st.frame.oy; return finish(st, { foot: 60, body: [-9, -24, 18, 24], tip: [0, -20], keep: (c) => GOLD.slice(3).includes(c), air: p.dust ? (L) => { for (const [dx, r] of p.dust) puff(L, [ox + dx, oy], r, DUST); } : 0 });
+  const ox = st.frame.ox, oy = st.frame.oy; return finish(st, { foot: 60, body: [-9, -24, 18, 24], tip: [0, -20], keep: (c) => eyes(c) || GOLD.slice(3).includes(c), air: p.dust ? (L) => { for (const [dx, r] of p.dust) puff(L, [ox + dx, oy], r, DUST); } : 0 });
 }
 const clips = {
   // never still: his weight goes from foot to foot, his fingers work, and his eye keeps dropping to your purse

@@ -11,6 +11,10 @@ export const PAINTERS = {
   tanners: () => import('./phobos/tanners.mjs'),
   magesrise: () => import('./phobos/mages.mjs'),
   dukesrow: () => import('./phobos/dukes.mjs'),
+  gardens: () => import('./phobos/gardens.mjs'),
+  sunken: () => import('./phobos/sunken.mjs'),
+  mines: () => import('./phobos/mines.mjs'),
+  carnival: () => import('./phobos/carnival.mjs'),
   approach: () => import('./phobos/approach.mjs'),
   hall: () => import('./castle/hall.mjs'),
   oubliette: () => import('./castle/oubliette.mjs'),
@@ -31,5 +35,6 @@ export const PAINTERS = {
   aqueduct: () => import('./castle/aqueduct.mjs'), ossuary: () => import('./castle/ossuary.mjs'),
   spire: () => import('./castle/spire.mjs'),
   keep: () => import('./castle/keep.mjs'),
+  inverted: () => import('./castle/inverted.mjs'),   // (the castle's other rooms, turned over)
   road: () => import('./castle/road.mjs'),   // (a room that is an area of its own: src/rooms.js)
 };

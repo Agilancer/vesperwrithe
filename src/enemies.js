@@ -9,6 +9,7 @@ import { spawnOrb, restoreOrb, resetOrb, orbHolds } from './soulorb.js';
 import { kitPic } from './areakit.js';
 import { floorAt, wallAt, solid, tile, eraseTiles, themeMeta, onScreen, sleeping } from './world.js';
 import { hbox, attackBox, atkPower, hurtPlayer, slipped, sureBlow, gainXp } from './player.js';
+import { bellFaces } from './tide.js';
 import { deepBack, deepFace } from './deepwater.js';
 import { meltBack, meltFace } from './foundryair.js';
 import { spawnFx, number, blood, gore, debris, stain, impact, spurt, prepareDeath } from './fx.js';
@@ -20,7 +21,7 @@ import { gift, stat, grant, teach, found, draughtFound, loot, onKill, reserve, i
 import { ALL_IDS, ITEM } from './gear.js';
 import { standIn, chartWorth } from './charts.js';
 import { clearFlames } from './flames.js';
-import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts } from './foes.js';
+import { technique, spawnFoe, makeFoe, placeFoe, spawnBoss, updateFoes, drawFoes, drawFoeShots, hitFoe, box as fbox, KINDS, BOSSES, dropWith, F, drawGhosts, famOf } from './foes.js';
 import { updateFolk, drawFolk, townTick, updatePell } from './folk.js';
 import { updateShrine, drawShrine } from './shrines.js';
 import { plaquesIn, codexAdd } from './lore.js';
@@ -47,9 +48,10 @@ export function tintedZombies(key) {
 const scaled = new Map();
 // a kind's numbers at a depth: lv 0 is the cloister, 17 the throne spire
 export function zst(z) {
-  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
+  const k = z.kind + (z.boss ? '!' : '') + ':' + (z.lv || 0) + (G.night ? G.night.key : ''); let st = scaled.get(k); if (st) return st; const b = ZOMBIES[z.kind], lv = z.lv || 0;
   st = { ...b, hp: Math.round(b.hp * (1 + 0.5 * lv)), atk: Math.round(b.atk * (1 + 0.24 * lv) * HARD.atk * depthOf(lv)), xp: Math.round(b.xp * (1 + 0.7 * lv) * HARD.xp), gold: [Math.round(b.gold[0] * (1 + 0.4 * lv)), Math.round(b.gold[1] * (1 + 0.4 * lv))] };
   if (z.boss) Object.assign(st, { hp: Math.round(150 * (1 + 0.6 * lv)), atk: Math.round(14 * (1 + 0.22 * lv)), xp: Math.round(160 * (1 + 0.8 * lv)), gold: [40 + lv * 20, 90 + lv * 40], speed: b.speed * 1.5, reach: b.reach + 6 });
+  if (G.night) { st.hp = Math.round(st.hp * G.night.life(lv)); st.xp = G.night.xp(b.xp * (z.boss ? 6 : 1), lv); }
   scaled.set(k, st); return st;
 }
 // the locked things: shut means its cells are solid
@@ -65,7 +67,7 @@ export function spawnRoom() {
   // drawn 8 px under its light's y, a standing candle's 29 px over its foot; both sprites are 9 px tall)
   G.lights = (G.art.lights || []).map((l) => ({ ...l, flame: true, cy: l.y + 4 }));
   const pools = G.art.pools || [];
-  G.foeShots = []; G.save.bosses = G.save.bosses || {};
+  G.foeShots = []; G.tolls = []; G.save.bosses = G.save.bosses || {};
   for (const e of G.room.ents) {
     if (e.type === 'foe') { placeFoe(e, e.lv ?? roomLv(G.room)); continue; }   // a set piece may stand above the room's level (src/woods.js)   // set in the room: sentries, things that wait
     const o = { ...e, t: irnd(0, 60) };
@@ -85,7 +87,7 @@ export function spawnRoom() {
   const r = G.room; G.zatlas = r.gen ? tintedZombies(r.area) : 'zombie'; G.boss = null; G.bossZone = null;
   // the road's and the hall's bosses wait out in the open (src/bosses/road.js, hall.js: field)
   for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && B.think && !G.save.bosses[B.area]) { const b = spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); if (b) G.boss = b; }
-  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE);   // a soul he left on the open ground
+  for (const B of Object.values(BOSSES)) if (B.field && B.field.room === G.roomId && G.save.bosses[B.area]) { restoreOrb(B.area, B.field.x * TILE, B.field.y * TILE); if (B.remains) spawnBoss(B.area, B.field.x * TILE, B.field.y * TILE, roomLv(G.room)); }   // a soul he left on the open ground, and what is left of him
   if (!r.gen) return;
   G.save.broken = G.save.broken || {}; G.save.warps = G.save.warps || {};
   for (const b of r.bars) { const o = { type: 'bar', ...b, x: ((b.x0 + b.x1 + 1) * TILE) / 2, y: (b.y1 + 1) * TILE, t: 0 }; setBar(o, b.kind === 'portc' || b.kind === 'spirit' ? b.kind === 'portc' : flag(b.needs)); G.ents.push(o); }
@@ -132,12 +134,16 @@ function updateBridge(e, p) {
 function bareStair(r) { for (const [x, y, k] of r.crack.stair || []) r.set(x, y, T[k]); if (r.crack.stair) r.fl = null; }
 // a plunge lands: a cracked floor under him gives way for good
 export function plungeLand(p) {
-  const r = G.room, c = r.crack; G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
+  G.shake = Math.max(G.shake, 6); spawnFx('dust', p.x, p.y, { front: false }); sfx('thud');
   for (const z of foes()) if (Math.abs(z.x - p.x) < 40 && Math.abs(z.y - p.y) < 20) smite(z, Math.round(atkPower() * 1.5), p.x, p.y, { heavy: true });
-  if (!c || G.save.broken[r.id]) return false;
+  return crackUnder(p);
+}
+// a cracked floor under his boots goes: to the Grave Dive, and to the Heel in the Breaker Irons
+export function crackUnder(p) {
+  const r = G.room, c = r.crack; if (!c || G.save.broken[r.id]) return false;
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
-  bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); return true;
+  bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); p.x = Math.max(c.x0 * TILE + 9, Math.min((c.x1 + 1) * TILE - 9, p.x)); return true;
 }
 // The heel (src/player.js): what his boot strikes, and whether it gave him something to spring off. Half a blow of his arm; a foe he has just come off is struck
 // again only after a third of a second, and each spring off the same one without touching the ground strikes it more lightly, so nobody is trodden to death.
@@ -148,13 +154,15 @@ export function heelHit(p) {
     const b = z.fam ? fbox(z) : [z.x - (z.hw || 8), z.y - (z.h || 40), (z.hw || 8) * 2, z.h || 40]; if (x1 < b[0] || x0 > b[0] + b[2] || y1 < b[1] || y0 > b[1] + b[3]) continue;
     if (!hit || Math.abs(z.x - p.x) < Math.abs(hit.x - p.x)) hit = z;
   }
+  // a thing stretched between two of them (src/foes/redo/_links.js): it goes down under his heel, and throws him all the same
+  for (const z of foes()) { const fam = z.fam && !z.dead && !z.dying && famOf(z); if (fam && fam.heelBox && fam.heelBox(z, F, x0, x1, y0, y1)) { fam.heeled(z, F); spawnFx('spark', p.x + p.face * 8, p.y); sfx('clang'); return true; } }
   if (!hit) return false;
   if (p.heelOn !== hit || p.heelAir !== p.airT0) { p.heelOn = hit; p.heelN = 0; p.heelAir = p.airT0; } const n = p.heelN++;
   hit.heelT = G.tick + 20; if (!hit.boss) hit.touchT = Math.max(hit.touchT || 0, G.tick + 24); spawnFx('dust', p.x + p.face * 10, p.y, { front: true }); sfx('thud');
-  smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); return true;
+  G.byHeel = true; try { smite(hit, Math.max(1, Math.round(atkPower() * 0.5 / (1 + n * 0.5))), p.x, p.y - 8, { cls: 'crush', light: true }); } finally { G.byHeel = false; } return true;
 }
 const drop = (type, x, y, o = {}) => G.drops.push({ type, x, y, vx: rnd(-1.2, 1.2), vy: rnd(-3.6, -2), t: 0, rest: false, ...o });
-dropWith(drop);
+dropWith(drop, smite);
 
 function chestDrop(e) {
   const lv = roomLv(G.room);
@@ -172,7 +180,7 @@ function chestDrop(e) {
 let mechHeld = false;
 const placeName = () => { const r = G.room; return (r.area && AREA[r.area] && AREA[r.area].name) || r.name || ''; };
 const poseT = (anim, k) => { const d = ART.atlases.hero.anims[anim].dur; let t = 0; for (let i = 0; i < k; i++) t += Array.isArray(d) ? d[i] : d; return t; };
-const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand', k) }; };
+export const hold = (p, k) => { p.pose = { anim: 'heavy_stand', t: poseT('heavy_stand', k) }; };
 export const MECH_TOP = { winch: 76, sluice: 83 };   // how high the winch's pawl post and the sluice's gearbox stand
 function mechDone(e, p) {
   e.work = null; e.done = true; mechHeld = false; force(null); p.pose = null;
@@ -364,8 +372,9 @@ export const zAnim = (A, z) => { const c = ZANIM[z.state]; if (!c) return A[z.st
 export const SPAWN_WAIT = 1800;
 function makeSlots() {
   const r = G.room, S = (G.slots = zoneSlots(r));
-  for (const s of r.spawns || []) { if (s.after && !G.save.bosses[s.after]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
+  for (const [i, s0] of (r.spawns || []).entries()) { const s = G.night ? G.night.at(r, i, s0) : s0; if (s.after && !G.save.bosses[s.after]) continue; if (s.again && !(G.save.been || {})[r.id]) continue; const K = KINDS[s.kind]; S.push({ kind: s.kind, x: s.x, y: s.y + (K && K.spawn === 'ceiling' ? K.h : 0),   // a thing that hangs is placed by the soffit it hangs from
  sp: s.sp || (K ? (K.spawn === 'place' ? 'edge' : K.spawn || 'edge') : 'edge'), zone: { x0: s.x0 ?? 16, x1: s.x1 ?? G.rw - 16, y: s.y, alive: 0, max: 0 }, lv: s.lv ?? roomLv(r), opt: s.face ? { ...s.opt, face: s.face } : s.opt, near: s.near, e: null, wait: 0, armed: true }); }
+  if ((r.spawns || []).some((s) => s.again)) (G.save.been = G.save.been || {})[r.id] = 1;   // what was not there last time (again: 1) is there the next
   for (const s of S) if (s.sp !== 'earth') fillSlot(s);
 }
 // The places the seed stands foes along a room's zones, the same every visit: G.room must be r (its floors are read).
@@ -412,7 +421,10 @@ export function spawnAt(kind, x, y, lv, o = {}, zone = null, rise = false) {
   if (!rise && kind !== 'guard') setState(z, z.state);
   G.enemies.push(z); return z;
 }
+// one that is here only while the tide is in, or only while it is out (opt.tide, 'hi' or 'lo'): it waits for its water, and src/tide.js takes it off with it
+export const atTide = (o) => { if (!o || !o.tide) return true; const u = G.tide ? G.tide.u : G.save.ebb ? 1 : 0; return o.tide === 'hi' ? u < 0.35 : u > 0.65; };
 function fillSlot(s) {
+  if (!atTide(s.opt)) return;
   const earth = s.sp === 'earth', e = spawnAt(s.kind, s.x, s.y, s.lv, { spawned: s.sp, ...(s.opt || {}) }, s.zone, earth); if (!e) { s.armed = false; s.wait = -1e9; return; }
   e.slot = s; e.awake = earth; s.e = e; if (earth) { spawnFx('mound', s.x, s.y + 1, { front: true }); sfx('rise'); if (!G.save.kills && !G.msg) teach('strike', label('attack') + ': STRIKE.   ' + label('dash') + ': STEP BACK.'); }
 }
@@ -495,7 +507,7 @@ function hitZombie(z, a, p) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, heavy ? 5 : a.thump ? 3 : 2); }
   }
   if (z.hp <= 0) {
-    if (z.boss) bossDown(z);
+    if (z.boss) bossDown(z); if (G.deeds) G.deeds(z, G.byHeel ? 4 : 0);
     z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), z.lv || 0); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
     // the weapon decides what is left: cleaved apart, or a body (less its head or an arm, or whole) that goes down
@@ -652,6 +664,7 @@ export function drawProps(ctx, cx, cy) {
     else if (e.type === 'npc') { const N = ART.atlases.npc, m = N && N.who && N.who[e.who]; if (m) draw(ctx, 'npc', `${e.who}_${Math.floor(e.t / m.dur) % m.n}`, x, y, G.player.x > e.x + 8); }   // he turns to whoever is at his desk
     else if (e.type === 'relic') { draw(ctx, 'props', 'plinth', x, y); if (!e.taken) { const rf = 'relic_' + e.abil, at = ['relics', 'props', 'phobos'].find((a) => ART.atlases[a] && ART.atlases[a].frames[rf]); if (at) draw(ctx, at, rf, x, y - 15 - [0, 1, 2, 2, 1, 0][(e.t >> 3) % 6]); } }   // the castle's relics: atlas relics; the city's keys: atlas phobos
     else if (e.type === 'chart') draw(ctx, 'charts', 'stand_' + (e.taken ? 1 : 0), x, y);   // the surveyor's stand (src/charts.js)
+    else if (e.type === 'pic') { if (need(e.atlas)) draw(ctx, e.atlas, e.f, x, y); }   // a thing that is only looked at
     else if (e.type === 'plaque') draw(ctx, 'props', 'plinth', x, y);   // a stone of the tale, to be read (src/lore.js)
     else if (e.type === 'mech') drawMech(ctx, e, x, y, cy);
     else if (e.type === 'seal') { if (!(e.needs && flag(e.needs))) draw(ctx, 'props', 'seal', x, y); }
@@ -665,7 +678,7 @@ export function drawProps(ctx, cx, cy) {
 }
 function drawBar(ctx, e, cx, cy) {
   const x0 = e.x0 * TILE - cx, y0 = e.y0 * TILE - cy, w = (e.x1 - e.x0 + 1) * TILE, h = (e.y1 - e.y0 + 1) * TILE, x = e.x - cx, y = e.y - cy, g = !!ART.atlases.gates, k = e.kind;
-  if (e.look) { if (!e.open) draw(ctx, e.atlas || 'phobos', e.look, x, y); return; }   // a land's own gates (src/phobos.js), drawn whole while shut
+  if (e.look) { if (e.atlas === 'turnwork') need(e.atlas); if (!e.open) draw(ctx, e.atlas || 'phobos', e.look, x, y); return; }   // a land's own gates (src/phobos.js), drawn whole while shut
   if (k === 'grate') { if (g) { if (h > 64) { ctx.save(); ctx.beginPath(); ctx.rect(x0 - 8, y0, w + 16, h - 64); ctx.clip(); draw(ctx, 'gates', 'grate', x, y - h + 64); ctx.restore(); } draw(ctx, 'gates', 'grate', x, y); } else for (let i = 0; i < 4; i++) { ctx.fillStyle = '#232a40'; ctx.fillRect(x0 + 1 + i * 4, y0, 2, h); } }
   else if (k === 'portc') { if (!e.open) { if (g) draw(ctx, 'gates', 'portc', x, y); else { ctx.fillStyle = '#3a4560'; ctx.fillRect(x0, y0, w, h); } } }
   else if (k === 'seal') { if (!e.open) draw(ctx, 'props', 'seal', x, y); }
@@ -686,7 +699,7 @@ const woodsWater = (l, cx, cy) => ({ x0: l.x0 * TILE - cx, y0: l.y0 * TILE - cy,
 const STEPS = [[-14, 8, 4], [-6, 6, 12]], overSteps = (l, x0, w, f) => { if (l.steps) for (const [a, n, d] of STEPS) { f(x0 + a, n, d); f(x0 + w - a - n, n, d); } };
 export function drawLiquidsBack(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids || !r.liquids.length) return;
-  for (const l of r.liquids) { if (l.look === 'deep') { deepBack(ctx, l, cx, cy); continue; } if (l.look === 'melt') { meltBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
+  for (const l of r.liquids) { if (l.look === 'deep' || l.look === 'sunk') { deepBack(ctx, l, cx, cy); continue; } if (l.look === 'melt') { meltBack(ctx, l, cx, cy); continue; } if (l.look !== 'woods') { if (l.kind !== 'lava') { const x0 = l.x0 * TILE - cx, y0 = l.y0 * TILE - cy, w = (l.x1 - l.x0 + 1) * TILE, h = (l.y1 - l.y0 + 1) * TILE;   // the depth of it lies BEHIND everyone: a swimmer or a wader is never lost in his own room
       veil(ctx, x0, y0 + 2, w, h - 2, '#152850', 10); veil(ctx, x0, y0 + 6, w, h - 6, '#060a1c', 5); } continue; }
     const { x0, y0, w, h } = woodsWater(l, cx, cy), [WW, WS] = inkOf(l), wade = !!l.wade, b1 = wade ? 6 : Math.max(6, Math.round(h * 0.3)), b2 = wade ? 11 : Math.max(b1 + 4, Math.round(h * 0.64));
     ctx.fillStyle = WW[0]; ctx.fillRect(x0, y0 + 2, w, h - 2); overSteps(l, x0, w, (x, n, d) => { ctx.fillStyle = WW[0]; ctx.fillRect(x, y0 + 2, n, d - 2); if (d > b1) { ctx.fillStyle = WW[1]; ctx.fillRect(x, y0 + b1, n, d - b1); } });
@@ -705,7 +718,7 @@ export function drawLiquidsBack(ctx, cx, cy) {
 export function drawLiquids(ctx, cx, cy) {
   const r = G.room; if (!r.gen || !r.liquids.length) return;
   for (const l of r.liquids) {
-    if (l.look === 'deep') { deepFace(ctx, l, cx, cy); continue; }   // painted at the bake: src/deepwater.js
+    if (l.look === 'deep' || l.look === 'sunk') { deepFace(ctx, l, cx, cy); if (l.bells) bellFaces(ctx, l, cx, cy); continue; }   // painted at the bake: src/deepwater.js
     if (l.look === 'melt') { meltFace(ctx, l, cx, cy); continue; }   // the Foundry's bronze: src/foundryair.js
     if (l.look === 'woods') {   // over everyone: the lit surface, wavering in runs of six, and the ripples drifting with the stream
       const { x0, y0, w, h } = woodsWater(l, cx, cy), WS = inkOf(l)[1];

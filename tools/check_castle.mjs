@@ -14,6 +14,7 @@ function check(r, raven, held = new Set()) {
   const stand = (x, y) => x >= 0 && x < W && y >= 1 && y <= H - 1 && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2)) && passT(at(x, y - 3)) && (y < 4 || passT(at(x, y - 4)));
   const low = (x, y) => x >= 0 && x < W && floorT(at(x, y)) && passT(at(x, y - 1)) && passT(at(x, y - 2));   // a slide's way: two rows over a floor
   at(0, 0);   // built now, if it was not, so its rings are there
+  const kicks = (r.spawns || []).filter((s) => s.kind === 'livingstair').map((s) => ({ x: (s.x - 8) / 16, y: s.y / 16, face: s.face || 1 }));   // the Living Stair: up it, a leap as it kicks, and he comes down as much as fourteen tiles over its foot, past its top
   const rings = held.has('grapple') ? r.rings || [] : [];
   // a ring he can take from a jump off a stand, and the rings he can take on from one (hauled to 60 px under it, flung on)
   const takes = (x, y) => rings.filter((g) => Math.abs(g.x - (x * 16 + 8)) < 120 && g.y < y * 16 - 30 && g.y > y * 16 - 70 - 190);
@@ -35,6 +36,7 @@ function check(r, raven, held = new Set()) {
       }
       if (at(x, y) === T.PLAT) { const f = drop(x, y + 1); if (f >= 0) push(x, f); }   // down through a ledge
       if (held.has('slide')) for (const d of [-1, 1]) for (let k = 1; k <= 24; k++) { const nx = x + d * k; if (!low(nx, y)) break; if (stand(nx, y)) { if (k > 1) push(nx, y); break; } }   // under a low gap
+      for (const f of kicks) if (y === Math.round(f.y) && Math.abs(x - f.x) < 8) { const d = f.face || 1; for (let ty = y - 14; ty < y; ty++) for (let tx = f.x; Math.abs(tx - f.x) <= 12; tx -= d) if (stand(tx, ty) && free(tx, tx, ty - 4, ty - 1)) push(tx, ty); }
       if (rings.length) {   // from ring to ring, and down off the last: flung on at least four tiles, he lands below his hand
         const gs = new Set(takes(x, y)), q2 = [...gs];
         while (q2.length) for (const h of onward(q2.pop())) if (!gs.has(h)) { gs.add(h); q2.push(h); }

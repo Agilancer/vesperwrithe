@@ -93,7 +93,7 @@ const ROOM = {
     // the guardroom to the loft: up to the sleepers' gallery, and back over the door
     well(K, 23, 14, 20); K.plat(21, 38, 36); flight(K, 9, 47, 12, 1); flight(K, 25, 35, 13, -1);
     for (const y of [23, 48, 73]) K.air(5, y, 7, y + 1).plat(5, 7, y);               // and the shaft of the tower's own hoist, a deck of boards over it at every storey
-    K.candles(98, 3, 36); K.candles(85, 10); K.candles(73, 3, 36); K.candles(48, 24); K.candles(36, 36); K.candles(23, 3, 36);
+    K.candles(98, 15, 36); K.candles(85, 10); K.candles(73, 9, 36); K.candles(48, 24); K.candles(36, 36); K.candles(23, 9, 36);
     K.ent('chest', 34, 36, { item: 'gold', id: 'barbican_8' });
     K.foe('vesperguard', 22, 98).foe('redhalberd', 10, 85).foe('redbow', 27, 73).foe('watchman', 21, 48).foe('redbow', 28, 36).foe('redspear', 32, 23).foe('redsword', 18, 23);
   },

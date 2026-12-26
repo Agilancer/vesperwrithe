@@ -45,10 +45,9 @@ const patterns={
  cloister:['Marble vow','Broken halo','Stone litany','front','vigilDown',['#6e4312','#d9a633','#f7d868','#fff6c4'],
   a=>{a.aim(-.4,3.6,0,'return');a.aim(.4,3.6,0,'return')},
   a=>{a.rise(0,0,5);a.rise(-67,16,4);a.rise(67,16,4)},.9],
- // Mother Nettle stoops over her bed and draws the briars round her (unplunge: her rise out of the bed after the spikes, no
- // tell or opening of hers; bloomWind, the old pose, is the seed volley's own tell). The answer weighs .7 of her blow: 40
+ // Mother Nettle draws her skirts up over herself like a bud, the hat on top (src/bosses/conservatory.js poses it). The answer weighs .7 of her blow: 40
  // at the glasshouse, 10 through the 30 a hero of that depth wears, a sixteenth of his life a token.
- conservatory:['Briar shell','Thorn graft','Night bloom','ground','unplunge',leaf,
+ conservatory:['Briar shell','Thorn graft','Night bloom','ground',null,leaf,
   a=>{a.rise(-27,0,3.7,'coil');a.rise(27,9,3.7,'coil')},
   a=>{a.lob(0,0);a.side(-1,18,3.2,18,'wave')},.7],
  dukesrow:['Gilt parry','Bad penny','Foreclosure','front',null,gold,
@@ -103,11 +102,11 @@ const patterns={
  armoury:['Locked shields','Spear hedge','Scissor blades','front',null,iron,
   a=>{a.rise(0,0,5);a.rise(75,14,5)},
   a=>{a.side(1,57,4.6);a.side(-1,14,4.6,22)},.8],
- // The Reflection sets its feet (`land`: no tell and no opening of its own uses it) only while it mirrors him at rest
- // and he stands off a sword's length, never while it gives a blow back or a shard or an echo of its own flies, nor soon
- // after it was caught (src/bosses/mirrors.js). The answer weighs .55 of its blow: 40 at the gallery, 13 through the 27 a
+ // The Reflection stands his blade up before him with his open hand behind it (a clip of his own, in both his bodies)
+ // only while he mirrors Straker or stalks him, who stands off a sword's length; never while he gives a blow back, while
+ // the late glass walks or a shard of his flies, nor soon after he was open (src/bosses/mirrors.js). The answer weighs .55 of its blow: 40 at the gallery, 13 through the 27 a
  // hero there wears.
- mirrors:['Silver backing','False reflection','Glass echo','ranged','land',violet,
+ mirrors:['Silver backing','False reflection','Glass echo','ranged','guard',violet,
   a=>a.side(a.sign,33,4.5,0,'return'),
   a=>{a.aim(0,4.1);a.side(a.sign,54,4.1,14,'stop')},.55],
  observatory:['Celestial veil','Retrograde','Syzygy','air',null,violet,
@@ -116,30 +115,30 @@ const patterns={
  oubliette:['Cage lock','Manacle','Prison bars','front',null,fire,
   a=>a.line(30,4.4,0,'return'),
   a=>{for(let s of [-1,1])a.rise(55*s,0,3.6,'stop');a.drop(0,24,4.5)}],
- // The Forge Tyrant braces behind the haft (hurt: no tell or opening of his uses it; belchWind, the old pose, is the
- // belch's own tell). Never while an ember of his is in the air or the iron holds his hammer, and not for two seconds
+ // The Forge Tyrant stands his sledge on its head before him and gets behind it (`guard`, a clip of its own that no tell or
+ // opening of his uses). Never while a sword of his is on its way or the iron holds his hammer, and not for two seconds
  // after (src/bosses/foundry.js). The answer weighs .5 of his blow: 40 at the foundry, 16 through the 25 a hero of that
  // depth wears, under a tenth of his life a token.
- foundry:['Tempered steel','Slag hammer','Quench','heavy','hurt',fire,
+ foundry:['Tempered steel','Slag hammer','Quench','heavy','guard',fire,
   a=>{a.drop(0,0,5.7,'skip');a.drop(-80,17,5.7,'skip')},
   a=>{a.line(12,4.7,0,'wave');a.lob(0,20,'skip')},.5],
  keep:['Royal escort','Three houses','Black pennant','ranged',null,blood,
   a=>{a.line(15,4);a.line(58,4,15);a.line(15,4,34)},
   a=>{a.aim(.1,5,0,'stop');a.side(a.sign,20,3.6,24)}],
- // The Chimera's lion braces back and flares its mane (skid: the gallop's end, no tell or opening of its own; crouch, the
- // old pose, is the pounce's tell). Its answer weighs .8 of its blow: 51 at the menagerie, 24 through the 27 a hero of
+ // The Chimera's lion braces back and flares its mane, the goat's horns down over it (its own motion, `flare` in
+ // src/bosses/menagerie.js). Its answer weighs .8 of its blow: 51 at the menagerie, 24 through the 27 a hero of
  // that depth wears, a seventh of his life a token.
- menagerie:['Mane flare','Serpent fang','Three throats','air','skid',leaf,
+ menagerie:['Mane flare','Serpent fang','Three throats','air',null,leaf,
   a=>a.aim(0,4.3,0,'coil'),
   a=>{a.lob(-62,0);a.line(14,4.4,10);a.drop(62,24,4)},.8],
- // The Colossus raises both hands before its ribs, the fingers a cage (src/bosses/ossuary.js poses it: it has no clips,
- // and no tell or opening of its own raises them so). It never raises it while a fist lies where it fell, while it lies
+ // The Colossus folds both arms before the lamp in its ribs, a fist on either shoulder (src/bosses/ossuary.js poses it: it has
+ // no clips, and no tell or opening of its own folds them so). It never raises it while a fist lies where it fell, while it lies
  // in its heap or while an arm is in pieces. The answer weighs .8 of its blow: 40 at the pit, 19 through the 21 a hero of
  // that depth wears, an eighth of his life a token.
- ossuary:['Finger cage','Knucklebones','Bone vault','ranged',null,bone,
+ ossuary:['Crossed arms','Knucklebones','Bone vault','ranged',null,bone,
   a=>{a.lob(-50,0,'skip');a.lob(50,22,'skip')},
   a=>{a.side(-1,22,4.5,0,'return');a.drop(40,24,4)},.8],
- ramparts:['Wing screen','Gale shear','Raking downdraft','air',null,jade,
+ ramparts:['Wing screen','Ember shear','Raking downdraft','air','gale',fire,
   a=>{a.aim(-.26,4,0,'swing');a.aim(.26,4,9,'swing')},
   a=>{a.drop(-90,0,5);a.drop(0,13,5);a.drop(90,26,5)}],
  // The Leviathan comes up with its iron jaw shut before it, and answers nothing but a blow that has rung on the gate
@@ -253,7 +252,7 @@ export function reactionPose(e,name,clips,F,advance=0){
 }
 const neutral=/^(idle2?|walk2?|hover|drift|run|glide|stand|fly|float|pace|recover|red_idle|vert_idle|sable_idle|sen_idle)$/;
 function canStart(e,F){
- // The Colossus's anchor is its skull, over the top of a small view: its cage is read at its ribs, so it asks of them
+ // The Colossus's anchor is its skull, over the top of a small view: its folded arms are read at its ribs, so it asks of them
  if(e.area==='ossuary'){const G=F.G,c=G&&G.cam,ry=e.floor+e.sink-150,on=c?e.cx+60>c.x&&e.cx-60<c.x+G.ww&&ry>c.y+8&&ry<c.y+G.wh-8:F.seen(e,-22);return on&&!F.p.dead&&!e.hide&&!e.hidden&&!e.p2Shake&&abs(F.dx(e))<=318&&e.state==='idle'&&!(e.arms||[]).some(a=>a.gone)}
  // the Leviathan answers only while it does nothing else (no move under way or due, none of its own shots in the air)
  // and only a man out of its water: a man swimming has the snap alone to fear. It cruises deep, below a phone's view of
@@ -261,6 +260,7 @@ function canStart(e,F){
  if(e.area==='aqueduct')return !F.p.dead&&abs(F.dx(e))<=318&&/^(cruise|idle)$/.test(e.state)&&!(e.cd<=45)&&!(F.p.y>=e.ws+2&&F.p.x>e.cx0-8&&F.p.x<e.cx1+8)&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
  if(!F.seen(e,-22)||abs(F.dx(e))>318||F.p.dead||e.hide||e.hidden||e.p2Shake)return false;
+ if(e.area==='conservatory')return e.state==='idle'&&!e.run&&!(abs(e.tu)<1);   // (she draws her skirts up over herself: src/bosses/conservatory.js)
  if(e.area==='ossuary')return e.state==='idle'||e.state==='down';
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st));
  if(e.area==='armoury')return e.k.every(k=>['walk','idle'].includes(k.st))&&!e.pin&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.stuck);
@@ -268,11 +268,12 @@ function canStart(e,F){
  if(e.area==='cloister')return (neutral.test(e.anim)||/^vigil(Down)?$/.test(e.anim))&&!e.harmless&&!e.bare;
  if(e.area==='hall')return /^idle2?$/.test(e.anim)&&!e.harmless&&!e.soul;
  if(e.area==='road')return e.state==='idle'&&!e.harmless&&!(e.braceCd>0)&&abs(F.dx(e))>72;
- if(e.area==='mirrors')return !/^(approach|recover|toGlass)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&abs(F.dx(e))>72&&!(e.ring&&e.ring.length)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
+ if(e.area==='mirrors')return /^(echo|stalk|idle)$/.test(e.state)&&neutral.test(e.anim)&&!e.harmless&&!e.cp&&!e.leaving&&!e.late&&abs(F.dx(e))>(e.phase===2?96:72)&&!(F.G.foeShots||[]).some(s=>s.from===e&&!s.dead&&!s.token);
  // the Chimera answers only while it waits (its idle and walk play then; its run is the charge), with none of its fire in the air
  if(e.area==='menagerie')return neutral.test(e.anim)&&e.anim!=='run'&&!F.G.foeShots?.some(s=>s.from===e&&!s.dead&&!s.token);
  if(e.area==='lab')return /^(idle|walk)$/.test(e.state)&&!e.harmless&&!e.score&&F.dx(e)*e.face>0;   // (its curtain: `curtain` in src/bosses/lab.js)
  if(e.area==='stacks')return /^(idle|drift)$/.test(e.state)&&!e.harmless&&!e.line&&F.dx(e)*e.face>0;   // (he lifts the Ledger and reads: `guard` in src/bosses/stacks.js)
+ if(e.area==='ramparts')return /^(wait|fight)$/.test(e.st)&&/^(stand|idle)$/.test(e.anim)&&!e.harmless&&F.dx(e)*e.face>0;   // (on the stones only: one wing let down before it, `gale`)
  if(e.area==='chapel')return (neutral.test(e.anim)||/^(hover|drift)$/.test(e.state))&&!e.harmless;   // (by what she does: her clips have other names once she is hollow)
  return neutral.test(e.anim)&&!e.harmless
 }
@@ -462,7 +463,7 @@ const trails={
  keep:(g,C,x,y,t,i)=>feather(g,C,x-t*.36,y,t,i),
  menagerie:(g,C,x,y,t,i)=>drop(g,C,x+t*.68*cos(i),y,t,i),
  ossuary:(g,C,x,y,t,i)=>mote(g,C,x,y-t*.65,t,i),
- ramparts:(g,C,x,y,t,i)=>feather(g,C,x+cos(t*.4)*t,y-t*.7,t,i),
+ ramparts:(g,C,x,y,t,i)=>cinder(g,C,x+cos(t*.4)*t*.6,y-t*.3,t,i),
  aqueduct:(g,C,x,y,t,i)=>drop(g,C,x,y-1.35*t,t,i),
  spire:(g,C,x,y,t,i)=>{
   const a=i*2+t*.23;
@@ -487,7 +488,7 @@ function token(ctx,b,x,y){
 export function drawResponse(ctx,e,cx,cy){
  const q=e.counterArt;if(!q||e.dead||e.dying)return;
  const C=responses[e.area].colours,age=q.age,X=(q.guardX??q.x)-cx,Y=(q.guardY??q.y)-cy;
- if(!q.cancelled&&age<q.lead&&e.area!=='lab'){   // (the Choir's guard is the curtain itself)
+ if(!q.cancelled&&age<q.lead&&e.area!=='lab'&&e.area!=='menagerie'){   // (the Choir's guard is the curtain itself, and the Chimera's its own mane, up, with the goat's horns down over it)
   const r=Math.min(1,age/12),guard=q.blocked?Math.max(0,1-(age-q.blocked)/8):r;
   const radius=18+4*sin(age*.13);
   // Separated plates shut around the vulnerable side.
