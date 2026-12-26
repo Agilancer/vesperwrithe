@@ -48,7 +48,7 @@ const original={
  menagerie:'bronze flame claw horn ember hoof',mirrors:'ice lilac shard blade prism twin',
  foundry:'flame iron hammer piston slag steam',clock:'brass iron hand tooth weight gear',
  observatory:'lilac ice moon beam star eclipse',ramparts:'flame bone claw talon ember rubble',
- oubliette:'iron jade chain hook lock grate',keep:'red brass blade fang rivet crown',
+ oubliette:'iron flame chain hook lock grate',keep:'red brass blade fang rivet crown',
  spire:'lilac flame crescent edge nova cross',cinder:'flame bone coal ember cinders flare',
  rookeries:'leaf pearl feather talon plume spore',chainmarket:'brass iron chain link hook lock',
  wharf:'sea bronze anchor spear foam tide',tanners:'brass flame cleaver horn ember splint',
