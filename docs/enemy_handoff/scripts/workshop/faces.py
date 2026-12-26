@@ -1,4 +1,4 @@
-# faces close to: faces.py out scale half kind:clip@n,n x y ...   (x y = middle of the face from the origin)
+# faces close to: python3 shots/faces.py out scale half kind:clip:key,key:x:y ...   (x:y = the middle of the face from the origin, y negative for up)
 import sys; sys.path.insert(0,'shots')
 import json
 from PIL import Image
