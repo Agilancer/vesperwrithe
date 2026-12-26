@@ -146,7 +146,7 @@ export default lean({
   dieThink(e, F) {
     if (!F.an(e)) { e.at = 0; return; } const tm = ++e.tm; world(e, F); lantern(e, F); e.box = [e.x - 40, e.fl - 90, 80, 90]; const s = e.face;
     if (is(F, e, 'knees')) { F.shake(8); F.sfx('thud'); F.spawnFx('dust', e.x, e.fl); } if (is(F, e, 'keys')) F.sfx('ting');
-    if (is(F, e, 'down')) { F.shake(13); F.freeze(5); F.sfx('thud'); F.sfx('clank'); F.spawnFx('dust', e.x + s * 80, e.fl, { front: true }); F.spawnFx('dust', e.x - s * 40, e.fl); e.keys = { x: e.x + s * 134 }; }
+    if (is(F, e, 'down')) { F.shake(13); F.freeze(5); F.sfx('thud'); F.sfx('clank'); F.spawnFx('dust', e.x + s * 80, e.fl, { front: true }); F.spawnFx('dust', e.x - s * 40, e.fl); F.spawnFx('dust', e.x + s * 118, e.fl, { front: true }); F.spawnFx('dust', e.x - s * 84, e.fl, { front: true }); e.keys = { x: e.x + s * 134 }; }
     if (is(F, e, 'out')) F.sfx('hiss'); e.light = 1 - F.clamp((tm - at(F, e, 'down')) / max(1, at(F, e, 'open') - at(F, e, 'down')), 0, 1) * 0.5;
     if (is(F, e, 'open')) { F.sfx('door'); const q = pt(e, F, 'lamp'); e.rat = { x: q[0], y: q[1] + 12, sit: 46, t: 0, d: s, vy: -2.4 }; }
     if (is(F, e, 'rest')) { const q = pt(e, F, 'lamp'); e.fx.push({ n: 'smoke', k: 4, per: 9, t: 0, x: q[0], y: q[1] }); F.sfx('candle'); }
@@ -217,14 +217,14 @@ function burst(e, F, c) { c.gone = true; c.st = 'up'; F.sfx('clang'); F.sfx('thu
 function fist(e, F) { const h = pt(e, F, 'handF', [90, -96]), k = e.belt || 0; if (!k) return h; const q = pt(e, F, 'hip', [-10, -71]); return [h[0] + (q[0] + e.face * 34 - h[0]) * k, h[1] + (q[1] - 8 - h[1]) * k]; }
 // the lantern: hung from his fist, or going round over his head, or on its way down, or lying where it fell
 function lantern(e, F) {
-  const L = e.lan, r = L.r, b = L.b; if (!L.show) return; const h = fist(e, F); e.belt = F.clamp((e.belt || 0) + (BELT.test(e.st) && !(e.st === 'intro' && e.at > at(F, e, 'up') - 8) ? 0.14 : -0.14), 0, 1);
+  const L = e.lan, r = L.r, b = L.b; if (!L.show) return; const h = fist(e, F), HG = HANG * (1 - 0.6 * (e.belt || 0)); e.belt = F.clamp((e.belt || 0) + (BELT.test(e.st) && !(e.st === 'intro' && e.at > at(F, e, 'up') - 8) ? 0.14 : -0.14), 0, 1);
   if (L.mode === 'round') { const c = cos(L.a), s = sin(L.a), l = hypot(c, 0.2 + 0.28 * s, s), dx = (c / l) * e.face, dy = (0.2 + 0.28 * s) / l; set(r, h[0] + dx * ROUND, h[1] + dy * ROUND); set(b, r.x + dx * LAN, r.y + dy * LAN); return; }
   if (L.mode === 'slam') { const [fx, fh] = along(FALL, L.u), x = e.x + e.face * fx, y = e.fl - fh, l = hypot(x - h[0], y - h[1]) || 1, dx = (x - h[0]) / l, dy = (y - h[1]) / l; const by = min(y - dy * 4, e.fl - 10); set(b, x - dx * 8, by); set(r, b.x - dx * LAN, min(b.y - dy * LAN, e.fl - 13)); return; }
   if (L.mode === 'hang' && h[1] > e.fl - 34) { const s = e.face; r.x += (h[0] + s * HANG * 0.9 - r.x) * 0.16; b.x += (r.x + s * LAN - b.x) * 0.16; if ((b.x - r.x) * s < 6) { b.y = min(b.y, r.y - 16); b.x += s * 3; } }   // (his hand is on the flags: it lies out beyond it, still lit)
   if (hypot(r.x - h[0], r.y - h[1]) > 260 && L.mode === 'hang') { set(r, h[0], h[1] + HANG); set(b, h[0], h[1] + HANG + LAN); }
   for (const q of [r, b]) { const vx = (q.x - q.px) * (q.y > e.fl - 13 ? 0.7 : 0.94), vy = (q.y - q.py) * 0.94; q.px = q.x; q.py = q.y; q.x += vx; q.y += vy + 0.46; }
-  if (L.mode === 'hang' && hypot(r.x - h[0], r.y - h[1]) < HANG + 12) { r.y = max(r.y, min(h[1] + HANG * 0.62, r.y + 5)); b.y = max(b.y, min(r.y + LAN * 0.7, b.y + 7)); }   // (it is forty pounds of iron: it swings from his fist, and never stands up over it)
-  for (let k = 0; k < 10; k++) { if (L.mode === 'hang') { const l = hypot(r.x - h[0], r.y - h[1]); if (l > HANG) { r.x = h[0] + ((r.x - h[0]) / l) * HANG; r.y = h[1] + ((r.y - h[1]) / l) * HANG; } } const l = hypot(b.x - r.x, b.y - r.y) || 1, d = ((l - LAN) / l) * 0.5; r.x += (b.x - r.x) * d; r.y += (b.y - r.y) * d; b.x -= (b.x - r.x) * d; b.y -= (b.y - r.y) * d; r.y = min(r.y, e.fl - 12); b.y = min(b.y, e.fl - 9); }
+  if (L.mode === 'hang' && hypot(r.x - h[0], r.y - h[1]) < HANG + 12) { r.y = max(r.y, min(h[1] + HG * 0.62, r.y + 5)); b.y = max(b.y, min(r.y + LAN * 0.7, b.y + 7)); }   // (it is forty pounds of iron: it swings from his fist, and never stands up over it)
+  for (let k = 0; k < 10; k++) { if (L.mode === 'hang') { const l = hypot(r.x - h[0], r.y - h[1]); if (l > HG) { r.x = h[0] + ((r.x - h[0]) / l) * HG; r.y = h[1] + ((r.y - h[1]) / l) * HG; } } const l = hypot(b.x - r.x, b.y - r.y) || 1, d = ((l - LAN) / l) * 0.5; r.x += (b.x - r.x) * d; r.y += (b.y - r.y) * d; b.x -= (b.x - r.x) * d; b.y -= (b.y - r.y) * d; r.y = min(r.y, e.fl - 12); b.y = min(b.y, e.fl - 9); }
 }
 const set = (q, x, y) => { q.px = q.x; q.py = q.y; q.x = x; q.y = y; };
 const mid = (L) => [(L.r.x + L.b.x * 1.4) / 2.4, (L.r.y + L.b.y * 1.4) / 2.4];
