@@ -27,6 +27,19 @@ const NEAR = { ...C.near, b: 2.5 };
 let WALL = C.shade, TRIM = C.trim, STEP = { ...C.trim, b: 2.9, amp: 2.4 }, WD = { oak: M.oak, dark: M.oakD, pale: M.pale };   // the dressed stone of the room in hand: its mason sets it
 
 const LEDGES = new Set(['own', 'timber', 'planks', 'boards', 'stone', 'slab', 'iron', 'chain', 'bare']);
+// A room seen from the other side (tools/art/castle/inverted.mjs): another room's painter is let run as far as its walls, and
+// what it has built (surfaces with a height, not a picture of them) is turned over before any light falls on it. So a vault
+// makes a floor, a chandelier stands up from it like a tree, and the light on both is the light of every other room.
+export const TURN = { on: null };
+export function turned(paint, src) { TURN.on = src; try { paint(src); } catch (e) { if (e && e.turned) return e.turned; throw e; } finally { TURN.on = null; } throw new Error('no wall in ' + src.id); }
+// ... and laid behind B's own floors. A is what turned() handed back; the lamps come over with it (o.key their colour, o.lamps false for none)
+export function layTurned(B, A, o = {}) {
+  const K = B.K, S = A.K, w = S.w, h = S.h, dy = o.dy ?? 0, W = K.w, H = K.h, row = (y) => H - 1 - y + dy; K.mats = S.mats.slice(); K.sd = S.sd;
+  for (const k of ['z', 'nx', 'ny', 't', 'u', 'v', 'm', 's', 'ti', 'mx', 'my', 'zs']) { const a = S[k]; if (!a) continue; const b = (K[k] = new a.constructor(W * H)); if (k === 'z' || k === 'zs') b.fill(-1e6); if (k === 'mx') b.fill(-1); for (let y = 0; y < h; y++) { const j = row(y); if (j < 0 || j >= H) continue; for (let x = 0; x < min(w, W); x++) { const v = a[y * w + x]; b[j * W + x] = k === 'ny' ? -v : k === 'my' ? row(v) : v; } } }
+  for (const [q, c] of S.lum) { const j = row((q / w) | 0), x = q % w; if (j >= 0 && j < H && x < W) K.lum.set(j * W + x, c); }
+  K.after.push((I) => { const over = (im) => { const n = new Img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) n.d[(im.h - 1 - y) * im.w + x] = im.d[y * im.w + x]; return n; }, J = Object.create(I); J.px = (x, y, c) => I.px(x, row(y), c); J.get = (x, y) => I.get(x, row(y)); J.a = (x, y) => I.a(x, row(y)); J.rect = (x, y, a, b, c) => I.rect(x, row(y + b - 1), a, b, c); J.blit = (im, x, y, ...q) => I.blit(over(im), x, row(y + im.h - 1), ...q); for (const f of S.after) f(J, 0, 0); });
+  if (o.lamps !== false) for (const l of A.P.lamps) { const n = { ...l, y: row(l.y), key: o.key ?? l.key, k: (l.k ?? 1) * (o.dim ?? 1) }; if (l.in) n.in = [row(l.in[1]), row(l.in[0])]; B.P.lamps.push(n); } return B;
+}
 export class Mason {
   constructor(room, S = {}) {
     room.at(0, 0); WALL = S.wall || C.shade; TRIM = S.trim || C.trim; STEP = { ...TRIM, amp: 2.4 }; WD = { oak: M.oak, dark: M.oakD, pale: M.pale, ...S.wood }; OWN = [...new Set([TRIM.R, (S.near || NEAR).R, ...(S.wood ? [WD.oak.R, WD.pale.R] : [])])].filter((R) => R !== ST); for (const R of OWN) R.forEach((c, i) => { if (!UPS.has(c)) UPS.set(c, R[min(R.length - 1, i + 1)]); }); this.r = room; this.S = { floor: 'flags', ceil: 'mould', stair: 'stone', under: 'arches', rail: 'iron', plat: 'timber', near: NEAR, trim: TRIM, moon: 0.3, ch: [12, 15], cl: [20, 34], fade: [22, 52], ...S };
@@ -58,7 +71,7 @@ export class Mason {
   depth() { const w = this.P.W, h = this.P.H, D = new Float32Array(w * h).fill(0); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if (this.sol(x, y)) for (let j = 0; j < TILE; j++) D.fill(999, (y * TILE + j) * w + x * TILE, (y * TILE + j) * w + (x + 1) * TILE);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (D[q]) D[q] = min(D[q], (x ? D[q - 1] : 998) + 1, (y ? D[q - w] : 998) + 1, (x && y ? D[q - w - 1] : 998) + 1.4, (y && x < w - 1 ? D[q - w + 1] : 998) + 1.4); }
     for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const q = y * w + x; if (D[q]) D[q] = min(D[q], (x < w - 1 ? D[q + 1] : 998) + 1, (y < h - 1 ? D[q + w] : 998) + 1, (x < w - 1 && y < h - 1 ? D[q + w + 1] : 998) + 1.4, (x && y < h - 1 ? D[q + w - 1] : 998) + 1.4); } return D; }
-  masonry() {
+  masonry() { if (TURN.on) return this;
     const { P, S } = this, K = new Town(P, 0, 0, P.W, P.H), sol = (x, y) => this.sol(x >> 4, y >> 4), D = this.depth(), [f0, f1] = S.fade; this.T = K;
     // the body of it: coursed stone near the open, going down into the dark within
     const raw = (x, y) => S.rockAt && S.rockAt(x >> 4, y >> 4), IN = (x, y) => sol(x, y) && !raw(x, y) && !(S.timberAt && S.timberAt(x >> 4, y >> 4)); if (S.rockAt) S.rock(K, (x, y) => sol(x, y) && raw(x, y), D, this);   // (what of it is living rock: rockAt a tile, rock its painter)
@@ -150,7 +163,7 @@ export class Mason {
     if (!lo) { const cx = west ? 0 : W, cy = top - 9, R0 = 14, R1 = 22; K.field([cx - R1 - 1, cy - R1 - 1, cx + R1 + 1, cy], (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return y < cy && q < R1 && q >= R0; }, (x, y) => { const q = hypot(x + 0.5 - cx, y + 0.5 - cy); return 13 + min(q - R0, R1 - q, 2); }, S.trim, { t: (x, y) => { const a = (atan2(cy - y, abs(x + 0.5 - cx)) / (PI / 2)) * 4; return a % 1 < 0.1 ? -1.5 : floor(a) % 2 ? 0.2 : -0.3; } }); K.field([cx - R0, cy - R0, cx + R0, cy], (x, y) => y < cy && hypot(x + 0.5 - cx, y + 0.5 - cy) < R0, () => 4, C.deep, {}); }
   }
   // ---- done: the pictures, and what the game shows alive in them
-  back() { this.gateReveals(); for (const f of this.flights) this.under(f); if (this.S.railLast) for (const f of this.flights) this.under(f, 1); this.bearers(); const H = this.K.hung; this.K.hung = null; for (const g of H || []) g(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
+  back() { if (TURN.on) { const L = this.K.hung; this.K.hung = null; for (const g of L || []) g(); TURN.on = null; throw { turned: this }; } this.gateReveals(); for (const f of this.flights) this.under(f); if (this.S.railLast) for (const f of this.flights) this.under(f, 1); this.bearers(); const H = this.K.hung; this.K.hung = null; for (const g of H || []) g(); this.K.put('back', { moon: this.S.moon }); for (const f of this.late) f(); return this; }
   // what each candle of the room lights, kept apart from the picture: a patch for the wall behind and one for the masonry,
   // laid over them while it burns (tools/bake_rooms.mjs, src/enemies.js drawPools)
   pools() { const R = 104, out = [], { P } = this; for (const e of this.r.ents.filter((q) => q.type === 'candle')) { const l = { in: this.storey(e.x, e.y - 30), x: e.x, y: e.y - 32, z: 26, r: 98, k: 1.25, key: 1, rake: 1 }, p = { at: [e.x, e.y] };

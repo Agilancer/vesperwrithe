@@ -48,6 +48,7 @@ export const EXTRAS = [
   { id: 'gardens', name: 'The Hanging Gardens', lv: 3, box: [-34, 9, 11, 5], after: 'rookeries', gives: 'ph_spring' },
   { id: 'sunken', name: 'The Drowned Quarter', lv: 4, box: [-28, 13, 19, 5], after: 'tanners', gives: 'ph_skim' },
   { id: 'carnival', name: 'The Carnival of Ash', lv: 3, box: [-51, -6, 17, 6], after: 'cinder', gives: 'ph_tumble' },
+  { id: 'inverted', name: 'The Inverted Keep', lv: 26, k: 21, box: [38, 11, 13, 11], after: 'spire', land: 'Under the Black Water', gives: 'ph_twin' },   // (no place of the city's: the castle's own reflection, under it. It opens when the journey is done)
 ];
 // Where each district is entered from and through what: a gatehouse of two cells with the city's gate across it. A
 // room of the district it is entered from (a stub, set down before anything grows) opens into it through a side door
@@ -81,6 +82,7 @@ Object.assign(ABILITIES, {
   ph_gilded: { name: 'The Gilded Key', text: 'IT OPENS THE DUKES\' REDOUBT ON THE CASTLE APPROACH.' },
   ph_spring: { name: 'The Springheel Irons', text: 'THE HEEL THROWS YOU HALF AS HIGH AGAIN. KEEP JUMP HELD AS IT LANDS.' },
   ph_skim: { name: 'The Skimming Irons', text: 'THE HEEL SPRINGS OFF WATER AS IT DOES OFF A SKULL.' },
+  ph_twin: { name: 'His Own Reflection', text: 'IT COMES AWAY WITH YOU. WHATEVER YOU STRIKE, IT STRIKES A MOMENT AFTER.' },
   ph_tumble: { name: "The Tumbler's Sash", text: 'THE DODGE, IN THE AIR: HEAD OVER HEELS THE WAY YOU HOLD, ONCE A LEAP.' },
   ph_break: { name: 'The Breaker Irons', text: 'THE HEEL GOES THROUGH ROTTEN BOARDS AND CRACKED FLOORS.' },
 });
@@ -126,7 +128,7 @@ for (const [i, D] of DISTRICTS.entries()) {
   addPlace({ id: D.id, name: D.name, order: 10 + i, lv: D.lv, k: D.lv + 2, boss: (B && B.name) || D.name, gives: D.gives, land: LAND, build: buildPhobos, box: D.box, target: D.target, phobos: true });
 }
 
-for (const D of EXTRAS) addPlace({ id: D.id, name: D.name, order: AREA[D.after].order + 0.5, lv: D.lv, k: D.lv + 2, gives: D.gives, land: LAND, build: buildPhobos, box: D.box, phobos: true, extra: true });
+for (const D of EXTRAS) addPlace({ id: D.id, name: D.name, order: AREA[D.after].order + 0.5, lv: D.lv, k: D.k ?? D.lv + 2, gives: D.gives, land: D.land || LAND, build: buildPhobos, box: D.box, phobos: true, extra: true });
 
 // ---------------------------------------------------------------- the plan
 const inBox = (A, x, y, m = 0) => x >= A.box[0] - m && y >= A.box[1] - m && x < A.box[0] + A.box[2] + m && y < A.box[1] + A.box[3] + m;

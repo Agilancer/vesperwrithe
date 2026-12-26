@@ -31,6 +31,7 @@ import { plungeLand, crackUnder, heelHit } from './enemies.js';
 import { breakThrough } from './minework.js';
 import { wardBroke } from './familiars.js';
 import { deckAt, landOn, onSpikes, heelBell, heelFlier } from './gins.js';   // what he rides
+import { heelTurn } from './turnwork.js';
 import { heelFair, drawMask } from './fairwork.js';   // the strongman's pad
 import { CANCEL, TYPE_CANCEL, armAtk, strPart } from './heft.js';
 import { wantsTech, loosenTech, swingFx, blowLanded, drawGlow, drawSmear, thirstOf, edgeOf, colossalThud } from './techs.js';
@@ -354,10 +355,10 @@ export function updatePlayer() {
       if (wd) { p.wallT = 0; p.leapUp = false; p.flightMove = null; p.jumpBuf = 0; p.vy = -JUMP; p.vx = -wd * 3.2; p.kickT = 9; if (p.face === wd) { p.face = -wd; turnTails(p); } sfx('jump'); spawnFx('dust', p.x + wd * 6, p.y - 24, { front: false }); kick(p, 0, 1.6); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; } }
     }
     // the Bat Wing: once the Raven Step is spent, every jump is a wingbeat, and a held jump glides
-    if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.wing && (p.airJumps >= 1 || !s.abil.raven) && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
+    if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.wing && !G.room.noWing && (p.airJumps >= 1 || !s.abil.raven) && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
       p.jumpBuf = 0; p.vy = -3.6; p.flightMove = null; p.leapUp = false; p.airJumps++; p.flap = true; sfx('dash'); spawnFx('plumes', p.x, p.y - 30, { front: false }); if (!p.atk) { p.state = 'jump'; setAnim(p, 'jump'); p.at = 0; }
     }
-    if (s.abil.wing && held.jump && !p.onGround && p.vy > 1.1 && p.state !== 'dive') p.vy = 1.1;
+    if (s.abil.wing && !G.room.noWing && held.jump && !p.onGround && p.vy > 1.1 && p.state !== 'dive') p.vy = 1.1;
     // the Raven Step: one more jump off nothing, a little lower than the first, shedding feathers
     if (p.jumpBuf > 0 && !p.onGround && p.coyote <= 0 && s.abil.raven && p.airJumps < 1 && p.dropT <= 0 && p.state !== 'grapple' && p.state !== 'dive') {
       p.airJumps++; p.jumpBuf = 0; p.leapUp = false; p.vy = -JUMP * 0.92; p.flightMove = 'doubleJump'; p.flightStart = G.tick; sfx('jump'); spawnFx('plumes', p.x, p.y - 6, { front: false }); kick(p, 0, 2.2);
@@ -431,7 +432,7 @@ export function updatePlayer() {
     if (!p.onGround && !p.atk && p.state !== 'hurt' && !p.dead && p.state !== 'dive' && p.state !== 'heel' && p.state !== 'grapple' && p.state !== 'slide') p.state = p.vy < 0 ? 'jump' : 'fall';
   }
   // the heel has struck something: up off it, higher with jump held, as free in the air as from a fresh leap
-  if (p.state === 'heel' && p.heelT > 4 && (heelHit(p) || heelBell(p) || heelFlier(p) || heelFair(p) || skim(p))) {
+  if (p.state === 'heel' && p.heelT > 4 && (heelHit(p) || heelBell(p) || heelFlier(p) || heelFair(p) || heelTurn(p) || skim(p))) {
     p.y -= 2; p.vy = -JUMP * (held.jump ? (s.abil.ph_spring ? 1.22 : 1) : 0.8); p.vx = p.face * RUN * 0.6; p.state = 'jump'; p.airJumps = 0; p.tumbled = 0; p.leapUp = true; p.springT = G.tick; p.flightMove = s.abil.raven ? 'doubleJump' : null; p.flightStart = G.tick; p.inv = Math.max(p.inv, 6); setAnim(p, 'jump'); p.at = 0; kick(p, 0, -1.4);
   }
   if (p.onGround && tile(p.x, p.y + 2) === T.SOLID && !p.dead && !(G.room.bm && G.room.bm[Math.floor((p.y + 2) / TILE) * G.room.w + Math.floor(p.x / TILE)] === 3) && (sea || !liquidAt(p.x, p.y - 4)) && !p.gin && !onSpikes(p.x, p.y)) p.safe = [p.x, p.y];

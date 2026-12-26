@@ -229,6 +229,7 @@ const ROOM = {
     K.solid(1, 12, 24, 22).solid(31, 2, 54, 14).solid(59, 12, 78, 14);
     K.air(37, 6, 44, 14).solid(41, 11, 44, 14);   // the air bell, its shelf
     K.solid(25, 17, 27, 22).solid(56, 19, 58, 22);   // the silt banks at either end of the barrel, under water
+    deep(r, 49, 23, 54, 24); r.bars.push({ kind: 'phobos', atlas: 'turnwork', look: 'grate', x0: 49, y0: 23, x1: 54, y1: 24, needs: (s) => !!(s && (s.cleared || s.crown)), text: 'THE WATER UNDER THIS GRATE SHOWS THE CASTLE, ITS WINDOWS LIT. WHILE HE SITS UP THERE IT IS ONLY WATER.' });   // (the way under, to src/areas/inverted.js, once the journey is done)
     flight(K, 21, 11, 10, -1); K.plat(10, 11, 2); flight(K, 62, 11, 10, 1); K.plat(72, 73, 2);
     K.candles(12, 5, 77);
     K.ent('chest', 75, 12, { item: 'arms', id: r.id });
