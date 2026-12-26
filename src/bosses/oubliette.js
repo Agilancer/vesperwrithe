@@ -272,10 +272,10 @@ function flail(e, F, P2) {
   const hit = at(F, e, 'hit') + 1, t = e.at;
   if (t < hit) e.pool = { x: e.x + e.face * LAND, k: 2 };
   if (t <= hit) { L.u = (t / hit) ** 1.25; L.smear = smearOf(L.u); const [fx, fh] = along(FALL, L.u); if (t < hit) zap(F, e.x + e.face * (fx - 6) - 14, e.fl - max(12, fh) - 14, 28, 28, st.atk, e.x);
-    if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); if (F.p.inv <= 0) blow(e, F, 0.12, e.x); } else zap(F, x - 26, e.fl - 34, 52, 34, Math.ceil(st.atk * 1.12), e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); } return; }
+    if (t === hit) { const x = e.x + e.face * LAND; F.shake(9); F.sfx('thud'); F.sfx('candle'); F.freeze(2); const c = e.cages.find((q) => q.st === 'shut' && abs(q.x - x) < 50); if (c) { burst(e, F, c); if (F.p.inv <= 0) blow(e, F, 0.12, e.x); } else zap(F, x - 26, e.fl - 34, 52, 34, Math.ceil(st.atk * 1.22), e.x); e.fx.push({ n: 'blaze', k: 5, per: 4, t: 0, x: x + e.face * 6, y: e.fl }); spark(F, x, e.fl - 8, 8); F.spawnFx('dust', x, e.fl); } return; }
   L.smear = t < hit + 2 ? 4 : t < hit + 6 ? 5 : -1; if (t >= hit + 5 && L.mode === 'slam') { L.mode = 'lie'; } if (L.mode === 'lie' && e.at >= at(F, e, 'haul')) { L.mode = 'hang'; F.sfx('clank'); }
   if (L.mode === 'hang') { const h = pt(e, F, 'handF'), d = hypot(L.r.x - h[0], L.r.y - h[1]); if (d > HANG) { const k = max(HANG, d - 7) / d; L.r.x = h[0] + (L.r.x - h[0]) * k; L.r.y = h[1] + (L.r.y - h[1]) * k; } }
-  if (F.done(e)) rest(e, F, P2 ? 38 : 44);
+  if (F.done(e)) rest(e, F, P2 ? 43 : 49);
 }
 
 // ---------------------------------------------------------------- the hook: wound round behind him, thrown at the chest, hauled home (with Straker on it, if it bit)
@@ -296,7 +296,7 @@ function hook(e, F, P2) {
     F.anim(e, 'reel_in', true); e.hw = 0; if (e.bit) { e.pull = 60; F.sfx('squelch'); } else F.sfx('clank'); return;
   }
   e.hw++; if (e.pull > 0) return; if (e.bit) { e.bit = false; e.hb = null; begin(e, F, 'flail'); e.quick = true; return; }
-  if (home(e, F, 9) || e.hw > 90) { e.hb = null; rest(e, F, P2 ? 34 : 40); }
+  if (home(e, F, 9) || e.hw > 90) { e.hb = null; rest(e, F, P2 ? 39 : 45); }
 }
 // the hook on its way home along the flags; true once he has it
 function home(e, F, v) { const q = e.hb; if (!q) return true; const h = pt(e, F, 'handN'), d = h[0] - q.x; if (abs(d) > 46) { q.vy = min(8, (q.vy || 0) + 0.5); q.y = min(e.fl - 5, q.y + q.vy); q.x += sign(d) * min(v, abs(d)); if (e.t % 9 === 0 && q.y > e.fl - 8) { F.sfx('tick'); F.debris(q.x, e.fl - 3, 1, SPARK); } } else { q.x += d * 0.35; q.y += (h[1] + 6 - q.y) * 0.35; if (hypot(d, h[1] + 6 - q.y) < 9) { e.hb = null; return true; } } return false; }
@@ -308,7 +308,7 @@ function snag(e, F) { const S = e.snag; if (!S) { rest(e, F, 10); return; } if (
 function cages(e, F, P2) {
   const p = F.p, n = P2 ? 4 : 3;
   if (is(F, e, 'yank')) { F.sfx('door'); F.sfx('clank'); F.shake(3); for (let i = 0; i < n; i++) { const x = F.clamp(p.x + (i - (n - 1) / 2) * 78 + F.rnd(-12, 12), 60, F.G.rw - 60); if (F.solid(x, e.fl + 4)) e.cages.push({ x, y: e.fl - UP - 4, st: 'in', t: 0, vy: 0, lean: 0 }); } }
-  if (e.at === at(F, e, 'yank') + 20) F.sfx('door'); if (F.done(e)) rest(e, F, P2 ? 34 : 40);
+  if (e.at === at(F, e, 'yank') + 20) F.sfx('door'); if (F.done(e)) rest(e, F, P2 ? 39 : 45);
 }
 
 // ---------------------------------------------------------------- the lock-up: one cage on its wheel, run along the beam after him
