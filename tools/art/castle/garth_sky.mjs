@@ -9,6 +9,7 @@ import { tone, blank, loop } from '../town_sky.mjs';
 import { Img } from '../px.mjs';
 import { clipped, hedgeRow, topiary, leafBall } from '../phobos/mansion.mjs';
 import { BOSSES_2 as B2 } from '../palette.mjs';
+import { moons } from '../woods_distance.mjs';
 const { sin, cos, abs, max, min, floor, round, sqrt, hypot, PI } = Math, MB = E.marble, SK = E.sky, FL = E.flame, mod = (a, b) => ((a % b) + b) % b, bx = (x, y, r) => [x - r, y - r, x + r, y + r];
 const FARM = tone([SK[2], SK[3], MB[1], MB[2], MB[3], MB[4]], 2.1, 2.2); FARM.roof = { R: [SK[2], SK[3], ST[1], ST[2], ST[3], ST[4]], b: 1.9, amp: 2.6, tex: 'none' }; FARM.trim = { R: [SK[3], MB[1], MB[2], MB[3], MB[4], MB[5]], b: 3.1, amp: 2.4, tex: 'none' };
 const NRM = { R: [SK[2], MB[0], MB[1], MB[2], MB[3], MB[4], MB[5]], b: 3.4, amp: 3, tex: 'none' }, NRD = { ...NRM, b: 2.4 }, YEW = { R: [SK[1], E.leaf[0], E.leaf[1], E.leaf[2], E.leaf[3], E.grass[3]], b: 2.1, amp: 2.8, tex: 'none', open: 1 }, LAWN = { R: [E.leaf[0], E.leaf[1], E.leaf[2], E.leaf[3], E.grass[3]], b: 1.9, amp: 1.4, tex: 'none' };
@@ -47,6 +48,9 @@ export function garth() { const w = 1280, h = 140, g = 84, P = blank(w, h), K = 
   K.put(); const I = P.back; for (let i = 0; i < 70; i++) { const x = floor(hash(i, 3) * w), y = g - 2 - floor(hash(i, 4) * 15); if (!I.a(x, y) || !YEW.R.includes(I.get(x, y))) continue; for (const [a, b, c] of [[0, 0, 3], [1, 0, 4], [0, 1, 2], [1, 1, 3]]) I.px(mod(x + a, w), y + b, hash(i, 5) > 0.4 ? E.carpet[c - 1] : MB[c + 1]); }
   rim(I, w, h, E.grass[4], 0.62); return I; }
 const bx2 = (x, y, r) => (a, b) => hypot(a + 0.5 - x, b + 0.5 - y) < r;
+
+// the same moon with thin cloud over it, two steps down and gone to blue-grey: for a window with something pale standing in front of it (chapel_15, the Cathedral Hound)
+export function veiled() { const I = moons.woods_moon(), M = E.moon, C = E.cloud, T = new Map([[M[0], MB[4]], [M[1], C[4]], [M[2], MB[4]], [M[3], C[5]]]); for (let k = 0; k < I.d.length; k++) if (T.has(I.d[k])) I.d[k] = T.get(I.d[k]); return I; }
 
 // the cloud that goes over the moon: long banks with torn undersides, no two hems alike, and streamers combed out before and behind
 // them that thin away row by row (never one round belly beside another, which saws the moon's face into teeth)

@@ -1,0 +1,3 @@
+export NODE_PATH="$(npm root -g)" PORT=8470; D=shots/work/chk; mkdir -p $D; rm -f $D/MORE
+printf '%s\n' check_faces check_scenes check_muster "bake_hunt --check" check_feats "bake_races --check" "bake_night --check" check_portents check_carnage check_wake check_glutton test_weapon_slots check_hung check_arms check_flights check_gins check_fliers check_barred check_rootmaw | xargs -P 4 -I{} sh -c 'set -- {}; f=$1; [ -f tools/$f.mjs ] || { echo "$f: no such check" >> '$D'/MORE; exit 0; }; shift; timeout 900 node tools/$f.mjs $@ > '$D'/$f.log 2>&1; echo "$f exit $?: $(tail -1 '$D'/$f.log | cut -c1-170)" >> '$D'/MORE'
+cat $D/MORE

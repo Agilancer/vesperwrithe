@@ -11,9 +11,10 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| **Next** | **The seven lesser lords of the Black Procession** (section 2). **Ask the owner first** whether the ordinary rooms they stand in are to be repainted too, and wait for that answer |
+| Lesser lords of the Black Procession | **1 of 7**: the Cathedral Hound (#804, 26 December) |
+| **Next** | **The Last Procession** (`procession_19`), then the five after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
-| Go or wait | **Wait.** The owner said yes to the Gaoler and to nobody after him yet: their answer about the lesser lords' rooms is the go for those |
+| Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
 
 **First steps**
 1. Read this file to the end.
@@ -40,6 +41,7 @@ These outrank everything else, this file included. Newest first.
 
 | Date | Words | What it means for you |
 |---|---|---|
+| 26 Dec | "Repaint their rooms to fit the theme of the boss/fight." | The answer about the seven lesser lords, and the go for them. Each one's ordinary room is painted again to tell whose it is. |
 | 25 Dec | "Finish this boss, push PR and merge, then pause. Be sure to update all handoffs." | Said during the Wyvern. The next lord waits for the owner's go. |
 | 25 Dec | "Continue. Be sure to follow the directive so the art is perfect!" | With the whole directive pasted again (reference 1). |
 | 23 Dec | "Do all of this, push PR and merge, then continue on with the other bosses." | Said of Velscour. Each lord is merged as soon as his checks pass, without asking again. |
@@ -98,12 +100,12 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `oubliette` | The Gaoler | `oubliette_91` | [#802](https://github.com/Agilancer/vesperwrithe/pull/802) | the near arm as he winds up the hook, his open mouth, both hands on the cage he lifts off his head, a second heave at the snag, a breath more rest after three of his moves |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
-### Next: seven lesser lords of the Black Procession
-They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and have not been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
+### The seven lesser lords of the Black Procession: one done, six to go
+They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and only the Hound has been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
 |---|---|---|
-| `procession_18` | Cathedral Hound | `chapel_15` |
+| `procession_18` | Cathedral Hound: **done** (#804) | `chapel_15`, repainted |
 | `procession_19` | The Last Procession | `ossuary_3v` |
 | `procession_20` | Throne Without a King | `spire_9n` |
 | `procession_37` | The Siege Bride | `ramparts_7v` |
@@ -111,9 +113,13 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_39` | The Unburied Giant | `approach_6` |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
 
-Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too. It was asked on 25 December, and again when the Gaoler was done.
+The owner has said their rooms are to be repainted too, to fit the lord and his fight.
+**The Hound is the worked example of a lesser lord**: `src/bosses/hound.js`, `tools/art/bosses/_hound.mjs`, `_hound_clips.mjs`, `_hound_kit.mjs`, `procession_18.mjs`, `tools/art/packs/procession_18.mjs`; his room is `chapel_15` in `tools/art/castle/chapel.mjs`, its new furniture `tools/art/castle/houndwork.mjs`.
+Mended after the critics' last look (three rounds; both said he beats the old one): the steeple carried so that it sticks in a wall again, a forepaw up while he holds it high, the shake's box behind him, his shut eye and his lips curled up, a sadder eye, the light's shafts kept behind him.
+How one of them is moved over: his module in `src/bosses/` keeps his id as its `area` and has the same `field` as his line in the cast; `remade` in `src/bosses/index.js` puts it in the place of the old principal; his atlases are `boss_procession_<n>` (listed in `REMADE` in `tools/bake_packs.mjs`); he has a line in `OWN` in `src/stagger.js`.
+His old sheet (`assets/packs/foe_procession_<n>.png`) stays where it is: nothing in the game loads it any more, but `check_procession` still reads it. His words are in `src/lore.js` and his line in the cast stays as it is: other files read his place from it.
 The nearest example for a big man on two legs is the Gaoler: `tools/art/bosses/_gaoler.mjs`, `_gaoler_clips.mjs`, `_gaoler_kit.mjs`, `oubliette.mjs`, and `src/bosses/oubliette.js`; his tools and move list are in the workbench (`oubliette/`, `lords/oubliette.mjs`).
-Where they live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. They are not in `src/bosses/`, and Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
+Where the six still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
 **Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is only the knights now, who are not yours.
 
@@ -210,6 +216,10 @@ python tools/serve.py 8470     # leave it running in the background
 
 ### What the critics fail most often
 Check these yourself first. Every one has been sent back more than once.
+- A thing held in the jaws in line with the muzzle reads as a beak, and one standing up from it as a horn. Lay it across: its butt end on the near side of the mouth, the muzzle and the black nose drawn over it.
+- A blow that is meant to be ducked, with its box lower than 38 px off the floor (a crouching man is 34).
+- Something that burns, falls or comes up where there was no mark for it, because the mark was only drawn at the start of the move.
+- A pose changed late in the work that quietly shortens his reach: film again whatever depends on it (the steeple stopped sticking in the wall).
 - A blow's box reaches past the drawn weapon, or lasts after the blow is spent.
 - Two wind-ups with the same silhouette. Hold each as a black shape beside the others.
 - Only the legs move in the walk, or a planted foot slides.
@@ -387,10 +397,9 @@ The whole prompt, ready to paste into a new session on any account, is [`docs/bo
 
 **That long one was written for the Gaoler, who is done.** For the lesser lords its rules, set-up and way of working still hold; put the lord's name in the Gaoler's place. The short one:
 
-> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and do exactly as it says. This message is the go for the seven lesser lords, one at a time, a pull request each. Their ordinary rooms are / are not to be repainted too. Follow my directive to a T, critique and iterate. Show me before
+> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and do exactly as it says. This message is the go for the lesser lords of the Black Procession who are left, one at a time, a pull request each. Repaint their rooms to fit the lord and his fight. Follow my directive to a T, critique and iterate. Show me before
 > and after pictures, and don't pause for an answer. You may push, open a pull request and merge once the checks pass. Never use a paid generator without asking me first.
 
 ### Waiting for the owner's answer
-1. Are the seven lesser lords' ordinary rooms to be repainted along with them?
-2. Stevie the Stronger's hair and eye colours, so that the picture of Stevie in the game is right.
-3. Is there to be a dedication card to Stevie in the credits (`CARDS` in `src/ending.js`)?
+1. Stevie the Stronger's hair and eye colours, so that the picture of Stevie in the game is right.
+2. Is there to be a dedication card to Stevie in the credits (`CARDS` in `src/ending.js`)?

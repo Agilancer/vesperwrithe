@@ -23,8 +23,11 @@ Run every one of them from the root of the checkout. They use `python3` with Pil
 | `airkill.mjs <id>` | kills him on the ground and again in the air, and waits for the end of him |
 | `killin.mjs <id> "<move>:<state> ..."` | puts him into a move by `e.force` and kills him in the state named (`strafe:pour stoop:dive`). "never" with a list after it means the blow was turned: a lord whose guard is shut keeps his last point of life, which is a rule and not a fault |
 | `after.mjs <id> <room>` | comes back into the room after he is dead |
+| `leave.mjs <id> <room> [x]` | beats him, walks out by each door with real keys and comes back in (`x`: where Straker must stand for a lord of the Procession to wake). A wall that wants a relic stops him: that is the room, not a fault |
 | `entrance.mjs` | the first view of him as Straker walks in |
 | `checks_quick.sh`, `checks_long.sh <id>` | the project's checks, four at a time; every room, the memory walk and three whole fights |
+| `checks_more.sh` | the checks the first list leaves out |
+| `sky1.mjs <name>` | bakes one strip of a sky (`SKIES` in `tools/art/phobos/skyline.mjs`) and its line in `assets/art.json` |
 | `merge_main.sh` | merges `origin/main` with `assets/art.json` taken entry by entry and `assets/whole.json` room by room. Commit your own work first, and commit again after |
 
 ## The Wyvern's own (copy the folder for the next lord, and change the names inside)
@@ -39,5 +42,7 @@ Run every one of them from the root of the checkout. They use `python3` with Pil
 | `ramparts/trace.mjs` | what hit Straker, when and from where, tick by tick |
 
 `briefs/` holds the words the two critics were given in the first round and in the last. `lords/oubliette.mjs` is the Gaoler's move list and `oubliette/` his tools: `look.mjs` (any pose as a still, no bake), `sheets.py` and `phone.mjs` (the critics' sheets, a phone's view, a desk's), `killstate.mjs` (kills him so many ticks into a state), `before.py` and `ba.py` (the owner's pictures). The `_old` ones film the lord as he was, on a checkout from before he was made again.
+
+`lords/procession_18.mjs` is the Cathedral Hound's move list (with `biteduck`, `tolljump` and `stickduck`: Straker, unprotected, getting out of three blows by himself, which the critics always ask to see) and `hound/` his tools: `many.py <out> <zoom> <columns> "@clip:i" "@2clip:i" ...` (any poses side by side with no bake, `@2` from his second sheet; it runs `one.mjs`, four at once: the quickest way to judge a pose), `sheets.py <films> <boxes> [group ...]`, `view.mjs` (the room as a player sees it), `phone.mjs` (six moments on a phone), `kill.mjs <id> "<move>:<state> ..."` (`killin.mjs` for a lord of the Procession, who stands in an ordinary room and keeps his state in `e.state`), and in `briefs/` the words the critics were given in all three rounds.
 
 The `dmg {...}` line that `ramset.sh` prints is what the bot did to the lord, by the lord's state. What hurt Straker is in the logs beside it: lines like `12.3s -75 yank/fight dx 40`.

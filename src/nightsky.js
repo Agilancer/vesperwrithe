@@ -34,9 +34,9 @@ export const gardenSky = (o = {}) => ({ night: NIGHT[6], up: o.up || 0, L: [{ s:
   { s: 'hg_lawns', p: 0.14, y: o.low ? 610 : 530, dx: o.dx || 0 }, ...(o.low ? [] : [{ s: 'hg_near', p: 0.26, y: 640, dx: o.dx2 || 0 }]), { s: 'woods_mist6', p: 0.3, y: 58, dx: 400, drift: -0.08 }] });
 // The Marble Cloister's (src/areas/cloister.js): a still blue night, the castle's towers standing over the house, and across the
 // garth its own far range, the campanile over it, with the garden before it (tools/art/castle/garth_sky.mjs). o.fx, o.y the moon;
-// o.up how high over the grass the room is; o.roofs: up on the leads, the castle's roofs below instead of the garden
-export const garthSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: [{ s: 'woods_moon', moon: 1, fx: o.fx ?? 0.5, y: o.y ?? 66 }, { s: 'cg_drift', p: 0.03, y: 330, drift: -0.03 }, { s: 'cs_wards', p: 0.06, y: o.far ?? 330, dx: 300 }, { s: 'woods_mist1', p: 0.12, y: 168, drift: -0.05 },
-  ...(o.roofs ? [{ s: 'cs_roofs', p: 0.18, y: 236 }] : [{ s: 'cg_range', p: 0.18, y: o.range ?? 300 }, { s: 'woods_mist1', p: 0.26, y: 112, dx: 420, drift: -0.08 }, { s: 'cg_garth', p: 0.4, y: o.near ?? 150 }])] });
+// o.up how high over the grass the room is; o.range, o.rdx how high that range stands and how far along; o.roofs: up on the leads, the castle's roofs below instead of the garden; o.moon another moon's picture (the narthex has a veiled one)
+export const garthSky = (o = {}) => ({ night: 'woods_nightA', up: o.up || 0, L: [{ s: o.moon || 'woods_moon', moon: 1, fx: o.fx ?? 0.5, y: o.y ?? 66 }, { s: 'cg_drift', p: 0.03, y: 330, drift: -0.03 }, { s: 'cs_wards', p: 0.06, y: o.far ?? 330, dx: 300 }, { s: 'woods_mist1', p: 0.12, y: 168, drift: -0.05 },
+  ...(o.roofs ? [{ s: 'cs_roofs', p: 0.18, y: 236 }] : [{ s: 'cg_range', p: 0.18, y: o.range ?? 300, dx: o.rdx || 0 }, { s: 'woods_mist1', p: 0.26, y: 112, dx: 420, drift: -0.08 }, { s: 'cg_garth', p: 0.4, y: o.near ?? 150 }])] });
 // The Undercroft's (src/areas/undercroft.js): no sky. What is seen through its arches is more of it: the vaults going back, pier
 // behind pier, a lantern left burning down one of them (tools/art/castle/cellar_deep.mjs). o.wet: the cistern's, in black water.
 // the Long Library beyond a room: gallery over gallery of books, and nearer the ends of the cases, a green lamp on one here and there (tools/art/castle/stacks_far.mjs)
