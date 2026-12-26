@@ -119,7 +119,8 @@ function library() {
 //  - a LEDGE when that floor is a way of its own: it reaches a doorway or a chest (or a relic, vessel, font or wayring),
 //    runs on for STAND_UNDER tiles past the flight's head, or drops away once it is a stand's width under the steps
 //    (STAND_UNDER tiles in, where they are four rows over it). He walks on past its foot and under it; he gets onto it
-//    only by jumping onto it (or stepping off the landing at its head onto it), and drops through it with down and jump.
+//    only by jumping onto it (or stepping off the landing at its head onto it). No stair of any kind drops him: down and
+//    jump on one is a plain jump (src/player.js).
 //  - a LANDING when that floor only runs on, under the flight, to the head of the next flight down (a switchback), and
 //    no doorway or other flight opens onto the floor on the near side of its foot (nobody comes in there wanting the
 //    way down). The flight is the way up and he walks onto it by himself; but when he has just come down it, he walks
@@ -143,7 +144,7 @@ export function flightAt(r, x, y) {
 // A DECK head (deckHead(r, x, y)): the head of a flight (of any kind) that comes up into a floor running on both ways,
 // past its head and back over its second step (a stair tower's deck, a gangway from door to door): the one place a
 // flight's head is flush in a floor that goes on behind it. Walked along, that floor goes straight across the head; he
-// goes down the flight from it only by DOWN and jump (as from a ledge), and walks up it from its foot and off its head
+// goes down the flight from it only by holding DOWN by its head, and walks up it from its foot and off its head
 // as ever (src/world.js floorAt, src/player.js). tools/check_stairs.mjs lists every one.
 export function deckHead(r, x, y) {
   const t = r.at(x, y); if (t !== T.UP && t !== T.DOWN) return false;

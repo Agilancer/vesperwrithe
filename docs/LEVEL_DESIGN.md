@@ -25,7 +25,7 @@ this and wins where the two differ.
   the only way between two places (its floor ends at a wall or a drop a few tiles past its foot) is a *bridge*: he
   walks onto it by himself. A flight with a way running on under it (five tiles or more past the reach of its body), or
   whose foot stands by a door, a chest or a font, is a *ledge*: he walks under it and jumps onto it like a one-way
-  platform (DOWN + jump drops through). Switchback flights are *landings*: walked up from the foot, and the one he has
+  platform (but DOWN + jump never drops him through a stair of any kind). Switchback flights are *landings*: walked up from the foot, and the one he has
   just come down is walked under to the next flight down. Stepping off a landing onto the head of a flight takes it
   down by itself. A stair built solid underneath (a ramp, a mound) is simply walked. Flights always run all the way to
   the floor they stand on.
