@@ -1,4 +1,6 @@
-# The Gaoler of the Oubliette: start here for the next lord
+# The Gaoler of the Oubliette: how the old one was
+
+**He is done (#802, 26 December 2026).** What he is now is his line in the roster of `docs/BOSS_OVERHAUL.md`; `pictures/gaoler_old_and_new.png` shows both. This sheet is kept because it shows what a start sheet for a lord should hold: the old fight measured, move by move, before anything is painted.
 
 Written 26 December 2026. He has **not been begun**: everything below was read or measured on `main` at `18981810`, so you need not find it again. If `git log 18981810..origin/main -- src/bosses/oubliette.js tools/art/bosses/oubliette.mjs tools/art/castle/oubliette.mjs src/bosses/openings.js`
 prints anything, read that first.

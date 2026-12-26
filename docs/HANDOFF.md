@@ -5,12 +5,12 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
-### The bosses made again · 22 to 26 December 2026, handed on to the next session
+### The bosses made again · 22 to 26 December 2026: the main lords are done
 The owner's order: every lord who is not a knight redone one at a time, art, animation, fight and room, a pull request each, to the owner's monster art directive.
-**23 of 24 main lords are done and merged**; the last was the Rampart Wyvern (#791). The work was then handed on: the prompt for whoever takes it up is `docs/boss_handoff/PROMPT.md`, and a message like it from the owner is the go.
+**All 24 main lords are done**; the last was the Gaoler of the Oubliette (#802).
 - **Where to read**: `docs/BOSS_HANDOFF.md` (who is done with their pull requests, who is left, how one is made, the commands, the traps, what each still owes), `docs/BOSS_OVERHAUL.md` (every lord's fight and numbers), and the tools in
   `docs/boss_handoff/workbench/` (its README; copy them into `shots/`).
-- **Next**: the Gaoler (`oubliette`), not begun; his start sheet, with the old fight measured and filmed, is `docs/boss_handoff/GAOLER.md`. Then the seven lesser lords of the Black Procession: **ask the owner first** whether the ordinary rooms they stand in are to be repainted too.
+- **Next**: the seven lesser lords of the Black Procession. **Ask the owner first** whether the ordinary rooms they stand in are to be repainted too, and wait for that answer; it is the go.
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 

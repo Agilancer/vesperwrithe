@@ -38,6 +38,6 @@ Run every one of them from the root of the checkout. They use `python3` with Pil
 | `ramparts/ba.py` | the before-and-after picture for the owner |
 | `ramparts/trace.mjs` | what hit Straker, when and from where, tick by tick |
 
-`briefs/` holds the words the two critics were given in the first round and in the last. `lords/oubliette_old.mjs` is ready to film the old Gaoler, and `oubliette/before.py` lays those films out as one picture (`docs/boss_handoff/GAOLER.md` has the commands).
+`briefs/` holds the words the two critics were given in the first round and in the last. `lords/oubliette.mjs` is the Gaoler's move list and `oubliette/` his tools: `look.mjs` (any pose as a still, no bake), `sheets.py` and `phone.mjs` (the critics' sheets, a phone's view, a desk's), `killstate.mjs` (kills him so many ticks into a state), `before.py` and `ba.py` (the owner's pictures). The `_old` ones film the lord as he was, on a checkout from before he was made again.
 
 The `dmg {...}` line that `ramset.sh` prints is what the bot did to the lord, by the lord's state. What hurt Straker is in the logs beside it: lines like `12.3s -75 yank/fight dx 40`.

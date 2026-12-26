@@ -82,7 +82,7 @@ if (what === 'hero') {
       const { F } = await import('/src/foes.js'), { G, step } = window.__game;
       const lord = () => G.boss || G.enemies.find((e) => e.boss);
       const WALK = /^(walk|run|stalk|stride|pace|crawl|chase|advance|march|prowl|lumber|drift|creep|move|go)$/;
-      let lx = null;
+      let lx = null; for (let i = 0; i < 60; i++) { step(6); await new Promise((r) => setTimeout(r, 30)); }   // (his pictures come in while the browser has a moment)
       for (let t = 0; t < 60 * 50; t++) {
         const p = G.player; G.save.hp = G.save.hpMax; p.inv = 30;
         const e = lord(); if (e && e.dist === undefined) { /* nothing */ }
@@ -91,7 +91,7 @@ if (what === 'hero') {
         step(1);
         const L = lord(); if (!L) continue;
         const moving = lx !== null && Math.abs(L.x - lx) > 0.2 && Math.abs(L.y - (L.ly ?? L.y)) < 0.5 && !L.dying; lx = L.x; L.ly = L.y;
-        window.__measure(a + ' ' + (L.anim || ''), { x: L.x, face: L.face, draw: (ctx, X, Y) => F.drawAnim(ctx, L, X, Y + (L.y - L.y)) }, moving);
+        window.__measure(a + ' ' + (L.anim || ''), { x: L.x, face: L.face, draw: (ctx, X, Y) => { const an = F.an(L), i = F.frame(L); if (!an) return; for (const n of [an.frames[i], ...((an.more && an.more[i]) || [])]) if (n) F.drawFrame(ctx, L, n, X, Y, L.face < 0); } }, moving);
       }
       return Object.entries(window.__meter);
     }, a);

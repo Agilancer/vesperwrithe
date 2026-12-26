@@ -10,16 +10,15 @@ its own pull request.
 
 | | |
 |---|---|
-| Main lords redone | **23 of 24** |
-| **Next** | **The Gaoler** (`oubliette`, room `oubliette_91`). Not begun. His start sheet, with everything measured and a "before" picture, is [`docs/boss_handoff/GAOLER.md`](boss_handoff/GAOLER.md) |
-| After him | Seven lesser lords. **Ask the owner first** whether the ordinary rooms they stand in are to be repainted too |
+| Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
+| **Next** | **The seven lesser lords of the Black Procession** (section 2). **Ask the owner first** whether the ordinary rooms they stand in are to be repainted too, and wait for that answer |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
-| Go or wait | The owner paused the work after the Wyvern (#791). **A message from the owner telling you to carry on from this file is the go**: begin the Gaoler at once. Without one, wait |
+| Go or wait | **Wait.** The owner said yes to the Gaoler and to nobody after him yet: their answer about the lesser lords' rooms is the go for those |
 
 **First steps**
 1. Read this file to the end.
 2. Read `docs/boss_handoff/reference/1_OWNERS_MONSTER_ART_DIRECTIVE.md`. It is the owner's own brief, sent again on 25 December with "Be sure to follow the directive so the art is perfect!" Follow it to the letter.
-3. Look at both pictures in `docs/boss_handoff/pictures/`, then open the game on two or three finished lords (`?practice=foundry`, `?practice=observatory`, `?practice=ramparts`). That is the bar now.
+3. Look at both pictures in `docs/boss_handoff/pictures/`, then open the game on two or three finished lords (`?practice=oubliette`, `?practice=observatory`, `?practice=ramparts`). That is the bar now.
 4. Set up (section 4), and lay out the workbench: `mkdir -p shots && cp -r docs/boss_handoff/workbench/. shots/`. Its own `README.md` says what each tool does.
 5. Prove the set-up before you paint anything: the five-minute test at the end of section 4.
 6. Read `CLAUDE.md`, `docs/BOSS_OVERHAUL.md`, and the painter and module of the Wyvern (section 5a): he is the newest and the clearest example.
@@ -68,7 +67,7 @@ The owner's first request also asked for unique attack and defence patterns, and
 
 - **Two more knights, by the owner's word above:** Caldris, the Red Vow (`caldris`, room `phobos_gate`) and Sir Odran, the Divided (`procession_17`, room `approach_4`). Leave both as they are in the game. The session that wrote this starts no boss at all.
 
-### Redone with Opus 5.6, 22 to 25 December: do not begin these again
+### Redone with Opus 5.6, 22 to 26 December: do not begin these again
 Files for each: painter `tools/art/bosses/<id>.mjs` with its `_<name>*.mjs` parts, fight `src/bosses/<id>.js`, atlases `boss_<id>` and any further ones named in his module's first lines.
 His whole story (what was kept, what is new, what is gone, his numbers) is his line in the roster of `docs/BOSS_OVERHAUL.md`. The last column is work done after the critics' last round, **which no critic has seen**.
 
@@ -96,13 +95,10 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `foundry` | The Forge Tyrant | `foundry_6o` | [#782](https://github.com/Agilancer/vesperwrithe/pull/782) | five points of finish, one hit box, how he gets up |
 | `observatory` | The Starless Seer | `observatory_7t` | [#787](https://github.com/Agilancer/vesperwrithe/pull/787) | shoulder mark, patch under the collar, the bell under his chin |
 | `ramparts` | The Rampart Wyvern | `ramparts_8h` | [#791](https://github.com/Agilancer/vesperwrithe/pull/791) | the strafe (fire lit only where the jet lands, teeth shut over a man), the haunch in the air, the chin strike, the long horn, the wingtips |
+| `oubliette` | The Gaoler | `oubliette_91` | [#802](https://github.com/Agilancer/vesperwrithe/pull/802) | the near arm as he winds up the hook, his open mouth, both hands on the cage he lifts off his head, a second heave at the snag, a breath more rest after three of his moves |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
-### Next: the Gaoler (`oubliette`, room `oubliette_91`)
-**Read [`docs/boss_handoff/GAOLER.md`](boss_handoff/GAOLER.md).** It has who he is, what is weak in the old picture, every move with its times, the old bot figures, the two traps that are his alone (he lives in the dark and must carry his own light; his fight is told in several files beside his module), his room, ideas, the files to make and how to
-film the old one. In short: keep THE SNAG and the lantern, keep the room, make him less like a brown lump against a brown pier, and mend his balance (he takes nearly nine lives off a plain masher where the others take two).
-
-### After those: seven lesser lords of the Black Procession
+### Next: seven lesser lords of the Black Procession
 They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and have not been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
@@ -115,10 +111,11 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_39` | The Unburied Giant | `approach_6` |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
 
-Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too. It was asked on 25 December and not answered yet.
+Ask the owner one thing before starting these: whether the ordinary rooms they stand in are to be repainted too. It was asked on 25 December, and again when the Gaoler was done.
+The nearest example for a big man on two legs is the Gaoler: `tools/art/bosses/_gaoler.mjs`, `_gaoler_clips.mjs`, `_gaoler_kit.mjs`, `oubliette.mjs`, and `src/bosses/oubliette.js`; his tools and move list are in the workbench (`oubliette/`, `lords/oubliette.mjs`).
 Where they live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. They are not in `src/bosses/`, and Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
-**Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is the Gaoler, and the knights, who are not yours.
+**Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is only the knights now, who are not yours.
 
 ---
 
@@ -159,7 +156,7 @@ export NODE_PATH="$(npm root -g)" PORT=8470
 (python3 tools/serve.py 8470 >/dev/null 2>&1 &); sleep 1
 bash shots/mv.sh ramparts shots/try 8470 "idle,strike"                      # films two moves with their boxes: must print "no console errors"
 bash shots/ramset.sh ramparts shots/try/bots "8470:ram:1 8470:masher:1"     # two fights: ram wins in about a minute, the masher dies
-node shots/lordmoves_old.mjs oubliette_old shots/oubliette/old0 "flail" 0   # the old Gaoler, your next lord
+node shots/lordmoves_old.mjs oubliette_old shots/oubliette/old0 "flail" 0   # the old Gaoler: only on a checkout from before #802
 ```
 Open the pictures and look. If all three work, everything else here will.
 
@@ -227,6 +224,9 @@ Check these yourself first. Every one has been sent back more than once.
 - A part cut flat where a wall or the floor should hide it; a wing or a claw passing below the floor's edge.
 - A haunch or shoulder outlined as a ball. Run the muscle into the next form (the thigh into the root of the tail) and the ink goes with it.
 - Seen from in front: arms like even pipes, a horn with no dark side.
+- Fire in an open mouth drawn as a ball: it reads as a red nose. Draw a dark mouth, lit from low down in the throat.
+- Tally marks struck through read as a cross, or worse. Lay the cuts side by side, with a clear pixel between them.
+- A muscle set in a frame that is not square: when the joint folds sharply it stands up as a spike. Square the frame to the bone first.
 
 ---
 
@@ -327,7 +327,7 @@ And, new since this was first written: `check_faces` (put him in one of its thre
 
 Then the slow ones, in the background: `node tools/check_rooms.mjs all` (every room clean) and `node tools/mem_walk.mjs all 2` (memory must level off). `bash shots/checks_long.sh <id>` runs both, and a whole fight on three screens, in four minutes.
 
-`node shots/airkill.mjs <id>` kills him on the ground and in the air, `node shots/killin.mjs <id> "<move>:<state> ..."` in the states you name, and `node shots/after.mjs <id> <room id>` comes back to the room afterwards: his body must be where it should, the doors open, and he must not come again.
+`node shots/airkill.mjs <id>` kills him on the ground and in the air, `node shots/killin.mjs <id> "<move>:<state> ..."` in the states you name, and `node shots/after.mjs <id> <room id>` comes back to the room afterwards: his body must be where it should, the doors open, and he must not come again. `node shots/leave.mjs <id> <room id>` walks out by each door with real keys and comes back in.
 
 Then play it: a whole fight to his death, both phases, leaving by both doors, at 960 x 540 and at 844 x 390 with `touch=1`, with no console errors.
 
@@ -385,10 +385,10 @@ Get the owner's go-ahead for pushing and merging in your own conversation. The o
 
 The whole prompt, ready to paste into a new session on any account, is [`docs/boss_handoff/PROMPT.md`](boss_handoff/PROMPT.md).
 
-The short one, if the long one is not to hand:
+**That long one was written for the Gaoler, who is done.** For the lesser lords its rules, set-up and way of working still hold; put the lord's name in the Gaoler's place. The short one:
 
-> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and do exactly as it says. This message is the go for the Gaoler of the Oubliette: redo him, art, animation and fight. Follow my directive to a T, critique and iterate. Show me before
-> and after pictures, and don't pause for an answer. You may push, open a pull request and merge once the checks pass. Then ask me about the seven lesser lords' rooms before you start on them. Never use a paid generator without asking me first.
+> In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and do exactly as it says. This message is the go for the seven lesser lords, one at a time, a pull request each. Their ordinary rooms are / are not to be repainted too. Follow my directive to a T, critique and iterate. Show me before
+> and after pictures, and don't pause for an answer. You may push, open a pull request and merge once the checks pass. Never use a paid generator without asking me first.
 
 ### Waiting for the owner's answer
 1. Are the seven lesser lords' ordinary rooms to be repainted along with them?
