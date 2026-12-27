@@ -1,6 +1,6 @@
 # Vesperwrithe: hand-off for redoing the bosses
 
-First written 22 December 2026. **Brought up to date 26 December 2026**, so that a new session, on any account, can go on from here.
+First written 22 December 2026. **Brought up to date 27 December 2026**, so that a new session, on any account, can go on from here.
 You have none of our conversation, so everything you need is here, in `docs/boss_handoff/` beside this file, or elsewhere in the repository.
 
 **The job.** Redo the game's bosses ("lords") one at a time: new art, new animation, a better fight, and whatever his room then needs. Each finished boss is
@@ -11,8 +11,8 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **2 of 7**: the Cathedral Hound (#804) and The Last Procession (#806), both 26 December |
-| **Next** | **Throne Without a King** (`procession_20`), then the four after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
+| Lesser lords of the Black Procession | **3 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, and Throne Without a King (#809, 27 December) |
+| **Next** | **The Siege Bride** (`procession_37`), then the three after her in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
 
@@ -100,14 +100,14 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `oubliette` | The Gaoler | `oubliette_91` | [#802](https://github.com/Agilancer/vesperwrithe/pull/802) | the near arm as he winds up the hook, his open mouth, both hands on the cage he lifts off his head, a second heave at the snag, a breath more rest after three of his moves |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
-### The seven lesser lords of the Black Procession: two done, five to go
-They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and only the Hound and The Last Procession have been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
+### The seven lesser lords of the Black Procession: three done, four to go
+They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and only the Hound, The Last Procession and Throne Without a King have been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
 |---|---|---|
 | `procession_18` | Cathedral Hound: **done** (#804) | `chapel_15`, repainted |
 | `procession_19` | The Last Procession: **done** (#806) | `ossuary_3v`, repainted |
-| `procession_20` | Throne Without a King | `spire_9n` |
+| `procession_20` | Throne Without a King: **done** (#809) | `spire_9n`, repainted |
 | `procession_37` | The Siege Bride | `ramparts_7v` |
 | `procession_38` | The Bell Diver | `aqueduct_2w` |
 | `procession_39` | The Unburied Giant | `approach_6` |
@@ -118,10 +118,13 @@ The owner has said their rooms are to be repainted too, to fit the lord and his 
 Mended after the critics' last look at the Hound (three rounds; both said he beats the old one): the steeple carried so that it sticks in a wall again, a forepaw up while he holds it high, the shake's box behind him, his shut eye and his lips curled up, a sadder eye, the light's shafts kept behind him.
 **The Last Procession is the worked example of a lord who is several figures at once**: `src/bosses/procession.js` puts six men, a bier and what lies on it together a tick at a time (`e.co`), so each keeps his own step and any one can be cut out from under it; `tools/art/bosses/_cortege.mjs` (the men, the bier), `_king.mjs` (the king), `_cortege_clips.mjs`, `_cortege_kit.mjs`, `procession_19.mjs`; his room is `ossuary_3v` in `tools/art/castle/ossuary.mjs`, its new furniture `cortegework.mjs`. His tools are in the workbench (`cortege/`, `lords/procession_19.mjs`).
 Mended after the critics' last look at him (three rounds; both said he and his room beat the old ones; the fight's critic approved, the art's asked for the first of these and would then approve): the cape laid down on his back while he sleeps, the sceptre swung down through level at his death, the crown held at his breast with his face clear of it, the candles that went out staying out till the bier is taken up again.
+**Throne Without a King is the worked example of a lord who gets hold of Straker, and of one in whose lap somebody sits**: `src/bosses/throne.js` (`seat`, `unseat`, `holdAt`: Straker is moved to an anchor of the lord's own pose and shown in a still of his own, `p.pose = { anim, t }`; `front()` draws the lord's near arm and rail over him from a clip that holds only those parts, `seizeN`); `tools/art/bosses/_throne.mjs` (the chair, its hands, its crowns), `_sitter.mjs` (the king in it), `_throne_clips.mjs`, `_throne_kit.mjs`, `procession_20.mjs`; the room is `spire_9n` in `tools/art/castle/spire.mjs`, its new furniture `thronework.mjs`. The tools are in the workbench (`throne/`, `lords/procession_20.mjs`).
+Learnt on the Throne: a tell needs `socket: true` in `F.telegraph` or its star is pulled in from the weapon's point to the body; a sweep's streak is laid on the blade's own point (the last word of a `smear`) and left out where the blade is seen along its length; a lord whose room has open doors must stop his own blows from knocking Straker out through one (`loose` in `throne.js`; `tools/lord_bots.mjs` now says `left`, not `won`, when that happens); a lord with `gentle: true` sheds nothing, and `check_carnage` holds him to it.
+Mended after the critics' last look at the Throne (three rounds; both said it and its room beat the old ones, and both approved): the ring on the sword's point, softer dust where it lands.
 How one of them is moved over: his module in `src/bosses/` keeps his id as its `area` and has the same `field` as his line in the cast; `remade` in `src/bosses/index.js` puts it in the place of the old principal; his atlases are `boss_procession_<n>` (listed in `REMADE` in `tools/bake_packs.mjs`); he has a line in `OWN` in `src/stagger.js`.
 His old sheet (`assets/packs/foe_procession_<n>.png`) stays where it is: nothing in the game loads it any more, but `check_procession` still reads it. His words are in `src/lore.js` and his line in the cast stays as it is: other files read his place from it.
 The nearest example for a big man on two legs is the Gaoler: `tools/art/bosses/_gaoler.mjs`, `_gaoler_clips.mjs`, `_gaoler_kit.mjs`, `oubliette.mjs`, and `src/bosses/oubliette.js`; his tools and move list are in the workbench (`oubliette/`, `lords/oubliette.mjs`).
-Where the five still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
+Where the four still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
 **Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is only the knights now, who are not yours.
 

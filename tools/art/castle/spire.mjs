@@ -10,6 +10,7 @@ import { armsRack } from '../phobos/barbican.mjs';
 import { tomb, effigy } from '../phobos/graveyard.mjs';
 import { throneRoom } from './throneroom.mjs';
 import { TURN as OVER } from '../mason.mjs';
+import * as TW from './thronework.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, f = 368;
 const face = (B, ...a) => (B.faces ||= []).push((G) => front(G, ...a));   // (a raised floor's front is on the layer he walks on)
 // (STRUNG=1: name every flame that stands on a flight)
@@ -112,11 +113,13 @@ const crownWalk = (r) => { const B = mk(r, { moon: 1, floor: 'flags', under: 'wa
   face(B, 1400, 1880, Y, 44, { l: 68 }); B.back(); cloths(P, [[1560, Y - 150, 34, 110], [1720, Y - 150, 34, 110]]); return fin(B, { rain: [[0, 2560]], crows: [[902, f - 252, 1], [560, f - 232, -1], [1556, Y - 172, 1], [2131, f - 252, -1]], embers: [[1400, 1880]] }); };
 
 // ---------------------------------------------------------------- 9n  the throne door
-const vest = (r) => { const B = mk(r, { royal: 1, floor: 'runner' }), K = B.K, P = B.P; W(B, f - 58); dado(K, 16, 1264, f, 56);
-  for (const xs of [[22, 178, 334, 490, 616], [664, 790, 946, 1102, 1258]]) colonnade(K, xs, 134, 88, f, { pier: { w: 18 } });
-  for (const x of [256, 1024]) storm(K, x, f - 62, 84, 178, { n: 3, vee: x < 600 ? 1 : 0 }); for (const x of [100, 412, 868, 1180]) niche(K, x, f, 60, 150, { hh: 24 }); for (const x of [412, 868]) { corona(K, x, 158, 36, 32, { n: 7 }); coronaLamp(P, x, 158, 38); } branch(K, 574, f, 96); branch(K, 706, f, 96);
-  B.dusk(16, 1264, 32, 96, 1.2); B.back(); [[100, 'halberd', 'iron', 'none'], [412, 'sword', 'bronze', 'crown'], [868, 'rest', 'bronze', 'crown'], [1180, 'halberd', 'iron', 'none']].forEach(([x, stance, mat, crest], i) => standStatue(P.back, king({ stance, mat, crest, side: i % 2 ? 1 : -1, seed: 31 + i, H: 104 }), x, f, { sx: 5, sy: 3 }));
-  cloths(P, [[553, 142, 56, 112], [727, 142, 56, 112]]); return fin(B, { motes: [[200, 1080, 120, 340, 8]] }); };
+const vest = (r) => { const B = mk(r, { royal: 1, floor: 'state' }), K = B.K, P = B.P; W(B, f - 58); dado(K, 16, 1264, f, 56);
+  const xs = [[22, 214, 410, 602], [678, 870, 1066, 1258]]; for (const L of xs) colonnade(K, L, 134, 92, f, { pier: { w: 18 } });
+  // the nine kings in it, in their order, and the tenth frame; the step it stood on, under its cloth (thronework.mjs)
+  for (const [i, x] of [118, 506, 774].entries()) for (let j = 0; j < 3; j++) TW.royal(K, x + (j - 1) * 51, j === 1 ? 158 : 176, i * 3 + j); TW.tenth(K, 1162, 158); TW.estate(K, 312, f);
+  storm(K, 968, f - 62, 84, 178, { n: 3, vee: 1 }); for (const x of [118, 506, 774]) { corona(K, x, 106, 30, 32, { n: 5 }); coronaLamp(P, x, 106, 30); } branch(K, 590, f, 96); branch(K, 690, f, 96); P.lamps.push({ x: 1162, y: 140, z: 56, r: 130, k: 0.9, key: 1, free: 1 });
+  (B.more ||= []).push((G) => { FB.carpet(G, 0, 64, f); FB.carpet(G, 592, 1280, f); TW.paler(G, 64, 592, f); TW.bitten(G, 64, f, -1); TW.bitten(G, 592, f, 1); });
+  B.dusk(16, 1264, 32, 96, 1.2); B.back(); cloths(P, [[905, 142, 30, 112], [1031, 142, 30, 112]]); return fin(B, { motes: [[200, 1080, 120, 340, 8]] }); };
 
 // ---------------------------------------------------------------- 9q  the Bell Stair: the ringers' own way up, and the bell that hung here before the black one
 const bellStair = (r) => { const B = mk(r, { floor: 'flags' }), K = B.K, P = B.P, F = 768; W(B, F - 58); dados(B, 52);
