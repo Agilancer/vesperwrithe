@@ -46,7 +46,7 @@ export const P = RIG.P;
 const TIP = [AT + 7, 13], AIR = [VS[3], VS[5], VS[6]], D = drills(P, { at: TIP, R: AIR, bite: 0, go: 4, held: 1.25, tw: { 'vault.tell': { w: 226 } } }, RIG);
 // new. Tock: the axe hung from his two fists like the bob of the clock it came out of; out, and home, and then all the way over
 const HANG = (w, o = {}) => P({ hip: [-1, 32], lean: 7, curl: 2, yaw: 34, hyaw: 42, hn: [19, 47, 13], w, both: 14, foot: 5, fn: [11, 0, 0], ff: [-10, 0, 0], ha: -4, ...o });
-const CK = D.crush().keys, CI = CK.findIndex((q) => q[2]?.hit) - 1, LOWB = [2, -30, 58, 30], T1 = HANG(-62, { hip: [-4, 31], lean: 3, yaw: 48, hn: [14, 46, 14] }), T2 = HANG(-104, { hip: [-5, 31], lean: -2, curl: -2, yaw: 62, hyaw: 44, hn: [2, 47, 14], fn: [13, 2, -12] });
+const CK = D.crush().keys, CI = CK.findIndex((q) => q[2]?.hit) - 1, LOWB = [2, -30, 58, 30], T1 = HANG(-62, { hip: [-4, 31], lean: 3, yaw: 48, hn: [14, 46, 14] }), T2 = HANG(-104, { hip: [-5, 31], lean: -2, curl: -2, yaw: 62, hyaw: 44, hn: [2, 43.4, 14], fn: [13, 2, -12] });
 const SET = { hip: [-5, 25], lean: 9, curl: 7, yaw: 46, hyaw: 40, hn: [1, 17, 14], w: 146, both: 19, foot: 12, pn: [-1, 0.2, 0.4], fn: [11, 0, 0], ff: [-15, 1, 26], ha: 2 };
 export const POSES = { IDLE: P() };
 const W8 = march(P, { adv: 4, dur: 4, h: 31.8, x0: 8.8, turn: 6, hipTurn: 5, lift: [4.6, 5.6, 2.8], each: (i, { b, late, s }) => ({ lean: 5, curl: 3, hn: [14 - s * 0.9, 31.4 + late * 1.1, 13], w: 116 + late * 2 + s, ha: -b, hy: late * 0.6 }) }).frames.map((q) => [5, q.p, { go: 4.8 }]);

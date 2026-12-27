@@ -56,7 +56,7 @@ export const P = RIG.P;
 const TIP = [AT + 15, 0], AIR = [GD[2], GD[4], GD[5]], D = drills(P, { at: TIP, R: AIR, bite: 0, go: 5, tw: { 'crush.tell': { w: 246, hn: [-14, 47, 13] }, 'crush.coil': { w: 253, hn: [-14.6, 46.4, 13] } } }, RIG);
 // new. Compline: the mace set up before him, and his candles going out; at the third it comes down
 const PRAY = (o = {}) => P({ hip: [-2, 33], lean: -3, curl: -1, yaw: 40, hyaw: 40, hn: [11, 46, 14], w: 178, both: -11, fn: [9, 0, 0], ff: [-8, 0, 0], ha: 2, ...o });
-const KNEEL = { hip: [-4, 17], lean: 8, curl: 8, yaw: 40, hyaw: 38, hn: [15, 33, 13], w: 180, both: -11, fn: [9, 0, 0], ff: [-19, 1, 62], ha: 10, flare: 1, heat: 0.9 };
+const KNEEL = { hip: [-4, 17], lean: 8, curl: 8, yaw: 40, hyaw: 38, hn: [15, 33, 13], w: 180, both: -11, fn: [9, 0, 0], ff: [-19, 1, 62], ha: 8, hy: 3, flare: 1, heat: 0.9 };
 export const POSES = { IDLE: P(), PRAY: PRAY() };
 const W8 = march(P, { adv: 4, dur: 4, h: 31.8, x0: 8.8, turn: 6, hipTurn: 5, lift: [4.6, 5.6, 2.8], each: (i, { b, late, s }) => ({ lean: 5, curl: 3, hn: [13 - s * 0.9, 26.4 + late * 1.1, 13], w: 146 + late * 2 + s, ha: -b, hy: late * 0.6 }) }).frames.map((q) => [5, q.p, { go: 4.8 }]);
 const SLAM = { hip: [6, 25], lean: 26, curl: 7, yaw: 24, hyaw: 38, hn: [27, 22.6, 10], w: 64, both: -12, fn: [21, 0, 0], ff: [-14, 1, 26], ha: 0, lit: 0 };
@@ -69,10 +69,10 @@ export const CLIPS = {
   // his own light is out: he leans on the staff of it, and the candles come up again, one, two, three
   spent: { keys: [[7, P({ hip: [4, 26], lean: 20, curl: 8, hn: [22, 28, 12], w: 60, fn: [17, 0, 0], ff: [-13, 1, 20], lit: 0, heat: 0.2, ha: 12 }), {}], ...[0, 0, 1, 1, 2, 3].map((n, i) => { const q = i % 2; return [9, P({ hip: [1, 21.6 - q], lean: 27 + q * 2, curl: 14 + q * 2, yaw: 40, hyaw: 36, hn: [22, 22.6 - q, 12], w: 63, both: -13, fn: [17, 0, 0], ff: [-12, 1, 44], ha: 24 - i * 2, lit: n, reek: n ? undefined : 9, heat: 0.1 + n * 0.12 }), n && [0, 0, 1, 1, 2, 3][i - 1] !== n ? { ev: 'light', pt: [6, 92] } : {}]; }), [7, P({ hip: [0, 31], lean: 8, curl: 4, hn: [15, 36, 13], w: 162 }), {}]] },
   // new. Down on one knee, the mace on end before him, and his candles burning as high as they will
-  ...guards(P, KNEEL, { at: [15, 0], into: P({ hip: [-2, 27], lean: 6, curl: 5, hn: [15, 38, 13], w: 172, fn: [9, 0, 0], ff: [-14, 1, 34], ha: 6 }), hit: { hip: [-9, 16.4], lean: 0, hn: [11, 32, 13], w: 184, ha: 4, heat: 1 }, hit2: { hip: [-7, 16.6], lean: 4, hn: [13, 32.6, 13], w: 182, ha: 8 } }),
+  ...guards(P, KNEEL, { at: [15, 0], into: P({ hip: [-2, 27], lean: 6, curl: 5, hn: [15, 38, 13], w: 172, fn: [9, 0, 0], ff: [-14, 1, 34], ha: 4, hy: 2 }), hit: { hip: [-9, 16.4], lean: 0, hn: [11, 32, 13], w: 184, ha: 4, heat: 1 }, hit2: { hip: [-7, 16.6], lean: 4, hn: [13, 32.6, 13], w: 182, ha: 8 } }),
   // killed: on his knees at the staff of it; they go out; and he lies as they lie on the tombs, with it down the length of him
   death: { keys: [[5, P({ hip: [-4, 31], lean: -18, curl: -9, yaw: 60, hyaw: 32, hn: [9, 44, 14], w: 166, both: undefined, hf: [15, 48, -8], handF: 'open', fn: [10, 5, -24], ff: [-8, 0, 0], ha: -20, lit: 3 }), {}], [9, P({ ...KNEEL, flare: 0, lean: 14, curl: 12, ha: 20, lit: 2, reek: 2, heat: 0.4 }), { ev: 'knee', pt: [0, 0] }], [10, P({ ...KNEEL, flare: 0, lean: 18, curl: 14, ha: 24, hn: [14, 31, 13], lit: 1, reek: 1, heat: 0.2 }), { ev: 'snuff', pt: [16, 70] }],
-    ...onFace(P, { x: -15, all: { lit: 0, cold: 1 }, w: [[20, 26, 40, 14], [30, 6, 85, 14], [33, 5, 85, 14]], hn: [22, 3, 15], pall: { z: 19, pl: 10, dx: 5, side: 1, top: [[-34, 5], [-24, 8], [-11, 11], [0, 11]], low: [[-34, 1], [-12, 3], [0, 6]] } })] },
+    ...onFace(P, { x: -15, all: { lit: 0, cold: 1 }, b: { hy: 4 }, c: { hy: 4 }, w: [[20, 26, 40, 14], [30, 6, 85, 14], [33, 5, 85, 14]], hn: [22, 3, 15], pall: { z: 19, pl: 10, dx: 5, side: 1, top: [[-34, 5], [-24, 8], [-11, 11], [0, 11]], low: [[-34, 1], [-12, 3], [0, 6]] } })] },
 };
 starred(RIG, CLIPS, TIP);
 for (const [n, C] of Object.entries(CLIPS)) { const K = C.keys || C.raw; if (K) K.forEach((q, i) => { if (q[1].fl === undefined) q[1].fl = i; }); }
