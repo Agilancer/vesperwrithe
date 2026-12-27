@@ -86,7 +86,7 @@ const TABLE = {
   // the fire is under its own plates: it looks back at him along them
   brood: { loop: true, keys: [0, 1].map((i) => [8, { nod: -14 - i, tw: -6, jw: 0.5 + i * 0.12, ey: 2, ht: 2, an: 3 - i * 2 }]) },
   // new: down with its jaw to the flags, and all of it at him at once, like a train
-  stoke: { tell: [1, 'heavy', 42, [166, -22]], sfx: { 0: 'growl', 1: 'charge', 3: 'growl', 4: 'charge' }, keys: [[8, { x: -5, dy: 4, nod: 6, jw: 0.2, ey: 2, bk: 0.5 }], ...[0, 1, 2, 3, 4].map((i) => [8 + (i === 4 ? 2 : 0), { x: -13 - (i & 1) * 2, dy: 7.4 + (i & 1) * 0.6, nod: 9, jw: 0.1 + (i & 1) * 0.06, bk: 1, ...BITE, grit: [[22, 3, 3 + i, 185, 250, 12 + i * 2, i]] }])] },
+  stoke: { tell: [1, 'heavy', 42, [166, -22]], sfx: { 0: 'growl', 1: 'charge', 3: 'growl', 4: 'charge' }, keys: [[8, { x: -5, dy: 4, nod: 6, jw: 0.2, ey: 2, bk: 0.15, an: -4 }], ...[0, 1, 2, 3, 4].map((i) => [8 + (i === 4 ? 2 : 0), { x: -13 - (i & 1) * 2, dy: 7.4 + (i & 1) * 0.6, nod: 9, jw: 0.1 + (i & 1) * 0.06, bk: 1, ...BITE, grit: [[22, 3, 3 + i, 185, 250, 12 + i * 2, i]] }])] },
   gore: { loop: true, sfx: { 0: 'step', 1: 'grind' }, hit: { 0: [134, -42, 54, 42], 1: [134, -42, 54, 42] }, keys: [0, 1].map((i) => [3, { x: 11, dy: 2.4 + i, nod: -7, jw: 0.8 - i * 0.12, bk: 1, ...BITE, plough: 1, grit: [[38, 2, 7, 185, 235, 26, i]], rush: [[-8, 50, 20], [-2, 5 + i * 3, 26]] }]) },
   pant: { loop: true, sfx: { 0: 'sigh' }, keys: [0, 1, 2, 3].map((i) => { const q = S((i / 4) * TAU); return [9, { x: 9, dy: 6 - q * 1.2, nod: 1 - q * 2, jw: 0.44 + q * 0.22, ey: 0, ht: 1, an: -13 + q * 2 }]; }) },
   rouse: { sfx: { 0: 'growl' }, keys: [[8, { x: 3, dy: 2, nod: -8, jw: 0.7, ey: 1, tw: 8 }], [8, { dy: 1, nod: -2, jw: 0.2, ey: 1 }]] },
