@@ -7,6 +7,7 @@ import * as G2 from './gaol.mjs';
 import * as C from './marble.mjs';
 import * as K2 from './keepparts.mjs';
 import * as S2 from './spireparts.mjs';
+import * as BR from './bridework.mjs';
 import { face, fin, clearOf, free, own, W } from './spire.mjs';
 import { Mason, FB, within, recut, beam, kingHead, BAS, KST, KING, TRIMB, NEARB, DEEPB, WALLB, VEL, velv, thorn, GIL, GILD, jetWall, course, dado, dados, ribs, colonnade, shaft, pier, niche, king, chain, brazier, branch, cloths, mk, standStatue, stains, cracks, vee, M, E, F, A, GD, IR, Img, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, ring, TILE, mod, box } from './spirework.mjs';
 import { small } from '../mason.mjs';
@@ -142,16 +143,20 @@ const posternHead = (r) => { const B = room(r, { ...steel, under: 'wall' }), K =
   for (let i = 0; i < 5; i++) K2.bucket(K, 384 + i * 18, 196, 8); K.slab(quad(374, 186, 92, 5), M.oak, { z: 2, bev: 1.6, uv: (a, b) => [a, b] }); B.torch(96, 212).torch(338, 220, { z: 40 }).torch(500, 220, { z: 40 });
   over(B, (G) => K2.trap(G, 512, 608, f, f + 32)); dusk(B, [[32, 110]]); B.back(); return fin(B, fires(B)); };
 
-// ---------------------------------------------------------------- 7v  the leap shaft's head: the way up is the lit hole in the vault with the chain hanging in it; one bay has come down
+// ---------------------------------------------------------------- 7v  the leap shaft's head: the way up is the lit hole in the vault with the chain hanging in it; one bay has come down, and the Siege Bride has come in by it, and set the hall out (bridework.mjs)
 const posternFoot = (r) => { const B = room(r), K = B.K, P = B.P, Y = 240; walls(B, { drum: 0 }); colonnade(K, [16, 176, 336], 128, 80, Y, { pier: { w: 16 } }); ribs(K, 336, 496, 128, 80, { foot: Y }); pier(K, 496, 128, Y, { w: 16 }); pier(K, 640, 128, Y, { w: 16 }); ribs(K, 1056, 1264, 128, 80, { foot: Y }); pier(K, 1056, 128, Y, { w: 16 }); plinth(K, 16, 1008, Y); plinth(K, 1136, 1264, Y);
   for (const x of [96, 416]) X.embrasure(K, x, Y - 58, 58, 106, { r: 110, moon: x < 200 ? 1 : 0 }); X.embrasure(K, 1160, Y - 58, 58, 106, { r: 110, moon: 1 });
-  // the fallen bay: the wall open behind it, the springers left on the piers, its ribs and its webbing on the floor
-  X.breach(K, [[704, 150], [728, 96], [712, 60], [820, 52], [852, 84], [866, 150], [838, 196], [760, 206]], { r: 190, seed: 14, k: 1.1 }); X.rubble(K, 676, 884, Y, 34, { seed: 5, peak: 0.45 }); pier(K, 890, 176, Y, { w: 16 }); cracks(K, [[866, 130, -0.3, 60], [704, 120, 3, 40], [886, 176, -1.4, 40]], 6);
+  // the fallen bay: the wall open behind it, the springers left on the piers, its ribs and its webbing on the floor; and dressed for a church door
+  X.breach(K, [[704, 150], [728, 96], [712, 60], [820, 52], [852, 84], [866, 150], [838, 196], [760, 206]], { r: 190, seed: 14, k: 1.1 }); X.rubble(K, 676, 868, Y, 34, { seed: 5, peak: 0.45 }); pier(K, 890, 176, Y, { w: 16 }); cracks(K, [[866, 130, -0.3, 60], [704, 120, 3, 40], [886, 176, -1.4, 40]], 6);
+  BR.door(K, [[712, 150], [716, 106], [724, 70], [744, 52], [782, 46], [818, 50], [842, 72], [852, 104], [858, 148]], [790, 196]);
   // the leap: light down it, the chain, the iron collar round the hole
   chain(K, 544, 4, 132, { z: 8, big: 1 }); K.timber(542, 131, 540, 138, 2.4, X.IRONL, { z: 9, wob: 0, rough: 0 }); K.P.lamps.push({ x: 544, y: 22, z: 60, r: 170, k: 1.25, key: 3 }); for (const x of [494, 594]) K.slab(quad(x - 5, 32, 10, 26), X.IRON, { z: 12, bev: 2 });
-  W2.harpoons(K, 256, Y, 4, 104); barrels(K, 596, Y, [2]); for (const x of [176, 336, 640, 1056]) B.torch(x, Y - 96, { z: 38, r: 150 });
+  // the altar and whoever is to be at it, the guests on their benches, the cake, the board, what people have brought
+  BR.altar(K, 256, Y); BR.priest(K, 226, Y); BR.lectern(K, 226, Y); BR.guests(K, 402, Y, [0, 1, 2]); BR.guests(K, 508, Y, [3, 4, 5]); BR.cake(K, 596, Y); BR.board(K, 594, 112); BR.paint(K, 652, Y); BR.presents(K, 970, Y); BR.butt(K, 40, Y, 1); BR.butt(K, 878, Y, -1);
+  for (const [a, b] of [[16, 176], [336, 496], [496, 640]]) BR.swag(K, a + 10, 140, b - 10, 140, 20, { from: 5 }); BR.strewn(K, 330, 690, Y, 26);
+  for (const x of [176, 336, 640, 1056]) B.torch(x, Y - 96, { z: 38, r: 150 }); for (const x of [256, 440]) P.lamps.push({ x, y: Y - 60, z: 60, r: 120, k: 0.8, key: 1 });
   // the vault under the walk, where the Menagerie's stair comes up: a lamp, the keepers' hooks, straw off their boots
-  B.torch(796, 316, { z: 30, r: 150 }); W2.crate(K, 822, f, 40, 26); G2.straw(K, 776, 860, f, 5, 8);
+  B.torch(796, 316, { z: 30, r: 150 }); W2.crate(K, 822, f, 40, 26); G2.straw(K, 776, 860, f, 5, 8); over(B, (G) => FB.carpet(G, 306, 676, Y));
   dusk(B, [[32, 70]]); B.back(); return fin(B, fires(B, { gale: [[690, 1000, 60, 200]] })); };
 
 // ---------------------------------------------------------------- 7x  the Casemates: an engine at its port, laid on the city; the one beside it has been hit
