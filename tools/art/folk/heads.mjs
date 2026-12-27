@@ -30,25 +30,28 @@ export const HEADS = {
     ..1.....UUuuvvuv.
     ........1UUuuvu..
     .........1UUuu...` },
-  // Stevie the Stronger: a brown mane swept back off a high brow and down past the shoulder, a clear open face with a long
-  // lash, a short nose and a full mouth whose corner is always on its way up
-  stevie: { rise: 1, fold: 0, px: `
-    ........23443....
-    ......2455554432.
-    .....345554445443
-    ....34554443344l4
-    ....45544332llLL.
-    ...345443322lbbL.
-    ...35443322lrweL.
-    ..345443232pllLLl
-    ..34544332applNl.
-    .234544332asmlKM.
-    .345543232.asmll.
-    .345443223..asm..
-    2345432234..as...
-    3454322345.......
-    .34322.345.......
-    ..23....23.......`,
+  // Stevie the Stronger: a great head of brown curls, off a high brow and down past the shoulder (each curl a lit shoulder of two or three
+  // pixels, its body, and a dark hook of two where it goes under: never a row of single dots), a clear open face with a long lash, eyes between
+  // green and hazel, a short nose and a full mouth whose corner is always on its way up. The curls and the eyes are the owner's: keep them
+  stevie: { rise: 1, fold: 0, dx: 3, px: `
+    .........555.44.....
+    ........4443343344..
+    ......5543111222433.
+    .....444431233111l3.
+    ....44311332311llLL.
+    ...554312311222lbbL.
+    ..444333231221lrweL.
+    ..431113322233pllLLl
+    ..43123311223applNl.
+    .443323312211asmlKM.
+    44333242223333asmll.
+    43112443333221.asm..
+    33122431122111.as...
+    .2223331224433......
+    .3322422233333......
+    .33114333.2211......
+    ..113.3311.21.......
+    .....11.11..........`,
     faces: {   // a laugh from the boots up: her eyes shut on it, all her teeth
       laugh: [11, 6, `
         lrrrL.
@@ -66,97 +69,111 @@ export const HEADS = {
     },
     more: {
       // turned to us, chin down: she is looking at anything else; then, with her hair behind her ear, up at him
-      away: { px: {
+      away: { dx: 3, px: {
         n: `
-          .......23443.....
-          .....2455555432..
-          ....245554455543.
-          ...34554444445443
-          ...35543323344544
-          ...344322lll33454
-          ...34432lllLl3345
-          ...3443lsslss2345
-          ...3443mrrlrr2345
-          ...3443ppllLp2344
-          ...34432lllLl2344
-          ...34432mlKKl2345
-          ..345432smllm3454
-          ..3454332asm23454
-          .34543.2.as..3454
-          ..232.........232`,
+          .......555444444333....
+          ......4443331143111....
+          ......431113123311444..
+          ....554312333222244333.
+          ...4443332222233243112.
+          ...431122211lll2133122.
+          ...43123311lllLl132223.
+          ....332332lsslss3344333
+          ...4433221mrrlrr2243112
+          ...4311211ppllLp2133122
+          ...33122111lllLl311222.
+          ..442223333mlKKl2113322
+          .4433233112smllm2112211
+          .3322233122.asm.1112111
+          .33114422222as.3333311.
+          .31133322211...2212211.
+          .33223311111...2112111.
+          .3311.11.11.....11.11..
+          ..11...................`,
         ear: `
-          .......23443.....
-          .....2455555432..
-          ....245554455543.
-          ...34554444445443
-          ...35543323344544
-          ...344322lll33454
-          ...34332lllLl3345
-          ...3432lsslss2345
-          ...342Lmrrlrr2345
-          ...342lppllLp2344
-          ...3432mlllLl2344
-          ...344323lKKN2345
-          ..345432smllm3454
-          ..3455432asm23454
-          .345543..as..3454
-          ..2332........232`,
+          .......555444444333....
+          ......4443331143111....
+          ......431113123311444..
+          ....554312333222244333.
+          ...4443332222233243112.
+          ...431122211lll2133122.
+          ...43123311lllLl132223.
+          ....332332lsslss3344333
+          ...443322Lmrrlrr2243112
+          ...431121lppllLp2133122
+          ...3312211mlllLl311222.
+          ..4422233331lKKN2113322
+          .4433233112smllm2112211
+          .3322233122.asm.1112111
+          .33114422222as.3333311.
+          .31133322211...2212211.
+          .33223311111...2112111.
+          .3311.11.11.....11.11..
+          ..11...................`,
         smile: `
-          .......23443.....
-          .....2455555432..
-          ....245554455543.
-          ...34554444445443
-          ...35543323344544
-          ...344322lll33454
-          ...34332lssLss345
-          ...3432lrwlLrw345
-          ...342LmmllLll345
-          ...342lppllLp2344
-          ...3432mNllLN2344
-          ...34432mlKKl2345
-          ..345432smllm3454
-          ..3455432asm23454
-          .345543..as..3454
-          ..2332........232` } },
+          .......555444444333....
+          ......4443331143111....
+          ......431113123311444..
+          ....554312333222244333.
+          ...4443332222233243112.
+          ...431122211lll2133122.
+          ...43123311rrsLrr32223.
+          ....332332lgwlLgw344333
+          ...443322LmmllLll243112
+          ...431121lppllLp2133122
+          ...3312211mNllLN311222.
+          ..442223333mlKKl2113322
+          .4433233112smllm2112211
+          .3322233122.asm.1112111
+          .33114422222as.3333311.
+          .31133322211...2212211.
+          .33223311111...2112111.
+          .3311.11.11.....11.11..
+          ..11...................` } },
       // thrown back, the throat bare: a laugh that has got away from her
-      back: { px: { laugh: `
-          .......2333322.....
-          .....2345555443....
-          ....345555444332...
-          ...34554443322lLL..
-          ..345544332l3sslL..
-          ..34554433llrrllLL.
-          .345544332ppllllLLl
-          .3455443222pplLtttL
-          .3455443322smlDDDt.
-          .3455443232asmDDDR.
-          .34554433.2.assmDRl
-          .2345544332..assmll
-          .2345554433...asm..
-          ..234555443...s....
-          ..345544332........
-          ...3454432.........
-          ....2332...........` } },
+      back: { dx: 3, px: { laugh: `
+          ........555.444........
+          .......44433433344.....
+          .......431113112433....
+          ....5544312331222lLL...
+          ...44433332222l.sslL...
+          ...4311133333llrrllLL..
+          ...4312331122ppllllLLl.
+          ...43323312211pplLtttL.
+          ..443334221111smlDDDt..
+          ..431124333111asmDDDR..
+          ..331223112211.assmDRl.
+          ...22233122111..assmll.
+          ..443342223112...asm...
+          ..3322433331122..s.....
+          ..33113112312222.......
+          ...1133122222211.......
+          ......2223332211.......
+          .......33222111........
+          .......3311111.........` } },
     },
   },
-  // Lily Belle the Veiled: a deep hood rimmed with silver, a veil from the bridge of the nose
+  // Lily Belle the Veiled: a deep hood rimmed with silver, a veil from the bridge of the nose; from under the hood one lock of her hair, brown and
+  // quite straight, and her eyes are a bright icy blue (the owner's: keep them; her face without the veil is in tools/art/family.mjs)
   lily: { rise: 1, veil: 1, px: `
     ......BCCCB......
     ....BCDDEEDDCB...
     ...BCDEEEDDDDDCT.
     ...BCDEEDDDDCCTT.
-    ...BCDEDDDCCCTAm.
-    ...BCDDDCCCBtAsrr
-    ...BCDDDCCBBtAmweL
-    ...BCDDCCCBBtAmlLL
-    ...BCDDCCBBAtVWWWX
-    ...BCDCCCBBAtVWWXX
-    ...BCDCCBBBAtVWWX.
-    ...ABCCCBBAAtVVWX.
-    ...ABCCBBBAAAtVWW.
-    ....ABCCCBBAAAVV..
-    ....AABBCCBBAA....
-    .....AABBBB.......` },
+    ...BCDEDDDCCCT43.
+    ...BCDDDCCCBt43srr
+    ...BCDDDCCBBt3mweL
+    ...BCDDCCCBBt3mlLL
+    ...BCDDCCBBt43VWWX
+    ...BCDCCCBBt43WWXX
+    ...BCDCCBBBt43WWX.
+    ...ABCCCBBAt43VWX.
+    ...ABCCBBBAt43VWW.
+    ....ABCCCBBt43VV..
+    ....AABBCCBt43....
+    .....AABBBBt42....
+    ...........342....
+    ............42....` },
   // Old Mother Wren: a bun low at the back, a hooked nose, a chin that comes up to meet it
   wren: { px: `
     .........23443...
