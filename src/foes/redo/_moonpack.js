@@ -13,7 +13,7 @@ import { go, since, pose, rest, level, near, fresh, blow, through, hears, boxes,
 import { pays } from '../_beats.js';
 
 export const tok = (e, F) => F.claimToken(e, 1, 170);
-export const done = (e, F, cd = 42) => { rest(e, F, e.rage ? Math.round(cd * 0.62) : cd); F.releaseToken(e); };
+export const done = (e, F, cd = 28) => { rest(e, F, e.rage ? Math.round(cd * 0.62) : cd); F.releaseToken(e); };
 export const pierces = (e, a, F) => through(e, a, F) || !!(a && (a.el === 'holy' || a.el === 'silver'));
 export const glint = (e, F, n, tip) => F.telegraph(e, 'glint', n, { hold: false, tip: [...tip, 12, 12], socket: true });
 // room for a run of d px: floor all the way, and no wall in it

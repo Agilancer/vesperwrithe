@@ -49,7 +49,7 @@ export default own(K, {
     F.shoot(e, { x, y, vx: dx * k, vy: dy * k, frames: DART[(Math.round((Math.atan2(dy, dx) * 8) / Math.PI) + 16) % 16], r: 5, parry: true, life: 120, onEnd: (s) => F.debris(s.x, s.y, 4, GREEN) });
   },
   shoot(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) over(e, F); },
-  recover(e, F) { if (F.done(e)) rest(e, F, 52); },
+  recover(e, F) { if (F.done(e)) rest(e, F, 40); },
   coil(e, F) { if (F.frame(e) < 4) F.face(e); if (F.done(e)) { e.bounces = 0; spring(e, F); } },
   hop(e, F) {
     const u = Math.min(1, ++e.arc / T); e.x = e.x0 + (e.x1 - e.x0) * u; e.y = e.y0 - 4 * UP * u * (1 - u); e.at = (u < 0.34 ? 0 : u < 0.56 ? 1 : 2) * 6;
