@@ -1,4 +1,3 @@
-import {fallenHand} from './foes/procession_sets.js';
 // The hero: movement in the old castle manner (held jumps, a backdash hop, attacks that plant the feet on the ground and
 // ride the jump in the air), the simulated scarf, dithered afterimages, and the RPG sheet.
 // Art contract (assets/art.json, hero atlas): anims[name] = { frames, dur, loop, sc (scarf knot), sh (how far his body has gone forward, at the height of his shoulder),
@@ -209,7 +208,7 @@ export function attackBox(p) {
 // untouched for stairs, navigation, safe respawns and other creatures.
 function backAt(p, bottom = p.y) {
   if (p.dropT > 0) return null;
-  let y = fallenHand(G,p,bottom);
+  let y = null;
   for (const e of G.enemies) {
     if (!e.deck || e.dead || e.deck.right <= e.deck.left || p.x < e.x + e.deck.left || p.x > e.x + e.deck.right) continue;
     const top = e.y - e.deck.height;

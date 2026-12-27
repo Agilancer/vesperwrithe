@@ -11,6 +11,7 @@ import { wardLamp, pylon } from './wardwork.mjs';
 import { rustic, pilaster, glassLantern as lantern0, STU, GILD, STUC } from './mansion.mjs';
 import { banner as vBanner, shield, vee } from '../heraldry.mjs';
 import * as G from './crag.mjs';
+import * as GW from './giantwork.mjs';
 import { BAS, KST, ROCK, ROCKD, WALLB, NEARB, TRIMB, TRIMN, TRIMD, FRAME, basket, DEEPB, KING, KINGD, BLOOD, REDC, IRON, IRONL, basalt, scree, kingHead, seated, cracks, watchFire, cresset, scaffold, ladderOn, blockOn, ropeTo, stains, stoneHand, box, mod } from './crag.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, f = 368, FL = E.flame;
 
@@ -186,10 +187,12 @@ import { T as TI } from '../../../src/rooms.js';
 const statue = (h, seed, o = {}) => statueKnight({ H: h, R: E.iron, helm: 'horned', stance: 'sword', cape: true, weather: 0.3, seed, plinth: { h: 24, R: E.marble.slice(0, 7), vee: true }, ...o }), standSt = (P, st, x, y) => standStatue(P.back, st, x, y, { sx: 9, sy: 4 });
 
 // ================================================================ the warded gate, and its lodge
-function wardedGate(r) {
-  const B = mk(r, S0), K = B.K, P = B.P; B.torch(816, 214, { r: 120 }).torch(1020, 222).torch(1222, 214, { r: 120 }); for (const [x, y] of [[156, 128], [548, 142], [690, 176]]) wardLamp(K, x, 32, y); P.lamps.push({ x: 156, y: 250, z: 50, r: 190, k: 1.1, key: 3, free: 1 });
-  wall(K, 0, 700, 32, f, { seed: 14 }); wall(K, 700, 1280, 80, f, { seed: 19 }); bays(K, [16, 250], 176, 74, 32, f, { w: 22 }); bays(K, [420, 660], 176, 74, 32, f, { w: 22 }); string(K, 250, 420, 108, -8); niche(K, hole(156, f - 60, 60, 130, 0.6)); pylon(K, 98, f, 150); pylon(K, 214, f, 150); bays(K, [776, 1020, 1264], 190, 108, 80, f, { w: 20 }); for (const x of [898, 1142]) niche(K, hole(x, f, 92, 146, 0.6));
-  B.dusk(16, 720, 32, 120, 0.9); B.dusk(768, 1264, 80, 140, 0.9); pits(B); B.back(); standSt(P, statue(108, 5, { stance: 'spear' }), 898, f); standSt(P, statue(108, 8, { stance: 'spear', side: -1 }), 1142, f); return fin(B, { motes: [[70, 250, 120, 340, 7]], arcs: [[98, f - 158, 214, f - 158]] });
+// the hall he is in the wall of (giantwork.mjs; src/bosses/giant.js). open: the wall is down
+export function wardedGate(r, open = 0) {
+  const B = mk(r, S0), K = B.K, P = B.P; B.torch(788, 172, { r: 150 }).torch(1258, 172, { r: 150 }); for (const [x, y] of [[156, 128], [548, 142], [690, 176]]) wardLamp(K, x, 32, y); P.lamps.push({ x: 156, y: 250, z: 50, r: 190, k: 1.1, key: 3, free: 1 }, { x: 960, y: 150, z: 80, r: 240, k: 1.1, free: 1 });
+  wall(K, 0, 700, 32, f, { seed: 14 }); wall(K, 700, 1280, 80, f, { seed: 19 }); bays(K, [16, 250], 176, 74, 32, f, { w: 22 }); bays(K, [420, 660], 176, 74, 32, f, { w: 22 }); string(K, 250, 420, 108, -8); niche(K, hole(156, f - 60, 60, 130, 0.6)); pylon(K, 98, f, 150); pylon(K, 214, f, 150);
+  GW.wallWork(K, open); GW.ledge(K, 800, 896, 224, [['spur', 814, 1], ['boot', 834, 1], ['clog', 854, 1], ['slip', 872, 1], ['baby', 887, 1]]); GW.ledge(K, 1152, 1246, 224, [['baby', 1162, -1], ['lady', 1177, -1], ['iron', 1197, -1], ['boot', 1218, -1], ['spur', 1236, -1]]); GW.drawings(K, open); if (open > 1) GW.heap(K, blockOn);
+  B.dusk(16, 720, 32, 120, 0.9); B.dusk(768, 1264, 80, 120, 0.8); pits(B); B.back(); return fin(B, { motes: [[70, 250, 120, 340, 7]], arcs: [[98, f - 158, 214, f - 158]] });
 }
 function lodge(r) {
   const L = [hole(128, 316, 128, 206, 0.5), hole(320, 316, 128, 206, 0.5), hole(512, 316, 128, 206, 0.5)], B = mk(r, { ...S0, moon: 0.5 }), K = B.K, P = B.P; cresset(B, 224, 32, 170); cresset(B, 416, 32, 170);
