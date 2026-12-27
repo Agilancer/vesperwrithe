@@ -14,14 +14,14 @@ function fall(s, F) {
   if (!s.hitHim && s.vy > 0 && s.y > s.fl - 34 && !p.dead && Math.abs(p.x - s.x) < 10 && p.y > s.y - 6 && p.y - 50 < s.y) s.hitHim = F.hurt(s.dmg, s.x) !== false;
   if (s.y >= s.fl - 9) { s.y = s.fl - 9; s.x = s.mark; s.vx = s.vy = 0; s.down = 1; s.frames = [QUILL[8]]; F.sfx('stab'); F.debris(s.x, s.fl - 2, 2, BITS); }
 }
-export default sentry('ironrook', { drill: { dive: 80, fan: 63 }, speed: 1 }, {
+export default sentry('ironrook', { drill: { dive: 80, fan: 63 }, speed: 1, cool: 1.25 }, {
   ring: 'clang', fell: 'caw', wide: 16, each(e) { e.harmless = e.state === 'spent' || e.state === 'recall'; if (e.state !== 'recall') e.call = 0; },
   start: (e, F, d) => d > 40 && d < 210 && !F.solid(e.x, e.y - 100) && begin(e, F, 'bristle', 'ranged', 260, F.irnd(400, 620)),
   bristle(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) play(e, F, 'shed'); },
   ev(e, F, v, x, y) {
     const c = Math.round(F.clamp(F.p.x + F.clamp((F.p.vx || 0) * 10, -20, 20), e.x - 170, e.x + 170)), g = 0.26; F.sfx('swing');
-    for (const i of [-2, -1, 0, 1, 2]) { const tx = c + i * GAP, f = F.floorAt(tx, e.y - 24, e.y + 24); if (f === null || F.wallAt(tx, f - 4, 4, 30)) continue; F.rune(tx, f, FALL + Math.abs(i) * 5, { w: 20 }); const T = FALL + Math.abs(i) * 5, fl = f;
-      F.shoot(e, { x, y, fl, gv: g, mark: tx, over: Math.round(T * 0.8), v0: (2 * (tx - x)) / Math.round(T * 0.8), vx: 0, vy: (fl - 9 - y) / T - 0.5 * g * (T + 1), r: -99, dmg: F.st(e).atk, ghost: true, pierce: true, token: true, frames: [QUILL[0]], dur: 99, life: 300, think: fall }); }
+    for (const i of [-2, -1, 0, 1, 2]) { const tx = c + i * GAP, f = F.floorAt(tx, e.y - 24, e.y + 24); if (f === null || F.wallAt(tx, f - 4, 4, 30)) continue; F.rune(tx, f, FALL + Math.abs(i) * 5, { w: 20 }); const T = FALL + Math.abs(i) * 5, fl = f, x0 = x + i * 9, y0 = y + Math.abs(i) * 5;
+      F.shoot(e, { x: x0, y: y0, fl, gv: g, mark: tx, over: Math.round(T * 0.8), v0: (2 * (tx - x0)) / Math.round(T * 0.8), vx: 0, vy: (fl - 9 - y0) / T - 0.5 * g * (T + 1), r: -99, dmg: F.st(e).atk, ghost: true, pierce: true, token: true, frames: [QUILL[0]], dur: 99, life: 300, think: fall }); }
   },
   shed(e, F) { if (F.done(e)) { F.releaseToken(e); play(e, F, 'plucked', 'spent'); } },
   spent(e, F) { if (e.tm > 76) { e.call = 1; play(e, F, 'recall'); e.call = 1; } },
