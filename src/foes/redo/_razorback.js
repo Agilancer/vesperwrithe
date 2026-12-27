@@ -6,10 +6,12 @@
 //   first        which of the four it begins with
 //   own          { name, near, far, rest: [lo, hi] } its own blow: from so far off, and so long before the next
 //   guard        { name, rest: [lo, hi] } it may put it up when he swings at it from in front; it lasts as long as its clip, whatever lands on it
+//                after: the clip it plays once its own blow is spent (`spent`: it is open then, and pays double); through: its `go` is not stopped by him
 //   ev(e, F, name, x, y)  what a key of its own lets go }
 // A clip may carry shut: [first, last] the keys of a guard that turn a blow, and go: { key: px a tick } the ground it takes,
 // left out once he is within 38 px of it (the core keeps the two of them 37 apart).
 // A pure module: nothing here imports the engine. F is the core's helpers (src/foes.js).
+import { pays } from '../_beats.js';
 const ORDER = ['slash', 'rise', 'slam', 'stab'];
 export const through = (a) => a.cls === 'heavy' || !!a.el;
 function play(e, F, name) { if (!F.engage(e, name)) return false; F.anim(e, name, true); e.state = name; e.connected = false; e.eventFrame = -1; return true; }
@@ -25,7 +27,9 @@ export const razorback = (kind, B, stats = {}) => {
   function attack(e, F, an) {
     const i = F.frame(e), hit = an.hit && an.hit[i], go = an.go && an.go[i];
     if (hit && !e.connected && F.strike(e, hit)) e.connected = true;
-    if (go) { if (Math.abs(F.dx(e)) > 38) F.step(e, e.face * go); else { let k = i; while (an.go[k]) k++; e.at = an.dur.slice(0, k).reduce((a, b) => a + b, 0); return; } }   // close enough: it does not tread on the spot, the steps are left out
+    e.straight = false;
+    if (go && B.own.through && e.state === B.own.name) { e.straight = true; if (F.step(e, e.face * go)) { let k = i; while (an.go[k + 1]) k++; if (k > i) e.at = an.dur.slice(0, k).reduce((a, b) => a + b, 0); } }   // clean over the floor and past him; a wall brings it to its last turn
+    else if (go) { if (Math.abs(F.dx(e)) > 38) F.step(e, e.face * go); else { let k = i; while (an.go[k]) k++; e.at = an.dur.slice(0, k).reduce((a, b) => a + b, 0); return; } }   // close enough: it does not tread on the spot, the steps are left out
     if (e.eventFrame === i) return; e.eventFrame = i; const ev = an.ev && an.ev[i]; if (!ev) return;
     const [px, py] = an.pt[i], x = e.x + e.face * px, y = e.y + py;
     if (ev === 'windup') { if (e.state === B.own.name) F.telegraph(e, 'heavy', B.own.tell, { hold: false }); else F.telegraph(e, 'heavy', (e.frenzy ? 12 : 20) + (e.state === 'slam' ? 8 : 0)); }
@@ -53,7 +57,7 @@ export const razorback = (kind, B, stats = {}) => {
         return;
       }
       if (e.state === 'fall') { if (e.ground) { play(e, F, 'land'); impact(e, F, e.x, e.y); } return; }
-      if (e.state !== 'idle' && e.state !== 'walk') { attack(e, F, an); if (!F.done(e)) return; e.cd = e.state === 'land' || e.state === 'roar' || e.state === B.guard.name ? 6 : e.state === B.own.name ? 30 : e.frenzy ? 18 : 32; play(e, F, 'idle'); return; }
+      if (e.state !== 'idle' && e.state !== 'walk') { attack(e, F, an); if (!F.done(e)) return; if (e.state === B.own.name && B.own.after) { e.straight = false; F.releaseToken(e); play(e, F, B.own.after); return; } e.cd = e.state === 'land' || e.state === 'roar' || e.state === B.guard.name ? 6 : e.state === B.own.name ? 30 : e.frenzy ? 18 : 32; play(e, F, 'idle'); return; }
       if (F.p.dead || dx > 360 || Math.abs(dy) > 96) { if (e.state === 'walk') play(e, F, 'idle'); return; }
       F.face(e); if (!e.ground) return;
       if (!e.frenzy && e.hp <= e.hpMax * 0.5) { e.frenzy = true; play(e, F, 'roar'); F.sfx('thud'); return; }
@@ -67,6 +71,7 @@ export const razorback = (kind, B, stats = {}) => {
     hit(e, dmg, a, F) {
       a = a || {}; const an = F.an(e), i = F.frame(e);
       if (e.state === B.guard.name && an && an.shut && i >= an.shut[0] && i <= an.shut[1] && !a.quiet && !through(a) && F.dx(e) * e.face > 0) { if (B.rang) B.rang(e, F); return false; }
+      if (e.state === B.own.after && !e.hang) { pays(e, F, dmg, a); return; }
       if (e.hang) release(e, F);
       else if (e.ground && !e.mv && (!e.frenzy || a.cls === 'heavy') && e.state !== 'hurt') { e.tg = null; F.releaseToken(e); play(e, F, 'hurt'); }
     },
