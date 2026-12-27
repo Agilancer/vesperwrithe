@@ -5,7 +5,7 @@
 // and two things of his own:
 //   crown   he puts his point up through his own crown and tosses it at the vault; and before it is down again he has been, a pace
 //           farther than he ever lunges, and is back under it. Step off, or jump it, while it is in the air
-//   guard   a bow, the deepest there is: what is swung at him lightly goes over his back
+//   guard   a salute: one leg out before him, his crown bent, and his blade straight up before his face. What is swung at him lightly meets the flat of it
 import { soldier, play, whole, swungAt, force, FREE } from './_soldiery.js';
 export default soldier('duellistduke', {
   poise: 0.3, cd: [35, 60], forms: ['impale', 'attack', 'rising'], ownCd: [300, 460], guard: [40, 54], gcd: [240, 360], dmg: { check: 0.8, riposte: 0.9 },

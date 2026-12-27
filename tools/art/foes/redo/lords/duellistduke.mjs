@@ -3,14 +3,15 @@
 import { guard, V3, PAL, M, GD, STEEL, HIDE, clamp, lerp, step, lum, mat, HEADS, PLUME, SKIRT, CAPE, fold, FG, haft, flatOf, board, strand, S, VOID, cuirass, gorget, plates, make, blow, march, backOf, dart, arc, crest, flat, ribbon, breath, guards, dead, drawRings } from '../soldiery/_harness.mjs'; import { wisp, pall } from '../soldiery/_wisp.mjs';
 import { Img } from '../../../px.mjs';
 const { add } = V3, PV = [PAL.PHOBOS.violet[0], PAL.PHOBOS.violet[1], PAL.PHOBOS.violet[2], PAL.PHOBOS.violet[3], PAL.PHOBOS.violet[4], PAL.PHOBOS.violet[5]], VL = mat(PV, 3, [0.16, 0.66, 0.96]), GOLD = [GD[0], GD[1], GD[2], GD[3], GD[4], GD[5]], MG = mat(GOLD, 3, [0.16, 0.62, 0.93]), LIN = [...PAL.ARMS.linen, PAL.PHOBOS.plate[6]], T = [PV[1], PV[2], PV[4]];
-HEADS.duellistduke = { rise: 4, px: `
-  .......E.............
-  .......D...E.........
-  ....E.CDD..D...E.....
-  ....DC.CDECD..CD.....
-  ....CDCDDDDDCDDC.....
-  ....tCJCDDDJCDDt.....
-  ....tttttttttttt.....
+HEADS.duellistduke = { rise: 5, px: `
+  ....E.....E.....D....
+  ....ED.B.DED.B.DC....
+  ....EDBBBDEDBBBDC....
+  ....EDAAADEDAAADC....
+  ....EED#ADEDA#DDC....
+  ....EEEDDDEDDDDCC....
+  ....DEJEDDEJDDJCC....
+  .....CEEEDDDDDCB.....
   ....BCDDDEEEEEDDD....
   ...ABCDDDDEEEEEDD....
   ...ABCCDDDDEEEDDDD...
@@ -35,7 +36,7 @@ HEADS.dukebare = { rise: 0, px: `
   .......AABBCCCC......` };
 const LOOK = { id: 'duellistduke', skin: PAL.HERO.skin, hat: [GD[1], GD[2], GD[3], GD[4], GD[5]], trim: [GD[1], GD[1]], jewel: [PV[5], PV[3]], ink: { '#': VOID } };
 const LR = 40, SI = PAL.ARMS.silver;
-export const rapier = (c, h, U, p) => { const W = flatOf(U, p.wr || 0), G = (q) => M.gold(lum(q) + 0.1); board(c, h, U, W, [[4, -1.1], [LR - 9, -0.75], [LR, 0], [LR - 9, 0.75], [4, 1.1]], (a, b) => (b < 0 ? STEEL[5] : STEEL[3]), { edge: 0.2 });
+export const rapier = (c, h, U, p) => { const W = flatOf(U, p.wr || 0), G = (q) => M.gold(lum(q) + 0.1); board(c, h, U, W, [[4, -1.1], [LR - 9, -0.8], [LR, -0.45], [LR, 0.45], [LR - 9, 0.8], [4, 1.1]], (a, b) => (b < 0 ? STEEL[5] : STEEL[3]), { edge: 0.2 });
   haft(c, h, U, -4, 2.4, 1, M.hide); c.V.tube([add(h, U, 2), add(h, U, 4.6)], p.lying ? [2, 1.6] : [3.6, 2.4], (q) => (q.q < 0.2 ? GD[1] : G(q)), FG.prop, { flat0: true, flat1: true }); const q = add(h, U, 2.4), J = p.lying ? 1.6 : 5.2, B = [0, 0, -4]; if (p.hilt) { c.V.tube([add(add(q, W, -J - 1), B), add(add(q, W, J + 1), B)], [1.7, 1.7], () => PV[0], FG.prop); c.V.tube([add(add(h, U, 2.4), B), add(add(h, U, 4.8), B)], [4, 3], () => PV[0], FG.prop); } c.V.tube([add(q, W, -J), add(q, W, J)], [0.9, 0.9], G, FG.prop); if (!p.lying) c.V.tube([add(q, W, 3.6), add(add(h, W, 3.8), U, -1), add(add(h, W, 1), U, -4)], [0.8, 0.8, 0.8], G, FG.prop); c.V.ball(add(h, U, -4.8), 1.6, G, FG.prop); };
 export const dagger = (c, h, U) => { const W = flatOf(U, 0), G = (q) => M.gold(lum(q) + 0.1), g = FG.propF; board(c, h, U, W, [[3, -1.3], [11, -1], [15.5, 0], [11, 1], [3, 1.3]], (a, b) => (b < 0 ? STEEL[5] : STEEL[3]), { g, edge: 0.2 }); haft(c, h, U, -3.2, 2.2, 1, M.hide, { g }); const q = add(h, U, 2.4); c.V.tube([add(add(q, W, -4.2), U, 1.6), q, add(add(q, W, 4.2), U, 1.6)], [0.9, 1.1, 0.9], G, g); c.V.ball(add(h, U, -3.8), 1.4, G, g); };
 const far = (c, A) => { const p = c.p; if (p.wf === undefined || p.wf === null) return; const w = p.wf * Math.PI / 180; dagger(c, A.hand, [Math.sin(w), Math.cos(w), 0]); };
@@ -49,7 +50,7 @@ const RUFF = (c) => drawRings(c.V, c.gf, [[14.9, 4.6, 5.8, 0.8], [15.8, 7.4, 8.6
 const FEATHER = PLUME({ id: 'plume', root: [5.6, 1.6], a0: -34, curl: -120, len: 27, ramp: PV, stiff: 0.6, w: [1.4, 2.7, 2.6, 2, 0.7] }); FEATHER.when = () => true;
 const PALL = pall(VL, [1.8, GD[4], GD[2]]);
 export const RIG = guard({ id: 'duellistduke', head: LOOK, bare: { ...LOOK, id: 'dukebare' }, after: (c) => { CROWN(c); PALL(c); }, neck: 2.8, headU: 1.6, neckS: MG, weapon: rapier, shield: far, wlen: LR, trunk: cuirass(MG, T, { mark: (s, u) => (Math.abs(s) < 1.6 && u > 11.4 && u < 14 ? PV[4] : u > 2.4 && u < 5 ? (Math.abs(s) < 1.7 ? GD[4] : PAL.HERO.leather[u > 4 ? 2 : 1]) : 0) }), build: { shr: 7.6, cw: 0.94, cd: 0.98, ww: 0.8, leg: 0.96, foot: 0.96, torso: 16.8 },
-  ...plates(GOLD, [GD[0], GD[1], GD[1], GD[1], GD[2], GD[2]], PAL.PHOBOS.black, { trimLegs: true, pauld: { n: 2, r: 4.8 }, legG: 0.84, armG: 0.84, tassets: false }), gripF: 1,
+  ...plates(GOLD, [GD[0], GD[1], GD[1], GD[1], GD[2], GD[2]], PAL.PHOBOS.black, { trimLegs: true, pauld: { n: 3, r: 6.2, len: 2.6 }, legG: 0.84, armG: 0.84, tassets: false }), gripF: 1,
   cloth: [CAPE('cape', { a0: 92, a1: 244, len: 37, flare: 4, behind: 8, paint: fold(VL, { both: 1, dv: -0.1, pl: 1.8, hem: [1.6, GOLD] }) }), FEATHER,
     SKIRT('skirt', { a0: -150, a1: 150, n: 11, kn: 5, u: 2.8, rf: 5.4, rs: 6.8, len: 11.5, flare: 0.9, paint: fold(VL, { pl: 1.8, dv: 0.1, hem: [1.4, GOLD] }) })],
   over: (c) => RUFF(c),
@@ -61,14 +62,14 @@ const EDGE = { at: [39, 0], th: 1.5 };
 const OVER = { z: 19, pl: 9, dx: 4, side: 1, top: [[-27, 5], [-17, 8], [-5, 10.4], [7, 10.8]], low: [[-27, 1], [-6, 3], [7, 5]] };   // his half a cape, over him
 const BACKF = { hf: [-12, 40, -12], wf: 262 };   // the dagger hand flung out behind him, for the length of a lunge
 const DRAWN = P({ hip: [-5, 29.6], lean: -5, curl: -1, yaw: 62, hyaw: 44, hn: [-11, 36, 22], w: 92, hilt: 1, hf: [17, 30, -4], wf: 80, fn: [12, 2, -14], ff: [-10, 0, 0], ha: 1 });
-const HIGH = P({ pn: [-0.6, 0.75, 0.45], hip: [-3.4, 31.4], lean: -4, curl: -2, yaw: 58, hyaw: 44, hn: [-11, 63, 14], w: 214, hf: [16, 34, -4], wf: 78, fn: [11, 2, -14], ff: [-8.6, 0, 0], ha: 1 });
+const HIGH = P({ pn: [-0.6, 0.75, 0.45], hip: [-3.4, 31.4], lean: -4, curl: -2, yaw: 58, hyaw: 44, hn: [-17, 67, 14], w: 212, hf: [16, 34, -4], wf: 78, fn: [11, 2, -14], ff: [-8.6, 0, 0], ha: 1 });
 const LOW = P({ hip: [-3, 25.4], lean: 20, curl: 6, yaw: 52, hyaw: 40, hn: [-3, 22, 14], w: 14, wr: 180, hf: [15, 30, -4], wf: 84, fn: [11, 1.6, -10], ff: [-11, 0, 0], ha: -8 });
 // new. The point of the rapier up through his own crown: it goes up, and he has been and come back before it is down. T0: it leaves his head at 66 px
 const up = (t) => 66 + 3.2 * t - 0.0555 * t * t;   // how high it is t ticks after
 const AIM = (o = {}) => P({ hip: [-7, 27.6], lean: -9, curl: -1, yaw: 66, hyaw: 46, hn: [-12, 36, 22], w: 92, hilt: 1, hf: [18, 29, -4], wf: 100, fn: [14, 3, -18], ff: [-12, 0, 0], ha: 2, bare: 1, ...o });
 const LONG = (o = {}) => P({ hip: [13, 20.4], lean: 22, curl: 0, yaw: -14, hyaw: 42, hn: [37, 38, 7], w: 91, ...BACKF, fn: [31, 0, 0], ff: [-22, 1.4, 26], ha: -12, bare: 1, ...o });
-// new. The bow: one leg put out before him, down over it with his hand on his heart, and the rapier out behind him
-const BOW = { hip: [-7, 25.6], lean: 66, curl: 12, yaw: 34, hyaw: 36, hn: [-6, 45, 14], w: 97, hf: [10, 29, 6], wf: 26, fn: [15, 0, 0], ff: [-10, 0, 0], ha: 22 };
+// new. The salute: one leg put out before him, his crowned head bent, his dagger hand behind his back, and the rapier straight up before his face
+const BOW = { pn: [-0.7, -0.6, 0.4], hip: [-9, 25.4], lean: 24, curl: 9, yaw: 40, hyaw: 38, hn: [27, 34, 12], w: 176, hf: [-9, 26, -10], wf: 268, fn: [15, 0, 0], ff: [-12, 0, 0], ha: 12 };
 export const POSES = { IDLE: P(), AIM: AIM({ crown: [2, 100, 30] }), LONG: LONG(), BOW: P(BOW) };
 const W8 = march(P, { adv: 5, dur: 5, h: 29.6, x0: 12, turn: 5, hipTurn: 5, lift: [4.8, 5.6, 2.8], each: (i, { b, late, s }) => ({ lean: 2, curl: 2, hn: [17 - s * 0.8, 37.6 + late * 0.9, 11], w: 96 + late * 2, hf: [8 + s * 1.6, 29.6 + late * 0.8, -3], wf: 68 - s * 4, ha: -b, hy: late * 0.5 }) }).frames.map((q) => [5, q.p, { go: 5 }]);
 export const CLIPS = {
@@ -95,9 +96,9 @@ export const CLIPS = {
     [3, P({ hip: [4, 27], lean: 8, yaw: 36, hyaw: 44, hn: [8, 41, 12], w: 91, hf: [0, 42, -8], wf: 170, fn: [23, 4, -16], ff: [-15, 0, 0], bare: 1, crown: [4, up(27), 266] }), {}],
     [3, LONG({ crown: [-10, up(30), 296] }), { go: 14, hit: [12, -44, 62, 9], sm: dart(30, 4), ev: 'home' }], [5, LONG({ hip: [14, 20], hn: [38, 37.6, 7], crown: [-10, up(34), 336] }), { hit: [13, -43, 63, 9], sm: dart(16, 3) }], [7, LONG({ hip: [13, 20.6], crown: [-10, up(40), 382], ha: 0 }), {}],
     [6, P({ hip: [4, 28], lean: 8, yaw: 20, hyaw: 40, hn: [24, 36, 10], w: 96, hf: [-2, 38, -8], wf: 190, fn: [20, 2, -10], ff: [-14, 0, 0], bare: 1, ha: 6, crown: [-4, up(46), 404] }), { go: -7 }], [4, P({ hip: [0, 32], lean: 0, yaw: 38, hyaw: 40, hn: [18, 39, 10], w: 96, hf: [6, 35, -5], wf: 110, bare: 1, ha: 12, fn: [10, 0, 0], ff: [-7, 0, 0], crown: [2, up(53), 386] }), { go: -7 }],
-    [4, P({ hip: [0, 31.4], lean: 1, curl: 2, hn: [17, 38, 10], w: 90, bare: 1, ha: 4, crown: [2.6, 63, 14] }), { ev: 'crowned', pt: [2, 64] }], [12, P({ hip: [0, 32.6], lean: -1, hn: [17, 40, 10], w: 94, bare: 1, ha: -2, crown: [2.6, 65, 14] }), {}], [6, P({ hip: [0, 33], lean: 0, hn: [15, 42, 11], w: 150, hf: [9, 58, 2], wf: 190, bare: 1, crown: [1.6, 65.4, 4] }), {}]] },
-  // and what is swung at him goes over his back
-  ...guards(P, BOW, { at: [15, 0], into: P({ hip: [-3, 31], lean: 22, curl: 6, yaw: 40, hn: [6, 44, 13], w: 176, hf: [12, 34, 2], wf: 40, fn: [13, 1, -6], ff: [-9, 0, 0], ha: 6 }), hit: { hip: [-8, 23.6], lean: 72, curl: 16, hn: [-8, 42, 14], w: 93, ha: 26 }, hit2: { hip: [-7.4, 24.8], lean: 69, curl: 13, hn: [-7, 43.4, 14], w: 95, ha: 24 } }),
+    [4, P({ hip: [0, 31.4], lean: 1, curl: 2, hn: [17, 38, 10], w: 90, bare: 1, ha: 4, crown: [2.6, 63, 14] }), { ev: 'crowned', pt: [2, 64] }], [12, P({ hip: [0, 32.6], lean: -1, hn: [17, 40, 10], w: 94, ha: -2 }), {}], [6, P({ hip: [0, 33], lean: 0, hn: [15, 42, 11], w: 150, hf: [9, 58, 2], wf: 190 }), {}]] },
+  // and what is swung at him meets the flat of it
+  ...guards(P, BOW, { at: [15, 0], into: P({ hip: [-3, 30], lean: 10, curl: 4, yaw: 40, hn: [23, 40, 12], w: 150, hf: [4, 30, -8], wf: 170, fn: [14, 1, -6], ff: [-11, 0, 0], ha: 4 }), hit: { hip: [-12, 23.6], lean: 26, curl: 13, hn: [21, 32, 12], w: 188, ha: 16 }, hit2: { hip: [-10.4, 24.6], lean: 25, curl: 11, hn: [24.6, 33, 12], w: 181, ha: 14 } }),
   hurt: { keys: [[4, P({ hip: [-4, 31.6], lean: -18, curl: -9, yaw: 62, hyaw: 32, hn: [7, 50, 13], w: 146, hf: [14, 46, -8], wf: 150, fn: [9, 5, -24], ff: [-9, 0, 0], ha: -18 }), {}], [5, P({ hip: [-5, 29.6], lean: -7, curl: 0, yaw: 54, hyaw: 34, hn: [9, 38, 13], w: 118, hf: [12, 38, -8], wf: 110, fn: [7, 0, 0], ff: [-12, 0, 0], ha: -4 }), {}], [4, P({ hip: [-2, 31], lean: 8, curl: 6, hn: [13, 34, 12], w: 96, fn: [8, 0, 0], ff: [-9.6, 0, 0], ha: 8 }), {}]] },
   // killed: down on his knee on the point of it; a last salute; and it is then that the crown comes off
   death: { keys: [[5, P({ hip: [-4, 31], lean: -19, curl: -10, yaw: 60, hyaw: 32, hn: [6, 52, 13], w: 150, hf: [15, 45, -8], wf: 140, fn: [10, 5, -24], ff: [-8, 0, 0], ha: -20 }), {}], [8, P({ hip: [-4, 16], lean: 18, curl: 14, yaw: 40, hyaw: 34, hn: [17, 35, 11], w: 6, hf: [11, 21, -3], wf: null, handF: 'open', fn: [8, 0, 0], ff: [-18, 1, 62], ha: 22 }), { ev: 'knee', pt: [0, 0] }], [14, P({ hip: [-4, 16.6], lean: 2, curl: 2, yaw: 40, hyaw: 38, hn: [13, 34, 11], w: 177, hf: [9, 20, -3], wf: null, handF: 'open', fn: [8, 0, 0], ff: [-18, 1, 62], ha: 2 }), {}],
