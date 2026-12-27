@@ -4,10 +4,10 @@
 //            has gone too fast, and hangs over the side of its pail with its head going round
 //   guard    down, and the lid on: one light blow rings on it
 import { stalk, play, rest, begin, set, turning, DMG } from './_stalks.js';
-const GOB = set('pailworm', 'gob', 18), MAW = set('pailworm', 'maw', 11), DUR = [4, 4, 4, 4, 4, 3, 4, 6, 4, 4, 4], WAIT = 26, RISE = 30, HALF = 15;   // it goes with him WAIT ticks; it stands RISE more
+const GOB = set('pailworm', 'gob', 18), MAW = set('pailworm', 'maw', 13), DUR = [4, 4, 4, 4, 4, 4, 4, 3, 4, 6, 4, 4, 4], WAIT = 26, RISE = 30, HALF = 15;   // it goes with him WAIT ticks; it stands RISE more
 const floorBy = (F, x) => F.floorAt(x, F.p.y - 30, F.p.y + 60);
-// where the puddle's pictures are, t ticks after it stood still: 0-4 it widens (held at the widest), 5-8 the worm, 9-10 it dries
-const pic = (t) => { if (t < 0) return t < -14 ? 0 : 1; if (t < RISE) return 2 + (t >> 2) % 3; let q = t - RISE; for (let i = 5; i < 11; i++) { if (q < DUR[i]) return i; q -= DUR[i]; } return -1; };
+// where the puddle's pictures are, t ticks after it stood still: 0-4 it widens (held at the widest), 5-6 the water swells, and there are eyes in it, 7-10 the worm, 11-12 it dries
+const pic = (t) => { if (t < 0) return t < -14 ? 0 : 1; if (t < RISE) return t < RISE - 9 ? 2 + (t >> 2) % 3 : t < RISE - 5 ? 5 : 6; let q = t - RISE; for (let i = 7; i < 13; i++) { if (q < DUR[i]) return i; q -= DUR[i]; } return -1; };
 export default stalk('pailworm', { toss(e, F, x, y) { for (const off of (e.nth = (e.nth || 0) + 1) % 2 ? [0] : [-44, 44]) turning(F.mortar(e, { x, y, r: 4, dur: 4, parry: true, dmg: DMG(e, F), frames: GOB, off, lead: 0, time: 54 }), GOB, 2); } }, {
   ring: 'clang', knell: 'clang', fell: 'squeal', wide: 16, steady: (e) => e.state === 'well',
   start(e, F, d) { if (d < 30 || d > 210 || !F.p.onGround || floorBy(F, F.p.x) === null || !begin(e, F, 'sink', 'melee', 240, F.irnd(380, 560))) return false; e.spot = null; return true; },
