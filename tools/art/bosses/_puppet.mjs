@@ -126,15 +126,18 @@ export function headAlone(a, o = {}) {
 }
 // him behind the curtain: the lie of a cloth that is drawn over whatever is there, and pleated everywhere else. reach: how high it is looked at
 export const PLT = 17, PLEAT = [0, 1, 2, 3, 4, 4, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0], pleatAt = (x, up) => PLEAT[mod(x + round(sin(up * 0.034) * 1.4), PLT)];   // (a pleat's tones, from its left edge; up: px over the floor)
-export function behindCloth(p0, reach = 152) {
-  const p = { ...BASE, ...p0, sword: 0 }, Q = new Pic().cast(puppet(p).G), HX = PLT * 4, w = HX * 2, h = reach, Z = new Float32Array(w * h), I = new Img(w, h);
-  const R = 16, src = (x, y) => { const X = x - HX + OX, Y = y - h + OY, k = Y * W + X; return X >= 0 && Y >= 0 && X < W && Y < H && Q.g[k] ? max(0, 13 + Q.z[k] * 0.5) : 0; };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let m = 0; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const s = src(x + i, y + j); if (s) m = max(m, s - hypot(i, j * (j > 0 ? 1 : 0.4)) * 1.15); } Z[y * w + x] = m; }
-  for (let t = 0; t < 7; t++) { const S = Z.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += S[(y + j) * w + x + i]; Z[y * w + x] = s / 9; } }
-  const z = (x, y) => Z[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)], BOT = 8;
-  // every pleat goes on down through him: it is pulled wide where he pushes, and what light there is falls on the shape of it
-  for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) { const up = h - y, d = z(x, y); if (d < 2.2 + ((x * 7 + y * 3) % 5) * 0.12) continue; const f = clamp((d - 2) / 11), n = V.unit([z(x - 2, y) - z(x + 2, y), (z(x, y - 2) - z(x, y + 2)) * 0.8, 4]), l = 0.32 + 0.66 * (n[0] * -0.52 + n[1] * -0.5 + n[2] * 0.66), t0 = pleatAt(x, up), t = t0 * (1 - f * 0.6) + f * (l * 4.3 - 0.85 + (t0 - 2.4) * 0.2) - (f > 0.2 && f < 0.6 ? 0.5 : 0), i = clamp(round(t), 0, 5), e = h - BOT - 1 - y, g = e < 5 || (e > 7 && e < 10); I.d[y * w + x] = num(g ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); }
-  settle(I); return { img: I, ox: HX, oy: h };
+export function behindCloth(p0, phase = 0, reach = 168) {
+  const p = { ...BASE, ...p0, sword: 0 }, Q = new Pic().cast(puppet(p).G), HX = PLT * 4, w = HX * 2, h = reach, S = new Float32Array(w * h), I = new Img(w, h), BOT = 8;
+  // how far each bit of him comes toward us; and a cloth let down over that: it is held off by what pushes it, falls straight from there, and gives a little to either side
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x - HX + OX, Y = y - h + OY, k = Y * W + X; S[y * w + x] = X >= 0 && Y >= 0 && X < W && Y < H && Q.g[k] ? max(0, 12 + Q.z[k] * 0.8) * clamp(0.62 + (h - y) / 170, 0, 1) : 0; }
+  let Z = S.slice(); for (let t = 0; t < 420; t++) { const N = new Float32Array(w * h); for (let y = 1; y < h; y++) for (let x = 1; x < w - 1; x++) { const k = y * w + x, dn = y < h - 1 ? Z[k + w] : Z[k - w]; N[k] = max(S[k], 0.5 * Z[k - w] + 0.07 * dn + 0.213 * (Z[k - 1] + Z[k + 1]) - 0.03); } Z = N; }
+  for (let t = 0; t < 3; t++) { const N = Z.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += Z[(y + j) * w + x + i]; N[y * w + x] = s / 9; } Z = N; }
+  const z = (x, y) => Z[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
+  // every pleat goes on down through him: he pulls it flat where he pushes, and what light there is falls on the shape of him
+  for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) {
+    const up = h - y, d = z(x, y), gx = (z(x + 2, y) - z(x - 2, y)) / 4, gy = (z(x, y + 2) - z(x, y - 2)) / 4, f = clamp((d - 1.5) / 9), t0 = pleatAt(x - HX + phase, up), n = V.unit([-gx, -gy, 0.9]), l = clamp(0.52 + 0.62 * (n[0] * -0.5 + n[1] * -0.62 + (n[2] - 0.72) * 0.5)), t = lerp(t0, l * 5.6 - 0.75 + (t0 - 2.4) * (up < 70 ? 0.62 : 0.36), f), i = clamp(round(t), 0, 5); if (d < 0.9 || (d < 2.4 && i === t0)) continue;
+    const e = h - BOT - 1 - y, g = e < 5 || (e > 7 && e < 10); I.d[y * w + x] = num(g ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); }
+  return { img: I, ox: HX, oy: h };
 }
 // and what is to be seen of him under it
 export function feetOnly(p0) { const { layers } = paint({ ...p0, sword: 0 }), L = layers.body, I = new Img(W, 12); for (let y = 0; y < 12; y++) for (let x = 0; x < W; x++) I.d[y * W + x] = L.d[(OY - 11 + y) * W + x]; return { img: I, ox: OX, oy: 11 }; }

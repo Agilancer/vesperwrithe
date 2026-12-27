@@ -25,13 +25,13 @@ const { abs, sign, min, max, round, floor, sin, cos, sqrt, PI } = Math;
 const ONE = 'boss_procession_40', TWO = 'boss_procession_40_two', FIELD = { room: 'mirrors_5o', x: 99.5, y: 23, x0: 81, x1: 117 };
 // the stage as it is painted (tools/art/castle/theatre.mjs): its ends, the middle of it, and where the curtain hangs
 export const STAGE = [1300, 1884], MID = 1592, ARCH = [1388, 1796];
-const LO = 1352, HI = 1832, ENDS = [1370, 1814], HALF = 0.5, V = 40 / 48, V2 = 1.18, PLEATS = 12, PW = 17;
+const LO = 1352, HI = 1832, ENDS = [1370, 1814], HALF = 0.5, V = 40 / 48, V2 = 1.18, PLEATS = 12, PW = 17, PHASE = [0, 4, 9, 13];
 // how long each tell is held (ticks), and what each blow is of his attack
 export const TELL = { high: 24, low: 24, next: 15, wire: 30, back: 14, lock: 28, lock2: 24, wave: 40, poke: 30, part: 32, land: 54, yo: 22, dog: 22, round: 46, pin: 44, flare: 18, bar: 30, bar2: 24, doll: 34, toss: 28 };
 const DMG = { high: 1.04, low: 1.04, wire: 1.06, drop: 1.12, wave: 0.8, poke: 1.08, part: 1.08, land: 1.12, yo: 0.98, round: 1.1, harp: 0.94, bar: 1.06, doll: 1.0, toss: 1.02 };
 const OPEN = { tangle: 84, splat: 96, heap: 84, tipped: 96, ghost: 126, wound: 92, hark: 88, bowed: 112, sulk: 46, dragged: 100, flat: 122 };
 const GOT = 0.55;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
-const REST = 206, HIGH = 330, SEAT = 118;   // how far over the boards the cross is held; how far up is out of sight; how high the moon hangs
+const REST = 196, HIGH = 330, SEAT = 98;   // how far over the boards the cross is held; how far up is out of sight; how high the moon hangs
 const ROPE = ['#140d1f', '#d8c69a', '#8a6a4a'], THREAD = ['#6e6276', '#d8cab0', '#fff6e0'], HOT = ['#a8661e', '#ffc23c', '#fff6e0'], CHIPS = ['#6e3423', '#a86a3a', '#d8a060'], RAG = ['#7a1020', '#a81d2b', '#d2433a'], WOODS = ['#6e4326', '#a86a3a', '#d8c69a'];
 const ATK = new Set(['listen', 'wake', 'highWind', 'highHold', 'high', 'lowWind', 'lowHold', 'low', 'hoist', 'carry', 'wireHold', 'wire', 'wireTurn', 'lime', 'fall', 'flopUp', 'sea', 'tip', 'shut', 'behind', 'pokeWind', 'poke', 'partHold', 'part', 'cut', 'above', 'descend', 'land',
   'yoWind', 'yoHold', 'yo', 'yoOut', 'yoBack', 'dogWind', 'dogHold', 'dog', 'dogOut', 'round', 'wrap', 'harpUp', 'play', 'retune', 'barWind', 'barHold', 'bar', 'bowBack', 'wag', 'moonUp', 'moon', 'moonThrow', 'moonDown', 'tumble', 'tie', 'duet', 'yank']);
@@ -190,10 +190,10 @@ const boss = {
   back(ctx, e, sx, sy, F) { const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; behind(Q); if (e.state === 'remains') { const A = F.an(e); if (A) body(ctx, e, sx, sy, F, A); } },
   draw(ctx, e, sx, sy, F) {
     if (e.state === 'remains') return; const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }, rim = !!e.outline, A = F.an(e); if (!A) return;
-    if (!rim) { strings(Q, 0); if (e.dl && e.dl.c && e.dl.tied) doll(Q); } if (!e.hid) body(ctx, e, sx, sy - round(e.air || 0), F, A); if (!rim) { if (e.cur && e.cur.st === 'fall') drape(Q); strings(Q, 1); before(Q); }
+    if (!rim) { strings(Q, 0); if (e.dl && e.dl.c && e.dl.tied) doll(Q); } if (!e.hid) body(ctx, e, sx, sy - round(e.air || 0), F, A); if (!rim) { strings(Q, 1); if (e.cur && e.cur.st === 'fall') drape(Q); before(Q); }
   },
   // what is in front of them both: the light
-  front(ctx, e, sx, sy, F) { const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; if (e.spot) limelight(Q); },
+  front(ctx, e, sx, sy, F) { const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; if (e.spot) limelight(Q); if (e.bulge) { if (e.state === 'poke') one(Q, 'poke_' + (e.tick < 12 ? 1 : 0), e.x, e.fl - 66); else if (e.state === 'pokeWind' && e.tick > 14) one(Q, 'poke_0', e.x, e.fl - 66); } },
 
   die(e, F) {
     F.lordFalls(e); const f = e.x > MID ? -1 : 1; Object.assign(e, { next: null, hitOnce: true, waves: [], swan: null, harp: null, spot: null, bulge: null, hid: 0, tug: '', mark: null, state: 'dying', dt: 0, vx: 0, lf: -1, newly: true, harmless: true, face: f, vup: 0 }); if (e.cur) e.cur.st = 'open'; if (e.moon && e.moon.st !== 'broke') { e.moon.st = 'off'; e.moon.t = 0; e.moon.sat = 0; } if (e.ph < 2) { e.ph = 2; e.dl = { x: e.x, f: e.face, c: 'd_heap', t: 0 }; } e.hd.on = 0;
@@ -243,8 +243,8 @@ function wait(e, F, n) { go(e, F, 'wait', 'idle'); e.cd = n; if (e.ph > 1 && (!e
 // cut deep, he thinks of his guard
 function after(e, F, quick) { const deep = e.took > e.hpMax * 0.075; e.took = 0; if (deep && e.sinceGuard > 520 && (e.ph > 1 || e.hp > e.hpMax * HALF)) { e.last = 'guard'; start(e, F, 'guard'); return; } wait(e, F, quick ? F.irnd(6, 14) : F.irnd(10, 22)); }
 // which hand has the string: the one that throws it, or the one he holds up; and when he wants both, it is at his belt
-const holds = (e, F) => { const s = e.state, k = /^(harpUp|play|retune|hark)$/.test(s) ? 'waist' : /^(yo|dog|round|moon|take|tumble|flat|w[or]|unwind|getup)/.test(s) ? 'fN' : 'fF', h = hand(e, F, k, [54, -100]); return k === 'waist' ? [h[0] - e.face * 12, h[1]] : h; };
-const SITS = [22, 28, 25, 31, 34, 31, 25, 28];   // how high the middle of the head is, lying on each side of it
+const holds = (e, F) => { const s = e.state, k = /^(harpUp|play|retune|hark|barWind|barHold)$/.test(s) ? 'waist' : /^(yo|dog|round|moon|take|tumble|flat|w[or]|unwind|getup)/.test(s) ? 'fN' : 'fF', h = hand(e, F, k, [54, -100]); return k === 'waist' ? [h[0] - e.face * 12, h[1]] : h; };
+const SITS = [35, 33, 20, 28, 26, 29, 18, 22], LIES = 2;   // how high the middle of the head is, lying on each side of it; which of them it comes to rest on
 const hang = (e, F) => { const h = holds(e, F); e.yo = { m: 'hang', t: 0, x: h[0], y: h[1] + 36, i: 0, L: 5 }; };
 
 // ---- the strings of the house: every one of them in its turn, from one end or from the other
@@ -293,13 +293,13 @@ function loose(e, F) {
   if (e.cur) { const c = e.cur; c.t++; if (c.st === 'shut') c.k = min(1, c.k + 1 / 32); else if (c.st === 'open') { c.k = max(0, c.k - 1 / 18); if (c.k <= 0) e.cur = null; } else if (c.t > 46) e.cur = null; } if (e.bulge) { e.bulge.t++; if (e.bulge.up < 1) e.bulge.up += 0.1; }
   // the head
   const y = e.yo; if (y) {
-    y.t++; if (y.m === 'hang') { const h = holds(e, F); if (y.L < 5) y.L += 0.2; const X = h[0] + 3 * sin((e.t || 0) * 0.05), Y = min(e.fl - 22, h[1] + 31 + y.L + 2 * sin((e.t || 0) * 0.09)); y.x += (X - y.x) * 0.35; y.y += (Y - y.y) * 0.5; y.i = X - y.x > 1.5 ? 0 : X - y.x < -1.5 ? 2 : 1; }
+    y.t++; if (y.m === 'hang') { const h = holds(e, F); if (y.L < 5) y.L += 0.2; const X = h[0] + 3 * sin((e.t || 0) * 0.05), Y = min(e.fl - 38, h[1] + 31 + y.L + 2 * sin((e.t || 0) * 0.09)); y.x += (X - y.x) * 0.35; y.y += (Y - y.y) * 0.5; y.i = X - y.x > 1.5 ? 0 : X - y.x < -1.5 ? 2 : 1; }
     else if (y.m === 'yo' || y.m === 'dog') { const h = hand(e, F, 'hN', [80, -58]), dog = y.m === 'dog', R = dog ? 172 : 158, T1 = dog ? 30 : 20, T2 = dog ? 12 : 6, T3 = dog ? 30 : 22, t = y.t, u = t < T1 ? 1 - (1 - t / T1) ** 2 : t < T1 + T2 ? 1 : 1 - ((t - T1 - T2) / T3) ** 2, d = max(0, R * u), Y = dog ? e.fl - SITS[y.i & 7] - max(0, 20 - d) : h[1] + 2, X = h[0] + e.face * (dog ? d - 10 : d); y.a = (y.a || 0) + (dog ? (t < T1 + T2 ? 1 : -1) * (u > 0.97 ? 0.3 : 0.24) : 0.5); y.x = X; y.y = Y; y.i = floor((((y.a * e.face) % (2 * PI)) + 2 * PI) / (PI / 4)) & 7; if (dog && t % 8 === 3) { F.sfx('knock'); F.spawnFx('dust', X, e.fl - 2); } if (!dog && t === T1) F.sfx('ting'); if (zap(e, F, dog ? [X - 15, e.fl - 32, 30, 32] : [X - 15, Y - 17, 30, 34 - max(0, Y + 17 - (e.fl - 40))], 'yo', X - e.face * 12)) e.hitRound = 1; if (t >= T1 + T2 + T3) hang(e, F); }
-    else if (y.m === 'round') { const h = hand(e, F, 'fN', [30, -140]), t = y.t; y.r = t < TELL.round ? 20 + 38 * t / TELL.round : min(112, y.r + 7); y.a += t < TELL.round ? 0.2 + 0.12 * t / TELL.round : 0.33; y.x = h[0] + cos(y.a) * y.r * e.face; y.y = min(e.fl - 26, h[1] + sin(y.a) * y.r * (t < TELL.round ? 0.6 : 1)); y.i = floor(((y.a % (2 * PI)) + 2 * PI) / (PI / 4)) & 7; if (t > TELL.round + 6 && t < TELL.round + 58 && zap(e, F, [e.x - 104, e.fl - 58, 208, 58], 'round', e.x, 4)) e.hitRound = 1; }
+    else if (y.m === 'round') { const h = hand(e, F, 'fN', [30, -140]), t = y.t; y.r = t < TELL.round ? 20 + 38 * t / TELL.round : min(112, y.r + 7); y.a += t < TELL.round ? 0.2 + 0.12 * t / TELL.round : 0.33; y.x = h[0] + cos(y.a) * y.r * e.face; y.i = floor(((y.a % (2 * PI)) + 2 * PI) / (PI / 4)) & 7; y.y = min(e.fl - SITS[y.i], h[1] + sin(y.a) * y.r * (t < TELL.round ? 0.6 : 1)); if (t > TELL.round + 6 && t < TELL.round + 58 && zap(e, F, [e.x - 104, e.fl - 58, 208, 58], 'round', e.x, 4)) e.hitRound = 1; }
     else if (y.m === 'wind') { const t = y.t; y.a += 0.6; const r = max(18, 90 - t * 7); y.x = e.x + cos(y.a) * r; y.y = e.fl - 92 + sin(y.a) * r * 0.4; y.i = (t >> 1) & 7; }
     else if (y.m === 'aim') { const h = hand(e, F, 'fN', [54, -78]); if (y.t < TELL.toss) { y.x += (h[0] - y.x) * 0.3; y.y += (h[1] + 26 - y.y) * 0.3; y.i = (y.t >> 2) & 1; } else { y.m = 'toss'; y.t = 0; y.x0 = y.x; y.y0 = y.y; y.h = 0; F.sfx('swingHeavy'); if (e.mark) e.mark.x = y.tx; } }
-    else if (y.m === 'toss') { const t = y.t, u = t < 9 ? (t / 9) ** 1.6 : t < 20 ? 1 : max(0, 1 - (t - 20) / 16), h = hand(e, F, 'fN', [54, -78]); if (t >= 20) { y.x0 = h[0]; y.y0 = h[1] + 40; } y.x = y.x0 + (y.tx - y.x0) * u; y.y = y.y0 + (e.fl - 22 - y.y0) * u; y.i = t < 20 ? 0 : (t >> 2) & 7; if (t === 9) { F.sfx('slam'); F.shake(4); F.spawnFx('dust', y.tx, e.fl - 2); e.hitOnce = false; } if (t >= 7 && t < 13 && !y.h && zap(e, F, [y.tx - 20, e.fl - 44, 40, 44], 'toss', y.tx)) y.h = 1; if (t >= 36) hang(e, F); }
-    else if (y.m === 'loose') { y.vy += 0.4; y.x += y.vx; y.y += y.vy; y.i = (y.t >> 2) & 7; if (y.y > e.fl - 26) { y.y = e.fl - 26; if (y.vy > 1.4) { y.vy *= -0.4; y.vx *= 0.6; F.sfx('knock'); } else { y.m = 'lie'; y.i = 0; y.y = e.fl - 22; } } }
+    else if (y.m === 'toss') { const t = y.t, u = t < 9 ? (t / 9) ** 1.6 : t < 20 ? 1 : max(0, 1 - (t - 20) / 16), h = hand(e, F, 'fN', [54, -78]); if (t >= 20) { y.x0 = h[0]; y.y0 = h[1] + 40; } y.x = y.x0 + (y.tx - y.x0) * u; y.y = y.y0 + (e.fl - SITS[0] - y.y0) * u; y.i = t < 20 ? 0 : (t >> 2) & 7; if (t === 9) { F.sfx('slam'); F.shake(4); F.spawnFx('dust', y.tx, e.fl - 2); e.hitOnce = false; } if (t >= 7 && t < 13 && !y.h && zap(e, F, [y.tx - 20, e.fl - 44, 40, 44], 'toss', y.tx)) y.h = 1; if (t >= 36) hang(e, F); }
+    else if (y.m === 'loose') { y.vy += 0.4; y.x += y.vx; y.y += y.vy; y.i = (y.t >> 2) & 7; if (y.y > e.fl - SITS[y.i]) { y.y = e.fl - SITS[y.i]; if (y.vy > 1.4) { y.vy *= -0.4; y.vx *= 0.6; F.sfx('knock'); } else { y.m = 'lie'; y.i = LIES; y.y = e.fl - SITS[LIES]; } } }
   }
   // the strings of the house
   if (e.harp) { const h = e.harp; h.t++; let live = 0; h.L.forEach((s, i) => { s.t++; const T0 = TELL.pin + i * 11; if (s.t === 8) { F.sfx('tick'); F.spawnFx('dust', s.x, e.fl - 2); } s.v = h.t < T0 ? 0 : h.t < T0 + TELL.flare ? 1 : h.t < T0 + TELL.flare + 12 ? 2 : 0; if (h.t === T0 + TELL.flare) { F.sfx('orbChime'); F.sfx('ting'); } if (s.v === 2 && !s.hit && !p.dead && F.overlap(hb(p), [s.x - 10, e.fl - 190, 20, 190])) { s.hit = 1; h.got = 1; F.hurt(share(e, F, 'harp'), s.x); } if (h.t < T0 + TELL.flare + 12) live++; if (s.up) s.up++; }); if (!live) h.done = 1; if (h.L.every((s) => s.up > 16)) e.harp = null; }
@@ -317,8 +317,8 @@ function clipAt(Q, atlas, anim, x, y, f, i) { const { ctx, e, F, cx, cy } = Q, A
 function floored(Q, fn) { const { ctx, e, cy } = Q; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 4000, round(e.fl - cy)); ctx.clip(); fn(); ctx.restore(); }
 // a thread: one px of it, in runs. sag: how far it hangs; hot: how near it is to pulling
 function thread(Q, x0, y0, x1, y1, sag, T, w = 1) {
-  const { ctx, cx, cy } = Q, n = max(2, round(max(abs(x1 - x0), abs(y1 - y0)) / 2)); let rx = null, ry = 0, rh = 0; ctx.fillStyle = T; const steep = abs(y1 - y0) >= abs(x1 - x0);
-  for (let i = 0; i <= n; i++) { const u = i / n, b = sag * 4 * u * (1 - u), x = round(x0 - cx + (x1 - x0) * u + (steep ? b * (x1 > x0 ? -0.5 : 0.5) : 0)), y = round(y0 - cy + (y1 - y0) * u + (steep ? 0 : b)); if (steep) { if (x === rx) rh = y - ry + 2; else { if (rx !== null) ctx.fillRect(rx, min(ry, y), w, abs(y - ry) + 1); rx = x; ry = y; rh = 2; } } else { if (rx !== null && y === ry) rh = x - rx; else { if (rx !== null) ctx.fillRect(min(rx, x), ry, abs(x - rx) + 1, w); rx = x; ry = y; rh = 1; } } } if (rx !== null) { if (steep) ctx.fillRect(rx, ry, w, rh); else ctx.fillRect(rx, ry, rh + 1, w); }
+  const { ctx, e, cx, cy } = Q, n = max(2, round(max(abs(x1 - x0), abs(y1 - y0)) / 2)); let rx = null, ry = 0, rh = 0; ctx.fillStyle = T; const steep = abs(y1 - y0) >= abs(x1 - x0);
+  for (let i = 0; i <= n; i++) { const u = i / n, b = sag * 4 * u * (1 - u), x = round(x0 - cx + (x1 - x0) * u + (steep ? b * (x1 > x0 ? -0.5 : 0.5) : 0)), y = min(round(e.fl - cy), round(y0 - cy + (y1 - y0) * u + (steep ? 0 : b))); if (steep) { if (x === rx) rh = y - ry + 2; else { if (rx !== null) ctx.fillRect(rx, min(ry, y), w, abs(y - ry) + 1); rx = x; ry = y; rh = 2; } } else { if (rx !== null && y === ry) rh = x - rx; else { if (rx !== null) ctx.fillRect(min(rx, x), ry, abs(x - rx) + 1, w); rx = x; ry = y; rh = 1; } } } if (rx !== null) { if (steep) ctx.fillRect(rx, ry, w, rh); else ctx.fillRect(rx, ry, rh + 1, w); }
 }
 // the hands above, and the strings from the cross to all the places that there is a string to
 const TIES = [['hF', -44], ['knF', -26], ['back', -8], ['crown', 8], ['knN', 26], ['hN', 44]], ORDER = ['hF', 'knF', 'knN', 'back', 'hN', 'crown'];
@@ -328,7 +328,7 @@ function strings(Q, frontOf) {
     if (!h.on && h.up > HIGH + 20) return; const y = e.fl - h.up; if (h.on && !e.hid && !h.go) for (const [k, s] of TIES) {
       if ((k === 'hF' || k === 'knF' || k === 'back') === !!frontOf) continue; const i = ORDER.indexOf(k); if (e.state === 'wake' ? ['hF', 'knF', 'hN', 'knN', 'crown', 'back'].indexOf(k) >= 6 - e.cut : i < e.cut) continue; const q = hand(e, F, k, [0, -60]), a = h.a * PI / 180, X = h.x + s * e.face * cos(a), Y = y - s * sin(a), hot = e.tug === 'all' || e.tug === k ? (e.tugT >> 1) & 1 ? 2 : 1 : 0, limp = /^(listen|heap|flopUp|fall|splat)$/.test(e.state), L = abs(q[1] - Y); thread(Q, X, Y, q[0], q[1], hot ? 0 : limp ? 16 : min(7, max(0, 80 - L) * 0.1 + 2), hot === 2 ? HOT[2] : hot ? HOT[1] : THREAD[frontOf ? 1 : 0], hot ? 2 : 1);
     }
-    if (frontOf && y > 0 - 40) one(Q, h.go ? 'hands_go' : 'hands_' + max(0, min(4, round(h.a * e.face / 6.5) + 2)), h.x, y); return;
+    if (frontOf && !(e.cur && e.cur.st !== 'fall' && e.cur.k > 0.3)) one(Q, h.go ? 'hands_go' : 'hands_' + max(0, min(4, round(h.a * e.face / 6.5) + 2)), h.x, y); return;
   }
   // and from his fingers to the king again
   const d = e.dl; if (!frontOf || !d || !d.tied || !d.c || e.hid) return; const A = F.an({ atlas: TWO, kind: e.kind, anim: d.c }); if (!A) return; const k = frameAt(A, d.t); for (const [n, from, dy] of [['hN', 'fN', 0], ['knN', 'fN', 5], ['hF', 'fF', 0], ['knF', 'fF', 5], ['back', 'hF', 8]]) { const q = A[n] && A[n][k]; if (!q) continue; const a = hand(e, F, from, [60, -100]), hot = e.tug === n ? 1 : 0; thread(Q, a[0], a[1] + dy, d.x + q[0] * d.f, e.fl + q[1], hot ? 0 : e.state === 'dragged' ? 5 : 9, hot ? HOT[(e.tugT >> 1) & 1 ? 2 : 1] : THREAD[1], hot ? 2 : 1); }
@@ -336,8 +336,8 @@ function strings(Q, frontOf) {
 function doll(Q) { const { e } = Q, d = e.dl; clipAt(Q, d.c ? TWO : ONE, d.c || 'heap', d.x, e.fl, d.f, d.c ? d.t : 0); }
 // the curtain: twelve pleats from either side
 function drape(Q) {
-  const { e } = Q, c = e.cur, B = e.bulge, fall = c.st === 'fall', u = c.k * c.k * (3 - 2 * c.k), P = 3 + (PW - 3) * u, put = () => { for (const f of [1, -1]) for (let n = 0; n < PLEATS; n++) { const i = f > 0 ? n : PLEATS - 1 - n; const x = f > 0 ? ARCH[0] + i * P : ARCH[1] - PW - i * P, d = fall ? max(0, c.t - abs(x - e.x) * 0.05) : 0, dy = 0.34 * d * d; if (dy < 300) one(Q, 'pl_' + (u < 0.6 && i < PLEATS - 1 ? 1 : 0), x, e.fl + dy); } };
-  if (fall) floored(Q, put); else put(); if (!B || fall) return; const s = e.state, n = s === 'pokeWind' ? (e.tick > 8 ? 3 : 0) : s === 'poke' ? (e.tick < 12 ? 4 : 0) : s === 'partHold' ? 3 : B.go ? 1 + ((B.t >> 3) & 1) : 0; one(Q, 'feet_' + (B.go ? 1 + ((B.t >> 3) & 1) : 0), B.x, e.fl); one(Q, 'bulge_' + n, B.x, e.fl);
+  const { e } = Q, c = e.cur, B = e.bulge, fall = c.st === 'fall', u = c.k * c.k * (3 - 2 * c.k), P = 3 + (PW - 3) * u, put = () => { for (const f of [1, -1]) for (let n = 0; n < PLEATS; n++) { const i = f > 0 ? n : PLEATS - 1 - n; const x = f > 0 ? ARCH[0] + i * P : ARCH[1] - PW - i * P, d = fall ? max(0, c.t - abs(x - e.x) * 0.018) : 0, dy = 0.62 * d * d; if (dy < 300) one(Q, 'pl_' + (u < 0.6 && i < PLEATS - 1 ? 1 : 0), x, e.fl + dy); } };
+  if (fall) floored(Q, put); else put(); if (!B || fall) return; const s = e.state, n = s === 'pokeWind' ? (e.tick > 8 ? 3 : 0) : s === 'poke' ? (e.tick < 12 ? 4 : 0) : s === 'partHold' ? 3 : B.go ? 1 + ((B.t >> 3) & 1) : 0; one(Q, 'feet_' + (B.go ? 1 + ((B.t >> 3) & 1) : 0), B.x, e.fl); { const k = round((B.x - ARCH[0]) * 4 / PW); one(Q, 'bulge_' + n + '_' + (k & 3), ARCH[0] + (k >> 2) * PW + PHASE[k & 3], e.fl); }
 }
 function behind(Q) {
   const { ctx, e, F, cx, cy } = Q;
@@ -345,7 +345,7 @@ function behind(Q) {
   if (e.cur && e.cur.st !== 'fall') drape(Q);
   if (e.dl && !(e.dl.c && e.dl.tied)) doll(Q);
   if (e.light) { const l = e.light, up = l.up * l.up * (3 - 2 * l.up); floored(Q, () => one(Q, l.mask ? 'lightMask' : 'light', l.x, e.fl + 1 + (1 - up) * 108)); if (l.on) { const t = F.G.tick || 0, x = round(l.x - cx), y = round(e.fl - 87 - cy), k = (t >> 3) % 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [r, a] of [[46, 0.05], [30, 0.07], [16, 0.1]]) { ctx.globalAlpha = a; ctx.fillStyle = '#ffc23c'; for (let j = -r; j < r; j += 4) { const w = round(sqrt(max(0, r * r - j * j))); ctx.fillRect(x - w, y - 4 + j, w * 2, 4); } } ctx.restore(); ctx.fillStyle = '#f47a18'; ctx.fillRect(x - 2, y - 3 - k, 4, 5 + k); ctx.fillStyle = '#ffc23c'; ctx.fillRect(x - 1, y - 5 - k, 2, 6 + k); ctx.fillStyle = '#fff6e0'; ctx.fillRect(x - 1, y - 2, 2, 3); } }
-  if (e.yo && e.yo.m === 'lie') one(Q, 'hang_1', e.yo.x, e.yo.y, e.dl ? e.dl.f < 0 : false);
+  if (e.yo && e.yo.m === 'lie') one(Q, 'head_' + LIES, e.yo.x, e.fl - SITS[LIES], e.dl ? e.dl.f < 0 : false);
   for (const o of e.bits) if (o.k === 'cross') one(Q, 'cross_' + (o.vy === 0 ? 0 : (o.t >> 2) & 3), o.x, o.y);
 }
 // the moon, the rope that it is on, and what is on the other end of the rope
@@ -363,7 +363,6 @@ function before(Q) {
     const h = y.m === 'loose' ? null : y.m === 'hang' ? holds(e, F) : hand(e, F, y.m === 'yo' || y.m === 'dog' ? 'hN' : 'fN', [54, -78]), up = /^(hang|aim)$/.test(y.m) || (y.m === 'toss' && y.t < 20); if (h && y.m !== 'wind') thread(Q, h[0], h[1], up ? y.x : y.x, up ? y.y - 31 : y.y, 0, THREAD[2], y.m === 'round' ? 2 : 1); if (y.m === 'round' && y.t > TELL.round) { ctx.fillStyle = '#d8cab0'; for (let i = 3; i < 15; i++) { const a = y.a - i * 0.09, r = y.r; ctx.fillRect(round(h[0] + cos(a) * r * e.face - cx) - 1, round(min(e.fl - 10, h[1] + sin(a) * r) - cy) - 1, i < 8 ? 3 : 2, i < 8 ? 3 : 2); } }
     one(Q, up ? 'hang_' + (y.m === 'hang' ? y.i : 1) : 'head_' + (y.i & 7), y.x, y.y, e.face < 0);
   }
-  if (e.state === 'poke' && e.bulge) one(Q, 'poke_' + (e.tick < 12 ? 1 : 0), e.x - 2, e.fl - 58); else if (e.state === 'pokeWind' && e.tick > 16) one(Q, 'poke_0', e.x - 2, e.fl - 58);
 }
 // a round of light on the boards, and the way that it comes
 function limelight(Q) {

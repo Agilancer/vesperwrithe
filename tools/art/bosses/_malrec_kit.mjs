@@ -58,10 +58,12 @@ function ghostLight(mask) {
   if (mask) { const f = frameOf([5, -52, 9], 62, 6, [0, 0, 0], 8), K = 1.0; maskOf(add, { ...f, at: (x, y, z = 0) => f.at(x * K * 1.1, y * K * 1.1, z * K * 1.1), inv: (q) => V.mul(f.inv(q), 1 / 1.1) }, 'smile'); add('ribbon', [c([-2, 64, 4], [0, 72, 2], 1), c([10, 62, 4], [1, 72, 2], 1)], cl(RED, 0.1), { eps: 0.3 }); } return done(G);
 }
 // a pleat of the curtain, H px of it, lit from the left and gone dark at the top; the fringe at the foot
+export const PHASE = [0, 4, 9, 13];   // (he is painted behind it in four places of a pleat, so that every pleat of his meets one of the curtain's: malrec.js drape)
 const PLH = 292, PLW = PLT, BOT = 8;
 function pleat(k) { const I = new Img(PLW, PLH); for (let y = 0; y < PLH; y++) for (let x = 0; x < PLW; x++) { const up = PLH + BOT - y, i = clamp(pleatAt(x, up) - (y < 20 + (x % 5) ? 5 : y < 44 + ((x * 3) % 7) ? 3 : y < 78 + ((x * 5) % 9) ? 2 : y < 118 + ((x * 3) % 7) ? 1 : 0) - k, 0, 5), e = PLH - 1 - y, G = e < 5 || (e > 7 && e < 10); I.d[y * PLW + x] = num(G ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); } return I; }
-// the end of a sword through a cloth
-function poke(k) { const I = new Img(28, 40), S = PH.plate; for (let y = 0; y < 40; y++) for (let x = 0; x < 28; x++) { const u = x - 13.5, v = y - 20; if (abs(u) < 7 - abs(v) * 0.42 && abs(v) < 16) I.d[y * 28 + x] = num(DARK[1]); if (k && abs(u) < 4.4 - abs(v + 1) * 0.3 && abs(v + 1) < 14) I.d[y * 28 + x] = num(S[u < -1.6 ? 6 : u < 0.8 ? 5 : 3]); } if (k) I.outline(OUTLINE); return I; }
+// the end of a sword through a cloth, and it is coming our way: the nearer the point, the broader. 0: a prick of it, 1: the length of it
+function poke(k) { const I = new Img(40, 60), S = PH.plate, C = (y) => 20 - (y - 12) * 0.12; for (let y = 0; y < 60; y++) for (let x = 0; x < 40; x++) { const u = x + 0.5 - 20, v = y - 13; if (abs(u) < (k ? 6 : 3.6) - abs(v) * 0.4 && abs(v) < 13) I.d[y * 40 + x] = num(DARK[0]); }
+  const L = new Img(40, 60), n = k ? 42 : 9; for (let y = 0; y < n; y++) { const r = k ? (y < 34 ? 2.6 + y * 0.12 : (42 - y) * 0.86) : 2.4 * (1 - y / 9) + 0.6, c = C(12 + y); for (let x = 0; x < 40; x++) { const u = x + 0.5 - c; if (abs(u) < r) L.d[(12 + y) * 40 + x] = num(abs(u + 0.4) < 0.8 && y < 36 ? S[3] : u < 0 ? S[y > 26 ? 6 : 5] : S[y > 20 ? 4 : 3]); } } L.outline(OUTLINE); for (let q = 0; q < L.d.length; q++) if (L.d[q]) I.d[q] = L.d[q]; return I; }
 // a ring in the boards, for the end of a string
 function eye() { const I = new Img(9, 8); for (const [x, y] of [[3, 1], [4, 1], [5, 1], [2, 2], [6, 2], [2, 3], [6, 3], [3, 4], [4, 4], [5, 4]]) I.px(x, y, num(GOLD[4])); for (let x = 1; x < 8; x++) { I.px(x, 5, num(GOLD[3])); I.px(x, 6, num(GOLD[1])); } return ink(I); }
 
@@ -69,9 +71,9 @@ export function kit(pk) {
   const add = (n, I, ox, oy) => pk.atlas.add(n, I, { ox, oy });
   for (const [n, a] of [['hands_0', -13], ['hands_1', -6], ['hands_2', 0], ['hands_3', 6], ['hands_4', 13]]) add(n, hands(a, 0, a / 13), OX, OY); add('hands_go', hands(0, 1), OX, OY);
   for (let i = 0; i < 8; i++) { const q = headAlone(i * 45); add('head_' + i, q.L, q.ox, q.oy); } for (let i = 0; i < 3; i++) { const q = headAlone(6 + (i - 1) * 9, { yaw: 40, jaw: [0.2, 0.6, 0.2][i] }); add('hang_' + i, q.L, q.ox, q.oy); }
-  for (let k = 0; k < 2; k++) add('pl_' + k, pleat(k), 0, PLH + BOT); add('poke_0', poke(0), 14, 20); add('poke_1', poke(1), 14, 20);
-  const bh = { yaw: 88, hy: -4, roll: 0, fN: [-7, 0, 8], fF: [7, 0, 6], kN: 0, kF: 0, hN: [-22, 62, 20], hF: [22, 62, 20], eN: [-1, 0, 0.4], eF: [1, 0, 0.4] }, P = [bh, { ...bh, hip: [1.5, 48.4, 0], fN: [-7, 5, 8] }, { ...bh, hip: [-1.5, 48.4, 0], fF: [7, 5, 6] }, { ...bh, hN: [-16, 80, 20], hF: [16, 76, 20], lean: -4 }, { ...bh, hN: [-6, 74, 56], hF: [14, 62, 24], lean: 8 }];
-  P.forEach((p, i) => { const q = behindCloth(p); add('bulge_' + i, q.img, q.ox, q.oy); if (i < 3) { const f = feetOnly(p); add('feet_' + i, f.img, f.ox, f.oy); } });
+  for (let k = 0; k < 2; k++) add('pl_' + k, pleat(k), 0, PLH + BOT); add('poke_0', poke(0), 20, 13); add('poke_1', poke(1), 20, 13);
+  const bh = { yaw: 86, hy: 0, hn: 0, hr: 0, roll: 0, lean: 6, fN: [-7, 0, 8], fF: [7, 0, 6], kN: 0, kF: 0, hN: [-25, 88, 34], hF: [25, 84, 34], eN: [-1, -0.4, 0.2], eF: [1, -0.4, 0.2] }, P = [bh, { ...bh, hip: [1.5, 48.4, 0], fN: [-7, 5, 8], hN: [-24, 94, 36], hF: [26, 78, 30], hr: 5 }, { ...bh, hip: [-1.5, 48.4, 0], fF: [7, 5, 6], hN: [-26, 78, 30], hF: [24, 94, 36], hr: -5 }, { ...bh, hN: [-26, 92, 32], hF: [20, 60, 2], lean: -2, roll: 6, hr: 8 }, { ...bh, hN: [-24, 70, 20], hF: [2, 66, 56], lean: 16, hr: -4 }];
+  P.forEach((p, i) => { for (const [k, h] of PHASE.entries()) { const q = behindCloth(p, h); add('bulge_' + i + '_' + k, q.img, q.ox, q.oy); } if (i < 3) { const f = feetOnly(p); add('feet_' + i, f.img, f.ox, f.oy); } });
   for (let k = 0; k < 3; k++) add('wave_' + k, wave(k), 33, 42); add('swan', swan(), 62, 86); add('moon', moon(), MOON.cx, MOON.cy); add('moonA', moon(1), MOON.cx, MOON.cy); add('moonB', moon(2), MOON.cx, MOON.cy);
   for (let i = 0; i < 4; i++) add('cross_' + i, cross(i), OX, OY); for (let k = 0; k < 3; k++) add('bag_' + k, bag(k - 1), OX, OY); add('light', ghostLight(0), OX, OY); add('lightMask', ghostLight(1), OX, OY); add('eye', eye(), 4, 7);
 }

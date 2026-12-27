@@ -13,6 +13,7 @@ import * as W2 from './wallgear.mjs';
 import * as MB from './marble.mjs';
 import * as D from '../phobos/mansion.mjs';
 import { shield } from '../heraldry.mjs';
+import { theatre } from './theatre.mjs';
 import { fin, free, own } from './spire.mjs';
 import { room as begin, deep, plinth, lamp, iron, green, cool, pool, dusk, window_, over } from './clock.mjs';
 import { FB, course, dado, ribs, pier, niche, chain, cloths, jetWall, runner, GIL, GILD, M, E, F, A, hash, clamp, vnoise, lerp, quad, disc, inRect, arch, mod, box } from './spirework.mjs';
@@ -36,8 +37,9 @@ const bridge = (r) => { const B = room(r, { wall: false }), { K, P } = B, X0 = 6
   for (const x of XS) pier(K, x, 60, f + 14, { w: 22 });
   // the west tower, where he comes down; the east, where the house begins
   bays(B, [16, 212, 428, 640], 150, 100, f, { skip: [212] }); window_(B, 560, 268, 62, 170); G.mirror(B, 244, 150, 56, 92, { sh: 'o', kind: 'none', crest: 'shell' }); G.mirror(B, 484, f - 38, 46, 176, { crest: 'shell', kind: 'late', K, p: 0.72 }); G.hangings(K, 484, f - 226, 66, f - 120, { short: 60, fw: 16 });
-  bays(B, [1280, 1440, 1660, 1904], 150, 104, f); window_(B, 1360, 292, 72, 196); glass(B, 1550, 104, 216, { crest: 'vee', seed: 5 }); G.hangings(K, 1550, f - 262, 128, f - 118, { short: 70 }); window_(B, 1760, 292, 72, 196); dado(K, 1674, 1850, f, 44); K2.settle(K, 1716, 1806, f, 17);
-  for (const x of [1440, 1660]) B.torch(x, 226, { z: 34 }); B.torch(428, 226, { z: 34 }); for (const x of [800, 1120]) iron(B, x, 226, { z: 34, r: 170 }); cool(B, 960, 120, { r: 420, k: 0.4 }); dusk(B, [[32, 90]]); B.back(); return end(B, { rain: 0 }); };
+  // the east: his theatre (theatre.mjs; the Maestro's: src/bosses/malrec.js)
+  theatre(B);
+  B.torch(428, 226, { z: 34 }); for (const x of [800, 1120]) iron(B, x, 226, { z: 34, r: 170 }); cool(B, 960, 120, { r: 420, k: 0.4 }); dusk(B, [[32, 90]]); B.back(); B.head(); return end(B, { rain: 0 }); };
 
 // ---------------------------------------------------------------- 5p  the Pier-Glass Antechamber: where the mourners waited to be shown in
 const antechamber = (r) => { const B = room(r), { K } = B; bays(B, [16, 160, 416, 624], 150, 106, f); window_(B, 88, 292, 72, 198); glass(B, 288, 138, 244, { crest: 'vee', kind: 'true' }); G.hangings(K, 288, f - 296, 176, f - 96, { short: 84, d: 14, th: 30 }); window_(B, 548, 292, 76, 198); dado(K, 16, 148, f, 44); dado(K, 428, 624, f, 44); D.gildChair(K, 112, f, 1); for (const x of [160, 416]) B.torch(x, 226, { z: 34 }); dusk(B, [[32, 96]]); B.back(); return end(B, { motes: [[180, 400, 60, 340, 8]] }); };
