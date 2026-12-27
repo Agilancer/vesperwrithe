@@ -5,10 +5,10 @@
 // one with no face to build (a helm, a mask, a hood, bone, a beast, a thing), or with the eyes bound over, which this cannot read (the Blind Augur: look at him). A new kind in none of them is a fault, so nobody forgets to ask. Must report 0 faults.
 import fs from 'node:fs'; import { readPng } from './art/arealib/png.mjs'; import { KINDS, FAMILIES } from '../src/foes/index.js';
 const list = (s) => s.trim().split(/\s+/);
-const FACE = list(`convict turnkey flagellant brute boltwarden butler maid valet herald seamstress candlepage witch rimescholar stormcaller haemomancer apprentice footpad hedgeknife
+const FACE = list(`hivesexton brineclaw convict turnkey flagellant brute boltwarden butler maid valet herald seamstress candlepage witch rimescholar stormcaller haemomancer apprentice footpad hedgeknife
   waylayer knifeman bravo chainman bruiser wardweaver stormmagus rimemagus blinker bonewitch bloodacolyte temptress astronomer harpy mothnun jackofclubs yokewife glacierabbot windwraith stormherald skylancer
   redspear redhalberd redsword redshield redbow sergeant wallarcher bellringer longlink shortlink copyist glazier ferryman other watchman pillory procession_05 procession_26`);
-const COVERED = list('garrotter dockhook snatcher');
+const COVERED = list('gutspool garrotter dockhook snatcher');
 const NONE = list(`livingstair bonelobber knitbones bonespear bonearcher boneshield bonegiant bonecrawler bonecantor bonesabre bonehound bonepillar boneserpent shade banshee wraith hollowplate lanternghost headless chorister
   fettered waltzer shroud inkshade corpsecandle gorgon emberskull wailmask bellhead spithead chatterskull plaguebeak janus gazehead putto crownhead rollingbust headsman brander ironwidow hangman
   inquisitor starveling sumpglutton axeknight shieldknight halberdier lancer crossbowman squire javelineer greatknight flailknight hollowchamp executioner bannerknight bellwarden hammerknight
@@ -23,7 +23,7 @@ const NONE = list(`livingstair bonelobber knitbones bonespear bonearcher boneshi
   glacialknight sleetsprite frostmoth auroraserpent shardling raven carrioncrow falcon belfryowl stormharpy stormspirit kiterider dustdevil cloudjelly lycan moonhowler
   lycanwhelp mireghoul lankghast rootgnawer poacher nix weirwarden grindylow willowisp woodwraith gallowshade roofrunner pitchlobber emberadept necromancer blindaugur risen ashrisen plaguedead hanged
   burnt drowned charnelknight gravehound ironhalberd ironsword boneguard risewarden sluiceguard knightcaptain duellistduke standardbearer lich blackknight chainchampion skullknight jawjack
-  gutspool waxvicar tollhusk hivesexton pallchoir brineclaw glasslung rednotary rackwalker tithepurse wickeft shiverbun scaldpot sawhelix pinpriest inkray emberkite molarfly rosaryfinch clotrose
+  waxvicar tollhusk pallchoir glasslung rednotary rackwalker tithepurse wickeft shiverbun scaldpot sawhelix pinpriest inkray emberkite molarfly rosaryfinch clotrose
   pailworm adderquill tripepipe kingbolete pearlwidow kelpieflame gibbetmoon mourninglace squidcrown briarhart kilnbadger mirelynx saltbison pallsteed fleamheron choirdodo keystrider velvetfan
   gallowibis mousquet eelsurgeon stagreeve oastfather dirgeorgan charnelape thornreeve sablepike oxbell vesperwing gibbetkey frostprior candlemass gildedasp tidehook ashmantle chimesplitter ivoryhart
   veilrazor ironabbot brackenram clamprelic lanternwyrm ironrook gravewheel organmite bonevise roselance crookjaw starwarden procession_01 procession_02 procession_03 procession_04 procession_06
