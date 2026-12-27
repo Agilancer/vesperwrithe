@@ -17,7 +17,7 @@
 //   ghost   the reader, who cannot die: how long the fight takes when every opening is used, and how many times over
 //           his life he took doing it (a crude reader; it reads no tells but the glint, so read that figure as a ceiling)
 //   ram     the masher, who cannot die: the lord's life in seconds of plain mashing (`took` over 1 of his life: a careless masher dies)
-// Prints, per fight: won or died, the seconds, the lord's life left, the hero's largest single loss and his life.
+// Prints, per fight: won, died or left (went out by a door), the seconds, the lord's life left, the hero's largest single loss and his life.
 import { createRequire } from 'node:module';
 import { existsSync } from 'fs';
 const req = createRequire(import.meta.url), PW = ['/opt/node-tools/node_modules/playwright', '/opt/npm-tools/node_modules/playwright'].find(existsSync) || 'playwright';
@@ -80,7 +80,7 @@ async function fight(area, bot, seed) {
     };
     const proxy = new Proxy({}, { get: (_, a) => { think(); return !!want[a]; } });
     IN.force(proxy);
-    st.hp0 = G.save.hp; let hp = G.save.hp, end = '';
+    st.hp0 = G.save.hp; let hp = G.save.hp, end = '', here = G.room.id;
     for (let i = 0; i < TICKS; i++) {
       if (i % 30 === 0) await new Promise((r) => setTimeout(r, i ? 2 : 900));   // (his pictures come in while the browser has a moment: a lord may be made of several packs)
       step(1);
@@ -88,6 +88,7 @@ async function fight(area, bot, seed) {
       if (G.save.hp < hp) { st.big = Math.max(st.big, hp - G.save.hp); if (LOG) st.log.push(`${(i / 60).toFixed(1)}s -${hp - G.save.hp} ${e ? e.anim + '/' + e.state : ''} dx ${e ? Math.round(G.player.x - e.x) : ''} dy ${e ? Math.round(G.player.y - e.y) : ''}${G.player.onGround ? '' : ' air'}`); } hp = G.save.hp;
       if (bot === 'ghost' || bot === 'ram') { if (G.save.hp < G.save.hpMax / 2) { st.taken = (st.taken || 0) + G.save.hpMax - G.save.hp; G.save.hp = hp = G.save.hpMax; } }
       else if (G.player.dead || G.save.hp <= 0) { end = 'died'; st.t = i; break; }
+      if (!e && G.room.id !== here) { end = 'left'; st.t = i; break; }   // (out by a door: nobody has won)
       if (!e || e.dead || e.dying || e.state === 'death') { end = 'won'; st.t = i; break; }
       st.t = i;
       if (TRACE && e && i % 15 === 0) st.log.push(`${i} ${e.st || e.state} o${e.openT | 0} dx${Math.round(e.x - G.player.x)} dy${Math.round(e.y - G.player.y)} ${Object.keys(want).join('')}${e.cue ? ' cue' : ''}`);

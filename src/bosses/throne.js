@@ -254,7 +254,7 @@ function flee(e, F, x, y) { e.king = 0; e.sh.push({ clip: 'sh_flee', at: 0, x: e
 function spill(e, F) { const x = e.x - e.face * 64, y = e.fl - 128; for (let i = 0; i < 8; i++) e.crowns.push({ k: i, x: x + (i - 4) * 4, y: y + (i % 3) * 8, vx: -e.face * (0.6 + (i % 4) * 0.75) * (i % 3 === 2 ? -0.9 : 1), vy: -2.4 - (i % 5) * 0.8, t: i * 3, b: 0 }); void F; }
 const HOP = 14, hop = (c) => { c.hop = { t: 0, x: c.x, y: c.y }; c.t = 0; };
 function loose(e, F) {
-  const p = F.p, h = e.hoop; if (e.thrown > 0) { e.thrown--; if (p.x < 44 || p.x > F.G.rw - 44) { p.x = max(44, min(F.G.rw - 44, p.x)); p.vx *= -0.3; } }   // (thrown at a wall, not out of the door)
+  const p = F.p, h = e.hoop; if (e.thrown > 0 || (p.state === 'hurt' && !p.dead)) { e.thrown = max(0, (e.thrown || 0) - 1); if (p.x < 44 || p.x > F.G.rw - 44) { p.x = max(44, min(F.G.rw - 44, p.x)); p.vx *= -0.3; } }   // (thrown or struck, he comes up against the wall: no blow puts him out of the door)
   if (h) {
     h.t++; if (h.st === 'roll') {
       h.v -= 0.088; h.x += h.d * h.v; h.way = (h.way || 0) + h.v; if (h.v < 0 && !h.turned) { h.turned = 1; h.hit = 0; F.sfx('ting'); F.telegraph(e, 'glint', 14, { hold: false, tip: [(h.x - e.x) * e.face, -30] }); } if (h.t % 22 === 0) F.sfx('step');
