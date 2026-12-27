@@ -3,6 +3,7 @@
 // and a half. The core's second blows (`turns`, ../vigil.js) run on those two clips, which hold wind-up, blow and rest in one.
 //   sentry(kind, S, M, stats)   S { drill: { clip: how far off it may be for it }, ranged: the one of them that is let go from afar, speed, cool: how much longer it rests after one of them, breath: and after it has gone back out of the way, lap [lo, hi] before it does its new move again, and near: how near it comes }
 //   M is the table for own() (_own.js); M.start(e, F, d, dy) -> true when its new move has begun
+//   M.far(e, F, d, dy) -> true when it has set off on a run at him from farther off, before either of the two is thought of
 import { own, play, rest, begin, FREE } from './_own.js';
 import { pays, open } from '../_beats.js';
 import { vigil } from '../vigil_roster.js';
@@ -29,6 +30,7 @@ export function sentry(kind, S, M, stats = {}) {
       if (!e.evade && d < 72 && (p.atk || d < F.st(e).w + 17) && room(e, F)) { play(e, F, 'shy'); e.evade = 145; F.spawnFx('dust', e.x, e.y); F.sfx('swing'); return; }
       if (e.cd <= 0 && F.seen(e)) {
         if (e.ncd <= 0 && dy < 20 && p.onGround && M.start(e, F, d, dy)) { e.loose = e.t + 240; return; }
+        if (M.far && M.far(e, F, d, dy)) { e.loose = e.t + 240; return; }
         const n = drill[e.turn % drill.length], far = S.ranged === n; if (dy < 58 && d <= S.drill[n]) { if (begin(e, F, n, far ? 'ranged' : 'melee', 160)) { e.turn++; e.loose = e.t + 240; return; } }
       }
       const reach = S.drill[drill[e.turn % drill.length]]; if (d > Math.min(reach - 8, 60) && dy < 66 && d < 295 && ((e.x - e.home) * e.face < BEAT || e.t < e.loose)) walk(); else stand();
