@@ -2,7 +2,7 @@ import { ball, egg, bar, rope, join, cut, both, ring, lathe3, clay, limb, STUFF,
 import { arm, hang, sheet, learn, aimed, round } from './_drift.mjs';
 const { FOES_DEAD: FD, ENV: E, HERO } = PAL, VI = HERO.scarf, GH = FD.ghost, BN = FD.bone, GO = E.gold, SL = FD.soul, K0 = INK, RM = [VI, GH, BN, GO, SL]; learn(VI, GH, BN, GO);
 export const K = { w: 11, h: 46, back: -90, low: 60, canvas: { w: 250, h: 180, ox: 125, oy: 120 } };
-const G = Math.PI / 180, LACE = { n: 15, l: 2.2, z: 0.2, r: [2.9, 0.7], tp: 0.8, nick: [8, 3], R: BN, shade: 0, d: 0, id: 33, ramps: RM, tone: (t, s) => ({ c: BN[s > 0.34 ? 4 : s < -0.45 ? 2 : 3] }) };
+const G = Math.PI / 180, LACE = { n: 15, l: 2.2, z: 0.2, r: [2.9, 1.25], tp: 0.9, nick: [8, 3], R: BN, shade: 0, d: 0, id: 33, ramps: RM, tone: (t, s) => ({ c: BN[s > 0.5 ? 4 : s < -0.5 ? 1 : 2] }) };
 // the way the loose lace goes in a wind of its own making: w the way of it as a whole, a wave that runs along it
 const blown = (w, ph, amp = 34) => (k) => w + S(ph - k * 5.6) * amp * (0.45 + k * 0.7);
 // what is left: empty cloth let down in a heap, a hand out of the end of one sleeve, and the glass on the top of it, gone blind. k 0 as it lands, 1 as it lies

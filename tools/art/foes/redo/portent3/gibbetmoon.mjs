@@ -48,7 +48,7 @@ const TABLE = {
   // and goes round like a sickle let fly
   reap: { loop: true, sfx: { 0: 'swing', 4: 'swing' }, hit: Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i, [-20, -45, 40, 38]])), keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [2, { h: 25, pt: i * 45, nc: 1, nd: 1, sp: 1, ey: 2, jw: 0.8, body: [-18, -44, 36, 36] }]) },
   dizzy: { loop: true, sfx: { 0: 'creak' }, keys: [0, 1, 2, 3, 4, 5].map((i) => [7, DIZ(i)]) },
-  right: { sfx: { 0: 'chainrun' }, keys: [[5, DIZ(1, { pt: 214 })], [5, DIZ(2, { pt: 286, dz: 0, sw: 24 })], [6, float(1, { pt: 372, sw: -16 })]] },
+  right: { sfx: { 0: 'chainrun' }, keys: [[5, DIZ(1, { pt: 214, ch: [(k) => 60, (k) => 140 - k * 24] })], [5, DIZ(2, { pt: 286, dz: 0, ch: [(k) => 70, (k) => 16 + k * 54] })], [6, float(1, { pt: 372, sw: -16 })]] },
   guard: { sfx: { 0: 'chainrun' }, keys: [[4, { h: 26, pt: -12, cl: [4, 4], ey: 0 }], [14, DARK()], [14, DARK({ h: 27 })], [5, float(3, { ey: 0 })]] },
   jolt: { sfx: { 0: 'anvil' }, keys: [[4, DARK({ x: -4, sw: 24, body: [-21, -44, 34, 36] })], [5, DARK({ x: -2, sw: -14, body: [-19, -44, 34, 36] })], [4, float(3, { ey: 0 })]] },
   hurt: { sfx: { 0: 'clank' }, keys: [[4, { x: -4, h: 26, pt: -34, ey: 0, jw: 1, sw: 34, dr: 40 }], [6, { x: -2, h: 25, pt: 16, ey: 0, jw: 0.5, sw: -22, dr: -26 }]] },
