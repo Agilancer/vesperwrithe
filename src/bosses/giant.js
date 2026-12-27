@@ -33,6 +33,8 @@ export const TELL = { kick: 22, snap: 24, snap2: 18, peck: 28, pat: 48, pat2: 42
 const DMG = { kick: 1.02, boot: 0.62, snap: 0.98, peck: 1.05, pat: 1.08, mar: 0.8, thump: 1.08, wall: 1.1, rock: 1.02, scis: 1.02, slap: 1.08, choo: 1.05, close: 1.05, scoop: 1, boo: 1.05 };
 const OPEN = { chew: 96, lie: 92, sting: 102, rap: 78, lose: 98, daze: 104, boo: 44, aloft: 116 };
 const GOT = 0.55;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
+const SHOT = { l: [46, 8], h: [41, 50] };   // where a marble is, on the end of his thumb: [ahead, up]
+const TUG = [2, 4, 8];   // how far the wall gives to each pull at it
 const LAID = 22, UP = 76;   // how high his palm is, laid on the floor, and how far he lifts it
 const STONE = ['#5d556c', '#8a8194', '#b9b0b4'], DUST = ['#6e6276', '#a89a92', '#d8cab0'];
 const ATK = new Set(['listen', 'wake', 'sink', 'kickWind', 'kickHold', 'kick', 'gooseUp', 'snapWind', 'snapHold', 'snap', 'peckWind', 'peckHold', 'peck', 'palmUp', 'patHold', 'pat', 'patUp', 'loWind', 'loHold', 'loGo', 'hiWind', 'hiHold', 'hiGo', 'await',
@@ -41,10 +43,10 @@ const REEL = /^(hop|bootOn|chew|lie|sting|lose|daze|aloft)$/, MAN = /^(wait|turn
 
 const boss = {
   area: 'procession_39', id: 'procession_39', name: 'The Unburied Giant', pages: [TWO], field: FIELD, remains: true, tall: 132,
-  hp: 840, atk: 11, def: 2, xp: 120, gold: [40, 70], w: 56, h: 116, touch: 0, armour: true, weak: ['crush'], resist: [], gentle: true, bloodless: true,
+  hp: 900, atk: 11, def: 2, xp: 120, gold: [40, 70], w: 56, h: 116, touch: 0, armour: true, weak: ['crush'], resist: [], gentle: true, bloodless: true,
 
   init(e, F) {
-    Object.assign(e, { state: 'listen', tick: 0, cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, air: 0, hid: 0, hs: [], mar: [], bits: [], boot: null, falls: null, crack: -1, rune: null, then: '', look: null, bow: 0, lean: 0, gust: -1, shots: [], sinceGuard: 0, n: 0, moves: 0, deck: null });
+    Object.assign(e, { state: 'listen', tick: 0, cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, air: 0, hid: 0, hs: [], mar: [], bits: [], boot: null, falls: null, crack: -1, rune: null, then: '', look: null, bow: 0, lean: 0, gust: -1, pull: 0, shots: [], sinceGuard: 0, n: 0, moves: 0, deck: null });
     F.need(TWO); e.gone0 = !!(F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]);
     if (e.gone0) { e.state = e.st = 'remains'; e.ph = 2; e.harmless = true; e.untargetable = true; e.asleep = false; e.atlas = ONE; e.anim = 'death'; e.at = 9999; e.face = 1; e.x = 968; step(e); see(e, 'end', 9999, 2); } else play(e, F, 'listen');
     setBox(e, F);
@@ -74,7 +76,7 @@ const boss = {
       case 'kickWind': if (e.tick === 1) F.sfx('squeal'); if (e.tick > 6 && ad > 84) slide(e, e.face * 1.4); if (F.done(e)) hold(e, F, 'kick', 'tipI'); break;
       case 'kickHold': if (e.hold > 9 && ad > 72) slide(e, e.face * 1.6); if (--e.hold <= 0) { go(e, F, 'kick'); F.sfx('swingHeavy'); } break;
       case 'kick': {
-        const k = K(e, F, 'hit'); if (fr <= k) slide(e, e.face * 3); if (fr === k) hitWith(e, F, [2, -58, 68, 54], 'kick');
+        const k = K(e, F, 'hit'); if (fr <= k) slide(e, e.face * 3); if (fr === k) hitWith(e, F, [8, -56, 62, 56], 'kick');
         if (at('off')) { e.boot = { x: e.x + e.face * 62, y: e.fl - 50, vx: e.face * (e.hitOnce ? 3 : 4.6), vy: -2.2, t: 0, st: 'fly', hit: e.hitOnce, n: 0 }; F.sfx('slip'); if (two) see(e, 'awe', 40, 1); } if (at('land')) { F.sfx('step'); F.spawnFx('dust', e.x, e.fl - 2); } if (F.done(e)) go(e, F, 'hop'); break;
       }
       // after it, on the one foot
@@ -107,7 +109,7 @@ const boss = {
       case 'loWind': case 'hiWind': if (F.done(e)) { const m = e.state.slice(0, 2); hold(e, F, m, 'kn', 'glint', e.n ? TELL.next : TELL[m]); } break;
       case 'loHold': case 'hiHold': if (--e.hold <= 0) { go(e, F, e.state.slice(0, 2) + 'Go'); F.sfx('ting'); } break;
       case 'loGo': case 'hiGo': {
-        const lo = e.state === 'loGo'; if (at('hit')) { const last = e.n >= e.shots.length - 1; e.mar.push({ x: e.x + e.face * 72, y: e.fl - (lo ? 24 : 50), vx: e.face * (last ? 6.2 : 5), vy: 0, lo, last, t: 0, hit: 0 }); F.sfx('knock'); } if (F.done(e)) { if (++e.n < e.shots.length) go(e, F, e.shots[e.n] + 'Wind'); else go(e, F, 'await', 'lie'); } break;
+        const lo = e.state === 'loGo', q = SHOT[e.state[0]]; if (at('hit')) { const last = e.n >= e.shots.length - 1; e.mar.push({ x: e.x + e.face * q[0], y: e.fl - q[1], vx: e.face * (last ? 6.2 : 5), vy: 0, lo, last, t: 0, hit: 0 }); F.sfx('knock'); } if (F.done(e)) { if (++e.n < e.shots.length) go(e, F, e.shots[e.n] + 'Wind'); else go(e, F, 'await', 'lie'); } break;
       }
       // he waits to see how far it went
       case 'await': if (at('drum')) F.sfx('knock'); if (!e.mar.some((m) => m.last) || e.tick > 200) { if (e.rapped) { e.rapped = 0; F.sfx('knock'); F.sfx('squeal'); F.freeze(4); F.shake(3); F.spawnFx('spark', e.x + e.face * 50, e.fl - 12); go(e, F, 'sprung'); e.then = 'rap'; } else go(e, F, 'lieOff'); } break;
@@ -115,19 +117,22 @@ const boss = {
       // ================================================================ shut
       case 'fistIn': e.openT = 0; if (at('shut')) { F.sfx('clank'); F.sfx('thud'); } if (F.done(e)) { go(e, F, 'fist'); e.hold = 160; e.pecks = 0; } break;
       case 'fist': if (at('knock') || at('knock2')) { F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 14, e.fl - 2); } if (ad > 74 && reachable(e.x + e.face * 0.5, e.face)) e.x += e.face * 0.5; if (--e.hold <= 0 || e.pecks >= 5) go(e, F, 'thumpWind'); break;
-      case 'thumpWind': if (F.done(e)) { hold(e, F, 'thump', 'palm', 'heavy'); e.mark = F.rune(e.x, e.fl, TELL.thump, { w: 116 }); } break;
-      case 'thumpHold': if (e.hold > 22) { const x = e.x + max(-2, min(2, p.x - e.x)); if (reachable(x, e.face)) e.x = x; } if (e.mark) e.mark.x = e.x; if (--e.hold <= 0) { go(e, F, 'thump'); F.sfx('swingHeavy'); } break;
-      case 'thump': if (fr === K(e, F, 'hit')) hitWith(e, F, [-58, -62, 116, 62], 'thump'); if (at('hit')) { F.sfx('slam'); F.shake(9); F.freeze(4); for (const x of [-46, 0, 46]) F.spawnFx('dust', e.x + x, e.fl - 2); F.debris(e.x, e.fl - 6, 8, STONE); } if (F.done(e)) { const got = e.hitOnce; go(e, F, 'sprung'); e.then = got ? 'sore' : 'rap'; } break;
+      case 'thumpWind': if (F.done(e)) { hold(e, F, 'thump', 'palm', 'heavy'); e.mark = F.rune(e.x + e.face * 2, e.fl, TELL.thump, { w: 92 }); } break;
+      case 'thumpHold': if (e.hold > 22) { const x = e.x + max(-2, min(2, p.x - e.x)); if (reachable(x, e.face)) e.x = x; } if (e.mark) e.mark.x = e.x + e.face * 2; if (--e.hold <= 0) { go(e, F, 'thump'); F.sfx('swingHeavy'); } break;
+      case 'thump': if (fr === K(e, F, 'hit')) hitWith(e, F, [-44, -58, 92, 58], 'thump'); if (at('hit')) { F.sfx('slam'); F.shake(9); F.freeze(4); for (const x of [-46, 0, 46]) F.spawnFx('dust', e.x + x, e.fl - 2); F.debris(e.x, e.fl - 6, 8, STONE); } if (F.done(e)) { const got = e.hitOnce; go(e, F, 'sprung'); e.then = got ? 'sore' : 'rap'; } break;
       case 'sprung': if (at('open')) F.sfx('howl'); if (F.done(e)) { const w = e.then; go(e, F, 'sting'); e.hold = w === 'sore' ? 40 : w === 'rap' ? OPEN.rap : OPEN.sting; } break;
       case 'sting': if (at('shake')) F.sfx('squeal'); if (--e.hold <= 0) go(e, F, 'stingOff'); break;
       case 'stingOff': if (F.done(e)) up(e, F); break;
 
       // ================================================================ the wall
-      case 'grab': if (e.tick === 11) { F.sfx('slam'); F.shake(4); } if (e.tick >= 16) { e.state = 'haul'; e.tick = 0; for (const h of e.hs) set(h, 'grip'); F.telegraph(e, 'heavy', TELL.wall, { hold: false }); F.rune(MID, e.fl, TELL.wall, { w: 268 }); } break;
-      case 'haul': e.crack = min(2, floor(e.tick / 28)); if (e.tick % 28 === 1) { F.sfx('smash'); F.shake(4); F.debris(MID + F.irnd(-80, 80), e.fl - F.irnd(90, 220), 6, STONE); } if (e.tick % 6 === 0) { F.debris(MID + F.irnd(-110, 110), e.fl - 230, 1, STONE); F.shake(1 + e.crack); }
-        if (e.tick >= TELL.wall) { e.ph = 2; e.crack = -1; e.falls = { t: 0, done: {} }; for (const h of e.hs) { set(h, 'gripUp'); h.rev = 1; } F.sfx('slam'); F.sfx('smash'); F.sfx('rise'); F.shake(12); F.freeze(5); go(e, F, 'look', 'idle'); see(e, 'squint', 150); } break;
+      case 'grab': if (e.tick === 11) { F.sfx('slam'); F.shake(4); } if (e.tick >= 16) { e.state = 'haul'; e.tick = 0; for (const h of e.hs) set(h, 'grip'); F.telegraph(e, 'heavy', TELL.wall, { hold: false }); F.rune(MID, e.fl, TELL.wall + 22, { w: 268 }); } break;
+      case 'haul': {
+        const n = min(2, floor(e.tick / 28)), k = e.tick % 28; if (k === 0) for (const h of e.hs) set(h, 'pull'); if (k === 1) F.sfx('groan'); const d = TUG[n]; e.pull = k < 3 ? (n ? TUG[n - 1] * 0.5 : 0) : k < 7 ? d * (k - 2) / 4 : k < 19 ? d - (k & 2 ? 1 : 0) : d * (1 - (k - 18) / 20); for (const h of e.hs) h.air = -round(e.pull);
+        if (k === 7) { e.crack = n; F.sfx('smash'); F.shake(3 + n * 2); F.freeze(2); F.debris(MID + F.irnd(-80, 80), e.fl - F.irnd(90, 220), 6 + n * 3, STONE); } if (e.tick % 6 === 0) { F.debris(MID + F.irnd(-110, 110), e.fl - 230, 1, STONE); F.shake(1 + n); }
+        if (e.tick >= TELL.wall) { e.ph = 2; e.crack = -1; e.pull = 0; e.falls = { t: 0, done: {} }; for (const h of e.hs) set(h, 'torn'); F.sfx('slam'); F.sfx('smash'); F.sfx('rise'); F.shake(12); F.freeze(5); go(e, F, 'look', 'idle'); see(e, 'squint', 150); } break;
+      }
       // there is a room. There is a light in it. It takes him a little time
-      case 'look': if (e.tick === 30) e.hs = []; if (e.tick >= 4 && e.tick < 30) zap(e, F, [MID - 132, e.fl - 90, 264, 90], 'wall', MID); if (e.tick === 86) { see(e, 'awe', 60); F.sfx('gasp'); } if (e.tick > 118) up(e, F, MID + (p.x > MID ? -90 : 90)); break;
+      case 'look': for (const h of e.hs) h.air = -round(6 + 0.21 * e.tick * e.tick); if (e.tick === 24) e.hs = []; if (e.tick >= 17 && e.tick < 42) zap(e, F, [MID - 132, e.fl - 90, 264, 90], 'wall', MID); if (e.tick === 86) { see(e, 'awe', 60); F.sfx('gasp'); } if (e.tick > 118) up(e, F, MID + (p.x > MID ? -90 : 90)); break;
 
       // ================================================================ the game
       case 'gameUp': if (e.tick === 1) see(e, 'hm', 200); if (e.tick >= 17) { e.state = 'count'; e.tick = 0; e.n = 0; for (const h of e.hs) set(h, 'count'); } break;
@@ -151,7 +156,7 @@ const boss = {
       case 'offer': if (at('laid')) { F.sfx('thud'); F.spawnFx('dust', e.x + e.face * 40, e.fl - 2); if (e.ph < 3) e.ph = 3; } if (F.done(e)) { go(e, F, 'held'); e.hold = 130; e.high = 0; decked(e, 0); } break;
       case 'held': decked(e, 0); if (at('beckon')) see(e, 'wide', 30); if (on(e, p)) { if (++e.stood > 5) { go(e, F, 'lift'); F.sfx('rise'); see(e, 'awe', 50, 0); } } else e.stood = 0; if (--e.hold <= 0) { e.deck = null; go(e, F, 'scoopWind'); star(e, F, 'heavy', 16 + TELL.scoop, 'tipM'); see(e, 'hm', 60); } break;
       case 'lift': { const u = min(1, e.tick / 44), k = u * u * (3 - 2 * u); decked(e, round(UP * k), p); if (e.tick >= 48) { go(e, F, 'aloft'); e.hold = OPEN.aloft; e.off = 0; see(e, e.face > 0 ? 'near_r' : 'near_l', 999); } break; }
-      case 'aloft': decked(e, UP, p); if (e.tick % 60 === 20) F.sfx('sigh'); e.off = on(e, p) || p.y < e.fl - UP - 4 ? 0 : (e.off || 0) + 1; if (e.off > 26) { drop(e, F); see(e, 'glum', 60, 0); break; } if (--e.hold <= 0) { e.state = 'closeWind'; e.tick = 0; star(e, F, 'heavy', TELL.close, 'tipL'); } break;
+      case 'aloft': decked(e, UP, p); if (e.tick % 60 === 20) F.sfx('sigh'); e.off = on(e, p) || p.y < e.fl - UP - 4 ? 0 : (e.off || 0) + 1; if (e.off > 26) { drop(e, F); see(e, 'glum', 60, 0); break; } if (--e.hold <= 0) { { const w = e.deck; go(e, F, 'closeWind'); e.deck = w; } star(e, F, 'heavy', TELL.close, 'tipL'); F.sfx('creak'); } break;
       case 'closeWind': decked(e, UP, p); if (e.tick >= TELL.close) { const w = e.deck; go(e, F, 'close'); e.deck = w; } break;
       case 'close': if (fr < K(e, F, 'hit')) decked(e, UP, p); if (at('hit')) { const got = abs(p.x - e.x) < 50 && p.y <= e.fl - UP - 10 && p.y > e.fl - UP - 74; e.deck = null; F.sfx('clank'); F.sfx('thud'); if (got && !p.dead) { F.hurt(share(e, F, 'close'), e.x); e.hitOnce = true; } else see(e, 'glum', 60, 0); } if (F.done(e)) drop(e, F); break;
       case 'lower': if (F.done(e)) go(e, F, 'cupOff', 'cupOff'); break;
@@ -185,16 +190,16 @@ const boss = {
   },
 
   // behind everything in the hall: the wall, and what is behind the wall (drawFoesBack in src/foes.js)
-  back(ctx, e, sx, sy, F) { if (!F.need(TWO) || F.an({ atlas: TWO, kind: e.kind, anim: 'breach' }) === undefined) return; const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; if (e.ph > 1) within(Q); else peep(Q); if (e.state === 'remains') { const A = F.an(e); if (A) body(ctx, e, sx, sy, F, A); } },   // (afterwards his hand is a part of the hall, and whoever is about stands in front of it)
+  back(ctx, e, sx, sy, F) { if (!F.need(TWO) || F.an({ atlas: TWO, kind: e.kind, anim: 'breach' }) === undefined) return; const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; if (e.ph > 1 && !(e.falls && e.falls.t < SLIP)) within(Q); else peep(Q); if (e.state === 'remains') { const A = F.an(e); if (A) body(ctx, e, sx, sy, F, A); } },   // (afterwards his hand is a part of the hall, and whoever is about stands in front of it)
   draw(ctx, e, sx, sy, F) {
     if (e.state === 'remains') return; const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }, rim = !!e.outline, A = F.an(e); if (!A) return;
-    const two = e.ph > 1; if (!rim) arms(Q, 0); for (const h of e.hs) hand(Q, h, two ? 1 : 0); if (!e.hid && !(two && tucked(A, F.frame(e)))) body(ctx, e, sx, sy - round(e.air || 0), F, A); if (!rim) before(Q);
+    const two = e.ph > 1, low = e.hs.some((h) => h.air < 0); if (low) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 4000, round(e.fl - Q.cy)); ctx.clip(); } if (!rim) arms(Q, 0); for (const h of e.hs) hand(Q, h, two ? 1 : 0); if (!e.hid && !(two && tucked(A, F.frame(e)))) body(ctx, e, sx, sy - round(e.air || 0), F, A); if (low) ctx.restore(); if (!rim) before(Q);
   },
   // what comes down in front of him
   front(ctx, e, sx, sy, F) { if (!e.falls && e.gust < 0) return; const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; if (e.gust >= 0) one(Q, 'gust_' + min(4, e.gust >> 2), MID, e.fl + 1); if (e.falls) falling(Q); },
 
   die(e, F) {
-    const was = e.hid ? MID : e.x, man = !e.hid && MAN.test(e.state); F.lordFalls(e); Object.assign(e, { next: null, hitOnce: true, hs: [], mar: [], boot: null, hid: 0, gust: -1, deck: null, mark: null, state: 'dying', dt: 0, vx: 0, lf: -1, newly: true, harmless: true, air: 0, x: max(LO, min(HI, was)), face: 1 }); if (e.ph < 2) e.ph = 2; play(e, F, man ? 'death' : 'rise', 1); F.shake(8);   // (whatever his hand was being, it is the little man who goes)
+    const was = e.hid ? MID : e.x, man = !e.hid && MAN.test(e.state); F.lordFalls(e); Object.assign(e, { next: null, hitOnce: true, hs: [], mar: [], boot: null, hid: 0, gust: -1, pull: 0, deck: null, mark: null, state: 'dying', dt: 0, vx: 0, lf: -1, newly: true, harmless: true, air: 0, x: man ? max(LO, min(HI, was)) : was < MID ? 930 : 968, face: 1 }); if (e.ph < 2) e.ph = 2; play(e, F, man ? 'death' : 'rise', 1); F.shake(8);   // (whatever his hand was being, it is the little man who goes)
     F.sfx('groan'); see(e, 'glum', 9999, 0);
     e.toX = max(912, min(1090, e.x)); return true;
   },
@@ -235,12 +240,12 @@ function open(e, F, s, n) { const got = e.hitOnce; go(e, F, s); e.hold = n * (go
 function daze(e, F, n, l) { e.state = 'daze'; e.tick = 0; e.hold = n; e.hid = 1; e.x = MID; see(e, l, n, 0); setBox(e, F); }
 function drop(e, F) { e.deck = null; go(e, F, 'lower'); }
 function hold(e, F, m, at, how = 'glint', n = TELL[m]) { go(e, F, m + 'Hold'); e.hold = n; star(e, F, how, n, at); }
-function star(e, F, how, n, k) { const A = F.an(e), q = A && A[k] && A[k][0]; F.telegraph(e, how, n, { hold: false, socket: true, tip: q ? [q[0], q[1], 0, 0] : undefined }); }
+function star(e, F, how, n, k) { const A = F.an(e), q = A && A[k] && A[k][0]; F.telegraph(e, how, n, { hold: false, socket: true, ring: false, tip: q ? [q[0], q[1], 0, 0] : undefined }); }
 function go(e, F, s, clip = s) { e.state = s; e.tick = 0; e.hitOnce = false; play(e, F, clip, 1); if (e.box) setBox(e, F); }
 function play(e, F, n, again) { e.atlas = ONE; if (again || e.anim !== n) { F.anim(e, n, true); e.lf = -1; e.newly = true; } }
 function wait(e, F, n) { go(e, F, 'wait', 'idle'); e.cd = n; }
 // cut deep, he thinks of his guard
-function after(e, F, quick) { const deep = e.took > e.hpMax * 0.075; e.took = 0; if (deep && e.sinceGuard > 520 && (e.ph > 1 || e.hp > e.hpMax * HALF)) { e.last = 'guard'; change(e, F, 'guard'); return; } wait(e, F, quick ? F.irnd(6, 16) : F.irnd(14, 28)); }
+function after(e, F, quick) { const deep = e.took > e.hpMax * 0.075; e.took = 0; if (deep && e.sinceGuard > 520 && (e.ph > 1 || e.hp > e.hpMax * HALF)) { e.last = 'guard'; change(e, F, 'guard'); return; } wait(e, F, quick ? F.irnd(6, 14) : F.irnd(10, 22)); }
 
 // ---- rock, paper, scissors. (He never knows which it will be. That is why it is a good game)
 const BEATS = { rock: 'scissors', scissors: 'paper', paper: 'rock' }, KINDS = ['rock', 'paper', 'scissors'];
@@ -278,7 +283,7 @@ const on = (e, p) => !!(e.deck && !p.dead && p.onGround && abs(p.y - (e.y - e.de
 function setBox(e, F) {
   P = F.p; const b = e.box || (e.box = [0, 0, 0, 0]), s = e.state, put4 = (x0, x1, h, lo = 0) => { b[0] = e.face > 0 ? e.x + x0 : e.x - x1; b[2] = x1 - x0; b[1] = e.fl - h; b[3] = h - lo; }, none = () => { b[0] = e.x - 1; b[1] = e.fl + 40; b[2] = 2; b[3] = 2; };
   if (s === 'remains' || s === 'dying') { put4(-50, 60, 40); return; } if (s === 'daze') { b[0] = MID - 60; b[2] = 120; b[1] = e.fl - 156 + e.bow; b[3] = 156 - e.bow; return; } if (/^(hid|booWind|cover)$/.test(s)) { b[0] = MID - 78; b[2] = 156; b[1] = e.fl - 184; b[3] = 184; return; }
-  if (/^(aloft|closeWind)$/.test(s)) { b[0] = e.face > 0 ? MID - 10 : MID - 78; b[2] = 88; b[1] = e.fl - 168; b[3] = 100; return; } if (e.hid) { none(); return; } if (s === 'sink' ? e.tick > 6 : s === 'rise' && e.tick < 6) { none(); return; }
+  if (/^(aloft|closeWind)$/.test(s)) { b[0] = e.face > 0 ? MID - 30 : MID - 78; b[2] = 108; b[1] = e.fl - 168; b[3] = 100; return; } if (e.hid) { none(); return; } if (s === 'sink' ? e.tick > 6 : s === 'rise' && e.tick < 6) { none(); return; }
   if (s === 'wake' || MAN.test(s)) { put4(-34, 34, 120); return; }
   const A = F.an(e), i = F.frame(e), P5 = A ? ['wrist', 'palm', 'back', 'kn', 'tipI', 'tipM', 'tipL', 'tipT'].map((k) => A[k] && A[k][i]).filter(Boolean) : []; if (!P5.length) { put4(-40, 40, 80); return; } const X = P5.map((q) => q[0]), Y = P5.map((q) => -q[1]), lo = max(0, min(...Y) - 14); put4(min(...X) - 14, max(...X) + 6, max(...Y) + 12, lo > 40 ? lo : 0);
 }
@@ -298,7 +303,7 @@ function loose(e, F) {
   if (e.falls) { const w = e.falls; w.t++; const A = F.an({ atlas: TWO, kind: e.kind, anim: 'chunks' }); if (A) A.home.forEach((h, i) => { if (!w.done[i] && chunkY(w, h, i) > 354) { w.done[i] = 1; F.sfx('thud'); F.spawnFx('dust', h[0], e.fl - 2); F.debris(h[0], e.fl - 6, 5, STONE); if (w.t < 40) F.shake(5); } }); if (w.t > 70) e.falls = null; }
   for (const o of e.bits) { o.t++; if (o.k === 'mote') { const n = [MID, e.fl - 118]; o.x += (n[0] - o.x) * 0.05; o.y += (n[1] - o.y) * 0.05; } } if (e.bits.length) e.bits = e.bits.filter((o) => o.t < o.life);
 }
-const chunkY = (w, h, i) => { const d = max(0, w.t - (238 - h[1]) * 0.09 - (i * 7) % 5); return h[1] + 0.21 * d * d; };
+const SLIP = 9, chunkY = (w, h, i) => { const d = max(0, w.t - (238 - h[1]) * 0.09 - (i * 7) % 5); return h[1] + 0.21 * d * d; };
 
 // ---------------------------------------------------------------- drawn
 // His arm is laid behind his hand; and once he has a face it is behind his beard (but for a neck that stands on the floor), and so is a hand on its way out of the dark, or into it
@@ -319,8 +324,9 @@ function gaze(e, F, x) { const p = F.p, d = p.x - x, far = abs(d) / 170, i = d <
 const blink = (t) => { const k = (t + 40) % 190; return k < 3 || (k > 5 && k < 9) ? 1 : k <= 5 ? 2 : 0; };
 // before: an eye at the hole, and some of his beard in the drain
 function peep(Q) {
-  const { e, F } = Q, t = F.G.tick || 0, b = blink(t), l = e.look && e.look.n, asleep = e.state === 'listen' || e.asleep; one(Q, 'hang_' + [0, 1, 2, 1][(t >> 5) & 3], MID, e.fl);
-  one(Q, 'peep_' + (asleep ? 'shut' : e.sore ? 'sore' : l === 'wide' ? 'wide' : l === 'glee' ? 'glad' : b === 2 ? 'shut' : b ? 'half' : gaze(e, F, MID)), MID, e.fl); if (e.crack >= 0) for (let i = 0; i <= e.crack; i++) one(Q, 'crack_' + i, MID, e.fl);
+  const { e, F } = Q, t = F.G.tick || 0, b = blink(t), l = e.look && e.look.n, asleep = e.state === 'listen' || e.asleep, d = e.pull > 0 && e.crack > 0 ? e.pull : 0, A = d && F.an({ atlas: TWO, kind: e.kind, anim: 'chunks' }); if (d) whole(Q, 'breach', MID, e.fl); whole(Q, 'lap', MID, e.fl); one(Q, 'hang_' + [0, 1, 2, 1][(t >> 5) & 3], MID, e.fl);
+  if (A) A.home.forEach((h, i) => one(Q, A.frames[i], h[0] + round((h[0] - MID) * 0.006 * d), h[1] + round(d * (h[1] > 190 ? 1 : 0.5))));   // (the wall's own stones, off their beds)
+  one(Q, 'peep_' + (asleep ? 'shut' : e.sore ? 'sore' : l === 'wide' ? 'wide' : l === 'glee' ? 'glad' : b === 2 ? 'shut' : b ? 'half' : gaze(e, F, MID)), MID, e.fl + round(d * 0.75)); if (e.crack >= 0) for (let i = 0; i <= e.crack; i++) one(Q, 'crack_' + i, MID, e.fl);
 }
 // after: him
 function within(Q) {
@@ -330,10 +336,11 @@ function within(Q) {
     whole(Q, n, x, e.fl + dy, i, face); if (!l) { const b = blink(t); one(Q, 'eyes_' + (e.sore ? 'half' : b === 2 ? 'shut' : b ? 'half' : gaze(e, F, x)), x, e.fl); } if (clip) ctx.restore();
   } whole(Q, 'heap', MID, e.fl); void cx;
 }
-function falling(Q) { const { e, F } = Q, w = e.falls, A = F.an({ atlas: TWO, kind: e.kind, anim: 'chunks' }); if (A) A.home.forEach((h, i) => { if (!w.done[i]) one(Q, A.frames[i], h[0], chunkY(w, h, i)); }); }
+// (his eye is at the hole till the wall goes from in front of it)
+function falling(Q) { const { e, F } = Q, w = e.falls, A = F.an({ atlas: TWO, kind: e.kind, anim: 'chunks' }); if (A) A.home.forEach((h, i) => { if (!w.done[i]) one(Q, A.frames[i], h[0], chunkY(w, h, i)); }); if (w.t < SLIP) one(Q, 'peep_wide', MID, e.fl + 8); }
 function before(Q) {
-  const { ctx, e, cx, cy } = Q, b = e.boot; if (b) { if (b.st === 'lie') one(Q, 'bootStand', b.x, e.fl + 1, e.face < 0); else one(Q, 'boot_' + ((b.t >> 1) & 7), b.x, b.y, b.vx < 0); }
-  for (const m of e.mar) one(Q, 'mar_' + ((m.t >> 1) & 3), m.x, m.y, m.vx < 0); for (const o of e.bits) if (o.k === 'mote') { ctx.fillStyle = DUST[o.t & 8 ? 2 : 1]; ctx.fillRect(round(o.x - cx), round(o.y - cy), 3, 2); }
+  const { ctx, e, F, cx, cy } = Q, b = e.boot; if (b) { if (b.st === 'lie') one(Q, 'bootStand', b.x, e.fl + 1, e.face < 0); else one(Q, 'boot_' + ((b.t >> 1) & 7), b.x, b.y, b.vx < 0); }
+  if (/^(lo|hi)(Wind|Hold)$/.test(e.state) && !tucked(F.an(e) || {}, F.frame(e))) one(Q, 'mar_0', e.x + e.face * SHOT[e.state[0]][0], e.fl - SHOT[e.state[0]][1], e.face < 0); for (const m of e.mar) one(Q, 'mar_' + ((m.t >> 1) & 3), m.x, m.y, m.vx < 0); for (const o of e.bits) if (o.k === 'mote') { ctx.fillStyle = DUST[o.t & 8 ? 2 : 1]; ctx.fillRect(round(o.x - cx), round(o.y - cy), 3, 2); }
 }
 void cos; void blow;
 

@@ -15,14 +15,18 @@ export const top = (x) => { const u = (x + 0.5 - MID) / (SPAN / 2); return F0 - 
 export const under = (x, y) => abs(x + 0.5 - MID) < SPAN / 2 && y >= top(x) && y < F0;
 export const hole = (x, y) => { const a = atan2(y + 0.5 - HOLE[1], x + 0.5 - HOLE[0]); return hypot((x + 0.5 - HOLE[0]) / 33, (y + 0.5 - HOLE[1]) / 25) < 1 + (hash(floor((a + 9) * 2.4), 3, 5) - 0.5) * 0.24; };
 // what is gone when the wall is down: whole stones out of it, course by course, and the crown of the arch with them
-const HALF = [[104, 58], [124, 84], [144, 104], [164, 116], [184, 122], [204, 126], [224, 121], [244, 118], [264, 112]];
+const HALF = [[104, 58], [124, 84], [144, 104], [164, 116], [184, 122], [204, 126], [224, 124], [244, 142], [264, 158]];
 export const gone = (x, y, d = 0) => { if (y < 105 - d || y >= F0) return false; const i = clamp(floor((y - 104) / 20), 0, HALF.length - 1), s = x < MID ? 0 : 1; const w = HALF[i][1] + (hash(i, s, 7) - 0.5) * 22; return abs(x + 0.5 - MID) < w + d; };
+// how thick the wall is where it is broken, all round the breach: behind that, him. And what the hollow is lined with: courses, that no light has got to
+export const inner = (x, y) => gone(x, y, -10 - 6 * vnoise(x / 9, y / 11, 3)), SOFFIT = 9;
+const DIM = PHOBOS.hose, lined = (x, y) => { const r = floor((y - 90) / 19), h = (y - 90) - r * 19, sx = x + (r & 1) * 23 + hash(r, 4, 2) * 9, c = floor(sx / 47), a = sx - c * 47, t = hash(c, r, 6); if (h < 1 || a < 1) return num(DIM[0]); if (t > 0.62 && (h < 3 || (t > 0.8 && vnoise(x / 7, y / 5, 9) > 0.42))) return num(DIM[1]); return num(DARK); };
 export function wallWork(K, open = 0) {
-  const flat = () => num(DARK);
+  const flat = lined;
   K.erase(under, [MID - SPAN / 2 - 1, F0 - CROWN - 1, MID + SPAN / 2 + 1, F0]); K.glow(under, [MID - SPAN / 2 - 1, F0 - CROWN - 1, MID + SPAN / 2 + 1, F0 - 1], flat, -60);
   // its stones: great wedges, worn at the lower edge by four hundred years of wrists
   const N = 21, R = 26; for (let i = 0; i < N; i++) { const a = MID - SPAN / 2 - 8 + (SPAN + 16) * (i / N), b = MID - SPAN / 2 - 8 + (SPAN + 16) * ((i + 1) / N), lean = (x) => (x - MID) / (SPAN / 2) * 11, ky = i === (N - 1) / 2, h = R + (ky ? 7 : i & 1 ? 2 : -1); if (open && gone((a + b) / 2, top((a + b) / 2) - 6)) continue;
     K.slab([[a + 0.6, top(a)], [b - 0.6, top(b)], [b + lean(b) - 0.6, top(b) - h], [a + lean(a) + 0.6, top(a) - h]], TRIMB, { z: ky ? 9 : 5 + (hash(i, 1, 3) - 0.5) * 1.6, bev: 2.6, h: 4, t: (x, y) => (hash(i, 2, 9) - 0.5) * 0.7 + (y > top(x) - 4 ? 0.5 : 0) + (vnoise(x / 9, y / 7, i) - 0.5) * 0.8 }); }
+  K.after.push((I) => { const x0 = MID - SPAN / 2, W1 = SPAN / N, col = (n) => num(TRIMB.R[n]); for (let x = x0; x < x0 + SPAN; x++) { if (open && gone(x, top(x) - 6)) continue; const t = top(x), k = (x + 8 - x0) / ((SPAN + 16) / N), jt = k - floor(k) < 0.05, near = min(x - x0, x0 + SPAN - 1 - x); void W1; for (let y = floor(t); y < F0; y++) { if (!under(x, y)) continue; const d = y - t; if (d < SOFFIT) I.px(x, y, d < 1.4 ? INK : jt ? num(INK) : col(d < 4 + 2 * hash(floor(k), 3, 1) ? 2 : 1)); else if (d < SOFFIT + 1) I.px(x, y, INK); else if (near < 7) I.px(x, y, near === 6 ? INK : (y - 260) % 20 === 0 ? num(INK) : col(x < MID ? 1 : near < 3 ? 3 : 2)); } } });
   for (const s of [-1, 1]) { const x = MID + s * (SPAN / 2 + 10), y = top(MID + s * (SPAN / 2 - 1)); K.slab(quad(x - 15, y - 2, 30, 9), TRIMB, { z: 9, bev: 2, h: 3 }); K.stones((a, b) => a >= x - 11 && a < x + 11 && b >= y + 7 && b < F0, [x - 11, y + 7, x + 11, F0], TRIMB, { ch: [18, 22], cl: [22, 22], z: 5, seed: 5 + s, roll: 0, gone: 0, tone: 0.7, calm: 0.2, jit: 0.4 }); }
   // the hole he looks out by: he has worn it round with one finger
   if (!open) { K.erase(hole, [HOLE[0] - 42, HOLE[1] - 34, HOLE[0] + 42, HOLE[1] + 34]); K.glow(hole, [HOLE[0] - 42, HOLE[1] - 34, HOLE[0] + 42, HOLE[1] + 34], flat, -60);
