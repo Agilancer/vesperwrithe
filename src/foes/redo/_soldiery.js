@@ -1,5 +1,5 @@
 // What Velscour's blood-red line shares (redspear.js, redsword.js, redshield.js, redhalberd.js, redbow.js, wallarcher.js,
-// sergeant.js, watchman.js; painted by
+// sergeant.js, watchman.js) and the five in harness (ironsword.js, ironhalberd.js, boneguard.js, risewarden.js, sluiceguard.js; painted by
 // tools/art/foes/redo/soldiery/): the drill of the old family (src/foes/soldiery.js): each man works through his own list of
 // blows, never the same twice running, answers a leap with the rising cut and a retreat with the thrust, and shoves whoever
 // is too near for his weapon. To that each has one blow more, now and then, and a guard of his own, held on its own clock.
@@ -8,7 +8,7 @@
 // A man is a table, B = {
 //   poise            the share of his life that staggers him
 //   cd: [a, b]       the rest after a blow
-//   forms: [...]     his blows in their order; own: the one that is new, ownCd: how long before he has it again
+//   forms: [...]     his blows in their order (none: he has `attack`, and his own); own: the one that is new, ownCd: how long before he has it again
 //   near             what he does at arm's length when the last was a shove: a blow, or a list he goes round; apart: how many of those
 //                    between two shoves (1)
 //   guard: [a, b]    how long his guard lasts, gcd: how long before the next; raise(e, F, adx) -> true when he takes it up;
@@ -25,6 +25,8 @@ export { set, drawAngled, FREE, play, rest, close, reach, level, inFront, dust, 
 export function force(e, F, anim, state = anim) { F.anim(e, anim, true); e.state = state; e.fi = -1; e.hd = false; e.bump = 0; e.sp = 0; }
 // what goes through a guard or a shield, from in front
 export const through = (a) => a.cls === 'heavy' || a.kind === 'crush' || !!a.el;
+// one floor, whole and with nothing standing on it, for n px before him: for what goes along it
+export function whole(e, F, n) { for (let d = 8; d <= n; d += 8) { const x = e.x + e.face * d, f = F.floorAt(x, e.y - 6, e.y + 6); if (f === null || Math.abs(f - e.y) > 2 || F.solid(x, e.y - 6)) return false; } return true; }
 export const guarding = (e) => e.state === 'guard' && e.anim !== 'guardout';
 // swung at from close in front: he makes up his mind once a swing
 export function swungAt(e, F, odds, r = 82) { const a = F.p.atk; if (!a || a === e.sawA || !e.ground || Math.abs(F.dx(e)) > r || !level(e, F, 44, 44)) return false; e.sawA = a; return Math.random() < odds; }
@@ -56,6 +58,7 @@ function said(e, F, B, v, x, y) {
 
 // his next blow: down his list, but up at a man in the air, a thrust at one out of reach, a shove at one too near
 function duel(e, F, B, own) {
+  if (!B.forms) { const m = own ? B.own : 'attack'; if (!play(e, F, m, (B.as && B.as[m]) || m)) return; if (own) e.ncd = F.irnd(...B.ownCd); e.cd = F.irnd(...B.cd); return; }
   const list = B.forms, turn = e.form || 0, adx = Math.abs(F.dx(e)); let move = list[turn % list.length];
   if (!F.p.onGround && F.dy(e) < -10) { move = 'rising'; own = false; } else if (adx > reach(e, F, move) + 2 && list.includes('impale')) move = 'impale';
   if (move === e.lastForm) move = list[(list.indexOf(move) + 1) % list.length];
@@ -76,7 +79,7 @@ function free(e, F, B) {
   if (!F.aware(e)) { if (e.state !== 'idle') rest(e, F); return; }
   const adx = Math.abs(F.dx(e)); if (B.first && B.first(e, F, adx)) return;
   if (e.gcd <= 0 && level(e, F) && B.raise(e, F, adx) && guard(e, F, B)) return;
-  const own = e.ncd <= 0 && F.p.onGround, r = reach(e, F, own ? B.own : 'attack'), w = B.want && B.want(e, F, adx, r);
+  const own = !!B.own && e.ncd <= 0 && F.p.onGround, r = reach(e, F, own ? B.own : 'attack'), w = B.want && B.want(e, F, adx, r);
   // he walks on from exactly where his blow no longer reaches (`close` sets off 10 px past what it is told): there is no spot
   // between the two where he would stand and look; and a man who stands higher or lower he comes right up to, stairs and all
   if (close(e, F, F.p.onGround && !level(e, F, 36) ? 20 : w || r - (own ? 10 : 6))) { if (w) e.want = 0; return; } F.face(e);
