@@ -1,7 +1,7 @@
 // The five workmen of the Unquiet Wake, made again (the Glass Lung, the Gutspool, the Hive Sexton, the Toll Husk, the Brineclaw): dead men who went on with their work, each with the tool of it grown into him.
 // Clay (../_clay.mjs) on the bones of figure() (../small/_dead.mjs). Where a face shows it is Straker's skull (../_visage.mjs), laid on after the clay is baked; hands and hats that pass before it are baked over that.
 import { bakeTable, clay, STUFF, INK, G, cos, sin, S, TAU, lerp, clamp } from '../portent6/_parade.mjs';
-import { figure } from '../small/_dead.mjs'; import { join, egg, ball, bar } from '../_clay.mjs';
+import { figure, crescent } from '../small/_dead.mjs'; import { join, egg, ball, bar } from '../_clay.mjs';
 import { visage, lying, eyes } from '../_visage.mjs'; import { poses } from '../_visages.mjs';
 export * from '../portent6/_parade.mjs';
 export { visage, lying, eyes };
@@ -11,7 +11,7 @@ export const looks = (V) => { const H = poses(V, { level: ['level'], blink: ['le
 export const stamp = (st, h, q) => { const L = st.frame.img, ox = Math.round(st.frame.ox + q[0]) - h.piv[0], oy = Math.round(st.frame.oy + q[1]) - h.piv[1], g = h.g; for (let y = -1; y <= g.h; y++) for (let x = -1; x <= g.w; x++) if (!g.a(x, y) && (g.a(x - 1, y) || g.a(x + 1, y) || g.a(x, y - 1) || g.a(x, y + 1)) && L.a(ox + x, oy + y)) L.px(ox + x, oy + y, INK); for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.a(x, y)) L.px(ox + x, oy + y, g.get(x, y)); };
 // the same clay, k times as big: everything is said in a man's px and grown here (the forms, never the pixels)
 const by = (v, k) => v.map((n) => n * k);
-export const grown = (st, k) => { const c = clay(st); return { bake: () => c.bake(), body: (o) => c.body({ ...o, at: by(o.at || [0, 0, 0], k), mid: by(o.mid || [0, 0, 0], k), r: o.r * k, f: (x, y, z) => o.f(x / k, y / k, z / k) * k, tone: o.tone && ((t) => o.tone({ ...t, x: t.x / k, y: t.y / k, z: t.z / k })) }) }; };
+export const grown = (st, k) => { const c = clay(st); return { bake: () => c.bake(), dot: (b, p, px, slack = 1.6, on = null) => c.dot(b, by(p, k), px, slack, on), body: (o) => c.body({ ...o, at: by(o.at || [0, 0, 0], k), mid: by(o.mid || [0, 0, 0], k), r: o.r * k, f: (x, y, z) => o.f(x / k, y / k, z / k) * k, tone: o.tone && ((t) => o.tone({ ...t, x: t.x / k, y: t.y / k, z: t.z / k })) }) }; };
 // a loose sheet laid over what is already baked
 export const over = (st, k, f) => { const c = grown(st, k); f(c); c.bake(); };
 // px [[x, up, colour] ...] from the feet, over whatever is there
@@ -31,3 +31,5 @@ export const legged = (B, f) => { const o = { F: null }; return [{ ...B, legs: {
 // a fist shut on an edge, seen from its back: four knuckles, a thumb across, g its size; s 1 the thumb to the right
 export const fist = (c, at, g, s, o) => { const b = { at, mid: [0, 0, 0], r: 6.4 * g, lo: 1, ...o }; c.body({ ...b, f: join(0.3, egg([0, -1.6 * g, 0], [4.4 * g, 2.7 * g, 2.4 * g]), ...[-1.5, -0.5, 0.5, 1.5].map((i) => bar([i * 2.05 * g, -0.6 * g, 1.4 * g], [i * 2.05 * g, 2.2 * g, 1.2 * g], 1.15 * g, 1 * g))), tone: ({ x, y }) => (y > 0.4 * g && Math.abs(Math.abs(Math.abs(x / g) - 1.03) - 1.02) < 0.4 ? -2 : y < 0.4 * g && y > -0.9 * g && Math.abs(Math.abs(Math.abs(x / g) - 1.03) - 1.02) > 0.4 ? 1 : 0) }); c.body({ ...b, f: bar([s * 3.8 * g, -2 * g, 2 * g], [s * 1.6 * g, 0.4 * g, 3.2 * g], 1.25 * g, 0.95 * g), id: (o.id || 80) + 0.5 }); };
 void [STUFF, G, cos, sin, S, TAU, lerp, clamp, ball];
+// the way a blow came, behind the thing that struck it: an arc about P (px, y down) that ends AT the tip T, so many degrees long (its sign the way it went round), w wide there
+export const trail = (st, P, T, span, w, cols) => { const a = Math.atan2(T[1] - P[1], T[0] - P[0]) / G; return crescent(st, P, Math.hypot(T[0] - P[0], T[1] - P[1]), a - span, a, w, cols); };
