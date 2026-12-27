@@ -120,13 +120,13 @@ export function guard(s) {
     if (p.legs) for (const [n, Q] of [['n', g.legN], ['f', g.legF]]) { const [kn, an, pitch] = p.legs[n]; Q.knee = [kn[0], -kn[1], kn[2]]; Q.ankle = [an[0], -an[1], an[2]]; Q.pitch = pitch; Q.z = an[2]; }
     const gf = c.gf = { ...g, B, neck: g.neck.slice(0, 2), up: up.slice(0, 2), fr: [-up[1], up[0]], zN: g.legN.z, zF: g.legF.z };
     if (s.before) s.before(c);
-    drawLeg(V, { ...gf }, legOf(g.legF), true, s.legs); drawLeg(V, gf, legOf(g.legN), false, s.legs);
+    if (s.legsBy) { s.legsBy(c, g.legF, true); s.legsBy(c, g.legN, false); } else { drawLeg(V, { ...gf }, legOf(g.legF), true, s.legs); drawLeg(V, gf, legOf(g.legN), false, s.legs); }   // (legsBy, armsBy: men in full harness, ./_harness.mjs)
     for (const q of s.cloth || []) if (p.cloth && p.cloth[q.id] && !(q.when && !q.when(p))) q.draw(c, p.cloth[q.id]);
     drawTrunk(V, gf, p, s.trunk);
     if (s.shield && p.shield !== null) s.shield(c, g.armF);
     if (s.weapon && p.wn !== null) s.weapon(c, g.armN.hand, g.U, p);
     if (p.floorW) { const [x, h, a, z = 6] = p.floorW, w = a * rad; s.weapon(c, [x, -h, z], [Math.sin(w), Math.cos(w), 0], { ...p, lying: 1 }); }
-    drawArm(c, g.armF, true, { ...s.arm, ...(s.armF || {}) }); drawArm(c, g.armN, false, { ...s.arm, ...(s.armN || {}) });
+    if (s.armsBy) { s.armsBy(c, g.armF, true); s.armsBy(c, g.armN, false); } else { drawArm(c, g.armF, true, { ...s.arm, ...(s.armF || {}) }); drawArm(c, g.armN, false, { ...s.arm, ...(s.armN || {}) }); }
     if (s.neck !== 0) drawNeck(V, gf, s.neckS || mat(s.head.skin, 2), s.neck || 2.6);
     const hd = headAt(g, s, p); if (!p.noHead) V.sprite(hd.im, hd.x, hd.y, 8.6 + (p.headZ || 0), FG.head); c.head = hd;
     if (s.over) s.over(c); if (s.after) s.after(c); if (p.extra) p.extra(c);
