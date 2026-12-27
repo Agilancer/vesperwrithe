@@ -11,7 +11,7 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **5 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809), The Siege Bride (#811) and The Bell Diver (#PRNUM), all three 27 December |
+| Lesser lords of the Black Procession | **5 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809), The Siege Bride (#811) and The Bell Diver (#815), all three 27 December |
 | **Next** | **The Bell Diver** (`procession_38`), then the two after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
@@ -109,7 +109,7 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_19` | The Last Procession: **done** (#806) | `ossuary_3v`, repainted |
 | `procession_20` | Throne Without a King: **done** (#809) | `spire_9n`, repainted |
 | `procession_37` | The Siege Bride: **done** (#811) | `ramparts_7v`, repainted |
-| `procession_38` | The Bell Diver: **done** (#PRNUM) | `aqueduct_2w`, repainted |
+| `procession_38` | The Bell Diver: **done** (#815) | `aqueduct_2w`, repainted |
 | `procession_39` | The Unburied Giant | `approach_6` |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
 
