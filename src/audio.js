@@ -99,6 +99,7 @@ const SFX = {
   whine: () => { tone('sine', 620, 880, 0.24, 0.08, { a: 0.05 }); tone('sine', 880, 560, 0.3, 0.07, { a: 0.03, at: 0.22 }); tone('triangle', 1240, 1120, 0.4, 0.02, { a: 0.06, at: 0.05 }); },
   sigh: () => { noise(1, 0.2, 900, 200, 0.9, 'lowpass'); tone('sine', 98, 62, 0.9, 0.12, { a: 0.1 }); },
   flap: () => { for (let i = 0; i < 9; i++) noise(0.04, 0.16 * (1 - i / 11), 900 + (i % 2) * 500, 400, 1.2, 'bandpass', i * 0.055); },
+  honk: () => { for (const at of [0, 0.17]) { tone('sawtooth', 330, 262, 0.13, 0.13, { a: 0.012, at }); tone('square', 495, 392, 0.12, 0.05, { at }); noise(0.12, 0.08, 900, 1300, 6, 'bandpass', at); } },
   raspberry: () => { for (let i = 0; i < 9; i++) tone('sawtooth', 128 - i * 7, 96 - i * 6, 0.05, 0.16 - i * 0.012, { at: i * 0.062 }); noise(0.6, 0.12, 420, 160, 1.4, 'lowpass'); },
 };
 // a sung vowel: a reed with two formants over it, a little unsteady

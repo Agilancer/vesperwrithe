@@ -1196,6 +1196,8 @@ export function drawFoes(ctx, cx, cy) {
 }
 // what of a lord stands before the hero: a warning that would be lost behind his legs (a lord's module gives it as `front`)
 export function drawFoesFront(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.front) fam.front(ctx, e, e.x - cx, e.y - cy, F); } }
+// and what of one stands behind everything in the room, before anything that is in it is drawn (`back`: the wall he is behind)
+export function drawFoesBack(ctx, cx, cy) { for (const e of G.enemies) { const fam = e.fam && !e.dead && !e.melt && ART.atlases[e.atlas] ? famOf(e) : null; if (fam && fam.back) fam.back(ctx, e, e.x - cx, e.y - cy, F); } }
 // one of them as a glass has it (src/glassair.js), its origin at (x, y)
 export function drawLikeness(ctx, e, x, y) { const fam = famOf(e); if (!ART.atlases[e.atlas] || e.melt || e.severed) return; if (fam.draw) fam.draw(ctx, e, x, y, F); else F.drawAnim(ctx, e, x, y); }
 export function likenessOf(kind) { const fam = FAMILIES[KINDS[kind].family], atlas = atlasOf(fam); if (!need(atlas)) return null; const e = { fam: fam.id, kind, atlas, x: 0, y: 0, vx: 0, vy: 0, face: 1, state: 'idle', anim: 'walk', at: 0, t: 0, flash: 0, ground: true, figure: true }; if (!animOf(e, 'walk')) e.anim = 'idle'; return e; }

@@ -10,7 +10,7 @@ The owner's order: every lord who is not a knight redone one at a time, art, ani
 **All 24 main lords are done**; the last was the Gaoler of the Oubliette (#802).
 - **Where to read**: `docs/BOSS_HANDOFF.md` (who is done with their pull requests, who is left, how one is made, the commands, the traps, what each still owes), `docs/BOSS_OVERHAUL.md` (every lord's fight and numbers), and the tools in
   `docs/boss_handoff/workbench/` (its README; copy them into `shots/`).
-- **Next**: the lesser lords of the Black Procession, one at a time, each with his ordinary room repainted round him (the owner's answer of 26 December, and the go). The Cathedral Hound (#804), The Last Procession (#806), Throne Without a King (#809), The Siege Bride (#811) and The Bell Diver (#815) are done; The Unburied Giant is next, and Maestro Malrec after him.
+- **Next**: the lesser lords of the Black Procession, one at a time, each with his ordinary room repainted round him (the owner's answer of 26 December, and the go). The Cathedral Hound (#804), The Last Procession (#806), Throne Without a King (#809), The Siege Bride (#811), The Bell Diver (#815) and The Unburied Giant (#817) are done; Maestro Malrec is next, and the last.
 - **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
@@ -43,7 +43,7 @@ fight fun, better and more scenarios. The rules are `docs/GAMEPLAY_BIBLE.md`, th
 What could come next is `docs/WISHLIST.md` (the owner chooses). Three critics looked at it (the world, the encounters, the fights). All three said REVISE
 the last time they looked; what they asked was then done but for the list below, and none has looked again since. Still owed:
 - From the world critic: aqueduct_3c has no machine; casks could roll off undercroft_10's west step; the gatehouses dukesrow_1, dukesrow_4 and ossuary_a5 are plain walks
-  (approach_4, approach_6 and aqueduct_2w, which he also named, are NOT to be changed: each is the arena of one of the Procession's great ones); ramparts_82 and ramparts_8g have no
+  (approach_4, which he also named, is NOT to be changed: it is Sir Odran's arena. approach_6 and aqueduct_2w were the arenas of two of the Procession's lesser lords as well, and have since been painted round them, with his yes: The Unburied Giant and The Bell Diver); ramparts_82 and ramparts_8g have no
   machine; ramparts_89 got its wind and brood, but no hole in its road (a trap and a weapon rack are in the way).
 - Eleven kinds that came up now and then in the old random fill stand in no room now: Broodmother, Gallowshade, Woodwraith (the Gallowswood), Red Notary, Gorehide, Wax Vicar, Twin Regent,
   Bat Cloud, Sump Puddle, Strangler Creeper, Puffball. Told to the owner; they come back when the owner says so.

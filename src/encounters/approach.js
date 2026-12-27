@@ -38,5 +38,5 @@ export default {
   approach_j: { why: 'rest: a shut ledge', calm: 1, foes: [] },
   approach_7: { why: 'rest: the warded gate\'s lodge', calm: 1, foes: [] },
   approach_k: { why: 'rest: the cleft in the rock', calm: 1, foes: [] },
-  approach_6: { why: 'hold: the warded gate: a shield under the stair\'s arches, and a halberd between the two iron knights with a spear before him', foes: [['redshield', 24, 23], ['redhalberd', 61, 23, { after: 'procession_39' }], ['redspear', 54, 23, { after: 'procession_39' }]] },
+  approach_6: { why: 'hold: the wall they shut a giant in with: a shield under the stair\'s arches and, once he lies still, a halberd before the arch with a spear in front of him', foes: [['redshield', 24, 23], ['redhalberd', 61, 23, { after: 'procession_39' }], ['redspear', 54, 23, { after: 'procession_39' }]] },
 };

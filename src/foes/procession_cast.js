@@ -39,9 +39,9 @@ export const cast = [
   [34,"Thornback Basilisk","conservatory_4v",248,368,28,54,"tail pods gaze"],
   [35,"Funeral Acrobat","clock_6z",328,368,16,80,"juggle bowl trapeze"],
   [36,"Starved Astronomer","observatory_7a",456,240,16,73,"lunar stars gravity"],
-  [37,"The Siege Bride","ramparts_7v",456,240,28,148,"harpoon train volley hammer detonate whirl"],
-  [38,"The Bell Diver","aqueduct_2w",312,368,36,169,"anchor pressure hose tentacle flood lash"],
-  [39,"The Unburied Giant","approach_6",968,368,56,116,"curl flick palm rubble breath eye"],
+  [37,"The Siege Bride","ramparts_7v",304,240,28,148,"harpoon train volley hammer detonate whirl"],
+  [38,"The Bell Diver","aqueduct_2w",304,368,36,169,"anchor pressure hose tentacle flood lash"],
+  [39,"The Unburied Giant","approach_6",960,368,56,116,"curl flick palm rubble breath eye"],
   [40,"Maestro Malrec","mirrors_5o",1592,368,25,131,"fence drop summon strings flail curtain"],
 ];
 const steel = new Set([3,4,5,9,12,15,16,17,18,19,20,23,26,30,36,37,38,39,40]);

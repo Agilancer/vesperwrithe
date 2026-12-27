@@ -1,0 +1,11 @@
+// node shots/giant/scene.mjs <out.png> <open> <zoom> '{face pose}|0' x,flip,'{hand pose}' ... : the hall with him in it (no bake); Straker at MAN=x
+import { ROOMS } from '../../src/rooms.js'; import '../../src/castle.js'; import '../../src/phobos.js'; import { wardedGate } from '../../tools/art/phobos/approach.mjs'; import { waved } from '../../tools/art/cloth.mjs'; import { Img } from '../../tools/art/px.mjs'; import * as GH from '../../tools/art/bosses/_giant.mjs'; import * as GF from '../../tools/art/bosses/_giant_face.mjs'; import { hole, HOLE } from '../../tools/art/phobos/giantwork.mjs'; import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const [out, open = '0', z = '1', fp = '{}', ...hs] = process.argv.slice(2), ev = (s) => (0, eval)('(' + s + ')'), P = waved(() => wardedGate(ROOMS.approach_6, +open)), a = new Img(P.back.w, P.back.h); a.rect(0, 0, a.w, a.h, 0xff1a1018 | 0); for (const k of ['back', 'tiles', 'front']) a.blit(P[k], 0, 0);
+const lay = (L, X, Y, OX, OY, flip, ok) => { for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) { const c = L.d[y * L.w + x]; if (!c) continue; const u = X + (flip ? OX - x - 1 : x - OX), v = Y + y - OY; if (u < 0 || v < 0 || u >= a.w || v >= a.h || (ok && !ok(u, v))) continue; a.d[v * a.w + u] = c; } };
+if (fp !== '0') { if (+open) { lay(GF.paint(GF.BACK).layers.body, 1024, 368, GF.OX, GF.OY, 0); lay(GF.paint(ev(fp)).layers.body, 1024, 368, GF.OX, GF.OY, 0); } else lay(GF.paint(GF.LAP).layers.body, 1024, 368, GF.OX, GF.OY, 0), lay(GF.paint(GF.HANG[1]).layers.body, 1024, 368, GF.OX, GF.OY, 0), lay(GF.paint({ back: 0, mask: 0, at: [-32, 80], ...ev(fp) }).layers.body, 1024, 368, GF.OX, GF.OY, 0, hole); }
+for (const h of hs) { const [x, f, ...q] = h.split(','), L = GH.paint(ev(q.join(','))).layers.body; lay(L, +x, 368, GH.OX, GH.OY, +f); }
+const c = a.crop(780, 100, 480, 270); fs.writeFileSync('/tmp/gscene.raw', Buffer.from(c.d.buffer, c.d.byteOffset, c.d.byteLength));
+execFileSync('python3', ['-c', `from PIL import Image
+o=Image.frombytes('RGBA',(480,270),open('/tmp/gscene.raw','rb').read()); s=Image.open('shots/straker.png').convert('RGBA'); s=s.crop(s.getbbox()); x=${process.env.MAN || 1180}-780
+if x>=0: o.alpha_composite(s,(x-s.width//2,268-s.height))
+o.resize((480*${z},270*${z}),0).convert('RGB').save('${out}')`]); void HOLE;
