@@ -21,7 +21,7 @@ export const LOOK = { ROCK: E.stone, gape: 24, most: 1, FU, SK, ld: -1, MAIL: ST
 // the jaw wound back, a tooth of the ratchet at a time
 const WIND = (m, o = {}) => AP({ x: -2, hy: 13, sp: 38, hd: [0, -16 - m * 8, 0], mo: m, hn: [6, 0, 13], hf: [22, 0], ...o });
 // and shut on nothing: both hands at it
-const TUG = (i, o = {}) => { const q = [0, 1, 0.3, -1][i % 4]; return AP({ x: -3 - q * 0.8, hy: 14 + (q > 0 ? 1 : 0), sp: 72 + q * 5, hd: [q * 8, -4 - q * 12, q * 5], hu: -2, mo: 0, ey: q > 0.5 ? 0 : 1, bw: 0.6, fs: 1, op: 1, hn: [13 - q * 0.6, 11.6 - q * 1.2, 10], hf: [31.4 - q, 33.4 + q * 2.4, -9], pn: -80, pf: 172, kl: 0.52, fan: 0.8, en: [-0.8, 1, 0.5], ef: [1, -0.5, -0.5], f: (s) => [s > 0 ? -9 : 3, q > 0.5 && s < 0 ? 3 : 0], ...o }); };
+const TUG = (i, o = {}) => { const q = [0, 1, 0.3, -1][i % 4]; return AP({ x: -3 - q * 0.8, hy: 14 + (q > 0 ? 1 : 0), sp: 72 + q * 5, hd: [q * 8, -13 - q * 8, q * 5], hu: -2, mo: 0, ey: q > 0.5 ? 0 : 1, bw: 0.6, hn: [18.6 - q * 0.6, 13.4 - q * 0.9, 10], hf: [26, 15 + q * 6, 8], pn: -84, pf: -6 - q * 22, kl: 0.5, fan: 0.7, en: [-0.3, 1, 0.3], ef: [0.2, 1, -0.6], f: (s) => [s > 0 ? -9 : 3, q > 0.5 && s < 0 ? 3 : 0], ...o }); };
 // his hands behind him, his breast out, and that chin put forward for anybody who likes to try it
 const CHIN = (o = {}) => AP({ x: 0, hy: 18, sp: 70, hd: [0, -12, 0], nk: 6, hu: 1, mo: 0, bw: 0.4, hn: [-14, 17, 10], hf: [-9, 15, 9], pn: 150, pf: 150, kl: 0.8, fan: 0.6, en: [-0.6, 0.2, 1], ef: [-0.4, 0.2, -1], f: (s) => [s > 0 ? -11 : 6, 0], ...o });
 // its jaw comes all the way down in whatever it has its mouth open for
