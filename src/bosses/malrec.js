@@ -28,9 +28,9 @@ export const STAGE = [1300, 1884], MID = 1592, ARCH = [1388, 1796];
 const LO = 1352, HI = 1832, ENDS = [1370, 1814], HALF = 0.5, V = 40 / 48, V2 = 1.18, PLEATS = 12, PW = 17, PHASE = [0, 4, 9, 13];
 // how long each tell is held (ticks), and what each blow is of his attack
 export const TELL = { high: 24, low: 24, next: 15, wire: 30, back: 14, lock: 28, lock2: 24, wave: 40, poke: 30, part: 32, land: 54, yo: 22, dog: 22, round: 46, pin: 44, flare: 18, bar: 30, bar2: 24, doll: 34, toss: 28 };
-const DMG = { high: 1.04, low: 1.04, wire: 1.06, drop: 1.12, wave: 0.8, poke: 1.08, part: 1.08, land: 1.12, yo: 0.98, round: 1.1, harp: 0.94, bar: 1.06, doll: 1.0, toss: 1.02 };
+const DMG = { high: 1.0, low: 1.0, wire: 1.0, drop: 1.0, wave: 0.7, poke: 1.06, part: 1.06, land: 1.1, yo: 0.92, round: 1.06, harp: 0.88, bar: 0.94, doll: 0.94, toss: 0.84 };
 const OPEN = { tangle: 84, splat: 96, heap: 84, tipped: 96, ghost: 126, wound: 92, hark: 88, bowed: 112, sulk: 46, dragged: 100, flat: 122 };
-const GOT = 0.55;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
+const GOT = 0.7;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
 const REST = 196, HIGH = 330, SEAT = 98;   // how far over the boards the cross is held; how far up is out of sight; how high the moon hangs
 const ROPE = ['#140d1f', '#d8c69a', '#8a6a4a'], THREAD = ['#6e6276', '#d8cab0', '#fff6e0'], HOT = ['#a8661e', '#ffc23c', '#fff6e0'], CHIPS = ['#6e3423', '#a86a3a', '#d8a060'], RAG = ['#7a1020', '#a81d2b', '#d2433a'], WOODS = ['#6e4326', '#a86a3a', '#d8c69a'];
 const ATK = new Set(['listen', 'wake', 'highWind', 'highHold', 'high', 'lowWind', 'lowHold', 'low', 'hoist', 'carry', 'wireHold', 'wire', 'wireTurn', 'lime', 'fall', 'flopUp', 'sea', 'tip', 'shut', 'behind', 'pokeWind', 'poke', 'partHold', 'part', 'cut', 'above', 'descend', 'land',
@@ -39,7 +39,7 @@ const REEL = /^(tangle|splat|heap|ghost|wound|hark|bowed|sulk|dragged|flat)$/;
 
 const boss = {
   area: 'procession_40', id: 'procession_40', name: 'Maestro Malrec', pages: [TWO], field: FIELD, remains: true, tall: 138,
-  hp: 900, atk: 11, def: 2, xp: 120, gold: [40, 70], w: 44, h: 126, touch: 0, armour: true, weak: ['fire'], resist: [], gentle: true, bloodless: true,
+  hp: 465, atk: 10, def: 2, xp: 120, gold: [40, 70], w: 44, h: 126, touch: 0, armour: true, weak: ['fire'], resist: [], gentle: true, bloodless: true,
 
   init(e, F) {
     Object.assign(e, { state: 'listen', tick: 0, cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, air: 0, hid: 0, hd: { x: e.x, up: HIGH, a: 0, on: 0, go: 0 }, cut: 0, tug: '', spot: null, waves: [], swan: null, cur: null, bulge: null, dl: null, yo: null, harp: null, moon: null, light: null, bits: [], n: 0, strokes: [], then: '', sinceGuard: 0, moves: 0, asked: 0 });
