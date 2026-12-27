@@ -30,7 +30,7 @@ export const paint = (st, fr, p) => {
   c.dot(hb, [4.4, -4.2, 6.6], ey === 0 ? [[-2, 0, K0], [-1, 1, K0], [0, 1, K0], [1, 1, K0], [2, 0, K0]] : [[-2, -1, K0], [-1, -1, K0], [0, -1, K0], [1, 0, K0], [2, 0, K0], [-2, 0, K0], [-1, 0, AM[4]], [0, 0, AM[5]], [-1, 1, AM[3]], [0, 1, AM[4]], [1, 1, AM[3]], [2, 1, K0], [-1, 2, K0], [0, 2, K0], [1, 2, K0], [-2, 1, K0], ...(ey > 1 ? [[1, 0, AM[5]], [1, -1, K0], [2, 0, K0]] : [])], 9, [12]);
   }
   c.bake(); void [ball, slab, clamp, turn3, go, mul, hang, aimed, round, N];
-  // steam: out of its throat, down and along the floor. One heap of billows, great and small, each round in itself and shaded where it goes in behind the next; k 0 the first of it, 1 the whole of it, 2 and 3 what is left, that goes up in rags; it rolls on by q
+  // steam: out of its throat, down and along the floor. One heap of billows, great and small, each round in itself and shaded where it goes in behind the next; k 0 the first of it, 1 the whole of it, 2 and 3 what is left (rags, below); it rolls on by q
   if (p.steam) {
     const [k, q] = p.steam, M0 = T.p([10, 3, 0]), H = (i) => { const v = S(i * 127.1 + 3.7) * 43758.5; return v - Math.floor(v); }, D = [], L = sheet(st), end = k ? 87 : 54, n = k ? 10 : 7;
     if (k === 0) for (let i = 0; i < 8; i++) { const u = i / 7, r = 1.6 + u * 5; D.push([lerp(M0[0], end, u), lerp(M0[1], -24, u ** 0.86) + (i % 2 ? 1 : -1) * u * 2.4, r, i % 3, 0.55]); }
@@ -39,13 +39,17 @@ export const paint = (st, fr, p) => {
       for (let i = 0; i < 6; i++) { const u = i / 5; D.push([lerp(M0[0], 42, u), lerp(M0[1], -28, u) + (i % 2 ? 0.8 : -0.8) * u, 1.8 + u * 5, -2, 0.5]); }
       for (let R = 0; R < 4; R++) { const st0 = [9.6, 10.4, 9.8, 11][R], x1 = [93, 97, 92, 84][R], n1 = Math.ceil((x1 - 38) / st0); for (let i = 0; i <= n1; i++) { const id = i - Math.floor(q / 3) + R * 20 + 60, x = 38 + (R % 2) * 3 + i * st0 + ((q % 3) / 3) * st0 - st0 * 0.4; if (x > x1 + 4 || x < 38 && R < 3) continue; const e0 = Math.min(1, (x - 34) / 12), r = (6 + H(id) * 2.6) * lerp(0.76, 1, e0) * (x > x1 - 4 ? 0.78 : 1); D.push([x, [-4, -12, -20.6, -28][R] + (H(id + 7) - 0.5) * (R > 2 ? 7 : 3), r, (3 - R) * 5, 0.42 + (3 - R) * 0.13]); } }
     }
-    // shreds: thick at the middle, pale along the top, each end torn in two
-    if (k > 1) for (let i = 0; i < (k > 2 ? 5 : 8); i++) { const cx = 46 + ((i * 0.618) % 1) * 44 + (k - 2) * 3, cy = -6 - (i / (k > 2 ? 5 : 8)) * 24 - (k - 2) * 11, l = Math.round((k > 2 ? 6 : 9) + H(i + 4) * 6), T0 = (k > 2 ? 2.6 : 5) + H(i + 8) * 1.6; for (let a = -l; a <= l; a++) { const u = a / l, th = T0 * (1 - Math.abs(u) ** 1.8), y = cy + S(a / 5 + i * 2) * 1.5 - u * 2.4, tear = Math.abs(u) > 0.5 && th > 1.6; for (let v = 0; v < Math.max(1, th); v++) if (!(tear && Math.round(th / 2) === v)) L.dot([cx + a, y - th / 2 + v], SW[v < 1 ? 5 : v < th * 0.62 ? 4 : 3]); } }
     if (k < 2) { const x0 = Math.floor(Math.min(...D.map((d) => d[0] - d[2]))), x1 = Math.ceil(Math.max(...D.map((d) => d[0] + d[2]))), y0 = Math.floor(Math.min(...D.map((d) => d[1] - d[2])));
     for (let y = y0; y <= 0; y++) for (let x = x0; x <= x1; x++) { let z = -1e9, z2 = -1e9, b; for (const d of D) { const g = d[2] * d[2] - (x - d[0]) ** 2 - (y - d[1]) ** 2; if (g <= 0) continue; const h = Math.sqrt(g) + d[3]; if (h > z) { z2 = z; z = h; b = d; } else if (h > z2) z2 = h; } if (!b) continue; const nx = (x - b[0]) / b[2], ny = (y - b[1]) / b[2], s = nx * 0.4 - ny * 0.86; L.dot([x, y], SW[s > b[4] ? 5 : s > -0.2 ? 4 : 3]); } }
     L.under();
   }
-  return { lies: p.lies, body: p.body || [Math.min(-15, p.hx - 22), -Math.max(26, p.hy + 9), Math.max(30, p.hx - Math.min(-15, p.hx - 22) + 17), Math.max(26, p.hy + 9)], keep: (k) => AM.includes(k) || BO.includes(k) };
+  // what is left of it, without ink: wisps, two or three side by side, round at the foot, that curl up to a thin tip; higher and less of them the second time
+  const rags = p.steam && p.steam[0] > 1 && ((I) => {
+    const two = p.steam[0] > 2, A = new Map(); for (const [x, y, h, w, c] of two ? [[48, -20, 13, 2.2, 0], [53, -17, 17, 2.6, 1], [70, -24, 15, 2.6, 0], [75, -20, 11, 2, 1], [90, -22, 13, 2.2, 0]] : [[45, -6, 19, 4, 0], [51, -4, 25, 4.8, 1], [64, -5, 28, 5, 0], [71, -3, 21, 4.4, 1], [78, -6, 16, 3.4, 0], [90, -5, 24, 4.4, 1]])
+      for (let m = 0; m <= h; m++) { const v = m / h, r = w * (v < 0.16 ? 0.4 + v * 3.7 : (1 - v) ** 0.8 * 1.14), X = x + S(v * 4.4 + c * 0.9) * (2 + v * 3.4) + v * 5, Y = Math.round(y - m); for (let a = Math.round(X - r); a <= Math.round(X + r - 0.6); a++) { const s = (a - X) / Math.max(1, r); A.set(a + ',' + Y, s > -0.2 ? SW[4] : SW[3]); } }
+    for (const [q, col] of A) { const [u, v] = st.P(q.split(',').map(Number)).map(Math.floor); if (!I.a(u, v)) I.px(u, v, col); }
+  });
+  return { after: rags, lies: p.lies, body: p.body || [Math.min(-15, p.hx - 22), -Math.max(26, p.hy + 9), Math.max(30, p.hx - Math.min(-15, p.hx - 22) + 17), Math.max(26, p.hy + 9)], keep: (k) => AM.includes(k) || BO.includes(k) };
 };
 const { float, coil, lunge } = Q;
 const GULP = (i, o = {}) => ({ hx: 7 - i * 1.4, hy: 49 + i * 1.4, b1: [-24, -12], b2: [-18, 8], pt: -16 - i * 5, jw: 0, bu: [0.1 + i * 0.22, 4.6 + i * 0.7], ey: i > 1 ? 2 : 1, ph: i, ...o });

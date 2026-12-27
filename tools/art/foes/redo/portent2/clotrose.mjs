@@ -19,7 +19,7 @@ export const paint = (st, fr, p) => {
   const wide = bl > 0 ? bl : 0, shut = bl < 0 ? -bl : 0, dr = p.dr || 0;
   const row = (n, o, L, W, tilt, x, R, d, id) => { for (let i = 0; i < n; i++) { const a = ((i + o) / n) * 360, up = Math.cos(a * G), M = mul(T.M, mul(turn3([0, 0, a]), turn3([0, tilt + S(ph + i) * 2 + dr * up * -40, 0]))), l = L * (1 + (i % 2) * 0.09); c.body({ f: petal(l, W), at: T.p([x, 0, 0]), M, mid: [0, -l * 0.5, 0], r: l * 0.62 + W * 0.5 + 1, R, d: d + (up < -0.5 ? -1 : 0), lo: 0, cap: 5, id: id + i, ramps: RM, tone: ({ y, z }) => { const v = -y / l; return v > 0.86 ? 2 : v > 0.76 ? 1 : v < 0.4 ? -2 : Math.abs(z) < 0.6 && v < 0.66 ? -1 : 0; } }); } };
   if (shut < 0.9) {
-    row(5, 0.5, 14 + wide * 5 - shut * 3, 3.8, lerp(lerp(-40, -14, wide), 10, shut), -7 - wide * 6, LF, 0, 70);
+    if (wide < 0.5) row(5, 0.5, 14 + wide * 5 - shut * 3, 3.8, lerp(lerp(-40, -14, wide), 10, shut), -7 - wide * 6, LF, 0, 70);
     row(7, 0, 19 + wide * 7 - shut * 5, 7.4 + wide, lerp(lerp(-24, -12, wide), 36, shut), -5, FV, 0, 80);
     row(6, 0.5, 17.4 + wide * 5 + shut * 5, 7.6, lerp(lerp(-10, 8, wide), 62, shut), -2.4, RD, 0, 90);
   } else {
