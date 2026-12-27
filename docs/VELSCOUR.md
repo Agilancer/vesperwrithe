@@ -50,7 +50,7 @@ the time (for as long as the game is open).
   sending are the pack `velscour_man`; the cat is in `dawnvista`.
 * `?practice=spire` is the fight; `?film=0` leaves every scene of his out; `node tools/lord_bots.mjs spire` measures it.
 * The throne room is painted whole (`spire_a3` in `tools/art/castle/`, `node tools/bake_rooms.mjs spire_a3`), the castle gate's
-  grate is the pack `keepgate`, and `?ending=dawn`, `?ending=sting` and `?ending=credits` start the ending where they say.
+  grate is the pack `keepgate`, and `?ending=dawn`, `?ending=sting`, `?ending=credits` and `?ending=family` (the last two cards) start the ending where they say.
   Bellmourn by day is `node tools/bake_dawn.mjs [rooms] [skies] [pack]`; keep a view of the wall walk at 960 x 540 or under.
 
 ## What has been set up, and may be used again
@@ -80,7 +80,8 @@ His own theory is made of those: to be born again is to travel in time the slow 
 ## Still to come (for the sessions after this one)
 * **Straker and Stevie the Stronger.** The owner wants them to fall in love over the whole journey, not only at its end, and
   it matters to him: write it warm and funny, two people good at what they do who are shy about one thing. Stevie is a
-  woman, the best armourer on the coast and stronger than he is, and never a prize, a victim or the butt of the joke. What is
+  woman, the best armourer on the coast and stronger than he is, and never a prize, a victim or the butt of the joke. She has
+  brown curls and hazel-green eyes (the owner's: keep them). What is
   in: the dawn after Velscour falls (the market, then the wall walk at sunrise), and what she says at her stall after it. What is wanted: lines at her stall that
   change as the story stage goes up (`src/lore.js storyStage`, `STAGE_LINES.stevie`); a few small events in Bellmourn (she
   mends his coat unasked; she walks him to the East Gate; a dance in the market; the night she shuts the stall early); a

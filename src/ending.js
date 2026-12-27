@@ -7,14 +7,16 @@
 //   the credits  black bars close in like a film's; each credit is a card in the fog, come up out of the dark and gone
 //                back into it: who it is for in the reading face, the name in gold blackletter over a rule drawn out
 //                from its middle, a sheen across the gold; embers rise through the light behind them
+//                The last two are who the game is for, and a picture of the three of them (the pack `family`,
+//                tools/art/family.mjs), grey till the sun comes up in it. MENU skips to these two, and only then past them
 //   the last word  somebody who has not quite gone (STING)
 //   the choice   walk on in Velscour (the castle is his to clear), or go back to the title
 // The journey is marked `cleared` (the title gives it a crown), once; the ending plays once a journey. `?ending` shows it
 // at once, for trying it (a journey that has not slain Velscour is not marked); `?ending=credits` goes straight to the cards,
-// `?ending=dawn` to the morning.
+// `?ending=family` to the last two of them, `?ending=dawn` to the morning.
 import { teach } from './magic.js';
 import { G, storeSave } from './state.js';
-import { veil, screen, canvasOf } from './assets.js';
+import { veil, screen, canvasOf, need, draw, atlasMeta } from './assets.js';
 import { text, textW, title, titleW, read, readW, wrap, sentence } from './font.js';
 import { pressed, taps, lastDevice, label } from './input.js';
 import { ROOMS } from './rooms.js';
@@ -38,7 +40,9 @@ const CARDS = [
   ['Sound Track and QA Testing by', 'Google Gemini'],
   ['Manual QA Testing by', 'Jamie Herrington'],
   ['Manual Attack Animation Rigging by', 'Jamie Herrington'],
-];
+  { role: 'Made with love, for', names: [['Stevie the Stronger', 'star'], ['Lily Belle the Veiled', 'crystal']], line: 'The light at the end of the Vesper Road.' },
+  { family: 'Home' },
+], GIVEN = CARDS.length - 2;   // (from here on it is not the credits any more)
 // the tale: one paragraph a page-turn, in the game's capitals (set as prose by sentence())
 // (the crown, then the bell, the city's gates, the Long Library's ledger, and Straker out of the mist: and the scene takes it up there)
 const TALE = [
@@ -53,6 +57,7 @@ const STING = [['HAS EVERYBODY GONE?', 60], ['…GOOD.', 210], ['NOW, WHERE DID 
 const CLOSE = 48, LINE_IN = 28, PARA = 140;
 // a card's time: the bars close first (BARS), then each card comes in, holds, goes, and the dark holds a beat between
 const BARS = 70, IN = 40, HOLD = 230, OUT = 34, GAP = 30, CARD = IN + HOLD + OUT + GAP, FIRST = 90;   // the first holds the longer
+const SUNUP = 100, UP = 150, lenOf = (i) => (CARDS[i].family ? 1300 : CARDS[i].names ? CARD + 200 : CARD + (i ? 0 : FIRST));   // the picture: when the sun starts up in it, and how long it takes
 
 // ---- the watch: the ending begins in the Throne Spire's arena once Velscour has fallen (his own module's death or the
 // alternate lord's: whichever stands there), the soul is taken and nothing is being said or shown for two seconds.
@@ -73,6 +78,7 @@ export function beginEnding(at) {
   endNight(); G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
   if (G.player) { G.player.vx = 0; G.player.atk = null; }
   if (at === 'credits') { G.ending.st = 'credits'; G.ending.t = 0; }
+  if (at === 'family') { G.ending.st = 'credits'; G.ending.t = 0; G.ending.ci = GIVEN; }
   if (at === 'dawn') morning();
   if (at === 'sting') { G.ending.st = 'sting'; G.ending.t = 0; }
 }
@@ -118,11 +124,12 @@ export function updateEnding() {
   if (E.st === 'ledger') { if (E.t > 30 && go()) { E.st = 'credits'; E.t = 0; E.ci = 0; E.ct = 0; sfx('tick'); } return; }
   if (E.st !== 'close' && E.st !== 'tale') embers(E);
   if (E.st === 'credits') {
-    if (E.t < BARS) return;
-    const len = CARD + (E.ci ? 0 : FIRST); E.ct++;
+    const got = need('family'); if (E.t < BARS) return;
+    if (CARDS[E.ci].family && !got && (E.wait = (E.wait || 0) + 1) < 600) return;   // the picture is still on its way; one that never comes is gone without
+    const pic = !!CARDS[E.ci].family, len = pic && !got ? 1 : lenOf(E.ci); E.ct++;
     if (E.ci === 0 && E.ct === 14) sfx('toll');   // the bell, as the name of the game comes up
-    if (go() && E.ct > IN && E.ct < len - OUT - GAP) E.ct = len - OUT - GAP;   // pressed: this card goes now
-    if (pressed.menu) { E.ci = CARDS.length; E.ct = 0; }
+    if (go() && E.ct > IN && E.ct < len - OUT - GAP) E.ct = pic && E.ct < SUNUP + UP ? SUNUP + UP : len - OUT - GAP;   // pressed: this card goes now (and the sun in the picture is up before it does)
+    if (pressed.menu) { E.ci = E.ci < GIVEN ? GIVEN : CARDS.length; E.ct = 0; }
     if (E.ct >= len) { E.ci++; E.ct = 0; }
     if (E.ci >= CARDS.length) { E.st = 'sting'; E.t = 0; }
     return;
@@ -193,6 +200,9 @@ function night(ctx, t, my, glow = true) {
   fog('fog_mid', t * 0.06, my - 70 + bob(200, 1)); fog('fog_mid', 260 - t * 0.045, my + 18 + bob(240, 4));
   if (PIC.fog_near) { const fy = vh - 40 + bob(220, 2); fog('fog_near', -t * 0.1, fy); ctx.fillStyle = '#2a3560'; ctx.fillRect(0, fy + PIC.fog_near.height, vw, vh); }
 }
+// what goes either side of a name on the card that says who it is for: her star, and her crystal
+const MARKS = { star: [['....5....', '....5....', '...454...', '...454...', '5554p4433', '...343...', '...342...', '....3....', '....2....'], { 5: GOLD[5], 4: GOLD[4], 3: GOLD[3], 2: GOLD[2], p: '#ffffff' }], crystal: [['...5...', '..465..', '..465..', '.34655.', '.34655.', '.33554.', '..2354.', '..234..', '...2...'], { 2: '#581466', 3: '#82248a', 4: '#ae46a8', 5: '#da86c8', 6: '#fffbe6' }] };
+const mark = (ctx, k, x, y) => { const [R, P] = MARKS[k]; R.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (P[r[i]]) { ctx.fillStyle = P[r[i]]; ctx.fillRect(x + i, y + j, 1, 1); } }); };
 const hint = (s) => (lastDevice === 'touch' ? 'TAP' : label('jump')) + ' TO ' + s;
 const plate = (ctx, x, y, w, h, on) => { ctx.fillStyle = INK; ctx.fillRect(x, y, w, h); ctx.fillStyle = on ? GOLD[3] : PLATE; ctx.fillRect(x, y, w, 1); ctx.fillRect(x, y + h - 1, w, 1); ctx.fillRect(x, y, 1, h); ctx.fillRect(x + w - 1, y, 1, h); };
 
@@ -254,16 +264,40 @@ function sheen(ctx, s, x, y, t) {
   const bx = Math.round(-20 + (t / 50) * (w + 40));
   for (let j = 0; j < h; j += 2) { const sx = bx - (j >> 1), a = Math.max(0, sx), b = Math.min(w, sx + 9); if (b > a) ctx.drawImage(sheenC, a, j, b - a, 2, x + a, y + j, b - a, 2); }
 }
+// how much of a line is there at tick t of its card: in from tick d, and out with the rest of it
+const level = (t, d, len, by = IN) => Math.max(0, Math.min(16, Math.floor(((t - d) / by) * 16), 16 - Math.floor(((t - (len - OUT - GAP)) / OUT) * 16)));
+// who it is for: a name and a name, each between two of what is hers, and a line under them when they have been read
+function given(ctx, card, t, len, cx, my) {
+  const y0 = my - 45, line = (s, y, d, c, big) => { const w = (big ? titleW(s) : readW(s)) + 2; inked(ctx, w, 16, cx - (w >> 1), y + Math.max(0, 3 - Math.floor((t - d) / 8)), level(t, d, len), (q, x, yy) => (big ? title(q, s, x, yy, c) : read(q, s, x, yy, c))); return w; };
+  line(card.role, y0, 0, MOON);
+  card.names.forEach(([name, k], i) => { const y = y0 + 19 + i * 32, d = 24 + i * 40, w = line(name, y, d, GOLD[4], true), lv = level(t, d + 24, len); if (level(t, d, len) >= 16) sheen(ctx, name, cx - (w >> 1), y, t - d - IN - 20);
+    for (const s of [-1, 1]) inked(ctx, 9, 9, cx + s * ((w >> 1) + 14) - (k === 'star' ? 4 : 3), y + 2, lv, (q, x, yy) => mark(q, k, x, yy)); });
+  line('and', y0 + 36, 48, MOON);
+  const uy = y0 + 72, grow = Math.max(0, Math.min(1, (t - 90) / 50)), half = Math.round(96 * (1 - Math.pow(1 - grow, 3))), lv = level(t, 0, len); if (half > 0) { veil(ctx, cx - half, uy, half * 2, 1, GOLD[2], lv); veil(ctx, cx - (half >> 1), uy, half, 1, GOLD[3], lv); if (grow >= 1 && lv >= 16) gem(ctx, cx - 2, uy - 2); }
+  line(card.line, y0 + 80, 130, MOON);
+}
+// the three of them, in a gilt frame: it comes up grey, and then the sun rises in it. Each blinks in their own time
+const PICH = 154, BLINK = { straker: [211, 60], stevie: [173, 0], lily: [139, 96] };
+function picture(ctx, card, t, len, cx, vh, bh) {
+  if (!need('family')) return; const [w, h, e] = atlasMeta('family').size, room = vh - bh * 2 - PICH >= 24, x = cx - (w >> 1), y = ((vh - h - (room ? 22 : 0)) >> 1), all = level(t, 0, len, 60), sun = Math.max(0, Math.min(16, Math.floor(((t - SUNUP) / UP) * 16)));
+  inked(ctx, w + e * 2, h + e * 2, x - e, y - e, all, (c, X, Y) => { const put = (n) => draw(c, 'family', n, X + e, Y + e); if (sun < 16) put('dusk'); if (sun >= 16) { put('day'); for (const [who, [per, at]] of Object.entries(BLINK)) if ((t + at) % per < 7) put('blink_' + who); } put('frame'); });
+  if (all >= 16 && sun > 0 && sun < 16) { light = light || canvasOf(w, h); const c = light.getContext('2d'); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h); draw(c, 'family', 'day', 0, 0); c.globalCompositeOperation = 'destination-out'; c.fillStyle = screen('#000', 16 - sun); c.fillRect(0, 0, w, h); ctx.drawImage(light, x, y); }
+  if (room) { const s = card.family, sw = titleW(s) + 2, ly = y + h + e + 6; inked(ctx, sw, 16, cx - (sw >> 1), ly, level(t, SUNUP + UP + 20, len, 60), (c, X, Y) => title(c, s, X, Y, GOLD[4])); if (t > SUNUP + UP + 90 && level(t, 0, len) >= 16) { sheen(ctx, s, cx - (sw >> 1), ly, t - SUNUP - UP - 100); gem(ctx, cx - (sw >> 1) - 13, ly + 4); gem(ctx, cx + (sw >> 1) + 8, ly + 4); } }
+}
+let light = null;
 function drawCredits(ctx, E, vw, vh, cx, safe, gt) {
   const my = Math.round(vh * 0.44);
   // the bars close in like a film's (and stay to the end)
-  const bar = Math.round(vh * 0.1), bh = E.st === 'credits' && E.t < BARS ? Math.round(bar * (1 - Math.pow(1 - E.t / BARS, 3))) : bar;
+  const card = E.st === 'credits' && E.t >= BARS ? CARDS[E.ci] : null, small = card && card.family ? Math.max(0, Math.min(Math.round(vh * 0.1), ((vh - PICH) >> 1) - 1)) : null;   // (they stand back for the picture where the screen is low)
+  const bar = Math.round(vh * 0.1), bh = E.st === 'credits' && E.t < BARS ? Math.round(bar * (1 - Math.pow(1 - E.t / BARS, 3))) : small ?? bar;
   shafts(ctx, vw, vh, gt, bh, vh - bh);
   drawEmbers(ctx, E);
   // the edges of the screen sink into the night
   { const st = Math.max(6, Math.min(12, vw >> 6)); for (let k = 0; k < 5; k++) { const lv = 12 - k * 2.5, x = k * st; veil(ctx, x, 0, st, vh, NIGHT, lv); veil(ctx, vw - x - st, 0, st, vh, NIGHT, lv); } }
-  if (E.st === 'credits' && E.t >= BARS && E.ci < CARDS.length) {
-    const [role, name] = CARDS[E.ci], first = E.ci === 0, len = CARD + (first ? FIRST : 0), t = E.ct, out = len - OUT - GAP;
+  if (card && card.names) given(ctx, card, E.ct, lenOf(E.ci), cx, my);
+  else if (card && card.family) picture(ctx, card, E.ct, lenOf(E.ci), cx, vh, bh);
+  else if (card) {
+    const [role, name] = card, first = E.ci === 0, len = CARD + (first ? FIRST : 0), t = E.ct, out = len - OUT - GAP;
     // how much of each line is there: in by ordered screens (the name a beat after its role), and out together
     const lvIn = (d) => Math.max(0, Math.min(16, Math.floor(((t - d) / IN) * 16))), lvOut = Math.max(0, Math.min(16, 16 - Math.floor(((t - out) / OUT) * 16)));
     const lr = Math.min(lvIn(0), lvOut), ln = Math.min(lvIn(14), lvOut), ll = Math.min(lvIn(-6), lvOut);

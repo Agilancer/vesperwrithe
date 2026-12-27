@@ -310,7 +310,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `tools/fam_sheets.mjs`.
 - **The folk of Bellmourn** (`src/folk.js`; painted by `tools/art/folk_people.mjs` on the hero's own skeleton, look with
   `node tools/art/folk_preview.mjs <out.png> [who ...] [clip=walk|all]`): each strolls a beat before his own stall or post
-  (`BEAT`, the baked `walk` clip) and stops for Lord Straker. A trader's greeting is `hello` in `src/vendors.js`; what
+  (`BEAT`, the baked `walk` clip) and stops for Lord Straker. Stevie has brown curls and hazel-green eyes, Lily Belle straight brown hair and bright icy blue eyes (the owner's: keep them, at any size). A trader's greeting is `hello` in `src/vendors.js`; what
   everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
   A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
   Pilgrims' Court in the market (`COURT` in `src/town.js`) and is awake from the first morning (`newSave`), the first Heartfont beside it. A stall's name board is `name` in its `stall(...)`.
@@ -339,7 +339,8 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room
   has been quiet two seconds, the world closes into the title's night: the tale (a few lines of prose), the ledger (the
   journey in figures), the credits (the owner's words, `CARDS`: cards that come up out of the dark and go back into it
-  between film bars, embers and shafts of light) and a choice to walk on or go back to the title; between the tale and the ledger comes the morning after (`src/dawn.js`). It plays once a
+  between film bars, embers and shafts of light), whose last two are the dedication to Stevie the Stronger and Lily Belle and the picture of the two of them with Straker (`tools/art/family.mjs`, pack
+  `family`: grey till the sun comes up in it; MENU skips to these two and only then past them; try `?ending=family`), and a choice to walk on or go back to the title; between the tale and the ledger comes the morning after (`src/dawn.js`). It plays once a
   journey and marks the save `cleared` (a crown on the title). Try it with `?play=new&ending` (`ending=credits` for the cards).
 - **The tale** (`src/lore.js`): the story stage (`storyStage`, 0 to 5 as the lords fall), the plaques he reads with UP
   (`PLAQUES`, each placed by the rule of `tools/lore_spots.mjs`), what the townsfolk and Master Aldric Pell say as the
