@@ -16,8 +16,8 @@ You are taking over the repainting of the ordinary enemies in my game, Vesperwri
 
 **Where it stands**
 - All finished work is merged. Nothing is half done, no branch is waiting, the notes `in_progress_task_*.md` say who holds which group.
-- 15 enemies still have the original game's pictures: `oastfather`, `vesperwing` and 13 of the 18 in full armour (not the five soldiers, who are done; `docs/enemy_handoff/pictures/in_armour_ask_the_owner_first.png`). They are your work: I said yes to all of them on 27 December.
-- They are groups 14 to 16 of `START_HERE.md`; a claim note in `docs/enemy_handoff/reference/` says who is at which. The eleven of the Vigil and `vesperwing` go through its own small baker (section 4 there); `oastfather` goes on the clay like his cousins in `redo/portent7/`.
+- 10 enemies still have the original game's pictures: ten men of the Vigil in full armour (groups 15 and 16; the other eight in the picture are done; `docs/enemy_handoff/pictures/in_armour_ask_the_owner_first.png`). They are your work: I said yes to all of them on 27 December.
+- They are groups 15 and 16 of `START_HERE.md`; a claim note in `docs/enemy_handoff/reference/` says who is at which. They go through the Vigil's own small baker (section 4 there).
 
 **What I want for each enemy**
 - New art and animation that plainly beats the original's: the same creature at a glance, with the same body plan, size and main colours, better drawn. Similar in feeling, not a replica. Not everything has to be gruesome.
@@ -26,7 +26,7 @@ You are taking over the repainting of the ordinary enemies in my game, Vesperwri
 - If a new picture does not plainly beat the old one after two tries, keep the old one and tell me.
 
 **What you must not touch**
-- Any enemy that already has an update. Only the 15 on the list. Before each group, check that no other session has done or claimed one of them: look at the open pull requests, at the recent commits to `src/foes/redo/index.js`, and at the notes `docs/enemy_handoff/reference/in_progress_task_*.md`.
+- Any enemy that already has an update. Only the 10 on the list. Before each group, check that no other session has done or claimed one of them: look at the open pull requests, at the recent commits to `src/foes/redo/index.js`, and at the notes `docs/enemy_handoff/reference/in_progress_task_*.md`.
 - Any knight, any boss, any room art, the Capstan Bull, the great centipede (`rootmaw`), `src/roomedits.js`.
 
 **How to work**
