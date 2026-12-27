@@ -21,7 +21,7 @@
 //                  Left alone, it comes out of it by itself, all ways at once
 // Dying it gets out of the suit, and looks at it, and nobody is in it. It lets the bell down over itself. After a while an arm comes out, and takes hold of his sleeve. It is there afterwards.
 import { lean, own, struck, blow } from './openings.js';
-const { abs, sign, min, max, round, floor, sin, cos, PI } = Math;
+const { abs, sign, min, max, round, floor, sin, cos, hypot, PI } = Math;
 
 const ONE = 'boss_procession_38', TWO = 'boss_procession_38_two', FIELD = { room: 'aqueduct_2w', x: 19, y: 23, x0: 4, x1: 37 };
 // the hall as it is painted (tools/art/castle/aqueduct.mjs, aqueduct_2w): its ends, the pulley over the middle of it, how far his rope lets him go (the chalk lines), and the drains
@@ -227,7 +227,7 @@ function hitWith(e, F, b, m) { if (e.hitOnce || F.p.dead) return; if (F.strike(e
 const hb = (p) => { const h = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54; return [p.x - 6, p.y - h, 12, h]; };
 function setBox(e, F) {
   const b = e.box || (e.box = [0, 0, 0, 0]), s = e.state, y = e.fl - (e.air || 0), put4 = (x0, x1, h) => { b[0] = e.face > 0 ? e.x + x0 : e.x - x1; b[2] = x1 - x0; b[1] = y - h; b[3] = h; }; void F;
-  if (s === 'cups' || s === 'booWind') { const c = e.cups && e.cups.L[e.cups.in]; b[0] = (c ? c.x : e.x) - 20; b[1] = e.fl - 50; b[2] = 40; b[3] = 50; } else if (/^(bare|crawl|boo)$/.test(s)) put4(-40, 40, 66); else { const A = F.an(e), i = F.frame(e), q = (k) => A && A[k] && A[k][i], c = q('chest'), h = q('crown'), g = q('glass'); if (s === 'whizz' && c && h) { const P = [c, h, [-h[0] * 0.6, -100 - (h[1] + 100) * 0.6]], x = P.map((v) => v[0]), t = P.map((v) => v[1]), w = max(80, max(...x) - min(...x) + 26), m = (max(...x) + min(...x)) / 2 * e.face, n = max(72, max(...t) - min(...t) + 26); b[0] = e.x + m - w / 2; b[2] = w; b[1] = y + (max(...t) + min(...t)) / 2 - n / 2; b[3] = n; return; } const o = /^(clap|rung|hatOn)/.test(s) && q('head'); if (c && o) { put4(min(c[0] - 34, o[0] - 26), max(c[0] + 24, o[0] + 16), -o[1] + (s === 'hatOn' ? 20 : 32)); return; } if (!c || !h || !g) { put4(-36, 40, s === 'dress' && !h ? (e.tick > 15 ? 100 : 62) : 128); return; } const fat = /^(float|flopWind)$/.test(s) ? 12 : 0, x0 = min(c[0] - 34, h[0] - 14, g[0] - 40, /^(splat|flat)$/.test(s) ? -66 : 99) - fat, x1 = max(c[0] + 24, h[0] + 12, g[0] + 4) + fat; put4(x0, x1, max(46, -min(h[1] - 1, g[1] - 14, c[1] - 26) + (/^ram/.test(s) && s !== 'ramWind' ? 14 : 0))); }
+  if (s === 'cups' || s === 'booWind') { const c = e.cups && e.cups.L[e.cups.in]; b[0] = (c ? c.x : e.x) - 20; b[1] = e.fl - 50; b[2] = 40; b[3] = 50; } else if (/^(bare|crawl|boo)$/.test(s)) put4(-40, 40, 66); else { const A = F.an(e), i = F.frame(e), q = (k) => A && A[k] && A[k][i], c = q('chest'), h = q('crown'), g = q('glass'); if (s === 'whizz' && c && h) { const P = [c, h, [-h[0] * 0.6, -100 - (h[1] + 100) * 0.6]], x = P.map((v) => v[0]), t = P.map((v) => v[1]), w = max(80, max(...x) - min(...x) + 26), m = (max(...x) + min(...x)) / 2 * e.face, n = max(72, max(...t) - min(...t) + 26); b[0] = e.x + m - w / 2; b[2] = w; b[1] = y + (max(...t) + min(...t)) / 2 - n / 2; b[3] = n; return; } const o = /^(clap|rung)/.test(s) && q('head'); if (c && o) { put4(min(c[0] - 34, o[0] - 26), max(c[0] + 24, o[0] + 16), max(-o[1] + 32, h && abs(h[0] - o[0]) < 24 ? -h[1] : 0)); return; } if (!c || !h || !g) { put4(-36, 40, s === 'dress' && !h ? (e.tick > 15 ? 104 : 90) : 128); return; } const fat = /^(float|flopWind)$/.test(s) ? 12 : 0, x0 = min(c[0] - 34, h[0] - 14, g[0] - 40, /^(splat|flat)$/.test(s) ? -66 : 99) - fat, x1 = max(c[0] + 24, h[0] + 12, g[0] + 4) + fat; put4(x0, x1, max(46, -min(h[1] - 1, g[1] - 14, c[1] - 26) + (/^ram/.test(s) && s !== 'ramWind' ? 14 : 0))); }
 }
 // he is under the bell: nothing of him is to be seen, and nothing else can get at him
 function under(e, F) { const p = F.p, gx = e.x + e.face * 70; e.has = 1; p.gone = true; p.x += (gx - p.x) * 0.6; p.y = e.fl; p.vx = p.vy = 0; p.state = 'hurt'; p.hurtT = 20; p.onGround = false; p.atk = null; p.inv = max(p.inv, 6); }
@@ -293,7 +293,15 @@ function cord(Q, x0, y0, x1, y1, sag, T, w = 2) {
   for (let i = 0; i <= n; i += 2) { const u = i / n, x = round(x0 - cx + (x1 - x0) * u + sag * 4 * u * (1 - u) * (x1 > x0 ? -0.3 : 0.3)), y = round(y0 - cy + (y1 - y0) * u + sag * 4 * u * (1 - u)); if (px !== null) R.push([min(px, x), min(py, y), abs(x - px) + w, abs(y - py) + w]); px = x; py = y; }
   ctx.fillStyle = T[0]; for (const [x, y, a, b] of R) ctx.fillRect(x - 1, y - 1, a + 2, b + 2); ctx.fillStyle = T[2]; for (const [x, y, a, b] of R) ctx.fillRect(x, y, a, b); ctx.fillStyle = T[1]; for (const [x, y, , b] of R) ctx.fillRect(x, y, 1, b);
 }
-const INKY = ['#080a1e', '#1a2a5a'], LIMB = ['#140d1f', '#ea7a66', '#b8383c'];
+const INKY = ['#080a1e', '#1a2a5a'], LIMB = ['#140d1f', '#801830', '#b8383c', '#ea7a66', '#e2ae98'];
+// one of his own arms, drawn as it goes: thick where it leaves him and thin at the end of it, hanging in the middle, lit from over it, suckers under, the tip hooked round what it has hold of
+function limb(Q, x0, y0, x1, y1, sag) {
+  const { ctx, cx, cy } = Q, n = max(8, round(hypot(x1 - x0, y1 - y0) / 3)), P = [], f = x1 > x0 ? 1 : -1; for (let i = 0; i <= n; i++) { const u = i / n; P.push([x0 + (x1 - x0) * u - cx, y0 + (y1 - y0) * u + sag * 4 * u * (1 - u) - cy, 5 - 2.6 * u]); }
+  for (let i = 1; i <= 6; i++) { const a = -PI / 2 + i * 0.72; P.push([x1 - cx + f * cos(a) * 5, y1 - cy + 5 + sin(a) * 5, 2.4 - i * 0.2]); }
+  const dot = (x, y, r) => { const R = max(1, round(r)), h = max(1, round(r * 0.6)), X = round(x), Y = round(y); ctx.fillRect(X - R, Y - h, R * 2, h * 2); ctx.fillRect(X - h, Y - R, h * 2, R * 2); };
+  for (const [c, k, dy] of [[0, 1.2, 0], [1, 0, 0], [2, -0.8, -0.8], [3, -2.4, -1.6]]) { ctx.fillStyle = LIMB[c]; for (const [x, y, r] of P) if (r + k > 0.4) dot(x, y + dy, r + k); }
+  ctx.fillStyle = LIMB[4]; for (let i = 2; i < n; i += 2) { const [x, y, r] = P[i]; if (r > 2.6) ctx.fillRect(round(x) - 1, round(y + r * 0.5), 2, 2); }
+}
 const ROPE = ['#140d1f', '#d8c69a', '#8a6a4a'], HOSE = ['#140d1f', '#b0603a', '#6e3423'];
 const hand = (e, F, k, d) => { const A = F.an(e), q = (A && A[k] && A[k][F.frame(e)]) || d; return [e.x + q[0] * e.face, e.fl - (e.air || 0) + q[1]]; };
 function behind(Q) {
@@ -304,7 +312,7 @@ function behind(Q) {
   // where the rope will run out: the chalk line comes up bright while he is paying it out
   if (/^ram/.test(e.state)) { const { ctx, cx, cy } = Q, x = round(CHALK[e.face > 0 ? 1 : 0] - cx), y = round(e.fl - cy), on = e.state === 'ram' || (e.tick >> 3) & 1; ctx.fillStyle = '#140d1f'; ctx.fillRect(x - 3, y - 15, 6, 16); ctx.fillStyle = on ? '#fff6e0' : '#b8ab96'; ctx.fillRect(x - 2, y - 14, 4, 15); }
   if (/^(cups|booWind|bare|crawl|boo)$/.test(e.state) && e.suit) heap(Q);
-  for (const o of e.bits) if (o.k === 'cup') { if (o.drag && e.state !== 'bare') cord(Q, e.x, e.fl - (o.up === undefined ? 20 : 34 + min(50, o.up * 4)), o.x + (o.up === undefined ? e.face * 20 : 0), o.up === undefined ? e.fl - 20 : o.y - 6, o.up === undefined ? 8 : -10, LIMB, 4); one(Q, o.still ? 'cupDown' : 'cupFly_' + ((o.t >> 2) & 3), o.x, o.still ? e.fl : o.y, o.vx < 0); }
+  for (const o of e.bits) if (o.k === 'cup') { if (o.drag && e.state !== 'bare') limb(Q, e.x - e.face * 6, e.fl - (o.up === undefined ? 24 : 34 + min(50, o.up * 4)), o.x + (o.up === undefined ? sign(e.x - o.x) * 17 : sign(e.x - o.x) * 8), o.up === undefined ? e.fl - 40 : o.y - 4, o.up === undefined ? 14 : -12); one(Q, o.still ? 'cupDown' : 'cupFly_' + ((o.t >> 2) & 3), o.x, o.still ? e.fl : o.y, o.vx < 0); }
 }
 function heap(Q) { const { ctx, e, F, cx, cy } = Q, A = F.an({ atlas: TWO, kind: e.kind, anim: 'heap' }), a = e.atlas; if (!A) return; e.atlas = TWO; for (const n of [A.frames[0], ...((A.more && A.more[0]) || [])]) if (n) F.drawFrame(ctx, e, n, round(e.suitX - cx), round(e.fl - cy), e.suitF < 0); e.atlas = a; }
 function arm(Q, a) { const t = a.t - TELL.drain, i = t < 2 ? 0 : t < 4 ? 1 : t < 9 ? 2 : t < 15 ? 3 : t < 21 ? 4 : t < 26 ? 5 : 6; one(Q, 'up_' + i, a.x, Q.e.fl + 1, a.f < 0); }
