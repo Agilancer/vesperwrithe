@@ -8,13 +8,14 @@ const K = 'sumpglutton', GLOB = set(K, 'glob', 3), POP = set(K, 'pop', 4), WAVE 
 const down = (s, F) => { if (s.vy > 0) { const f = F.floorAt(s.x, s.y - 2, s.y + s.vy + 6); if (f !== null) { s.y = f - 5; s.dead = true; } } };
 // it is pressed out from under the belly, and is a wave when it is clear of it
 const swell = (s, F) => { if (s.t === 11) s.r = 9; along(s, F); };
-export default hand(K, { peck: 84, gap: 58, lag: [32, 44], move: 'flop', from: 50, to: 150, lap: [320, 460], road: 126, tired: 80 }, {
+export default hand(K, { peck: 84, gap: 58, lag: [26, 38], move: 'flop', from: 50, to: 150, lap: [320, 460], road: 126, tired: 80 }, {
   ring: 'squelch', lands: 'slam', wide: 32, init(e) { e.noNav = true; },   // too great for the stair wells
   spit(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) rest(e, F, F.irnd(30, 44)); },
   tick(e) { if (e.state === 'flop') e.harmless = true; },   // what hurts is what comes down: he may be gone from under it
   flop(e, F) {
-    const i = F.frame(e); if (i < 1) { F.face(e); e.mk = 0; e.clp = 0; } else if (!e.mk) { F.face(e); e.lp = F.clamp((Math.abs(F.dx(e)) - 18) / FALL, 2.2, 6.4); e.mk = 1; const x = e.x + e.face * (e.lp * FALL + 24); F.rune(x, F.floorAt(x, e.y - 20, e.y + 40) ?? e.y, 32 + FALL, { w: 116 }); }
-    if (i >= 2 && i < 5) F.step(e, e.face * e.lp); if (F.done(e)) { F.releaseToken(e); F.anim(e, 'spent', true); e.state = 'spent'; e.fi = -1; e.tm = 0; }
+    const i = F.frame(e); if (i < 1) { F.face(e); e.mk = 0; e.clp = 0; } else if (!e.mk) { F.face(e); e.lp = F.clamp((Math.abs(F.dx(e)) - 18) / FALL, 2.2, 6.4); e.mk = 1; const x = e.x + e.face * (e.lp * FALL + 24); F.rune(x, F.floorAt(x, e.y - 20, e.y + 40) ?? e.y, 40 + FALL, { w: 116 }); }
+    if (i >= 2 && i < 5) { e.straight = true; F.step(e, e.face * e.lp); e.straight = false; }   // (over him, not up to him: it comes down where the mark is)
+    if (F.done(e)) { F.releaseToken(e); F.anim(e, 'spent', true); e.state = 'spent'; e.fi = -1; e.tm = 0; }
   },
   ev(e, F, v, x, y) {
     if (v === 'glob') { const n = F.frame(e) - 3, T = 38; F.shoot(e, { x, y, vx: e.face * F.clamp((Math.abs(F.dx(e)) - 50) / T + (n - 0.8) * 0.5, 0.7, 3.6), vy: -1.6, g: 0.14, r: 7, dmg: Math.ceil(F.st(e).atk * 0.8), frames: GLOB, dur: 5, flip: e.face < 0, life: 90, think: down, onEnd: burst }); return; }

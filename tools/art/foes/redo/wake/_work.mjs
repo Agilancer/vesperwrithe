@@ -11,7 +11,7 @@ export const looks = (V) => { const H = poses(V, { level: ['level'], blink: ['le
 export const stamp = (st, h, q) => { const L = st.frame.img, ox = Math.round(st.frame.ox + q[0]) - h.piv[0], oy = Math.round(st.frame.oy + q[1]) - h.piv[1], g = h.g; for (let y = -1; y <= g.h; y++) for (let x = -1; x <= g.w; x++) if (!g.a(x, y) && (g.a(x - 1, y) || g.a(x + 1, y) || g.a(x, y - 1) || g.a(x, y + 1)) && L.a(ox + x, oy + y)) L.px(ox + x, oy + y, INK); for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (g.a(x, y)) L.px(ox + x, oy + y, g.get(x, y)); };
 // the same clay, k times as big: everything is said in a man's px and grown here (the forms, never the pixels)
 const by = (v, k) => v.map((n) => n * k);
-export const grown = (st, k) => { const c = clay(st); return { bake: () => c.bake(), body: (o) => c.body({ ...o, at: by(o.at || [0, 0, 0], k), mid: by(o.mid || [0, 0, 0], k), r: o.r * k, f: (x, y, z) => o.f(x / k, y / k, z / k) * k, tone: o.tone && ((t) => o.tone({ ...t, x: t.x / k, y: t.y / k, z: t.z / k })) }) }; };
+export const grown = (st, k) => { const c = clay(st); return { bake: () => c.bake(), dot: (b, p, px, slack = 1.6, on = null) => c.dot(b, by(p, k), px, slack, on), body: (o) => c.body({ ...o, at: by(o.at || [0, 0, 0], k), mid: by(o.mid || [0, 0, 0], k), r: o.r * k, f: (x, y, z) => o.f(x / k, y / k, z / k) * k, tone: o.tone && ((t) => o.tone({ ...t, x: t.x / k, y: t.y / k, z: t.z / k })) }) }; };
 // a loose sheet laid over what is already baked
 export const over = (st, k, f) => { const c = grown(st, k); f(c); c.bake(); };
 // px [[x, up, colour] ...] from the feet, over whatever is there
