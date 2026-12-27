@@ -15,7 +15,7 @@ import { noise, settle, stepUp, rim } from './_figure.mjs';
 import { sheet } from './_seer_cloth.mjs';
 
 export const W = 300, H = 240, OX = 140, OY = 206;
-const Pic = stage(W, H, OX, OY), { sin, cos, abs, max, min, PI, hypot, floor, round, atan2 } = Math, EN = PAL.ENV, AR = PAL.ARMS, PH = PAL.PHOBOS, FK = PAL.FOLK;
+const Pic = stage(W, H, OX, OY), { sqrt, sin, cos, abs, max, min, PI, hypot, floor, round, atan2 } = Math, EN = PAL.ENV, AR = PAL.ARMS, PH = PAL.PHOBOS, FK = PAL.FOLK;
 export const num = (c) => (typeof c === 'number' ? c : parseInt('ff' + c.slice(5, 7) + c.slice(3, 5) + c.slice(1, 3), 16) >>> 0);
 export const RED = PH.blood, GOLD = EN.gold, ERM = AR.ivory, WOOD = EN.wood, LIME = FK.cream, FACE = PAL.BOSSES_2.homun, HOSE = FK.cream, SHOE = PH.black, STEEL = PH.plate, VIO = PH.violet, BRASS = EN.bronze, DARK = PH.black, WAX = EN.wax;
 export const C6 = [0.14, 0.3, 0.48, 0.66, 0.86], C5 = [0.16, 0.36, 0.58, 0.82], CG = [0.13, 0.3, 0.5, 0.72, 0.94], CB = [0.13, 0.28, 0.44, 0.6, 0.76, 0.93];
@@ -125,17 +125,25 @@ export function headAlone(a, o = {}) {
   const Q = new Pic(), G = [], mk = {}, add = (name, solids, mat, q = {}) => G.push({ name, solids, mat, eps: 0.5, ao: 0.5, cast: 0.16, ...q }), hd = frameOf([0, -40, 0], o.yaw ?? 24, a, [0, 5, 0]), p = { jaw: o.jaw ?? 0.3, crown: 1 }; add('peg', [cone(hd.at(0, -8), hd.at(0, -18), 3.4, 3, 0)], (q, n, v) => ({ R: WOOD, v: v + 0.1, cuts: C6 })); head(hd, p, add, mk); Q.cast(G).shade().tidy(2).seams(1.8); const L = new Img(W, H); Q.bake(L); rim(L, STEP); settle(L); face(L, Q, hd, p); L.outline(OUTLINE); return { L, ox: OX, oy: OY - 40, crown: mk.crown };
 }
 // him behind the curtain: the lie of a cloth that is drawn over whatever is there, and pleated everywhere else. reach: how high it is looked at
-export const PLT = 17, PLEAT = [0, 1, 2, 3, 4, 4, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0], pleatAt = (x, up) => PLEAT[mod(x + round(sin(up * 0.034) * 1.4), PLT)];   // (a pleat's tones, from its left edge; up: px over the floor)
+export const PLT = 17, TILE = 51, PLEAT = [0, 1, 2, 3, 4, 4, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0, 0], FOLDS = [0, 14, 22, 38, 51];   // (a pleat's tones, from its left edge; and where the four pleats of three strips begin, for no two of them are of a width)
+export function pleatAt(x, up) {   // up: px over the floor. A pleat leans a little as it comes down, each in its own way, and goes the whole way to the foot
+  const X = mod(x, TILE), at = (k) => FOLDS[k] + sin(up * 0.017 + (k % 4) * 2.3) * 1.5; for (let k = -1; k < 5; k++) { const a = k < 0 ? at(3) - TILE : k > 3 ? at(0) + TILE : at(k), b = k < 0 ? at(0) : k > 3 ? at(1) + TILE : k === 3 ? at(0) + TILE : at(k + 1); if (X + 0.5 >= a && X + 0.5 < b) return PLEAT[clamp(floor((X + 0.5 - a) / (b - a) * PLEAT.length), 0, PLEAT.length - 1)]; } return 0;
+}
 export function behindCloth(p0, phase = 0, reach = 168) {
-  const p = { ...BASE, ...p0, sword: 0 }, Q = new Pic().cast(puppet(p).G), HX = PLT * 4, w = HX * 2, h = reach, S = new Float32Array(w * h), I = new Img(w, h), BOT = 8;
+  const p = { ...BASE, ...p0, sword: 0 }, B0 = puppet(p), Q = new Pic().cast(B0.G), hx = B0.mk.head[0], hy = B0.mk.head[1], HX = PLT * 4, w = HX * 2, h = reach, S = new Float32Array(w * h), I = new Img(w, h), BOT = 8;
   // how far each bit of him comes toward us; and a cloth let down over that: it is held off by what pushes it, falls straight from there, and gives a little to either side
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x - HX + OX, Y = y - h + OY, k = Y * W + X; S[y * w + x] = X >= 0 && Y >= 0 && X < W && Y < H && Q.g[k] ? max(0, 12 + Q.z[k] * 0.8) * clamp(0.62 + (h - y) / 170, 0, 1) : 0; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x - HX + OX, Y = y - h + OY, k = Y * W + X; S[y * w + x] = X >= 0 && Y >= 0 && X < W && Y < H && Q.g[k] ? max(0, 12 + Q.z[k] * 0.8) * clamp(0.62 + (h - y) / 170, 0, 1) : 0;
+    // (his nose is the most of him that there is, and it gets to a cloth before he does)
+    const nx = x - HX - hx - 7, ny = y - h - hy - 1, nr = 1 - hypot(nx / (4 + max(0, ny + 8) * 0.24), ny / 9); if (nr > 0) S[y * w + x] += 15 * sqrt(nr) * clamp((ny + 12) / 14, 0.4, 1); }
   let Z = S.slice(); for (let t = 0; t < 420; t++) { const N = new Float32Array(w * h); for (let y = 1; y < h; y++) for (let x = 1; x < w - 1; x++) { const k = y * w + x, dn = y < h - 1 ? Z[k + w] : Z[k - w]; N[k] = max(S[k], 0.5 * Z[k - w] + 0.07 * dn + 0.213 * (Z[k - 1] + Z[k + 1]) - 0.03); } Z = N; }
-  for (let t = 0; t < 3; t++) { const N = Z.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += Z[(y + j) * w + x + i]; N[y * w + x] = s / 9; } Z = N; }
+  for (let t = 0; t < 2; t++) { const N = Z.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += Z[(y + j) * w + x + i]; N[y * w + x] = s / 9; } Z = N; }
   const z = (x, y) => Z[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)];
   // every pleat goes on down through him: he pulls it flat where he pushes, and what light there is falls on the shape of him
-  for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) {
-    const up = h - y, d = z(x, y), gx = (z(x + 2, y) - z(x - 2, y)) / 4, gy = (z(x, y + 2) - z(x, y - 2)) / 4, f = clamp((d - 1.5) / 9), t0 = pleatAt(x - HX + phase, up), n = V.unit([-gx, -gy, 0.9]), l = clamp(0.52 + 0.62 * (n[0] * -0.5 + n[1] * -0.62 + (n[2] - 0.72) * 0.5)), t = lerp(t0, l * 5.6 - 0.75 + (t0 - 2.4) * (up < 70 ? 0.62 : 0.36), f), i = clamp(round(t), 0, 5); if (d < 0.9 || (d < 2.4 && i === t0)) continue;
+  const T = new Int8Array(w * h).fill(-1); for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) {
+    const up = h - y, d = z(x, y), gx = (z(x + 2, y) - z(x - 2, y)) / 4, gy = (z(x, y + 2) - z(x, y - 2)) / 4, f = clamp((d - 1.5) / 9), t0 = pleatAt(round(x - HX - (x - HX) * 0.34 * f + gx * 1.6 * f) + phase, up), n = V.unit([-gx, -gy, 0.9]), l = clamp(0.52 + 0.62 * (n[0] * -0.5 + n[1] * -0.62 + (n[2] - 0.72) * 0.5)), t = lerp(t0, l * 5.6 - 0.75 + (t0 - 2.4) * (up < 70 ? 0.62 : 0.36), f), i = clamp(round(t), 0, 5); T[y * w + x] = d < 0.9 ? -1 : i; }
+  // (hard steps, in patches: nothing by itself)
+  for (let q = 0; q < 2; q++) { const N = T.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const k = y * w + x; if (T[k] < 0) continue; const c = {}; let b = T[k], m = 0; for (const o of [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1]) { const v = T[k + o]; if (v < 0) continue; c[v] = (c[v] || 0) + 1; if (c[v] > m) { m = c[v]; b = v; } } if ((c[T[k]] || 0) < 3 && m >= 4) N[k] = b; } T.set(N); }
+  for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) { const i = T[y * w + x]; if (i < 0 || (z(x, y) < 2.4 && i === pleatAt(x - HX + phase, h - y))) continue;
     const e = h - BOT - 1 - y, g = e < 5 || (e > 7 && e < 10); I.d[y * w + x] = num(g ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); }
   return { img: I, ox: HX, oy: h };
 }
