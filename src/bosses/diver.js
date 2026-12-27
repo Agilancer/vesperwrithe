@@ -29,7 +29,7 @@ export const WALL = [40, 612], SHEAVE = [312, 292], CHALK = [122, 502], DRAINS =
 const LO = 132, HI = 492, LO2 = 96, HI2 = 540, HALF = 0.55, V = [42 / 48, 42 / 40], RUN = 5.6, SLOT = 114;
 // how long each tell is held (ticks), and what each blow is of his attack
 const LIFT = 42;   // (his pictures going round the room are painted this far off the floor, for the ones where he is upside down)
-const TELL = { anchor: 26, bell: 24, ram: 32, flop: 30, low: 26, high: 26, next: 20, clap: 30, drain: 34, boo: 34, burst: 62, crab: 34 };
+const TELL = { anchor: 26, bell: 24, ram: 32, flop: 30, low: 26, high: 26, next: 20, clap: 30, drain: 34, boo: 50, burst: 62, crab: 34 };
 const DMG = { anchor: 1.08, ram: 1.08, crab: 0.62, flop: 1.05, burst: 0.98, low: 0.98, high: 1.02, clap: 1.08, drain: 0.98, boo: 1.05 };
 const OPEN = { tug: 90, sat: 108, flat: 112, rung: 88, stuck: 104, bare: 124 };
 const GOT = 0.55;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
@@ -170,7 +170,7 @@ const boss = {
     const p = F.p;
     if (own(a) && p && /^(float|flopWind)$/.test(e.state)) {
       if (a.cls === 'heavy' || F.G.byHeel) { go(e, F, 'whizz'); e.x0 = e.x; e.fall = 0; F.sfx('smash'); F.sfx('raspberry'); F.shake(6); F.freeze(6); F.debris(e.x + sign(p.x - e.x) * 24, e.fl - e.air - 66, 6, CLOTH); }
-      else { e.pecks = (e.pecks || 0) + 1; F.sfx('thud'); F.sfx('creak'); if (!p.dead && p.onGround) p.vx = sign(p.x - e.x || 1) * 3.4; }
+      else { e.pecks = (e.pecks || 0) + 1; F.sfx('thud'); F.sfx('creak'); if (!p.dead && p.onGround) { p.vx = sign(p.x - e.x || 1) * 3.4; e.thrown = max(e.thrown || 0, 20); } }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the window goes before he can be ended
     if (own(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; F.sfx('ting'); if (e.ph === 1) puff(e, e.x + sign(p.x - e.x) * 16, e.box[1] + e.box[3] * 0.5, 1); else squirtAt(e, e.x + sign(p.x - e.x) * 14, 2, e.box[3] * 0.5); } }

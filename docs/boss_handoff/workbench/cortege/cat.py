@@ -9,7 +9,7 @@ for q in sys.argv[3:]:
         a,_,b=t.partition('-'); s=1
         if '/' in b: b,s=b.split('/'); s=int(s)
         for k in range(int(a),int(b or a)+1,s):
-            x,y=(k%4)*CW,(k//4)*225
+            NC=i.width//CW; x,y=(k%NC)*CW,(k//NC)*225
             if y<i.height: L.append(i.crop((x,y,x+CW,y+225)))
 W=Image.new('RGB',(CW*c,225*((len(L)+c-1)//c)))
 for k,p in enumerate(L): W.paste(p,((k%c)*CW,(k//c)*225))
