@@ -30,8 +30,9 @@ const LO = 132, HI = 492, LO2 = 96, HI2 = 540, HALF = 0.55, V = [42 / 48, 42 / 4
 // how long each tell is held (ticks), and what each blow is of his attack
 const LIFT = 42;   // (his pictures going round the room are painted this far off the floor, for the ones where he is upside down)
 const TELL = { anchor: 26, bell: 24, ram: 32, flop: 30, low: 26, high: 26, next: 20, clap: 30, drain: 34, boo: 34, burst: 62, crab: 34 };
-const DMG = { anchor: 1, ram: 0.98, crab: 0.56, flop: 0.94, burst: 0.8, low: 0.8, high: 0.86, clap: 0.98, drain: 0.8, boo: 0.92 };
-const OPEN = { tug: 100, sat: 112, flat: 128, rung: 100, stuck: 108, bare: 132 };
+const DMG = { anchor: 1.08, ram: 1.08, crab: 0.56, flop: 1.02, burst: 0.86, low: 0.86, high: 0.94, clap: 1.06, drain: 0.86, boo: 1 };
+const OPEN = { tug: 90, sat: 108, flat: 112, rung: 88, stuck: 104, bare: 124 };
+const GOT = 0.55;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
 const STONE = ['#5d556c', '#8a8194', '#b9b0b4'], WET = ['#228480', '#56c8ac', '#b6f8e0'], CLOTH = ['#5a4028', '#8a6a34', '#c0a05a'];
 const ATK = new Set(['listen', 'wake', 'anchorWind', 'anchorHold', 'anchor', 'free', 'bellWind', 'bellHold', 'bell', 'toll', 'ramWind', 'ramHold', 'ram', 'jerk', 'ring', 'puffUp', 'float', 'flopWind', 'flop', 'whizz', 'splat', 'rise', 'out',
   'lowWind', 'lowHold', 'low', 'highWind', 'highHold', 'high', 'clapWind', 'clapHold', 'clap', 'seek', 'drainWind', 'drain', 'drainOut', 'ink', 'cups', 'booWind', 'boo', 'crawl', 'dress']);
@@ -52,13 +53,15 @@ const boss = {
     if (e.state === 'remains') return; if (!F.an(e)) return;
     const p = F.p, dx = F.dx(e), ad = abs(dx), fr = F.frame(e), first = fr !== e.lf || e.newly, at = (n) => first && fr === K(e, F, n); e.lf = fr; e.newly = false;
     loose(e, F); setBox(e, F); e.sinceGuard++; if (e.has && (!/^(bell|toll)$/.test(e.state) || p.dead)) letGo(e, F);
+    if (e.thrown > 0) e.thrown--; if (e.thrown > 0 || p.state === 'hurt') { const x = max(WALL[0] - 14, min(WALL[1] - 8, p.x)); if (x !== p.x) { p.x = x; p.vx = 0; } }   // shaken out of a bell or knocked over, he is not thrown out of the room
     if (e.ph === 1 && e.hp <= e.hpMax * HALF && (e.state === 'wait' || e.state === 'recover') && F.need(TWO)) { go(e, F, 'out'); F.sfx('creak'); }
     switch (e.state) {
       // ---- he is asking a bell whether there is anybody in it
       case 'listen': if (at('knock') || at('knock2')) F.sfx('knock'); if (ad < 226 || e.tick > 420 || e.hp < e.hpMax) { go(e, F, 'wake'); F.sfx('drain'); } break;
       case 'wake': if (at('looks')) F.sfx('creak'); if (at('eye')) { F.sfx('bubble'); if (dx * e.face < 0) e.face = -e.face; } if (at('takes')) F.sfx('clank'); if (at('up')) F.sfx('ting'); if (at('on')) F.sfx('knock'); if (at('war')) { toll(e, F, e.x, e.fl - 120, 1); F.sfx('step'); F.shake(5); for (const x of [-24, 24]) F.spawnFx('dust', e.x + x, e.fl - 2); } if (F.done(e)) wait(e, F, 14); break;
       case 'wait': {
-        if (dx * e.face < -22) { go(e, F, 'turn'); break; } const two = e.ph === 2, lo = two ? LO2 : LO, hi = two ? HI2 : HI, seen = F.seen(e, 60), want = e.x < lo || e.x > hi ? e.face : !seen || ad > 150 ? 1 : ad < 70 ? -1 : 0, d = e.face * want * V[two ? 1 : 0];
+        if (dx * e.face < -22) { go(e, F, 'turn'); break; } const two = e.ph === 2, lo = two ? LO2 : LO, hi = two ? HI2 : HI, seen = F.seen(e, 60), pin = p.x < WALL[0] + 80 || p.x > WALL[1] - 80, want = e.x < lo || e.x > hi ? e.face : !seen || ad > 150 ? 1 : ad < (pin ? 128 : 70) ? -1 : 0,   // (with a man against the wall he gives ground)
+          d = e.face * want * V[two ? 1 : 0];
         if (want && (e.x + d > lo || d > 0) && (e.x + d < hi || d < 0)) { e.x += d; if (!/^walk/.test(e.anim)) play(e, F, 'walk'); if (want < 0) e.at = max(0, e.at - 2); if (first && fr % 4 === 1) { F.sfx(two && fr > 4 ? 'squelch' : 'step'); if (!two) F.shake(1); } } else if (!/^idle/.test(e.anim)) play(e, F, 'idle');
         if (--e.cd > 0 || !seen || p.dead) break; choose(e, F, dx, ad); break;
       }
@@ -69,7 +72,7 @@ const boss = {
       case 'anchorHold': if (e.hold > 8 && ad > 96) slide(e, e.face * 1.2); if (--e.hold <= 0) { go(e, F, 'anchor'); F.sfx('swingHeavy'); } break;
       case 'anchor': {
         const k = K(e, F, 'hit'); if (fr < k) slide(e, e.face * 4); if (fr === k) hitWith(e, F, [34, -92, 84, 92], 'anchor');
-        if (at('hit')) { F.sfx('slam'); F.sfx('clang'); F.shake(9); F.freeze(4); const x = e.x + e.face * 96; for (const d of [-16, 0, 16]) F.spawnFx('dust', x + d, e.fl - 2); F.spawnFx('spark', x, e.fl - 6); F.debris(x, e.fl - 6, 9, STONE); } if (F.done(e)) { go(e, F, 'tug'); e.hold = OPEN.tug; } break;
+        if (at('hit')) { F.sfx('slam'); F.sfx('clang'); F.shake(9); F.freeze(4); const x = e.x + e.face * 96; for (const d of [-16, 0, 16]) F.spawnFx('dust', x + d, e.fl - 2); F.spawnFx('spark', x, e.fl - 6); F.debris(x, e.fl - 6, 9, STONE); } if (F.done(e)) { const got = e.hitOnce; go(e, F, 'tug'); e.hold = OPEN.tug * (got ? GOT : 1); } break;
       }
       case 'tug': if (at('pull')) { F.sfx('creak'); F.debris(e.x + e.face * 98, e.fl - 6, 2, STONE); } if (at('look')) F.sfx('bubble'); if (--e.hold <= 0) { go(e, F, 'free'); } break;
       case 'free': if (at('out')) { F.sfx('smash'); F.shake(3); F.debris(e.x + e.face * 96, e.fl - 6, 8, STONE); } if (fr === K(e, F, 'out')) slide(e, -e.face * 2.4); if (F.done(e)) after(e, F, 1); break;
@@ -85,7 +88,7 @@ const boss = {
       // somebody in it
       case 'toll':
         if (p.dead) { if (F.done(e)) rest(e, F, 20); break; } if (fr < K(e, F, 'let') && e.has) { under(e, F); if (at('dong') || at('dong2')) { toll(e, F, e.x + e.face * 72, e.fl - 28, 1); F.shake(6); F.freeze(3); p.inv = 0; blow(e, F, 0.045, e.x); if (!p.dead) under(e, F); } }
-        if (at('let') && e.has) { letGo(e, F); F.sfx('swingHeavy'); p.x = clampW(e.x + e.face * 92); p.y = e.fl - 40; p.inv = 0; blow(e, F, 0.05, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 28; p.vx = e.face * 5.4; p.vy = -4.6; p.onGround = false; p.inv = 90; e.thrown = 48; } } if (at('on')) F.sfx('knock'); if (F.done(e)) rest(e, F, 26); break;
+        if (at('let') && e.has) { letGo(e, F); F.sfx('swingHeavy'); p.x = clampW(e.x + e.face * 92); p.y = e.fl - 40; p.inv = 0; blow(e, F, 0.05, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 28; const far = (e.face > 0 ? WALL[1] - p.x : p.x - WALL[0]) - 30; p.vx = e.face * max(0.4, min(5.4, far / 34)); p.vy = far < 90 ? -5.6 : -4.6; p.onGround = false; p.inv = 90; e.thrown = 48; } } if (at('on')) F.sfx('knock'); if (F.done(e)) rest(e, F, 26); break;
       // nobody in it. He cannot think why
       case 'knock': if (at('knock') || at('knock2')) F.sfx('knock'); if (at('ear')) F.sfx('creak'); if (at('peep')) F.sfx('bubble'); if (at('scratch')) F.sfx('rattle'); if (at('on')) { F.sfx('knock'); } if (F.done(e)) after(e, F, 1); break;
 
@@ -115,7 +118,7 @@ const boss = {
         const t = e.tick, u = t / 84, a = t * 0.17; e.x = min(WALL[1] - 60, max(WALL[0] + 60, e.x0 + sin(a) * 150 * (1 - u * 0.6))); e.air = max(38, 62 + 44 * sin(a * 1.7 + 0.4) * (1 - u * 0.4) + 14 * (1 - u)) - LIFT; if (t % 9 === 0) F.sfx(t % 18 ? 'hiss' : 'raspberry'); if (t % 3 === 0) puff(e, e.x, e.fl - e.air - 60, 1); if (t % 30 === 12) F.sfx('ting');
         if (t >= 84) { e.fall = (e.fall || 0) + 1.1; e.air -= e.fall; if (e.air <= -LIFT) { e.air = 0; e.fall = 0; go(e, F, 'splat'); e.fell = 0; down(e, F); } } break;
       }
-      case 'splat': if (e.fell && e.tick < 4) hitWith(e, F, [-62, -46, 124, 46], 'flop'); if (F.done(e)) { const w = e.fell; go(e, F, 'flat'); e.hold = w ? 62 : OPEN.flat; } break;
+      case 'splat': if (e.fell && e.tick < 4) hitWith(e, F, [-62, -46, 124, 46], 'flop'); if (F.done(e)) { const w = e.fell, got = e.hitOnce; go(e, F, 'flat'); e.hold = got ? 36 : w ? 62 : OPEN.flat; } break;
       case 'flat': if (at('twitch')) F.sfx('squeal'); if (--e.hold <= 0) go(e, F, 'rise'); break;
       case 'rise': if (at('p1') || at('p2')) F.sfx('gasp'); if (at('half')) F.sfx('clank'); if (F.done(e)) wait(e, F, 20); break;
 
@@ -136,7 +139,7 @@ const boss = {
       // ================================================================ the clapper
       case 'clapWind': if (at('take')) F.sfx('ting'); if (at('off')) F.sfx('squelch'); if (F.done(e)) hold(e, F, 'clap', 'bellC', 'heavy'); break;
       case 'clapHold': { const d = dx * e.face - 76; if (e.hold > 8 && abs(d) > 6) slide(e, e.face * max(-1.7, min(1.7, d))); if (--e.hold <= 0) { go(e, F, 'clap'); F.sfx('swingHeavy'); } break; }
-      case 'clap': if (fr === K(e, F, 'clash')) hitWith(e, F, [34, -100, 84, 58], 'clap'); if (at('clash')) { toll(e, F, e.x + e.face * 75, e.fl - 70, 2); F.shake(10); F.freeze(6); F.spawnFx('spark', e.x + e.face * 75, e.fl - 70); } if (F.done(e)) { go(e, F, 'rung'); e.hold = OPEN.rung; } break;
+      case 'clap': if (fr === K(e, F, 'clash')) hitWith(e, F, [34, -100, 84, 58], 'clap'); if (at('clash')) { toll(e, F, e.x + e.face * 75, e.fl - 70, 2); F.shake(10); F.freeze(6); F.spawnFx('spark', e.x + e.face * 75, e.fl - 70); } if (F.done(e)) { const got = e.hitOnce; go(e, F, 'rung'); e.hold = OPEN.rung * (got ? GOT : 1); } break;
       case 'rung': if (e.tick % 32 === 6) F.sfx('ting'); if (e.tick % 64 === 30) F.sfx('groan'); if (--e.hold <= 0) go(e, F, 'hatOn'); break;
       case 'hatOn': if (at('on')) { F.sfx('clank'); F.shake(1); } if (F.done(e)) after(e, F, 1); break;
 
@@ -308,4 +311,4 @@ function before(Q) {
   for (const r of e.rings) if (r.t >= 0) { const R = 14 + r.t * 4.4, x = r.x - cx, y = r.y - cy; ctx.fillStyle = r.t < 8 ? '#fff3a8' : r.t < 17 ? '#ffc23c' : '#a8661e'; const n = round(R * 0.62); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; if ((i % 9) > 9 - r.t * 0.32) continue; ctx.fillRect(round(x + cos(a) * R), round(y + sin(a) * R * 0.7), 2, 2); } }
 }
 
-export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(tug|knock|sat|flat|rung|stuck|bare)$/.test(e.state), hide: 0.06, open: 62, hugN: 110, floor: (e) => e.fl, glint: (e) => [e.x + (/^(tug|knock)$/.test(e.state) ? e.face * 24 : 0), e.fl - ({ flat: 66, bare: 86, sat: 122, knock: 138, tug: 140, rung: 132, stuck: 140 }[e.state] || 172)] });
+export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(tug|knock|sat|flat|rung|stuck|bare)$/.test(e.state), hide: 0.06, open: 48, hugN: 100, floor: (e) => e.fl, glint: (e) => [e.x + (/^(tug|knock)$/.test(e.state) ? e.face * 24 : 0), e.fl - ({ flat: 66, bare: 86, sat: 122, knock: 138, tug: 140, rung: 132, stuck: 140 }[e.state] || 172)] });

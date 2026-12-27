@@ -49,7 +49,7 @@ async function fight(area, bot, seed) {
       const p = G.player, e = lord(); if (!p || !e || p.dead) return;
       const dx = e.x - p.x, ad = Math.abs(dx), t = G.tick, toward = dx > 0 ? 'right' : 'left', away = dx > 0 ? 'left' : 'right';
       const reach = (e.box ? e.box[2] / 2 : 30) + 34;
-      const strike = () => { if (t & 1) want.attack = true; };
+      const strike = () => { if ((p.face || 1) !== Math.sign(dx) && ad > 24 && /^(ram|masher|hopper)$/.test(bot)) return; if (t & 1) want.attack = true; };   // (he who never lets the button go never turns round: a lord who has gone past him was struck at behind his back for the rest of the fight)
       const face = () => { if ((p.face || p.dir || 1) !== Math.sign(dx) && ad > 4) want[toward] = true; };
       const near = (x, y) => Math.abs(x - p.x) < 60 && Math.abs(y - (p.y - 20)) < 50;
       const shots = (G.foeShots || []).concat(G.shots || []).filter((s) => s && !s.mine && !s.friendly && near(s.x, s.y));
