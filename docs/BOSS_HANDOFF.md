@@ -11,8 +11,8 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **5 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809), The Siege Bride (#811) and The Bell Diver (#815), all three 27 December |
-| **Next** | **The Bell Diver** (`procession_38`), then the two after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
+| Lesser lords of the Black Procession | **6 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809), The Siege Bride (#811), The Bell Diver (#815) and The Unburied Giant (#NNN), all four 27 December |
+| **Next** | **Maestro Malrec** (`procession_40`), the last in the table of section 2, a pull request of his own, **with his room (`mirrors_5o`) repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
 
@@ -100,8 +100,8 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `oubliette` | The Gaoler | `oubliette_91` | [#802](https://github.com/Agilancer/vesperwrithe/pull/802) | the near arm as he winds up the hook, his open mouth, both hands on the cage he lifts off his head, a second heave at the snag, a breath more rest after three of his moves |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
-### The seven lesser lords of the Black Procession: four done, three to go
-They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and all but The Unburied Giant and Maestro Malrec have been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
+### The seven lesser lords of the Black Procession: six done, one to go
+They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and all but Maestro Malrec have been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
 |---|---|---|
@@ -110,7 +110,7 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_20` | Throne Without a King: **done** (#809) | `spire_9n`, repainted |
 | `procession_37` | The Siege Bride: **done** (#811) | `ramparts_7v`, repainted |
 | `procession_38` | The Bell Diver: **done** (#815) | `aqueduct_2w`, repainted |
-| `procession_39` | The Unburied Giant | `approach_6` |
+| `procession_39` | The Unburied Giant: **done** (#NNN) | `approach_6`, its right part repainted |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
 
 The owner has said their rooms are to be repainted too, to fit the lord and his fight.
@@ -131,7 +131,7 @@ Mended after the critics' last look at her (three rounds; both said that she and
 Learnt on the Diver: what is hollow has to be told by a dark mouth with a lit rim, or it is an egg; an empty sleeve that slopes off a heap is a snout, and a heap with a snout is a dog: lay it flat and fold it. A face on a beast with no bones is two eyes a long way apart and folds that run round them, one side in shadow. A thing seen through a window is one shape and one bar, nothing more. Boxes follow the baked sockets (the head, the chest, the crown), and in a spin the point opposite the head as well. When a trap is sprung on a man who is standing in the middle of it, count the ticks he needs to walk out (2 px a tick): the three bells wanted 50 and had 34. A push that comes of the lord's guard (a blade bouncing off him) must hold to the walls like any other blow: it put a man in the doorway out of the room.
 Mended after the critics' last look at him (three rounds; both said that he and his landing beat the old ones; the fight's critic approved, the art's asked for the first two of these and would then approve): the empty sleeve laid flat across the heap, the arm that fetches his bell drawn as one of his own arms, his hat inside his box as it goes back on, the anchor's smear that breaks up as the blow ends, a cleaner edge where the near arm crosses the sleeve.
 
-Where the two still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
+Where the last of them still lives: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
 **Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is only the knights now, who are not yours.
 
