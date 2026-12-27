@@ -5,8 +5,9 @@
 //   guard                      its forehead put down before it, and the horns with it. Its back is still its back
 import { own, play, rest, set } from './_own.js';
 import { pays, open } from '../_beats.js';
-const S = (n, k) => set('hellcoil', n, k), PLATE = S('plate', 4), HEAT = S('heat', 4), SAC = S('sac', 4), LEGS = S('legs', 16), HOOK = S('hook', 4), RUIN = S('ruin', 3), GOB = S('gob', 3);
+const S = (n, k) => set('hellcoil', n, k), PLATE = S('plate', 4), HEAT = S('heat', 4), SAC = S('sac', 4), LEGS = S('legs', 16), HOOK = S('hook', 4), RUIN = S('ruin', 15), GOB = S('gob', 3);
 const deck = { left: -132, right: 132, height: 44 }, plates = [3, 0, 0, 2, 1, 0, 2, 1, 0, 0, 3], FIRE = 34, STEP = 5, RUN = 4.5, FAR = 27;   // ticks its last plates glow before the fire sets off, and ticks a plate; how fast it comes, and for how long
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const riding = (e, F) => { const p = F.p, dx = p.x - e.x; return p.onGround && p.y === e.y - deck.height && dx >= deck.left && dx <= deck.right; };
 const carry = (e, F, v) => { const p = F.p; if (riding(e, F) && !F.wallAt(p.x + v, p.y, 9, 64)) p.x += v; e.x += v; e.phase = (e.phase + v + 32) % 16; };
 const clear = (e, F, n) => { for (let i = 140; i <= 190 + n; i += 12) { const f = F.floorAt(e.x + i, e.y - 6, e.y + 6); if (f === null || Math.abs(f - e.y) > 2 || F.wallAt(e.x + i, e.y, 4, 40)) return false; } return true; };
@@ -53,14 +54,14 @@ export default {
     const piece = (key, dx, dy = 0) => F.drawFrame(ctx, e, key, x + dx, y + dy), age = (i) => (e.dying ? e.at - 4 * (5 - i) : -1), ph = ((Math.floor(e.phase) % 16) + 16) % 16;
     // the fires draw up from the tail as the head rears; every window burns while the bite is held, and all the time it is coming
     const fr = e.state === 'bite' && !e.dying ? F.frame(e) : -1, hot = !e.dying && (e.state === 'gore' || e.state === 'stoke'), out = e.state === 'spent' || e.state === 'reel';
-    if (age(-5) < 15) piece(HOOK[ph >> 2], -130, age(-5) > 0 ? 8 : 0);
+    piece(HOOK[ph >> 2], -130, clamp(age(-5), 0, 12));
     for (let i = -5; i <= 5; i++) {
-      const a = age(i), dx = 24 * i; if (a >= 15) continue; if (a >= 0) { piece(RUIN[Math.floor(a / 5)], dx); continue; }
+      const a = age(i), dx = 24 * i; if (a >= 0) { piece(RUIN[(Math.abs(i) === 3 ? 4 : plates[i + 5]) * 3 + Math.min(2, Math.floor(a / 5))], dx); continue; }   // down it comes, and there it lies
       piece(LEGS[(ph + 3 * i + 16) % 16], dx); const gall = Math.abs(i) === 3, wide = gall && e.hatch ? Math.min(3, Math.floor(Math.min(48 - e.hatch, e.hatch) / 5)) : 0;
       const at = e.dying ? 99 : e.state === 'vent' && e.ven >= FIRE ? -5 + Math.floor((e.ven - FIRE) / STEP) : 99;
       const lit = e.dying || out ? false : hot ? e.state === 'gore' || i + 5 < e.tm / 3.4 : e.state === 'vent' || e.state === 'spit' ? (i <= -4 && e.ven < FIRE) || Math.abs(i - at) < 2 : fr === 2 || (fr === 1 && i > 0) || (fr === 0 && i > 3);
       piece(gall ? SAC[wide] : (lit ? HEAT : PLATE)[plates[i + 5]], dx);
     }
-    if (age(5) < 15) F.drawAnim(ctx, e, x + 130, y);
+    F.drawAnim(ctx, e, x + 130, y);
   },
 };
