@@ -28,7 +28,7 @@ export const paint = (st, fr, p) => {
     c.body({ f: ball([12, 1, 0], 2.9), at: F.at, M: F.M, mid: [12, 1, 0], r: 4, R: GI, d: 0, lo: 1, cap: 4, th: STUFF.skin, id: 17, ramps: RM });
     const mu = p.mu || 0; for (const s of [-1, 1]) c.body({ f: rope([[12, 4, s * 0.8], [11, 5.4, s * 4.6], [8, 5.6, s * 8.6], [6.4, 3 - mu * 2, s * 11.6], [7.4, 0.6 - mu * 3, s * 11.8]], [1.6, 2.1, 1.7, 1, 0.4]), at: F.at, M: F.M, mid: [9, 4, s * 6], r: 11, R: BO, d: s > 0 ? 1 : 0, lo: 2, id: 18 + s, ramps: RM });
     const J = F.on([0, jw * 16, 0], [-2, 7 + jw * 7, 0]); c.body({ f: (x, y, z) => { const a = Math.atan2(z, x - 4), l = 10.5 - Math.abs(a) * 2.2 + S(a * 9 + ph) * 1.1, r = Math.hypot(x - 4, z * 1.05) - 7.2 + y * 0.32 - S(a * 9) * 0.5; return Math.max(Math.abs(r) - 1.3, -y, y - l) * 0.7; }, at: J.at, M: J.M, mid: [4, 5, 0], r: 14, R: BO, d: 0, lo: 1, cap: 5, id: 20, ramps: RM, tone: ({ x, z }) => (S(Math.atan2(z, x - 4) * 9) < -0.45 ? -2 : 0) });
-    for (const [x, z, s] of [[9.6, 5.2, 1], [11.2, -3.4, -1]]) c.dot(hb, [x, -0.8, z], ey === 0 ? [[-1, 0, K0], [0, 1, K0], [1, 0, K0], [-2, 0, K0]] : [[-2, -1, K0], [-1, -1, K0], [0, 0, K0], [1, 0, K0], [-2, 0, K0], [-1, 0, HX[3]], [-1, 1, HX[2]], [0, 1, HX[4]], [1, 1, K0], [-1, 2, K0], [0, 2, K0], [-2, 1, K0], ...(ey > 1 ? [[0, 0, HX[4]], [1, 0, HX[3]], [0, -1, K0], [1, -1, K0], [2, 0, K0]] : [])].map(([a, b, q]) => [s > 0 ? a : -a, b, q]), 9, [12]);
+    for (const [x, z, s] of [[9.6, 5.2, 1], [11.2, -3.4, -1]]) c.dot(hb, [x, 0.6, z], ey === 0 ? [[-1, 0, K0], [0, 1, K0], [1, 0, K0], [-2, 0, K0], [2, 1, K0]] : [...[-2, -1, 0, 1, 2].flatMap((u) => [-1, 0, 1, 2].map((v) => [u, v, K0])), [0, 0, HX[4]], [1, 0, HX[4]], [-1, 0, HX[3]], [0, 1, HX[3]], [1, 1, HX[3]], [-1, 1, HX[2]], ...(ey > 1 ? [[1, -1, HX[4]], [0, -1, HX[3]]] : [])].map(([a, b, q]) => [s > 0 ? a : -a, b, q]), 9, [12]);
   }
   // his cap, and the crown on it
   const C = F.on([0, p.ct || 0, 0], [0, -6 + dn * 9, 0]);
@@ -39,7 +39,8 @@ export const paint = (st, fr, p) => {
   // the spores that are driven out from under it, low along the floor: kick 1, and further out 2
   if (p.kick) for (const s of [-1, 1]) { const w = (p.kick - 1) * 9, k = 1 - (p.kick - 1) * 0.22; c.body({ f: join(1.4, ...[[17 + w, -4, 7, 4.4], [23 + w, -5.4, 4, 5.4], [30 + w, -3.4, 5, 3.8], [35 + w, -2, 4, 2.4], [20 + w, -10, 0, 3.2], [26 + w, -2.6, 9, 3]].map(([x, y, z, r]) => egg([s * x, y, z], [r * k * 1.1, r * k * 0.9, r * k]))), at: [p.hx, 0, 0], mid: [s * (25 + w), -5, 4], r: 18, R: GI, d: 0, lo: 2, cap: 5, id: 90 + s, ao: 0, ramps: RM }); }
   c.bake(); void [ring, slab, clamp, turn3, go, mul, leaf, sheet, aimed, round];
-  if (p.arc) { const L = sheet(st); trace(L, [0, -26], [p.hx + 6, -p.hy - 14], -74, [CA[2], CA[4], GI[4]], 9, 2); L.under(); }
+  // the way his cap came: as broad as the cap at its head and gone to a point behind, pale along the edge that leads
+  if (p.arc) { const L = sheet(st), C = [2, -30], Q1 = [p.hx - 4, -p.hy - 18], r = Math.hypot(Q1[0] - C[0], Q1[1] - C[1]), a1 = Math.atan2(Q1[1] - C[1], Q1[0] - C[0]), at = (t, k) => { const w = 27 * t ** 1.5, a = a1 - (1 - t) * 84 * G; return [C[0] + Math.cos(a) * (r + 9 - w * k), C[1] + S(a) * (r + 9 - w * k)]; }, band = (k0, k1, t0, c) => { const A = [], B = []; for (let n = 0; n <= 16; n++) { const t = lerp(t0, 1, n / 16); A.push(at(t, k0)); B.push(at(t, k1)); } L.poly([...A, ...B.reverse()], c); }; band(0, 1, 0, CA[1]); band(0, 0.62, 0.06, CA[3]); band(0, 0.26, 0.16, GI[4]); L.under(); }
   return { lies: p.lies, body: p.body || [Math.min(-14, p.hx - 22), -Math.max(26, p.hy + 18), Math.max(26, p.hx - Math.min(-14, p.hx - 22) + 17), Math.max(26, p.hy + 18)], keep: (k) => HX.includes(k) || BO.includes(k) };
 };
 const { float, coil, lunge } = Q;
