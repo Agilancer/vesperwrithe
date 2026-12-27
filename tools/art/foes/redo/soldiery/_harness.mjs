@@ -23,11 +23,11 @@ export const TAB = (C, hem, o = {}) => [SKIRT('tabB', { a0: 122, a1: 220, n: 5, 
 // a short cape with a torn hem
 export const RAG = (C, o = {}) => CAPE('cape', { a0: 88, a1: 236, rs: 9, flare: 1.5, behind: 7.4, len: o.len ?? 22, rag: (a) => { const t = (a * (o.teeth ?? 4.4)) % 1; return Math.abs(t - 0.5) * (o.deep ?? 7) * (0.6 + 0.4 * Math.sin(a * 17)); }, paint: fold(C, { both: 1, dv: o.dv ?? -0.24, pl: 2, line: C, ...(o.hem ? { hem: [1.2, o.hem] } : {}) }) });
 // his legs and arms are the knights' own plates (../../panoply/body.mjs), worn at a man's size: M their steel, T what they are edged in
-// (null: nothing), D what is under them; pauld: the shoulder's plates, pauldF: how the far one differs (and p.gsh: how it sits in that key)
+// (null: nothing), D what is under them; pauld: the shoulder's plates, pauldF: how the far one differs (and p.gsh: how it sits in that key; p.nsh: the near one)
 export const plates = (M, T, D, o = {}) => ({ M, trim: T, under: D, wear: 0, knee: 4.4, toe: 8.4, legG: 0.92, armG: 0.94, tassets: { len: 0.5, r: 5.6 }, ...o,
   gaunt: open,
   legsBy: (c, L, far) => leg(c, L, far),
-  armsBy: (c, A, far) => { arm(o.armM ? Object.create(c, { M: { value: o.armM } }) : c, A, far, (far ? c.p.handF : c.p.handN) || (far ? (c.p.both !== undefined || c.s.gripF ? 'fist' : 'open') : c.p.wn === null ? 'open' : 'fist')); pauldron(c, A, far, { r: 5.4, n: 2, len: 2.6, ...(o.pauld || {}), ...(far ? { ...o.pauldF, ...c.p.gsh } : {}) }); } });
+  armsBy: (c, A, far) => { arm(o.armM ? Object.create(c, { M: { value: o.armM } }) : c, A, far, (far ? c.p.handF : c.p.handN) || (far ? (c.p.both !== undefined || c.s.gripF ? 'fist' : 'open') : c.p.wn === null ? 'open' : 'fist')); pauldron(c, A, far, { r: 5.4, n: 2, len: 2.6, ...(o.pauld || {}), ...(far ? { ...o.pauldF, ...c.p.gsh } : c.p.nsh) }); } });
 // a gauntlet with nothing in it: the cuff, a broad back with its knuckles lit, three fingers and a thumb. (Closed, it is the knights' own.)
 function open(c, A, far, hand, u, G) {
   if (hand !== 'open') { fist(Object.create(c, { s: { value: { ...c.s, gaunt: null } } }), A, far, hand); return; }
