@@ -1,0 +1,52 @@
+// The Charnel Ape, remade: the ape the Menagerie threw in its own bone pit. It climbed out again with half the pit stuck in its back, and it has done so every time since, a little stronger. A mountain of slate-blue fur on bronze knuckles, grave linen round its wrists, long bones standing out of its back like the quills of a hedgehog; and it throws them.
+import { INK, clay, egg, ball, bar, rope, join, cut, box, ring, slab, STUFF, PAL, bakeTable, casts, S, TAU, lerp, clamp, frame3, limb, stride, at3, turn3, go, mul, learn, thing, all, streaks, crescent, HERO_SMEAR, G, cos, sin } from '../wake/_work.mjs';
+import { hair } from '../small/_dog.mjs';
+const { ENV: E, PHOBOS: P0, FOES_DEAD: FD, FOES_BEASTS: FB } = PAL, FU = FB.mole, SK = E.bronze.slice(0, 6), IV = P0.bone, GO = E.gold, LN = FD.parch, BL = P0.blood, EY = FB.ember, RM = [FU, SK, IV, GO, LN, BL, EY], SM = [HERO_SMEAR[3], HERO_SMEAR[2], HERO_SMEAR[1]]; learn(...RM);
+const Z = 1.82, FUR = [0.12, 0.34, 0.58, 0.84, 1.06];
+export const K = { k: 1, w: 28, h: 79, back: -110, canvas: { w: 480, h: 230, ox: 200, oy: 196 } };
+// a thigh bone, its middle at 0, l half its length, along y
+export const femur = (l, r = 1.5) => join(0.8, bar([0, -l, 0], [0, l, 0], r, r * 0.9), ball([-1.5, l + 0.6, 0], r * 1.25), ball([1.5, l + 0.4, 0], r * 1.3), ball([-0.9, -l - 0.4, 0], r * 1.3), ball([1.7, -l + 0.4, 0], r));
+// where the bones stand in its back: [along the spine, out of it, half its length, how it leans (0 straight out, - to its tail), z]
+const BONES = [[20.4, -8.6, 7.4, 28, -4, 2], [16, -11, 9.6, 6, 3, 0], [10.6, -11.6, 9, -14, -4, 1], [6, -10.4, 7.6, -32, 3, 3], [12.6, -10.6, 6.6, -4, 8, 4]];
+// p: x; hy how high its hips are; sp the spine's slope (42 on its knuckles, 80 stood up); hd [turn, nod, roll]; mo mouth 0..1; ey 0 shut; hn, hf hands [x, up, z]; on, of 1 open; pn, pf how the fist is pitched
+//    f(s) a foot [x, up, turn]; no: which bone is gone from its back; bone [x, up, a] one in its hand; yaw
+export const paint = (st, fr, p) => {
+  const cl = clay(st), c = { ...cl, body: (o) => cl.body({ ...o, k: (o.k || 1) * Z, at: o.at.map((v) => v * Z) }) }, yaw = p.yaw ?? 32, X = p.x || 0, Y = at3(yaw, X), MY = turn3([yaw]), sp = p.sp ?? 42, hy = p.hy ?? 17, w = p.w || 0, P = frame3(Y([-8 + (p.px || 0), -hy, 0]), [yaw, 0, p.rl || 0]);
+  const T = P.on([0, -sp, 0]), hd = p.hd || [0, 0, 0], SHx = 18, mo = p.mo ?? 0.3, ZF = 9.4;
+  const leg = (s) => { const v = (p.f && p.f(s)) || [s > 0 ? -9 : -1, 0], far = s < 0, A = P.p([1, 1, s * 5.4]), B = Y([v[0], -2.2 - (v[1] || 0), s * 7]), d = far ? -1 : 0; limb(c, A, B, [9.6, 9], go(MY, [1, -0.5, s * 0.5]), [7, 5, 3.2], { R: FU, d, lo: far ? 0 : 1, cap: 5, th: FUR, id: far ? 1 : 30, k: 1.2, grow: 6, ramps: RM, tone: ({ x, y, z }) => hair(y * 1.1, x + z * 0.4, 4.6, 1.6, 0.2) }); c.body({ f: join(0.6, egg([2.2, 0.6, 0], [4.6, 1.8, 2.7]), ...[-1.7, -0.2, 1.3].map((z) => bar([5, 0.6, z], [7.4, 1.1, z * 1.25], 1, 0.75))), at: B, M: mul(MY, turn3([0, v[2] || 0])), mid: [2.6, 0.6, 0], r: 6.8, R: SK, d: far ? -1 : 1, lo: far ? 0 : 1, th: STUFF.skin, id: far ? 3 : 33, ramps: RM, tone: ({ x }) => (x > 7.2 ? { R: IV, d: 0, th: STUFF.bone } : 0) }); };
+  const HA = [];
+  const arm = (s) => { const far = s < 0, v = (far ? p.hf : p.hn) || (far ? [19, 0] : [12, 0]), A = T.p([SHx - 1.6, 0.8, s * ZF]), B0 = Y([v[0], -(v[1] || 0) - 3.4, (v[2] ?? 10) * s]), dl = Math.hypot(...B0.map((q, i) => q - A[i])), B = B0.map((q, i) => A[i] + (q - A[i]) * Math.min(1, 29 / dl)), id = far ? 5 : 40, d = far ? -1 : 0, e = (far ? p.ef : p.en) || [-1, 0.25, s * 0.8], op = far ? p.of : p.on;
+    const j = limb(c, A, B, [14.4, 14.8], go(MY, e), [7.6, 6.4, 4], { R: FU, d, lo: far ? 0 : 1, th: FUR, id, k: 1.4, grow: 9, ramps: RM, tone: ({ x, y, z }) => hair(y, x * 1.1 + z * 0.5, 5, 1.7, 0.2) }), q = (t) => j.J.map((k, i) => lerp(k, B[i], t));
+    const D = B.map((k, i) => k - j.J[i]), l = Math.hypot(...D) || 1, U = D.map((k) => k / l), an = (Math.atan2(U[1], U[0] * cos(yaw * G) + U[2] * sin(yaw * G)) / G), HM = mul(MY, turn3([0, (far ? p.pf : p.pn) ?? an]));
+    // grave linen round its wrist, three turns of it
+    c.body({ f: (() => { const a = q(0.56), b = q(0.94), g = b.map((n, i) => n - a[i]), m = g[0] ** 2 + g[1] ** 2 + g[2] ** 2; return (x, y, z) => { const t = ((x - a[0]) * g[0] + (y - a[1]) * g[1] + (z - a[2]) * g[2]) / m, k = [0, 1, 2].map((i) => a[i] + g[i] * t); return Math.max(Math.hypot(x - k[0], y - k[1], z - k[2]) - 5.1, (Math.abs(t - 0.5) - 0.5) * 5.6) * 0.95; }; })(), at: [0, 0, 0], mid: q(0.75), r: 7.4, R: LN, d: far ? -2 : -1, lo: 0, id: id + 3, ramps: RM, tone: ({ x, y, z }) => { const a = q(0.56), b = q(0.94), g = b.map((n, i) => n - a[i]), t = ((x - a[0]) * g[0] + (y - a[1]) * g[1] + (z - a[2]) * g[2]) / (g[0] ** 2 + g[1] ** 2 + g[2] ** 2) + (z - a[2]) * 0.02; return ((t * 3 + 9) % 1) < 0.24 ? -2 : 0; } });
+    if (op) c.body({ f: join(0.7, egg([3.4, 0, 0], [4.2, 2.2, 4]), ...[-2.4, -0.8, 0.8, 2.4].map((z) => rope([[5.4, 0, z * 1.1], [8.6, 0.4, z * 1.4], [11, 2, z * 1.4]], [1.4, 1.25, 0.8])), bar([2, 0.8, s * -3], [5.4, 2.6, s * -4.8], 1.4, 0.9)), at: B, M: HM, mid: [5, 0.6, 0], r: 9, R: SK, d: far ? 0 : 1, lo: 0, th: STUFF.skin, id: id + 1, ramps: RM, tone: ({ x }) => (x > 10.6 ? { R: IV, d: 0, th: STUFF.bone } : 0) });
+    else c.body({ f: join(0.8, egg([2.8, 0, 0], [4.8, 4.2, 4.9]), ...[-2.8, -0.95, 0.95, 2.8].map((z) => ball([5.6, 0.4, z], 1.8))), at: B, M: HM, mid: [3, 0, 0], r: 7.4, R: SK, d: far ? 0 : 1, lo: 0, th: STUFF.skin, id: id + 1, ramps: RM, tone: ({ x, z }) => (x > 3.6 && Math.abs(((z + 38) % 1.9) - 0.95) > 0.72 ? -2 : 0) });
+    HA.push([B, HM, q(0.83)]); return j; };
+  leg(-1); arm(-1);
+  // the bones in its back, the far ones first behind it
+  BONES.forEach(([x, y, l, a, z], i) => { if (p.no === i) return; const M = mul(T.M, turn3([0, a + (p.br || 0) * (i - 1.5) * 5 + (p.sh || 0) * S(i * 2.1)])); c.body({ f: femur(l, 1.45), at: go(M, [0, -l * 0.55 - (p.br || 0) * 1.4, 0], T.p([x, y + 2, z])), M, mid: [0, 0, 0], r: l + 4, R: IV, d: z < 0 ? -1 : 0, lo: 1, th: STUFF.bone, id: 20 + i, ramps: RM }); });
+  // the trunk: a drum of a belly, shoulders that start at its ears; a rope of gold round it
+  c.body({ f: join(3, egg([1.4, 1.2, 0], [9.6, 11, 10]), egg([12.2, -0.4, 0], [11, 12.4, 12.4]), egg([18.6, -2.6, 0], [7, 8, 9.6])), at: T.at, M: T.M, mid: [9, 0, 0], r: 24, R: FU, d: 0, lo: 1, th: FUR, id: 10, ramps: RM, tone: ({ x, y, z }) => { if (y > 7 && x > 9 && x < 19 && Math.abs(z) < 7.4) return { R: SK, d: Math.abs(x - 13.6) < 0.7 && y > 9 ? -2 : y > 10 ? 1 : 0, th: STUFF.skin }; const g = hair(x * 0.9, y + z * 0.6, 5.4, 2, 0.2); return y < -5 + Math.abs(x - 12) * 0.3 ? g + 1 : g; } });
+  // a rope of gold plait about its loins, that the keepers led it by
+  c.body({ f: join(0, set2([1.4, 1.2, 0], [1.4, 12.4, 11.4], 0)), at: T.at, M: T.M, mid: [1.4, 1.2, 0], r: 14, R: GO, d: -1, lo: 0, th: STUFF.metal, id: 11, ramps: RM, tone: ({ y, z }) => (((Math.atan2(z, y) * 9 + 60) % 2) < 0.7 ? -2 : 0) });
+  // the head: a crest, a brow, a muzzle set low and forward, and more teeth than an ape has
+  const H0 = T.p([23 + (p.nk || 0), 4, 0]), H = frame3(H0, [yaw + 14 + hd[0], hd[1], hd[2] || 0]), JM = mul(H.M, turn3([0, mo * 28]));
+  c.body({ f: join(0.8, bar([1, 4.4, 0], [6.4, 5.8, 0], 4.4, 4)), at: H.at, M: JM, mid: [4, 5, 0], r: 8, R: SK, d: 0, lo: 0, th: STUFF.skin, id: 12, ramps: RM, tone: ({ x, y, z }) => (mo > 0.12 && y < 3.4 ? (x > 5 && Math.abs(((Math.atan2(z, x - 2) * 6.6 + 40) % 2) - 1) < 0.6 ? { R: IV, d: 0, th: STUFF.bone } : { c: INK }) : 0) });
+  if (mo > 0.12) c.body({ f: join(0, ...[-1, 1].map((s) => bar([6.6, 4.6, s * 4.4], [7.2, 1.2, s * 4.6], 1.1, 0.4))), at: H.at, M: JM, mid: [9.4, 2.6, 0], r: 6, R: IV, d: 0, lo: 2, th: STUFF.bone, id: 13, ramps: RM });
+  c.body({ f: join(1.6, egg([-1.8, -3, 0], [7.4, 7.4, 6.8]), egg([-3.6, -7.6, 0], [3.8, 4.4, 2.6]), egg([-1.6, 2.4, 0], [5.6, 5.4, 6.8])), at: H.at, M: H.M, mid: [-2, -2, 0], r: 13, R: FU, d: 0, lo: 1, th: FUR, id: 14, ramps: RM, tone: ({ x, y, z }) => hair(x + y * 0.4, y + z * 0.6, 4, 1.5, 0.2) });
+  const hb = c.body({ f: join(0.8, egg([2.4, -0.4, 0], [4.4, 5.6, 5.4]), bar([5, -3.4 + (p.bw || 0) * 0.6, 4.4], [5, -3.4 + (p.bw || 0) * 0.6, -4.4], 2.1), egg([5, 2.8, 0], [4.8, 3, 4.8])), at: H.at, M: H.M, mid: [5, 0, 0], r: 8.8, R: SK, d: 1, lo: 1, th: STUFF.skin, id: 15, ramps: RM, tone: ({ x, y, z }) => (y < -3.8 ? 1 : x > 8 && y > 0.6 && y < 2 && Math.abs(Math.abs(z) - 1.3) < 0.75 ? { c: SK[0] } : y > 2.7 && y < 5 && x > 4 && mo > 0.12 ? (Math.abs(((Math.atan2(z, x - 2) * 6.6 + 40) % 2) - 1) < 0.62 && y < 4.4 ? { R: IV, d: 1, th: STUFF.bone } : { c: INK }) : y > 5 && mo > 0.12 ? { c: INK } : mo <= 0.12 && x > 7 && y > 4.2 ? -2 : x > 7 && y > 0 && Math.abs(((y * 1 + x * 0.4 + 40) % 2.2) - 1.1) < 0.35 ? -1 : 0) });
+  if (mo > 0.12) c.body({ f: join(0, ...[-1, 1].map((s) => bar([8, 3.6, s * 3], [8.4, 7, s * 3], 1.05, 0.4))), at: H.at, M: H.M, mid: [10, 6, 0], r: 6, R: IV, d: 0, lo: 2, th: STUFF.bone, id: 16, ramps: RM });
+  c.dot(hb, [6.4, -1.4, 3], p.ey === 0 ? [[-1, 0, INK], [0, 0, INK], [1, 0, INK], [2, 0, INK]] : [[-1, 0, INK], [0, 0, EY[3]], [1, 0, EY[5]], [2, 0, EY[3]], [3, 0, INK], [-1, -1, INK], [0, -1, INK], [1, -1, INK], [2, -1, INK], [0, 1, EY[1]], [1, 1, EY[2]], [2, 1, INK]], 5, [15]);
+  leg(1); arm(1);
+  if (p.bone) { const [x, u, a, z = 16] = p.bone; c.body({ f: femur(10.6, 1.9), at: [X + x, -u, z], M: turn3([0, a]), mid: [0, 0, 0], r: 15, R: IV, d: 0, lo: 1, th: STUFF.bone, id: 55, ramps: RM }); }
+  c.bake();
+  void [cut, box, ring, slab, clamp, all, thing, lerp, w];
+  return { lies: p.lies, body: p.body || [X * Z - 26, -(hy + 24) * Z, 54, (hy + 24) * Z], keep: (v) => EY.includes(v) || v === INK, after: p.sw ? crescent(st, ...p.sw, SM) : p.air ? streaks(st, p.air, SM) : undefined };
+};
+function set2([a, b, c], [p, q, s]) { return (x, y, z) => { const r = Math.hypot((y - b) / q, (z - c) / s), l = (r - 1) * Math.min(q, s); return Math.hypot(l, x - a) - p; }; }
+const TABLE = {
+  idle: { loop: true, keys: [0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * TAU, q = S(a); return [9, { hy: 17 + q * 0.4, sp: 42 + q * 1.2, hd: [0, 4 - q * 2, 0], sh: q * 2 }]; }) },
+  attack: { keys: [[10, { hy: 18, sp: 62, x: -2, hd: [0, 10, 0], mo: 1, hn: [-13, 42, 7], pn: -120, en: [-1, -0.4, 0.8], hf: [18, 0] }]] },
+};
+export const bakeKind = (only) => ({ ...bakeTable(K, paint, casts(TABLE), only), shots: {} });
