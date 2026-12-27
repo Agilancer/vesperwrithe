@@ -1,0 +1,1 @@
+import { kit } from '/home/user/vesperwrithe/tools/art/bosses/_malrec_kit.mjs'; import { Tight } from '/home/user/vesperwrithe/tools/art/bosses/_figure.mjs'; const pk = { atlas: new Tight() }; kit(pk); for (const i of pk.atlas.items) if (new RegExp(process.argv[2]).test(i.name)) console.log(i.name, i.img.w, i.img.h, i.ox, i.oy, 'below', i.img.h - i.oy);
