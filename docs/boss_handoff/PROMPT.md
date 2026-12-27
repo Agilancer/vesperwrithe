@@ -1,6 +1,6 @@
 # The prompt for the next session
 
-**The Gaoler, whom this was written for, is done (#802).** So are the seven lesser lords it goes on to name (the last, Maestro Malrec, #PRNO). It is kept for its rules and its way of working, for whatever the owner asks for next.
+**The Gaoler, whom this was written for, is done (#802).** So are the seven lesser lords it goes on to name (the last, Maestro Malrec, #819). It is kept for its rules and its way of working, for whatever the owner asks for next.
 
 For the owner: start a new session with the Vesperwrithe repository attached, and paste everything below the line.
 

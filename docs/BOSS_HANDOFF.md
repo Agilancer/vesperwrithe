@@ -11,7 +11,7 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **7 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809), The Siege Bride (#811), The Bell Diver (#815), The Unburied Giant (#817) and Maestro Malrec (#PRNO), all five 27 December, each with his room |
+| Lesser lords of the Black Procession | **7 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809), The Siege Bride (#811), The Bell Diver (#815), The Unburied Giant (#817) and Maestro Malrec (#819), all five 27 December, each with his room |
 | **Next** | **Nobody: every lord who is not a knight has been redone.** What is left is the small list each still owes (section 2) and a try on a real phone, an Xbox and a pad, with the sound on. Do not start any of them again without the owner's word |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Wait.** The owner's go (26 December, "Repaint their rooms to fit the theme of the boss/fight.") was for the seven, and they are done |
@@ -111,7 +111,7 @@ They stand in ordinary rooms, were painted together in `tools/art/foes/processio
 | `procession_37` | The Siege Bride: **done** (#811) | `ramparts_7v`, repainted |
 | `procession_38` | The Bell Diver: **done** (#815) | `aqueduct_2w`, repainted |
 | `procession_39` | The Unburied Giant: **done** (#817) | `approach_6`, its right part repainted |
-| `procession_40` | Maestro Malrec: **done** (#PRNO) | `mirrors_5o`, repainted as a theatre |
+| `procession_40` | Maestro Malrec: **done** (#819) | `mirrors_5o`, repainted as a theatre |
 
 The owner said that their rooms were to be repainted too, to fit the lord and his fight, and they are.
 **The Hound is the worked example of a lesser lord**: `src/bosses/hound.js`, `tools/art/bosses/_hound.mjs`, `_hound_clips.mjs`, `_hound_kit.mjs`, `procession_18.mjs`, `tools/art/packs/procession_18.mjs`; his room is `chapel_15` in `tools/art/castle/chapel.mjs`, its new furniture `tools/art/castle/houndwork.mjs`.
