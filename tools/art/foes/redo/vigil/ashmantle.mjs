@@ -42,7 +42,7 @@ const HEM = [EM[1], EM[2]], PALL = pall(SOOT, [2.2, EM[2], EM[1]]);
 export const RIG = guard({ id: 'ashmantle', k: VK, head: LOOK, bare: COLD, neck: 3.4, headU: 2.6, headF: 0.4, neckS: S.dark, weapon: hammer, wlen: AT + 5, frame: [400, 280, 160, 230], trunk: cuirass(MA, [AS[1], EM[1], EM[2]]), build: { torso: 17.4, shr: 9.6, cw: 1.14, cd: 1.14, ww: 1.02, wd: 1.04, leg: 1.12, arm: 1.1, foot: 1.14 }, keep: [...EM],
   ...plates(AS, TR, PH.black, { legG: 1, armG: 1.04, pauld: { n: 2, r: 7, paint: DOME }, tassets: false }), gripF: 1,
   cloth: [CAPE('cape', { a0: 88, a1: 244, rs: 10, len: 38, flare: 3, behind: 8, rag: (a) => { const t = (a * 5.4) % 1; return Math.abs(t - 0.5) * 9 * (0.6 + 0.4 * Math.sin(a * 17)); }, paint: fold(SOOT, { both: 1, pl: 1.7, hem: [2.2, [0, 0, 0, HEM[0], HEM[1]]] }) }),
-    SKIRT('skirt', { a0: -150, a1: 150, n: 12, kn: 6, bias: 4.6, u: 2.8, rf: 6.4, rs: 7.8, len: 22, flare: 0.8, rag: (a) => { const t = (a * 5.5) % 1; return Math.abs(t - 0.5) * 6; }, paint: fold(RD, { pl: 1.8, dv: 0.08, hem: [1.6, [0, 0, 0, EM[1], EM[2]]] }) })],
+    SKIRT('skirt', { a0: -150, a1: 150, n: 12, kn: 6, bias: 3, u: 2.8, rf: 8, rs: 7.8, len: 22, flare: 0.8, rag: (a) => { const t = (a * 5.5) % 1; return Math.abs(t - 0.5) * 6; }, paint: fold(RD, { pl: 1.8, dv: 0.08, hem: [1.6, [0, 0, 0, EM[1], EM[2]]] }) })],
   over: (c) => { gorget(MA, { T: [AS[1], EM[1], EM[2]] })(c); }, after: (c) => { smoke(c); PALL(c); },
   stand: { hip: [0, 32.4], lean: 5, curl: 4, yaw: 42, hyaw: 40, hn: [12, 27, 13], w: 128, both: 13, wr: 0, pn: [-1, 0.35, 0.3], fn: [8.4, 0, 0], ff: [-8, 0, 0] } });
 export const P = RIG.P;

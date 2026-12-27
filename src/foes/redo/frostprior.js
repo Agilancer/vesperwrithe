@@ -18,4 +18,4 @@ export default watch('frostprior', { drill: { vault: 100, gouge: 86, verdict: 84
     if (v === 'high') { loose(e, F, x, y, V); F.sfx('swingHeavy'); F.sfx('shot'); return true; } if (v === 'low') { loose(e, F, x, y + 1, V); F.sfx('swingHeavy'); F.sfx('shot'); return true; }
     if (v === 'grow') { if (F.seen(e, 20)) F.sfx('ok'); return true; } if (v === 'crack') { if (F.seen(e, 20)) { F.sfx('knock'); F.spawnFx('spark', x, y); } return true; } return false;
   },
-});
+}, { turns: { far: ['rush'], near: ['low'] } });

@@ -17,13 +17,13 @@ function rise(s, F) {
 }
 const M = watch('gibbetkey', { drill: { hook: 90, impale: 98, toll: 90 }, near: 62 }, {
   poise: 0.28,
-  start(e, F, d) { if (d < 48 || d > 220) return false; F.face(e); if (!whole(e, F, 44) || !play(e, F, 'lock')) return false; e.ncd = F.irnd(360, 540); return true; },
+  start(e, F, d) { if (d < 48 || d > 190) return false; F.face(e); if (!whole(e, F, 44) || !play(e, F, 'lock')) return false; e.ncd = F.irnd(360, 540); return true; },
   lock(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) { F.releaseToken(e); play(e, F, 'spent'); } },
   ev(e, F, v, x, y) {
     if (v === 'plant') { F.sfx('thud'); F.shake(2); F.spawnFx('dust', x, e.y); return true; }
-    if (v === 'click') { const p = F.p; let to = p.x + F.clamp((p.vx || 0) * 12, -24, 24), f = F.floorAt(to, p.y - 12, p.y + 60); if (f === null) { to = p.x; f = F.floorAt(to, p.y - 12, p.y + 60); } F.sfx('clank'); if (f === null || Math.abs(f - e.y) > 60) return true;
+    if (v === 'click') { if (!F.seen(e, -12)) return true; const p = F.p; let to = p.x + F.clamp((p.vx || 0) * 12, -24, 24), f = F.floorAt(to, p.y - 12, p.y + 60); if (f === null) { to = p.x; f = F.floorAt(to, p.y - 12, p.y + 60); } F.sfx('clank'); if (f === null || Math.abs(f - e.y) > 60) return true;
       F.rune(to, f, T, { w: HALF * 2 }); (e.cages = (e.cages || []).filter((q) => !q.dead)).push(F.shoot(e, { x: to, y: f, vx: 0, vy: 0, r: -99, draw, think: rise, ghost: true, pierce: true, parry: false, life: T + UP + 9, dmg: dmgOf(e, F, 0.95) })); return true; }
     if (v === 'heave') { if (F.seen(e, 20)) F.sfx('groan'); return true; } if (v === 'out') { if (F.seen(e, 20)) { F.sfx('clank'); F.spawnFx('dust', x, e.y); } return true; } return false;
   },
-});
+}, { turns: { far: ['rush'], near: ['low'] } });
 export default { ...M, front(ctx, e, sx, sy, F) { if (e.dying) return; for (const s of e.cages || []) if (!s.dead && s.t < s.life) F.drawFrame(ctx, s, CAGE[at(s.t)], s.x - e.x + sx, s.y - e.y + sy, false, null); } };
