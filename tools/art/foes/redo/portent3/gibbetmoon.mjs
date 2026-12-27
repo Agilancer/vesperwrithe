@@ -17,7 +17,7 @@ export const paint = (st, fr, p) => {
   const dk = p.dk || 0, crat = [[-11.6, -5.6, 2.4], [-8.4, 10.6, 2], [-2, 15.4, 1.5], [-3.4, -14.6, 1.7], [-13.4, 3.4, 1.3]];
   const face = join(0.7, bar([-3.2, -7.4, 3], [0.6, -5.6, 1.6], 2.1, 1.6), rope([[-1.4, -4.4, 1], [1.2, -1.4, 0.6], [4, 1.6, 0]], [1.7, 1.8, 1.5]), egg([-0.8, 5.4 - jw * 0.6, 0.4], [2.5, 1.25, 2.4]), egg([-0.2, 8.4 + jw * 1.8, 0.4], [2.4, 1.2, 2.2]), egg([2.2, 12.6 + jw * 1.4, 0], [2.7, 2.2, 2.4]), egg([-6.6, 3.4, 3.8], [3.4, 3, 2.6]));
   const mb = c.body({ f: dk ? DISC : cut(0.7, join(1, cut(0.5, DISC, BITE), face), egg([-3, -3, 7.4], [2.7, 1.9, 2.6])), at: T.at, M: T.M, mid: [0, 0, 0], r: 21, R: IC, d: 0, lo: dk ? 0 : 1, cap: dk ? 2 : 6, th: STUFF.stone, id: 20, ramps: RM, tone: ({ x, y, z, v }) => {
-    const r = Math.hypot(x / 17.6, y / 20); if (dk) { if (z < -1) return -1; const u = r + Math.max(0, x + 9) * 0.013 + Math.max(0, y - 6) * 0.006; if (x < 3 && u > 0.9) return { c: IC[y < 4 ? 5 : 4] }; if (x < 4 && u > 0.8) return { c: IC[3] }; if (x < 5 && u > 0.7) return { c: IC[2] };
+    const r = Math.hypot(x / 17.6, y / 20); if (dk) { if (z < -1) return -1; const u = (1 - r) * 18.6, k = clamp((10 - x) / 14) ** 0.8 * (1 - clamp((y - 8) / 22)); if (k > 0.08 && u < 2.3 * k) return { c: IC[y < 4 ? 5 : 4] }; if (k > 0.06 && u < 4.2 * k) return { c: IC[3] }; if (k > 0.04 && u < 6.4 * k) return { c: IC[2] };
       const ld = y + 3 - (x - 6) ** 2 * 0.09, mo = y - 7.6 + (x - 6) ** 2 * 0.055; if (Math.abs(x - 6) < 4.6 && ld > -1 && ld < 1) return { c: K0 }; if (Math.abs(x - 6) < 4.6 && ld >= 1 && ld < 2.1) return { c: IC[3] }; if (Math.abs(x - 6) < 4.4 && mo > -1 && mo < 0.9) return { c: K0 }; if (Math.abs(x - 6) < 3.6 && mo >= 0.9 && mo < 2) return { c: IC[3] };
       if (Math.abs(x - 12 - y * 0.08) < 0.8 && y > -2.4 && y < 4.6) return { c: IC[3] }; for (const [a, b, s] of crat) { const d = Math.hypot(x - a * 0.8, y - b) / (s + 0.7); if (d < 1) return { c: IC[d > 0.6 && y - b > 0.3 ? 3 : 0] }; } return { c: IC[r > 0.86 ? 0 : 1] }; }
     if (y > 5.8 && y < 8 + jw * 1.6 && x > -3.2 && x < 4 && z > -1.4) return { c: jw > 0.3 ? BL[0] : BL[2] }; if (y > 4 && y < 9.8 + jw * 1.8 && x > -2.6 && x < 3.6 && z > -1.6 && Math.hypot(x - 1, y - 7) < 3.6) return { R: BL, d: 1, lo: 2 };
@@ -35,8 +35,8 @@ export const paint = (st, fr, p) => {
 };
 const mix2 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const float = (i, o = {}) => { const t = (i / 8) * TAU; return { h: 25 + S(t) * 1.2, pt: S(t + 0.6) * 2.4, sw: S(t - 0.7) * 9, dr: S(t - 0.4) * 10, ...o }; };
-const DIZ = (i, o = {}) => { const t = (i / 6) * TAU; return { h: 25 + S(t) * 1.4, pt: 172 + S(t) * 13, dz: 1, bh: 1, jw: 0.4, sw: S(t - 0.9) * 13, dr: S(t - 0.7) * 16, ...o }; };
-const CRADLE = (o = {}) => ({ h: 18.4, pt: -88, ey: 0, jw: 0.2, nd: 1, gr: -4.2, lies: 1, bh: 1, ch: [(k) => 180, (k) => 6 + k * 84], cl: [10, 15], body: [-20, -36, 40, 36], ...o });
+const DIZ = (i, o = {}) => { const t = (i / 6) * TAU; return { h: 25 + S(t) * 1.4, pt: 172 + S(t) * 13, dz: 1, bh: 1, ch: [(k) => 74 - S(t) * 6 - k * 4, (k) => 92 + S(t - 0.9) * 13 * (0.4 + k * 0.6)], cl: [5, 6], jw: 0.4, sw: S(t - 0.9) * 13, dr: S(t - 0.7) * 16, ...o }; };
+const CRADLE = (o = {}) => ({ h: 18.4, pt: -88, ey: 0, jw: 0.2, nd: 1, gr: -4.2, lies: 1, bh: 1, ch: [(k) => 180, (k) => (k < 0.24 ? 48 + k * 175 : k < 0.7 ? 90 : 4)], cl: [10, 16], body: [-20, -36, 40, 36], ...o });
 const DARK = (o = {}) => ({ h: 26, dk: 1, cl: [3, 3], sw: 0, ...o });
 const TABLE = {
   idle: { loop: true, keys: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [4, float(i)]) },
