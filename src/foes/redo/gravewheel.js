@@ -14,10 +14,10 @@ function hoop(s, F) {
   s.vx = 0; const v = x - s.x; s.x = x; s.roll += v / 5.2; s.frames = [HOOP[((Math.floor(s.roll) % 3) + 3) % 3]]; if (s.n % 7 === 0) { F.spawnFx('dust', s.x - Math.sign(v) * 14, s.y); F.sfx('grind'); }
   if (!s.hitHim && !p.dead && Math.abs(p.x - s.x) < W + 6 && p.y > s.y - H && p.y - 34 < s.y) s.hitHim = F.hurt(s.dmg, s.x - v * 4) !== false;
 }
-export default sentry('gravewheel', { drill: { roll: 81, mill: 81 }, speed: 1.14, cool: 1 }, {
+export default sentry('gravewheel', { drill: { roll: 81, mill: 81 }, speed: 1.14, cool: 1.5 }, {
   ring: 'clang', fell: 'groan', lands: 'clank', wide: 20, init(e) { e.ranAt = 0; },
   each(e) { e.harmless = /^(spent|catch|stuck|halt)$/.test(e.state); },
-  start: (e, F, d) => d > 44 && d < 170 && lane(e, F) && begin(e, F, 'wind', 'ranged', 300, F.irnd(460, 700)),
+  start: (e, F, d) => d > 44 && d < 170 && lane(e, F) && begin(e, F, 'wind', 'ranged', 300, F.irnd(620, 900)),
   // as it did, from farther off
   far: (e, F, d, dy) => { if (d <= 96 || d >= 220 || dy >= 24 || e.t <= e.ranAt || !lane(e, F) || !begin(e, F, 'rev', 'melee', 200)) return false; e.ranAt = e.t + 300; return true; },
   rev(e, F) { if (F.frame(e) < 4) F.face(e); if (F.done(e)) { e.run = 46; F.sfx('dash'); play(e, F, 'bowl'); } },
@@ -25,7 +25,7 @@ export default sentry('gravewheel', { drill: { roll: 81, mill: 81 }, speed: 1.14
   stuck(e, F) { if (e.tm > 58) rest(e, F, F.irnd(24, 40)); },
   halt(e, F) { if (F.done(e)) rest(e, F, F.irnd(30, 46)); },
   wind(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) { e.home2 = 0; play(e, F, 'cast'); } },
-  ev(e, F, v, x) { const want = F.clamp(Math.abs(F.dx(e)) + 54, 116, 190), far = road(e, F, x, e.face, want); F.shake(2); F.shoot(e, { x, y: e.y, x0: x, d: e.face, far, cut: far < want - 6, roll: 0, n: 0, r: -99, vx: 0, vy: 0, ghost: true, pierce: true, token: true, dur: 99, life: OUT * 2 + 20, flip: e.face < 0, frames: [HOOP[0]], think: hoop }); },
+  ev(e, F, v, x) { const want = F.clamp(Math.abs(F.dx(e)) + 54, 116, 190), far = road(e, F, x, e.face, want); F.shake(2); F.shoot(e, { dmg: Math.ceil(F.st(e).atk * 0.5), x, y: e.y, x0: x, d: e.face, far, cut: far < want - 6, roll: 0, n: 0, r: -99, vx: 0, vy: 0, ghost: true, pierce: true, token: true, dur: 99, life: OUT * 2 + 20, flip: e.face < 0, frames: [HOOP[0]], think: hoop }); },
   cast(e, F) { if (F.done(e)) play(e, F, 'bare', 'spent'); },
   spent(e, F) { if (e.home2 || e.tm > 170) { F.releaseToken(e); play(e, F, 'catch'); } },
   catch(e, F) { if (F.done(e)) { e.home2 = 0; rest(e, F, F.irnd(24, 40)); } },
