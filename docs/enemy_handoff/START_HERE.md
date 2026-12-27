@@ -4,8 +4,8 @@ Written 26 December 2026 by the session that did the last 160 of them, for whoev
 
 ## 1. Where things stand
 
-- **Everything that is finished is merged. Group 10 is being made** (claimed: `reference/in_progress_task_pallchoir.md`; if nothing has been pushed for a day it is free). The last group was group 9, five workmen of the Unquiet Wake (Glass Lung, Gutspool, Hive Sexton, Toll Husk, Brineclaw).
-- **15 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
+- **Everything that is finished is merged. Group 11 is being made** (claimed: `reference/in_progress_task_ossuarch.md`; if nothing has been pushed for a day it is free; `oastfather` and, in group 12, `vesperwing` look close to knights and wait for the owner's yes). The last group was group 10, five big ones (Pall Choir, Rackwalker, Sump Glutton, Charnel Ape, Dirge Organ).
+- **10 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
 - **18 in full armour** wait for the owner's yes or no (`pictures/in_armour_ask_the_owner_first.png`; asked 23 and again 25 December, no answer yet). Without a yes, not one of them.
 - **18 more** stand in no room. Leave them unless one is given a post.
 - **The "again" list** (36, section 2 of `ENEMY_LIST.md`): not ours, because of the owner's words "Make sure you don't update monsters/enemies that already have updates." Ask before touching one.
@@ -26,8 +26,8 @@ By family, so that a group shares its old file, its flight or its gait. Only one
 | 7, done | `bonevise` `clamprelic` `crookjaw` `ironrook` `organmite` | the Vigil: **read section 4 first** | `irongolem`, `basilisk`, `raven` |
 | 8, done | `gravewheel` `lanternwyrm` `roselance` `starwarden` `hellcoil` | the Vigil, `hellbrood` | `clockowl`, `pendulum`, `twinhound` |
 | 9, done | `glasslung` `gutspool` `hivesexton` `tollhusk` `brineclaw` | `wake0` to `wake3` (dead men with a thing) | `jawjack`, `plaguedead`, `drowned`, `fettered` |
-| **10, claimed** | `pallchoir` `rackwalker` `sumpglutton` `charnelape` `dirgeorgan` | `wake2`, `wake4`, `glutton`, `portent7` | `bonegiant`, `bloat`, `anvilhead` |
-| 11 | `ossuarch` `ironmaw` `rimeback` `treant` `oastfather` | `razorbacks`, `plants`, `portent7` | `redo/razorbacks/`, `snowgolem` |
+| 10, done | `pallchoir` `rackwalker` `sumpglutton` `charnelape` `dirgeorgan` | `wake2`, `wake4`, `glutton`, `portent7` | `bonegiant`, `bloat`, `anvilhead` |
+| **11, claimed** | `ossuarch` `ironmaw` `rimeback` `treant` `oastfather` | `razorbacks`, `plants`, `portent7` | `redo/razorbacks/`, `snowgolem` |
 | 12 | `duskrend` `rimehowl` `ironsting` `vaultweaver` `vesperwing` | `moonfang`, `carapace`, `silk`, the Vigil | `redo/wolves/`, `scorpion`, `redo/silk/` |
 
 - `vesperwing` (a woman in plate with two sabres) and `oastfather` (a furnace in plate) come near to being knights. Show the owner their pictures and ask before you begin them.
@@ -49,7 +49,7 @@ By family, so that a group shares its old file, its flight or its gait. Only one
    A cloud container is thrown away when idle: commit and push what matters.
 3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png jawjack 40 0 6 6 barbican_1 spring force`. Look at both pictures.
 4. **See whether anybody was quicker**: open pull requests; `git log --oneline -20 origin/main -- src/foes/redo/index.js`; notes `docs/enemy_handoff/reference/in_progress_task_*.md`. Then claim the five: write such a note and get it onto `main`.
-5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 pallchoir rackwalker sumpglutton charnelape dirgeorgan`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
+5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 ossuarch ironmaw rimeback treant oastfather`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
 
 ## 4. How one group is made
 
@@ -87,6 +87,7 @@ Newest first, in their own words. They outrank every page here.
 **Small things of ours the critics left open, or that were mended after their last look.** Worth a glance if you are in the file anyway:
 - never looked at by a critic after their last repair: `redbow`; the hornbrute's lowered rush box; the snow golem's eyes and the bear's far paw; the comet's flight out of the room; Jawjack lying on his belly in `jam`, `guard` and `jolt`; the Keelborn's far arm in `hurl` and his bilge and splinters in `death`
 - the chandelier's links are hardly seen while it falls; the bombardier's mandible tip blinks; the bombard's flame is still on its knee in `death` 0; the cube's shadow is faint in `guard`; the chest's keyhole is missing in `bite` 3 and `gather` 2; the ooze's eye loses its white in a half blink; the rug's two eyes run together in `idle` 1 to 3; the owl's bell mouth is a black lump in `jolt` 0; the hound's muzzle stands 16 px past its box in `guard`
+- of the five big ones: three rounds; both critics said in the third that all five beat their originals and signed four each; the one fix each still asked for was made after their last look (the ape's crown is round again, with the tufts down his nape; the glutton is no longer put back from the man as it falls, so it lands on its mark to the pixel).
 - of the five workmen of the Wake: three rounds; both critics signed all five in the third. Three small things they left were mended after their last look: the winch lay over the raised apron in `jolt` 0, and the skull sank into the floor as the ringer crouched and landed.
 - of the four of the Vigil and the Hellcoil: three rounds; both critics signed all five in the third, with nothing left to do. In the first one of them called the Hellcoil's body no better than the old one, and was right: its bays were made again from nothing. Once they asked for opposite things of the Star Warden's warning (its worlds held out, its worlds drawn in); drawn in was right, for held out was the shape it has at rest
 - of the five of the Vigil: three rounds; both critics signed all five in the third (each on condition of one last touch, with no further look: the light down the crab's raised arm, and the steam's lobes running outward and not home; done). They found what no script had: the Rook's quills flew to the hero and not to the bird, because the game's own missiles read `home` as homing. Once they asked for opposite things of the organ's steam, and the one mass was kept
