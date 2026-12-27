@@ -7,7 +7,7 @@
 //           it comes back. Jump it, and jump it again; or go in to her, for she has nothing in her hands until it is home, and pays for it
 //   guard   the two of them set point to point and hilt to hilt before her face: an eye of steel, and a light blow is caught in it
 import { watch, play, rest, set, whole, dmgOf } from './_watch.js';
-const MOON = set('veilrazor', 'moon', 12), FELL = set('veilrazor', 'fell', 3), HIGH = 16, R = 12, OUT = 4.1;
+const MOON = set('veilrazor', 'moon', 12), FELL = set('veilrazor', 'fell', 3), HIGH = 16, R = 10, OUT = 4.1;
 const draw = (ctx, s, sx, sy, F) => F.drawFrame(ctx, s, s.lies ? FELL[s.lies < 5 ? 0 : s.lies < 10 ? 1 : 2] : MOON[((Math.round(s.roll / (Math.PI / 12)) % 12) + 12) % 12], sx, sy, false, null);
 // how far the floor runs before her, whole
 const run = (e, F, n) => { let d = 40; while (d < n && whole(e, F, d + 12)) d += 12; return d; };
@@ -23,7 +23,7 @@ function roll(s, F) {
 }
 const M = watch('veilrazor', { drill: { vault: 98, riposte: 78, cross: 74 }, near: 62 }, {
   poise: 0.26, init(e) { e.moon = null; },
-  start(e, F, d) { if (d < 62 || d > 176) return false; F.face(e); e.road = run(e, F, Math.min(236, d + 84)); if (e.road < d + 30 || !play(e, F, 'wane')) return false; e.ncd = F.irnd(360, 540); return true; },
+  start(e, F, d) { if (d < 84 || d > 180) return false; F.face(e); e.road = run(e, F, Math.min(236, d + 84)); if (e.road < d + 30 || !play(e, F, 'wane')) return false; e.ncd = F.irnd(360, 540); return true; },
   wane(e, F) { if (F.frame(e) < 4) F.face(e); if (F.done(e)) { F.releaseToken(e); if (!e.moon || !play(e, F, 'void', 'spent')) rest(e, F); } },
   // nothing in her hands: she looks after it, and waits
   spent(e, F) { const s = e.moon; if (s && !s.dead && s.t < 500) return; if (s) s.dead = true; e.moon = null; if (!play(e, F, 'wax')) rest(e, F); },
