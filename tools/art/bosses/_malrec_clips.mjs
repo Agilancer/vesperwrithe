@@ -74,7 +74,7 @@ export function king() {
   C.heap = clip([[DOWN, 34], [T({ ...HEAP, hr: 9, hn: 62 }), 5, 1, '', 'nod'], [DOWN, 30], [T({ ...HEAP, hF: [-26, 8, -26] }), 5], [DOWN, 20]], { loop: 1 });
   C.haul = clip([[T({ ...HEAP, neck: 5, hn: 56 }), 5], [up3, 6, 2, 'out', 'up'], [T({ ...up4, hip: [0, 57, 0] }), 6, 2, 'out'], [T({ hip: [0, 43, 0], lean: 14, bend: 16, hn: 34, hN: [28, 60, 27], hF: [-14, 66, -24], jaw: 0.5 }), 6, 1, '', 'down'], [T({ hip: [0, 49, 0], hn: -8, jaw: 0.4 }), 5], [T(), 6]]);
   // ---------------------------------------------------------------- the king at sea: one foot upon the gunwale
-  const se = (i) => { const s = sin(i / 6 * 2 * PI), c = cos(i / 6 * 2 * PI); return Q({ hip: [-2, 47, 0], lean: 2, bend: -4, roll: 2 * s, hn: -6 + 3 * c, hN: [20 + 14 * s, 100 - 4 * abs(s), 26], eN: [0.4, 0.8, 0.8], sw: [66 - 26 * s, 0.1], hF: [16, 52, -20], eF: [-1, 0.4, -0.7], fN: [-12, 0, 8], fF: [16, 9, -7], kF: 0, jaw: 0.5 + 0.5 * s, mt: [8, 3 * s] }); };
+  const se = (i) => { const s = sin(i / 6 * 2 * PI), c = cos(i / 6 * 2 * PI); return Q({ hip: [-2, 47, 0], lean: 2, bend: -4, roll: 2 * s, hn: -6 + 3 * c, hN: [20 + 14 * s, 100 - 4 * abs(s), 26], eN: [0.4, 0.8, 0.8], sw: [66 - 26 * s, 0.1], hF: [16, 52, -20], eF: [-1, 0.4, -0.7], fN: [-12, 0, 8], fF: [14, 1, -7], kF: 0, jaw: 0.5 + 0.5 * s, mt: [8, 3 * s] }); };
   C.sail = clip(Array.from({ length: 6 }, (_, i) => [se(i), 6]), { loop: 1 });
   // ---------------------------------------------------------------- through the curtain, both ways
   const b0 = Q({ hip: [0, 46, 0], lean: 0, bend: 4, twist: -30, hN: [-26, 88, 30], eN: [-1, 0.4, 0.6], hF: [22, 74, -22], sw: [146, 0.2], fN: [-16, 0, 8], fF: [16, 0, -7] }), b1 = Q({ hip: [6, 40, 0], lean: 14, bend: 10, twist: 26, hn: -10, jaw: 1, hN: [48, 50, 30], hF: [-26, 76, -26], sw: [-2, 0.05], fN: [-20, 0, 8], fF: [28, 0, -7], kN: 30 });
@@ -154,7 +154,7 @@ export function man() {
 
   // ---------------------------------------------------------------- upon the moon. The seat of it is 58 off the floor of the picture
   const mo = (s, o = {}) => Q({ hip: [0, 66, 0], yaw: 40, lean: -4 + 2 * s, bend: 10, hn: 22, hr: 6 * s, hN: [44, 86 + 3 * s, 28], eN: [-0.5, -0.8, 0.6], cN: [0.15, 0.7, 0.8, 0.8, 0.5], dN: [0.9, -0.2, 0], hF: [-8, 72, -22], eF: [-1, 0, -0.5], dF: [-0.2, -1, 0], nF: [-1, 0, 0], cF: 0.4, fN: [34 + 6 * s, 24 + 3 * s, 12], fF: [30 - 6 * s, 22 - 2 * s, -10], kN: 34, kF: 40, ...o });
-  C.moon = clip([[mo(-1), 9], [mo(0), 8], [mo(1), 9], [mo(0), 8]], { loop: 1 }); C.moonThrow = clip([[mo(0, { hN: [40, 112, 28], dN: [0.6, 0.8, 0], hn: 14 }), 9, 1, '', 'up'], [mo(0, { hN: [50, 62, 28], dN: [0.6, -0.9, 0], hn: 36, lean: 8, cN: 0.1 }), 8, 1, '', 'throw'], [mo(1), 8]]);
+  C.moon = clip([[mo(-1), 9], [mo(0), 8], [mo(1), 9], [mo(0), 8]], { loop: 1 }); C.moonThrow = clip([[mo(0, { hN: [40, 112, 28], dN: [0.6, 0.8, 0], hn: 14 }), 12, 2, 'out', 'up'], [mo(-0.5, { hN: [36, 116, 28], dN: [0.4, 0.9, 0], hn: 6 }), 16], [mo(0, { hN: [50, 62, 28], dN: [0.6, -0.9, 0], hn: 36, lean: 8, cN: 0.1 }), 8, 1, '', 'throw'], [mo(1), 8]]);
   const tm = (s) => Q({ hip: [0, 62, 0], lean: -34, bend: -14, hn: -30, mk: 'oh', hN: [30, 118 + 4 * s, 34], hF: [-40, 104 - 4 * s, -28], eN: [0.4, 0.6, 0.8], eF: [-0.4, 0.8, -0.8], dN: [0.4, 0.9, 0], dF: [-0.6, 0.8, 0], cN: 0, cF: 0, fN: [34, 66 + 4 * s, 14], fF: [38, 76 - 4 * s, -12], kN: -30, kF: -30, cp: [40, -40], mt: [-8, 0] });
   C.tumble = clip([[tm(0), 3], [tm(2), 3]], { loop: 1 });
   // flat on his back, all legs

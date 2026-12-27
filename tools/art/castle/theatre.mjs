@@ -30,14 +30,14 @@ function cloth(K) {
 }
 // the sun: gilt, as broad as a cart wheel, with a face; asleep. It has been stood against the back wall
 function sun(K, x, y, r) {
-  const g = E.gold, N = 16, ray = (u, v) => {   // each point of it is folded down the middle: one leaf of the fold has the light and the other has not
+  const g = [A.plum[1], ...E.gold.slice(1)], N = 16, ray = (u, v) => {   // each point of it is folded down the middle: one leaf of the fold has the light and the other has not
     const d = hypot(u, v), a = Math.atan2(v, u) - 0.12, k = round(a / TAU * N), big = !(k & 1), l = r * (big ? 1.64 : 1.36), c = k / N * TAU + 0.12, along = u * cos(c) + v * sin(c), off = -u * sin(c) + v * cos(c), bend = big ? 0 : 2.4 * sin((along - r) / (l - r) * PI), w = (big ? 5.4 : 4.4) * clamp((l - along) / (l - r * 0.94)); if (d < r - 1 || along > l || abs(off - bend) > w + 0.35) return 0;
-    const side = off < bend ? 1 : -1, lit = side * sin(c) * 0.56 + side * -cos(c) * 0.83; return along < r + 2.4 ? g[0] : abs(off - bend) > w - 0.75 && lit < 0 ? g[0] : lit > 0.45 ? g[4] : lit > -0.1 ? g[3] : lit > -0.6 ? g[2] : g[1]; };
-  const face = (u, v) => { const d = hypot(u, v); if (d >= r) return 0; const nx = u / r, ny = v / r, e = -nx * 0.6 - ny * 0.8, R = d / r; if (R > 0.965) return e > 0.1 ? g[3] : g[1]; if (R > 0.87) return e > 0.8 ? g[5] : e > 0.3 ? g[4] : e > -0.1 ? g[3] : e > -0.6 ? g[2] : g[1]; if (R > 0.83) return e > 0 ? g[1] : g[3];
+    const side = off < bend ? 1 : -1, lit = side * sin(c) * 0.56 + side * -cos(c) * 0.83; return along < r + 2.4 ? g[0] : abs(off - bend) > w - 0.75 && lit < 0 ? g[0] : lit > 0.45 ? g[3] : lit > -0.1 ? g[2] : lit > -0.6 ? g[1] : g[0]; };
+  const face = (u, v) => { const d = hypot(u, v); if (d >= r) return 0; const nx = u / r, ny = v / r, e = -nx * 0.6 - ny * 0.8, R = d / r; if (R > 0.965) return e > 0.1 ? g[2] : g[0]; if (R > 0.87) return e > 0.88 ? g[4] : e > 0.45 ? g[3] : e > -0.1 ? g[2] : e > -0.6 ? g[1] : g[0]; if (R > 0.83) return e > 0 ? E.gold[0] : g[2];
     // a face beaten up from behind: brow, cheeks, nose and chin stand out from it
-    let z = 0; const lump = (a, b, rx, ry, h) => { const X = (u - a) / rx, Y = (v - b) / ry, q = 1 - X * X - Y * Y; if (q > 0) z += h * (-X * 0.6 - Y * 0.8) * sqrt(q + 0.2); }; lump(-11, 7, 8, 7, 1.7); lump(12, 7, 8, 7, 1.7); lump(1, 2, 3.4, 8, 2); lump(0, 17, 6, 4, 1.4); lump(-10, -4, 7, 4.4, 1.5); lump(10, -4, 7, 4.4, 1.5); return g[clamp(round(2.72 + z * 0.9 + e * 0.95), 1, 4)]; };
+    let z = 0; const lump = (a, b, rx, ry, h) => { const X = (u - a) / rx, Y = (v - b) / ry, q = 1 - X * X - Y * Y; if (q > 0) z += h * (-X * 0.6 - Y * 0.8) * sqrt(q + 0.2); }; lump(-11, 7, 8, 7, 1.7); lump(12, 7, 8, 7, 1.7); lump(1, 2, 3.4, 8, 2); lump(0, 17, 6, 4, 1.4); lump(-10, -4, 7, 4.4, 1.5); lump(10, -4, 7, 4.4, 1.5); return g[clamp(round(1.62 + z * 0.8 + e * 0.9), 1, 3)]; };
   K.glow((a, b) => { const u = a + 0.5 - x, v = b + 0.5 - y; return !!(face(u, v) || ray(u, v)); }, box(x, y, r * 1.7), (a, b) => { const u = a + 0.5 - x, v = b + 0.5 - y; return face(u, v) || ray(u, v); }, -40);
-  K.after.push((I) => { const p = (a, b, c) => { I.px(round(x + a), round(y + b), c); }; for (const q of [-1, 1]) { for (let i = -5; i <= 5; i++) { p(q * 10 + i, -2 + round((25 - i * i) / 10), g[0]); p(q * 10 + i, -11 - round((25 - i * i) / 10), g[1]); } for (const k of [-4, 0, 4]) p(q * 10 + k, 1 + (k ? 0 : 1), g[0]); } for (let i = -7; i <= 7; i++) p(i, 13 - round(i * i / 24), g[0]); });
+  K.after.push((I) => { const p = (a, b, c) => { I.px(round(x + a), round(y + b), c); }; for (const q of [-1, 1]) { for (let i = -5; i <= 5; i++) { p(q * 10 + i, -2 + round((25 - i * i) / 10), INK); p(q * 10 + i, -11 - round((25 - i * i) / 10), E.gold[0]); } for (const k of [-4, 0, 4]) p(q * 10 + k, 1 + (k ? 0 : 1), INK); } for (let i = -7; i <= 7; i++) p(i, 13 - round(i * i / 24), INK); });
 }
 // a row of the sea: sawn out of deal, in a slot, and nailed to a rail behind
 const surf = (u, h) => h * (u < 0.62 ? (u / 0.62) ** 1.7 : (1 - (u - 0.62) / 0.38) ** 0.8);
@@ -131,8 +131,8 @@ function apron(T) {
   // (there is a flame behind every one, so it is the edge of it that is bright, and the light gets out between the ribs and along the boards)
   T.after.push((I) => { const g = E.gold, hot = E.lampstone, put = (x, y, c) => { if (x >= a && x < b) I.px(x, y, c); };
     for (const x of SHELLS) { for (let i = -19; i <= 19; i++) { const d = abs(i); if (d < 19) put(x + i, f, d < 8 ? hot[7] : d < 14 ? hot[6] : hot[5]); if (d < 15) put(x + i, f + 1, d < 7 ? hot[6] : hot[5]); if (d < 11) put(x + i, f + 2, d < 5 ? hot[5] : hot[4]); }
-      const cy = f + 18; for (let j = 0; j < 14; j++) for (let i = -12; i <= 12; i++) { const u = i, v = j + 0.5, r = hypot(u, v), t = Math.atan2(v, u), k = t / PI * 7, rib = abs(k - floor(k) - 0.5) * 2, E0 = 12.6 - 1.7 * rib ** 2; if (r > E0) continue; const n = floor(k), up = r / E0, left = n > 3 ? 1 : 0; put(x + i, cy - 1 - j, r > E0 - 1.15 ? (rib > 0.8 ? g[4] : hot[7]) : rib > 0.74 ? (up > 0.62 ? hot[5] : g[1]) : up > 0.72 ? g[4] : up > 0.42 ? g[3 - (1 - left) * (rib > 0.3 ? 1 : 0)] : g[2 - (rib > 0.4 ? 1 : 0)]); }
-      for (let i = -7; i <= 7; i++) { put(x + i, f + 18, g[4]); put(x + i, f + 19, g[2]); if (abs(i) < 6) put(x + i, f + 20, g[1]); } } });
+      const cy = f + 18; for (let j = 0; j < 14; j++) for (let i = -12; i <= 12; i++) { const u = i, v = j + 0.5, r = hypot(u, v), t = Math.atan2(v, u), k = t / PI * 7, rib = abs(k - floor(k) - 0.5) * 2, E0 = 12.6 - 1.7 * rib ** 2; if (r > E0) continue; const n = floor(k), up = r / E0, left = n > 3 ? 1 : 0; put(x + i, cy - 1 - j, r > E0 - 1.15 ? (rib > 0.8 ? g[3] : g[4]) : rib > 0.74 ? (up > 0.62 ? hot[5] : g[1]) : up > 0.72 ? g[3] : up > 0.42 ? g[2 - (1 - left) * (rib > 0.3 ? 1 : 0)] : g[1]); }
+      for (let i = -7; i <= 7; i++) { put(x + i, f + 18, g[3]); put(x + i, f + 19, g[1]); if (abs(i) < 6) put(x + i, f + 20, g[1]); } } });
   // the pit: the backs of them, against the light. Nobody has turned round
   T.after.push((I) => { const D0 = E.hall[0], D1 = E.hall[1], D2 = E.hall[2], RM = E.lampstone[5], R2 = E.hall[3], one = (x, y, k, d) => {
     const L = []; const el = (a, b, rx, ry, c = D1) => L.push([(p, q) => ((p + 0.5 - a) / rx) ** 2 + ((q + 0.5 - b) / ry) ** 2 < 1, c]), poly = (P, c = D1) => L.push([(p, q) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > q + 0.5 !== P[j][1] > q + 0.5 && p + 0.5 < ((P[j][0] - P[i][0]) * (q + 0.5 - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; }, c]);
@@ -151,7 +151,7 @@ export function theatre(B) {
   const { K, P } = B; const [W0, W1] = [1291, 1904];
   // the walls of the house: crimson paper over a dado, gone brown
   for (const [a, b] of [[W0, L - 24], [R + 24, W1]]) { D.damask(K, inRect(a, 60, b - a, f - 60), [a, 60, b, f], [E.carpet[0], E.hall[2], E.carpet[1], E.carpet[2]], { z: -11, b: 1.2 }); K.slab(quad(a, 306, b - a, 5), GGD, { z: -4, bev: 1.6, h: 2 }); K.slab(quad(a, 311, b - a, f - 311), PLUM, { z: -9, bev: 1, t: -0.5 }); D.lineBox(K, a + 5, 318, b - a - 10, 40, 2, GGD, -6); K.slab(quad(a, f - 6, b - a, 6), GGD, { z: -3, bev: 1.6, t: -0.4 }); }
-  cloth(K); sun(K, 1722, 312, 29); sea(K, 330, 11, 42, 6, -34, 1.2); tree(K, 1452, 1); sea(K, 346, 13, 48, 22, -26, 1.65);
+  cloth(K); sun(K, 1709, 312, 29); sea(K, 330, 11, 42, 6, -34, 1.2); tree(K, 1452, 1); sea(K, 346, 13, 48, 22, -26, 1.65);
   tied(K, L, 46, 1); tied(K, R - 46, 46, -1); for (const x of [L - 12, R + 12]) twisted(K, x, 98, f);
   loge(B, 1328, 194, 1, [[1346, { wig: 'white', coat: 'teal', tall: 1, k: 'fan' }], [1318, { wig: 'black', coat: 'ochre', k: 'glass' }]]); loge(B, 1857, 194, -1, [[1838, { wig: 'grey', coat: 'rose', k: 'clap' }], [1868, { wig: 'white', coat: 'blue', tall: 1, k: 'glass' }]]);
   bill(K, 1313, 256); B.torch(1350, 278, { z: 34 });
