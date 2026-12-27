@@ -112,7 +112,7 @@ const boss = {
 
       // ================================================================ something is burning
       case 'alight':
-        if (at('smells')) F.sfx('sigh'); if (at('sees')) { F.sfx('groan'); F.telegraph(e, 'heavy', TELL.alight, { hold: false, socket: true, tip: [30, -40] }); F.rune(e.x, e.fl, TELL.alight, { w: 168 }); } for (let i = 0; i < 4; i++) if (at('pat' + i)) F.sfx('step'); if (e.tick % 5 === 0) puffs(e, e.x + sin(e.tick * 1.7) * 44, e.fl - 30 - (e.tick % 40), 1);
+        if (at('smells')) F.sfx('sigh'); if (at('sees')) { F.sfx('groan'); F.telegraph(e, 'heavy', TELL.alight, { hold: false, socket: true, tip: [30, -40] }); e.mark = F.rune(e.x, e.fl, TELL.alight, { w: 168 }); } for (let i = 0; i < 4; i++) if (at('pat' + i)) F.sfx('step'); if (e.tick % 5 === 0) puffs(e, e.x + sin(e.tick * 1.7) * 44, e.fl - 30 - (e.tick % 40), 1);
         if (F.done(e)) { e.ph = 2; go(e, F, 'bang'); burst(e, F); } break;
       case 'bang': if (e.tick < 5) hitWith(e, F, [-84, -120, 168, 120], 'bang'); if (at('down')) { F.sfx('slam'); F.shake(4); } if (at('sees')) F.sfx('sigh'); if (at('war')) { F.sfx('growl'); F.shake(5); } if (at('reach') && e.bq) { e.bq.st = 'home'; e.bq.t = 0; e.bq.x0 = e.bq.x; } if (at('got')) { e.bq = null; F.sfx('knock'); } if (F.done(e)) { e.bq = null; e.took = 0; wait(e, F, 14); } break;
 
@@ -215,6 +215,7 @@ const petals = (e, x, y, n, soft) => { for (let i = 0; i < n && e.bits.length < 
 const puffs = (e, x, y, n) => { for (let i = 0; i < n && e.bits.length < 70; i++) e.bits.push({ k: 'puff', x: x + (i % 3 - 1) * 9, y: y - i * 3, vx: (i % 2 ? 0.3 : -0.2), vy: -0.5 - 0.2 * i, t: -i * 2, life: 26 }); };
 const boom = (e, F, x) => { e.booms.push({ n: 'boom_', x, y: e.fl, t: 0 }); F.sfx('smash'); F.sfx('slam'); F.shake(9); };
 function burst(e, F) {
+  e.tg = null; if (e.mark) e.mark.t = e.mark.n; e.mark = null;   // (it has gone off: nothing is left to warn of)
   e.booms.push({ n: 'blast_', x: e.x, y: e.fl, t: 0 }); F.sfx('smash'); F.sfx('slam'); F.shake(15); F.freeze(6); F.debris(e.x, e.fl - 50, 14, [...HIDE, ...OAKC]);
   for (let i = 0; i < 12; i++) { const a = -PI * (0.08 + 0.84 * (i / 11)); e.bits.push({ k: 'scrap', i: i % 6, x: e.x + cos(a) * 36, y: e.fl - 48 + sin(a) * 20, vx: cos(a) * (2.4 + (i % 3)), vy: sin(a) * (4.4 + (i % 4) * 0.7) - 1, t: 0, life: 300, b: 0 }); }
   e.bq = { st: 'drop', x: e.x + e.face * 34, y: e.fl - 90, vx: e.face * 1.7, vy: -3.4, t: 0, f: e.face };

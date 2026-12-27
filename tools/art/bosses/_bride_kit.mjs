@@ -36,7 +36,7 @@ export function kit(pk) {
 
   // ---- powder. Tongues of it thrown out from one place, each its own length and its own bend, pale at the root and dark red at the torn end; and then the smoke, which rolls up in billows with the light on the tops of them and comes
   // to pieces as it goes. L: the tongues [which way (0 up, 90 along the floor), how long, how thick, how it bends]; nb: how many billows
-  { const F = ENV.flame, S = [FOLK.grey[2], FOLK.grey[3], FOLK.grey[4], STEEL[4]], P01 = (x) => max(0, x);
+  { const F = ENV.flame, S = [FOLK.grey[2], FOLK.grey[3], FOLK.grey[4], STEEL[5]], P01 = (x) => max(0, x);
     const burst = (name, W, H, side, up, sd, L, nb, br) => { for (let i = 0; i < 7; i++) {
       const I = new Img(W, H), cx = W / 2, cy = H - 8, N = (x, y, c) => noise(x + 60, y + 60, c), put = (x, y, c) => { I.d[y * W + x] = num(c); };
       const puffs = i < 2 ? [] : Array.from({ length: nb }, (_, k) => { const u = nb > 1 ? k / (nb - 1) * 2 - 1 : 0, q = [0, 0, 0.62, 0.98, 1.03, 1, 1][i], r = br * (0.84 + 0.32 * N(k * 3.1, 2, sd)) * q, X = u * side * 0.66 * (1 + 0.012 * (i - 2)), Y = -(up * (0.2 + 0.26 * (1 - u * u)) * (1 + 0.17 * (i - 2)) + (k & 1) * br * 0.44); return [[0, 0.1, 0.8], ...Array.from({ length: 11 }, (_, n) => { const a = n * 2.4 + k, d = 0.42 + 0.5 * ((n * 0.618) % 1); return [cos(a) * d * 1.12, sin(a) * d * 0.86, 0.3 + 0.24 * N(n * 2.3, k * 4, sd + 5)]; })].map(([a, b, m], n) => [X + a * r, Y + b * r, r * m * (0.94 + 0.12 * N(n * 3, i * 0.4, sd + 9)) * (i < 5 ? 1 : max(0, 1.5 - [0, 0.62][i - 5] - [1.1, 1.3][i - 5] * N(n * 1.7, k * 2.3, sd + 40))), n ? r * (0.34 + 0.4 * b) : 0, b]); }).flat();

@@ -145,8 +145,8 @@ export function bouquet(S, add, mk) {
   const { p } = S; if (!p.bq) return; const o = mk[p.bq === 1 ? 'handN' : 'handF'], a = p.bd[0] * rad, z = (p.bd[1] || 0) * rad, D = V.unit([cos(a) * cos(z), -sin(a) * cos(z), sin(z)]), Z0 = V.unit(V.sub([0, 0, 1], V.mul(D, D[2]))), X = V.unit(V.cross(D, Z0)), at = (d, x = 0, y = 0) => V.add(V.add(V.add(o, D, d), X, x), Z0, y), fr = { F: D, U: X, N: Z0 };
   const HEADS = [[29, 0, 9], [31, -15, 1], [29, 15, 2], [43, -8.6, -4], [42, 9.4, -3]];
   add('stems', HEADS.map(([d, x, y]) => cone(at(-2, x * 0.1, y * 0.1), at(d, x, y), 1.5, 1.5, 0)), (q, n, v) => ({ R: OAK, v: v + 0.06, cuts: CW }), { eps: 0.4 });
-  // (the cut ends of them under her fist: six, no two alike in length, with the dark between them)
-  [[-10, -16], [-6, -11], [-2, -18], [2, -13], [6, -17], [10, -12]].forEach(([x, d], i) => add('stalk' + i, [cone(at(-1, x * 0.24, 0), at(d, x, (i & 1) * 2), 1.25, 1.2, 0)], (q, n, v) => { const u = V.dot(V.sub(q, o), D); return u < d + 2 ? { R: GOWN, v: 0.86, cuts: CV } : { R: OAK, v: v + 0.08 - (i & 1) * 0.16, cuts: CW }; }, { eps: 0.3 }));
+  // (the ends of them under her fist: five in a tight bundle, green and brown by turns, no two alike in length)
+  [[-4.8, -13], [-2.4, -16], [0, -14], [2.4, -17], [4.8, -14]].forEach(([x, d], i) => add('stalk' + i, [cone(at(-1, x * 0.7, 0), at(d, x, (i & 1) * 0.4), 1.25, 1.15, 0)], (q, n, v) => { const u = V.dot(V.sub(q, o), D); return u < d + 0.6 ? { R: OAK, v: 0.8, cuts: CW } : { R: i & 1 ? OAK : EN.grass, v: (i & 1 ? 0.24 : 0.3) + v * 0.3, cuts: CW }; }, { eps: 0.3 }));
   add('leaves', [[17, -14, 3], [17, 14, 4], [15, 0, 9], [33, -12, -2], [33, 13, 0]].map(([d, x, y]) => ell(at(d, x, y), [5.4, 3.2, 2.2], frameOf([0, 0, 0], 0, -p.bd[0] + x * 3), 0)), (q, n, v) => ({ R: B2.liquor, v: v * 0.8, cuts: [0.2, 0.44, 0.7] }), { eps: 0.4 });
   HEADS.forEach(([d, x, y], i) => { const c = at(d, x, y), O = [ell(c, [6.2, 6.2, 6.2], fr, 0)]; for (const [f, u, r] of [[1, 0, 0], [0.2, 1, 0], [0.2, -1, 0], [0.1, 0, 1], [0.7, 0.7, 0.3], [0.7, -0.7, 0.3], [-0.6, 0.6, 0.5], [-0.6, -0.6, 0.5], [0.6, 0, 0.8]]) { const e = V.unit(V.add(V.add(V.mul(D, f), X, u), Z0, r)); O.push(cone(V.add(c, e, 5), V.add(c, e, 10.4), 2.1, 0.5, 0)); } add('mace' + i, O, iron(i > 2 ? 0.06 : 0.2, 0.8), { eps: 0.4, selfSeam: 1.6 }); });
   add('roses', [[20, -8, 9], [20, 8, 9], [37, 0, 5], [22, 19, 1], [22, -19, 0]].map(([d, x, y]) => ell(at(d, x, y), [3.9, 3.9, 3.9], fr, 0)), (q, n, v) => { const e = V.sub(q, o), u = V.dot(e, D), x = V.dot(e, X); return { R: ROSE, v: v + 0.06 + (abs(mod(hypot(mod(u, 7) - 3.5, mod(x, 7) - 3.5) * 1.1, 2) - 1) < 0.4 ? -0.24 : 0.06), cuts: C5.concat(0.94) }; }, { eps: 0.4, selfSeam: 1.6 });
@@ -205,12 +205,17 @@ function veil(Q, S, mk) {
 
 // drawn down over her face, at the last: from the crown, over the brow and the end of the nose, and plumb from the lips to her breast. It is thin stuff: what is under it is seen through it. Set by hand, over the head that has been
 // stamped: V is the veil's ramp; the folds hang from what holds it out (the crown, the brow, the nose, the chin); a row of holes and a scalloped edge along the foot of it
-const VLR = [21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 22, 23, 24, 24, 23, 23, 22, 22, 22, 22, 22, 22, 23, 23, 23, 24, 24, 24, 25, 25, 25, 25, 24, 24], VLL = [5, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 5, 5, 4, 4, 3, 3, 3, 2, 2, 2, 2, 2];
+const VLL = (j) => (j < 1 ? 5 : j < 3 ? 4 : j < 15 ? 3 : j < 20 ? 4 : max(1, 4 - round((j - 20) * 0.24))), VLR = (j) => (j < 9 ? 21 : j < 11 ? 22 : j < 13 ? 23 : 24 + (j > 24 ? 1 : 0));
 function faceVeil(L, k, x, y, dx, F) {
-  const n = round(1 + k * 34), pal = [VEIL[0], VEIL[1], VEIL[2], VEIL[3], VEIL[4]], dim = /[kNr1]/, mid = /[2w3]/, red = /[PQMR]/, SC = [0, 1, 2, 2, 1]; for (let j = 0; j < n; j++) { const a = VLL[j], b = VLR[j], d = dx(min(j, 21)); for (let i = a; i <= b; i++) {
-    const X = x + i + d, Y = y + 1 + j, u = (i - a) / (b - a), wave = SC[(i + 60) % 5], hem = n - 1 - j - wave - (n > 30 ? round(1.6 * (1 - u)) : 0); if (hem < 0 || X < 0 || Y < 0 || X >= L.w || Y >= L.h) continue;
-    const c = (F.G[j + 1] || [])[i] || '.', fold = [0.2, 0.42, 0.64, 0.84].map((q, m) => q + (m - 1.5) * 0.012 * max(0, j - 12)); let t = j < 2 ? 4 : u < 0.2 ? 1 : u < 0.5 ? 2 : 3; if (j < 20 && /[Ke]/.test(c)) t = 0; else if (j < 20 && red.test(c)) t = 9; else if (j < 20 && dim.test(c)) t = 1; else if (j < 20 && mid.test(c)) t = 2; else if (j < 21 && i > 10 && /[lLh]/.test(c)) t = 4;
-    const f = fold.findIndex((q) => abs(u - q) * (b - a) < 0.5); if (f >= 0 && (j > 18 || (f < 2 && j > 3))) t = max(0, t - 1); else if (j > 18 && fold.some((q) => abs(u - q - 1.1 / (b - a)) * (b - a) < 0.6)) t = 4; if (i === b && j > 2) t = min(t, 3); if (hem === 3 && (i + 60) % 5 === 2) t = 0; else if (hem < 1) t = 4; else if (hem < 3) t = t === 0 ? 0 : 2; L.d[Y * L.w + X] = num(t === 9 ? SKIN[3] : pal[min(t, 4)]); } }
+  const n = round(1 + k * 36), SC = [2, 1, 0, 0, 1, 2], put = (i, j, d, c) => { const X = x + i + d, Y = y + 1 + j; if (X >= 0 && Y >= 0 && X < L.w && Y < L.h) L.d[Y * L.w + X] = num(c); };
+  for (let j = 0; j < n; j++) { const a = VLL(j), b = VLR(j), d = dx(min(j, 21)); for (let i = a; i <= b; i++) {
+    const u = (i - a) / (b - a), hem = n - 1 - j - (2 - SC[(i + 60) % 6]) - (n > 30 ? round(2 * (1 - u)) : 0); if (hem < 0) continue;
+    // the cloth: four folds from the crown to the hem, each a dark line with a lit one before it, whatever lies under them
+    const w = b - a, g = [0.14, 0.36, 0.6, 0.86].map((q) => a + q * w), q = g.findIndex((v) => abs(i - v) < 0.5), r = g.findIndex((v) => abs(i - 1 - v) < 0.5); let c = VEIL[u < 0.3 ? 2 : 3];
+    // what is under it, a step down: her face mauve, her hair and the lash of a shut eye through it, her lips a little darker. Below the chin nothing but cloth
+    const o = (F.G[j + 1] || [])[i] || '.', skin = j < 19 && /[asmlLhkPQTNwieMR]/.test(o); if (j < 19 && /[1234]/.test(o)) c = VEIL[1]; if (skin) c = /[as]/.test(o) ? SKIN[2] : /[lLh]/.test(o) ? SKIN[4] : SKIN[3]; if (skin && /[MR]/.test(o)) c = ROSE[2]; if (skin && /[PQ]/.test(o)) c = SKIN[3]; if (j < 19 && /[Kr]/.test(o)) c = /K/.test(o) ? VEIL[0] : SKIN[2];
+    if (q >= 0 && !(skin && /[KMR]/.test(o)) && !/K/.test(o)) c = VEIL[skin || u < 0.4 ? 1 : 2]; else if (r >= 0 && !/[KMR]/.test(skin || /K/.test(o) ? o : '.')) c = VEIL[skin && r < 2 ? 3 : 4];
+    if (i === b) c = VEIL[4]; if (hem < 1) c = VEIL[4]; else if (hem < 2) c = VEIL[1]; else if (hem < 3) c = VEIL[3]; put(i, j, d, c); } }
 }
 
 // ---------------------------------------------------------------- her face, set by hand in Straker's columns at her own size: the brow over, the eye deep under it, the nose out of the outline, the
