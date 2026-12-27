@@ -1,0 +1,3 @@
+// one piece of his kit, big: node one.mjs <out.png> <name> ...
+import { kit } from '/home/user/vesperwrithe/tools/art/bosses/_malrec_kit.mjs'; import { Tight } from '/home/user/vesperwrithe/tools/art/bosses/_figure.mjs'; const { Img } = await import('/home/user/vesperwrithe/tools/art/px.mjs');
+const pk = { atlas: new Tight() }; kit(pk); const T = Object.fromEntries(pk.atlas.items.map((i) => [i.name, i])), N = process.argv.slice(3), w = N.reduce((s, n) => s + T[n].img.w + 12, 12), h = 24 + Math.max(...N.map((n) => T[n].img.h)), S = new Img(w, h); S.clear(0xff3a2420); let x = 12; for (const n of N) { S.blit(T[n].img, x, h - 12 - T[n].img.h); x += T[n].img.w + 12; } S.scale(5).save(process.argv[2]);

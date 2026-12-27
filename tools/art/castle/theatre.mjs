@@ -32,7 +32,7 @@ function cloth(K) {
 function sun(K, x, y, r) {
   const g = [A.plum[1], ...E.gold.slice(1)], N = 16, ray = (u, v) => {   // each point of it is folded down the middle: one leaf of the fold has the light and the other has not
     const d = hypot(u, v), a = Math.atan2(v, u) - 0.12, k = round(a / TAU * N), big = !(k & 1), l = r * (big ? 1.64 : 1.36), c = k / N * TAU + 0.12, along = u * cos(c) + v * sin(c), off = -u * sin(c) + v * cos(c), bend = big ? 0 : 2.4 * sin((along - r) / (l - r) * PI), w = (big ? 5.4 : 4.4) * clamp((l - along) / (l - r * 0.94)); if (d < r - 1 || along > l || abs(off - bend) > w + 0.35) return 0;
-    const side = off < bend ? 1 : -1, lit = side * sin(c) * 0.56 + side * -cos(c) * 0.83; return along < r + 2.4 ? g[0] : abs(off - bend) > w - 0.75 && lit < 0 ? g[0] : lit > 0.45 ? g[3] : lit > -0.1 ? g[2] : lit > -0.6 ? g[1] : g[0]; };
+    const side = off < bend ? 1 : -1, lit = side * sin(c) * 0.56 + side * -cos(c) * 0.83; return along < r + 2.4 ? E.gold[0] : abs(off - bend) > w - 0.75 && lit < 0 ? E.gold[0] : lit > 0.45 ? g[3] : lit > -0.1 ? g[2] : g[1]; };
   const face = (u, v) => { const d = hypot(u, v); if (d >= r) return 0; const nx = u / r, ny = v / r, e = -nx * 0.6 - ny * 0.8, R = d / r; if (R > 0.965) return e > 0.1 ? g[2] : g[0]; if (R > 0.87) return e > 0.88 ? g[4] : e > 0.45 ? g[3] : e > -0.1 ? g[2] : e > -0.6 ? g[1] : g[0]; if (R > 0.83) return e > 0 ? E.gold[0] : g[2];
     // a face beaten up from behind: brow, cheeks, nose and chin stand out from it
     let z = 0; const lump = (a, b, rx, ry, h) => { const X = (u - a) / rx, Y = (v - b) / ry, q = 1 - X * X - Y * Y; if (q > 0) z += h * (-X * 0.6 - Y * 0.8) * sqrt(q + 0.2); }; lump(-11, 7, 8, 7, 1.7); lump(12, 7, 8, 7, 1.7); lump(1, 2, 3.4, 8, 2); lump(0, 17, 6, 4, 1.4); lump(-10, -4, 7, 4.4, 1.5); lump(10, -4, 7, 4.4, 1.5); return g[clamp(round(1.62 + z * 0.8 + e * 0.9), 1, 3)]; };
@@ -151,7 +151,7 @@ export function theatre(B) {
   const { K, P } = B; const [W0, W1] = [1291, 1904];
   // the walls of the house: crimson paper over a dado, gone brown
   for (const [a, b] of [[W0, L - 24], [R + 24, W1]]) { D.damask(K, inRect(a, 60, b - a, f - 60), [a, 60, b, f], [E.carpet[0], E.hall[2], E.carpet[1], E.carpet[2]], { z: -11, b: 1.2 }); K.slab(quad(a, 306, b - a, 5), GGD, { z: -4, bev: 1.6, h: 2 }); K.slab(quad(a, 311, b - a, f - 311), PLUM, { z: -9, bev: 1, t: -0.5 }); D.lineBox(K, a + 5, 318, b - a - 10, 40, 2, GGD, -6); K.slab(quad(a, f - 6, b - a, 6), GGD, { z: -3, bev: 1.6, t: -0.4 }); }
-  cloth(K); sun(K, 1709, 312, 29); sea(K, 330, 11, 42, 6, -34, 1.2); tree(K, 1452, 1); sea(K, 346, 13, 48, 22, -26, 1.65);
+  cloth(K); sun(K, 1709, 307, 29); sea(K, 330, 11, 42, 6, -34, 1.2); tree(K, 1452, 1); sea(K, 346, 13, 48, 22, -26, 1.65);
   tied(K, L, 46, 1); tied(K, R - 46, 46, -1); for (const x of [L - 12, R + 12]) twisted(K, x, 98, f);
   loge(B, 1328, 194, 1, [[1346, { wig: 'white', coat: 'teal', tall: 1, k: 'fan' }], [1318, { wig: 'black', coat: 'ochre', k: 'glass' }]]); loge(B, 1857, 194, -1, [[1838, { wig: 'grey', coat: 'rose', k: 'clap' }], [1868, { wig: 'white', coat: 'blue', tall: 1, k: 'glass' }]]);
   bill(K, 1313, 256); B.torch(1350, 278, { z: 34 });

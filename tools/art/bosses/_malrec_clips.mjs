@@ -78,7 +78,7 @@ export function king() {
   C.sail = clip(Array.from({ length: 6 }, (_, i) => [se(i), 6]), { loop: 1 });
   // ---------------------------------------------------------------- through the curtain, both ways
   const b0 = Q({ hip: [0, 46, 0], lean: 0, bend: 4, twist: -30, hN: [-26, 88, 30], eN: [-1, 0.4, 0.6], hF: [22, 74, -22], sw: [146, 0.2], fN: [-16, 0, 8], fF: [16, 0, -7] }), b1 = Q({ hip: [6, 40, 0], lean: 14, bend: 10, twist: 26, hn: -10, jaw: 1, hN: [48, 50, 30], hF: [-26, 76, -26], sw: [-2, 0.05], fN: [-20, 0, 8], fF: [28, 0, -7], kN: 30 });
-  C.part = clip([[b0, 4], [{ ...b1, smear: [[arcTo(tipK(b1), 100, 44, 128, 352), 3.2, null]] }, 5, 1, '', 'hit'], [b1, 8], [Q({ hip: [3, 45, 0], fF: [18, 0, -7] }), 8]]);
+  C.part = clip([[b0, 4], [{ ...b1, smear: [[arcTo(tipK(b1), 104, 11, 150, 350), 3.2, null]] }, 5, 1, '', 'hit'], [b1, 8], [Q({ hip: [3, 45, 0], fF: [18, 0, -7] }), 8]]);
   // ---------------------------------------------------------------- and under it
   const gh = (i) => { const s = sin(i / 8 * 2 * PI), c = cos(i / 8 * 2 * PI), a = step(i / 8, 16, 7), b = step(i / 8 + 0.5, 16, 7); return Q({ veil: 1, yaw: 58 + 12 * s, hip: [2 * s, 47 + c, 0], lean: 4 + 5 * s, bend: 6, roll: 6 * s, hn: 4 + 5 * c, hr: 9 * s, hy: 8, hN: [-26 + 5 * c, 74 + 7 * s, 34], hF: [48 - 6 * c, 78 - 9 * s, -10], eN: [-1, 0.3, 0.6], eF: [0.6, 0.4, -1], fN: [-6 + a[0], a[1], 12], fF: [8 + b[0], b[1], -10], jaw: 0.5 + 0.5 * c }); };
   C.ghost = clip(Array.from({ length: 8 }, (_, i) => [gh(i), 6]), { loop: 1 });

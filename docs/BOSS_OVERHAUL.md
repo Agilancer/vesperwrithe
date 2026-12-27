@@ -7,7 +7,7 @@ merged when the boss is finished. The Marble Warden (`tools/art/bosses/cloister.
 the worked example of the fight: read both before starting another (for a lord who is a knight, see also *The tools*).
 
 **Where it stands (27 December 2026).** The lords who are not knights have been made a second time since this was written, with the solids engine (below),
-and `docs/BOSS_HANDOFF.md` is the guide to that work: all 24 done, and the first six of the seven lesser lords of the Black Procession, the Cathedral Hound, The Last Procession, Throne Without a King, The Siege Bride, The Bell Diver and The Unburied Giant; one is left, and the owner has said go, rooms and all. The
+and `docs/BOSS_HANDOFF.md` is the guide to that work: all 24 done, and the seven lesser lords of the Black Procession, the Cathedral Hound, The Last Procession, Throne Without a King, The Siege Bride, The Bell Diver, The Unburied Giant and Maestro Malrec, rooms and all. Nobody is left. The
 Rampart Wyvern (`tools/art/bosses/_wyvern*.mjs`, `src/bosses/ramparts.js`) and the Gaoler (`_gaoler*.mjs`, `src/bosses/oubliette.js`) are the newest worked examples, a beast and a man. In the roster, "made again" marks them.
 
 ## What "finished" means (the owner's directive, kept short)
