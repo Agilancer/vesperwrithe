@@ -20,8 +20,8 @@ const Pic = stage(W, H, OX, OY), { sin, cos, abs, max, min, PI, hypot, floor, ro
 const B2 = PAL.BOSSES_2, B4 = PAL.BOSSES_4, EN = PAL.ENV, HR = PAL.HERO, AR = PAL.ARMS, FK = PAL.FOLK, PH = PAL.PHOBOS;
 export const num = (c) => (typeof c === 'number' ? c : parseInt('ff' + c.slice(5, 7) + c.slice(3, 5) + c.slice(1, 3), 16) >>> 0);
 export const GOWN = B2.vellum, VEIL = AR.silver, STEEL = B2.plate, SKIN = B4.velSkin, HAIR = FK.black, ROSE = PH.blood, SILK = AR.crimson, OAK = EN.wood, IRON = EN.iron, GOLD = EN.gold, LAMP = EN.flame, BOOT = EN.wood, GLOVE = B2.vellum, HOSE = FK.cream;
-const CV = [0.13, 0.27, 0.42, 0.57, 0.72, 0.9], CS = [0.1, 0.2, 0.32, 0.45, 0.6, 0.77, 0.94], CG = [0.16, 0.34, 0.54, 0.76, 0.94], CI = [0.14, 0.32, 0.54, 0.76, 0.94], CW = [0.14, 0.32, 0.52, 0.72, 0.9], C5 = [0.16, 0.36, 0.58, 0.82], CL = [0.12, 0.26, 0.42, 0.58, 0.74, 0.9];
-const mod = (a, n) => ((a % n) + n) % n;
+export const CV = [0.13, 0.27, 0.42, 0.57, 0.72, 0.9], CS = [0.1, 0.2, 0.32, 0.45, 0.6, 0.77, 0.94], CG = [0.16, 0.34, 0.54, 0.76, 0.94], CI = [0.14, 0.32, 0.54, 0.76, 0.94], CW = [0.14, 0.32, 0.52, 0.72, 0.9], C5 = [0.16, 0.36, 0.58, 0.82], CL = [0.12, 0.26, 0.42, 0.58, 0.74, 0.9];
+export const mod = (a, n) => ((a % n) + n) % n;
 
 // ---------------------------------------------------------------- the pose
 // hip [x, height]; yaw; lean (her loins, fore +), bend (how much further her back goes), twist; hy hd hr: her face's turn, nod and roll; face: her mouth and her eyes (see FACE); breath
@@ -31,12 +31,12 @@ const mod = (a, n) => ((a % n) + n) % n;
 // drop: how far it is let down in on itself (a tower's stages go down one into another)
 // vl: the veil's middle line, [x, height] from her crown to its end (worked out by the clips; hung plumb when it is left out); vw how wide it is
 // lit: the lamps behind her loops: 1 as they always are, 0 out, 3 the lowest tier's all blazing, 2 the middle one's (it is about to shoot)
-// gr: the painted groom, held: { o: [x, height, z] of the middle of him, a: how far he leans on (degrees), y: his own turn }; hl: a harpoon in her near hand, [degrees up from ahead, out to the eye, how far of it is
+// gr: the painted groom, held: { o: [x, height, z] of the middle of him, a: how far he is tipped toward where she faces (degrees), y: his own turn, t: tipped on his face }; hl: a harpoon in her near hand, [degrees up from ahead, out to the eye, how far of it is
 // behind the hand]; over: how far her veil is drawn down over her face; rg: a ring in her hand ('N', 'F'); soot: she has been blown up
 // bq: the bouquet, 1 in her near fist, 2 in her far; bd: the way it points, degrees up from ahead, and out to the eye; hp: harpoons on her back; two: from half her life, no gown to speak of
 export const BASE = { hip: [0, 82], yaw: 32, lean: 1, bend: 3, twist: 0, hy: -6, hd: 2, hr: 0, face: 'set', eye: '', breath: 0, fN: [-2, 0, 12], fF: [24, 0, -10], tN: 10, tF: -8, kN: 0, kF: 0,
   hN: [27, 87, 30], hF: [33, 82, -4], eN: [-0.8, -0.5, 0.7], eF: [-0.7, -0.6, -0.6], cN: 0.8, cF: 0.7, dN: null, nN: null, dF: null, nF: null,
-  sway: [0, 0], tip: [0, 0], hitch: 0, puff: 0, drop: 0, vl: null, vw: 1, bq: 1, bd: [74, 0], hp: 2, two: 0, lit: 1, gr: null, hl: null, over: 0, rg: '', soot: 0 };
+  sway: [0, 0], tip: [0, 0], hitch: 0, puff: 0, drop: 0, vl: null, vw: 1, bq: 1, bd: [74, 0], hp: 2, two: 0, lit: 1, gr: null, hl: null, over: 0, rg: '', soot: 0, cw: [0, 0], sl: null };
 export const P = (o) => ({ ...BASE, ...o });
 export const UPA = 25, FOA = 26, THI = 40, SHI = 38, AH = 8;
 
@@ -66,7 +66,7 @@ export function gownAt(S) {
 }
 function gown(Q, S, mk) {
   const { p } = S, at0 = gownAt(S), o = { W, H, OX, OY };
-  STAGE.forEach((T, k) => { const low = p.drop * [44, 23, 0][k], at = (h, g, q) => { const v = at0(h, g, q); v[1] += low; return v; }; if (k === 0 && p.drop > 0.7) return;
+  STAGE.forEach((T, k) => { const low = p.drop * [40, 17, 0][k], at = (h, g, q) => { const v = at0(h, g, q); v[1] += low; return v; }; if (k === 0 && p.drop > 0.7) return;
     const D = [], VV = 14; for (let a = 0; a <= NA; a++) { const g = (a / NA) * 2 * PI, C = []; for (let b = 0; b <= VV; b++) { const v = b / VV, y = lerp(T.y1 + T.top, T.y0, v), u = clamp((T.y1 - y) / (T.y1 - T.y0)), f = cos(g * T.n) * (0.3 + 1.1 * u); C.push(at(y, g, lerp(T.r1, T.r0, u ** (k ? 0.9 : 0.72)) + f + (T.top ? 3.4 * clamp((y - T.y1 + 6.4) / 2.6) : 0))); } D.push(C); }
     const tall = T.y1 + T.top - T.y0, cren = T.top / tall;
     sheet(Q, 'gown' + k, D, (s, l) => {
@@ -97,18 +97,19 @@ function cage(Q, S, add) {
   HOOP.forEach(([h, r], i) => add('hoop' + i, ring(h, r), (q, nn, v) => ({ R: OAK, v: v + (q[2] < 0 ? -0.2 : 0.12), cuts: CW }), { eps: 0.4, noShadow: true, flat: true }));
   const T = []; for (let i = 0; i < 8; i++) { const g = (i + 0.4) / 8 * 2 * PI; let a = at(78, g, 12); for (const [h, r] of HOOP) { const b = at(h, g, r); T.push(cone(a, b, 1, 1, 0)); a = b; } } add('tapes', T, (q, nn, v) => ({ R: GOWN, v: v + (q[2] < 0 ? -0.3 : 0.06), cuts: CV }), { eps: 0.4, noShadow: true, flat: true });
 }
-const RAGS = [[0.55, 1.25, 68, 24, 3], [1.9, 2.7, 66, 30, 7], [3.1, 4.1, 67, 40, 11], [2.3, 3.0, 51, 22, 5], [5.2, 5.9, 66, 40, 2]];
+const RAGS = [[-0.5, 0.1, 68, 40, 3], [1.75, 2.5, 66, 26, 7], [3.1, 4.1, 67, 40, 11], [2.3, 3.0, 51, 22, 5], [5.2, 5.9, 66, 40, 2]];
 function rags(Q, S) {
   const at = gownAt(S); RAGS.forEach(([g0, g1, h0, h1, sd], k) => { const rOf = (h) => { for (let i = 0; i + 1 < HOOP.length; i++) if (h >= HOOP[i + 1][0]) return lerp(HOOP[i + 1][1], HOOP[i][1], (h - HOOP[i + 1][0]) / (HOOP[i][0] - HOOP[i + 1][0])); return 50; }, D = []; for (let a = 0; a <= 16; a++) { const C = []; for (let b = 0; b <= 12; b++) { const h = lerp(h0, h1, b / 12); C.push(at(h, lerp(g0, g1, a / 16), rOf(h) + 1.6 + sin(a * 1.1 + sd) * b * 0.12)); } D.push(C); }
     sheet(Q, 'rag' + k, D, (s, l) => { const burnt = clamp((s.v - 0.42 - 0.3 * noise(s.u * 5, 0, sd)) * 4); return { R: burnt > 0.55 ? B4.sable : GOWN, v: l - burnt * 0.24 - (s.in ? 0.24 : 0), cuts: burnt > 0.55 ? CL : CV }; }, { W, H, OX, OY, cast: 0.1, selfSeam: 9, cut: (u, v) => v > 0.45 + 0.55 * noise(u * 5.4, 0, sd + 3) }); });
 }
 
 // ---------------------------------------------------------------- her boots, and what is above them
-function legs(S, add) {
+function legs(S, add, G0) {
   const { p } = S; for (const [L, id, far] of [[S.lF, 'F', 1], [S.lN, 'N', 0]]) { const dv = far ? -0.14 : 0.04, f = L.fr;
-    if (p.two) { const tl = V.unit(V.sub(L.kn, L.top)), q2 = V.mix(L.top, L.kn, 0.9); add('drawers' + id, [ell(V.mix(L.top, L.kn, 0.2), [12.4, 12, 12.4], S.pel, 0), cone(V.mix(L.top, L.kn, 0.2), q2, 12.4, 9.4, 4), cone(q2, V.add(L.kn, V.unit(V.sub(L.an, L.kn)), 4), 6.4, 9.6, 1)], (q, n, v) => { const d = V.dot(V.sub(q, q2), tl); return abs(d) < 1.8 ? { R: ROSE, v: v + dv, cuts: C5.concat(0.95) } : { R: GOWN, v: v + dv + (d > 2 ? (mod(q[0] * 0.6 + q[2] * 0.4, 3.4) < 1.2 ? -0.2 : 0.08) : (mod(q[0] * 0.3 + q[2] * 0.6, 7) < 1.2 ? -0.12 : 0.02)), cuts: CV }; }, { selfSeam: 3 }); }
-    add('leg' + id, [cone(L.top, L.kn, 9, 6.4, 0), cone(L.kn, L.an, 6.6, 5, 2)], (q, n, v) => { const d = V.dot(V.sub(q, L.kn), V.unit(V.sub(L.an, L.kn))); return d > -8 ? (mod(d, 7) < 3.4 ? { R: ROSE, v: v + dv, cuts: C5.concat(0.95) } : { R: HOSE, v: v + dv, cuts: C5 }) : { R: GOWN, v: v + dv, cuts: CV }; });
-    add('boot' + id, [cone(V.mix(L.kn, L.an, 0.5), f.at(0, 1), 7.4, 6.4, 0), ell(f.at(1, -2), [7.4, 5.8, 6], f, 2), ell(f.at(9, -3.6), [7.6, 4.6, 6], f, 3), box(f.at(5, -6.6), [11, 1.6, 5.6], f, 0.8, 0)], (q, n, v) => { const [a, u] = f.inv(q); if (u < -5.6) return { R: IRON, v: 0, i: mod(a, 3) < 1.4 ? 4 : 1, fix: 1 }; if (abs(mod(u, 5) - 2.5) < 0.8 && a > 3 && u > 0) return { R: HOSE, v: 0, i: 3, fix: 1 }; return { R: BOOT, v: v + dv + 0.08 + glint(n, 12) * 0.24, cuts: CW }; }); }
+    if (p.two) { const tl = V.unit(V.sub(L.kn, L.top)), q2 = V.mix(L.top, L.kn, 0.66); add('drawers' + id, [ell(V.mix(L.top, L.kn, 0.2), [12.4, 12, 12.4], S.pel, 0), cone(V.mix(L.top, L.kn, 0.2), q2, 11.8, 9.6, 4), cone(q2, V.mix(L.top, L.kn, 0.86), 7.4, 10.4, 1)], (q, n, v) => { const d = V.dot(V.sub(q, q2), tl); return abs(d) < 1.8 ? { R: ROSE, v: v + dv, cuts: C5.concat(0.95) } : { R: GOWN, v: v + dv + (d > 2 ? (mod(q[0] * 0.6 + q[2] * 0.4, 3.4) < 1.2 ? -0.2 : 0.08) : (mod(q[0] * 0.3 + q[2] * 0.6, 7) < 1.2 ? -0.12 : 0.02)), cuts: CV }; }, { selfSeam: 3 }); }
+    add('leg' + id, [cone(L.top, L.kn, 9, 6.4, 0), cone(L.kn, L.an, 6.6, 5, 2)], (q, n, v) => { const d = V.dot(V.sub(q, L.kn), V.unit(V.sub(L.an, L.kn))); return d > -8 ? (mod(d, 7) < 3.4 ? { R: ROSE, v: v + dv, cuts: C5.concat(0.95) } : { R: HOSE, v: v + dv, cuts: C5 }) : { R: GOWN, v: v + dv, cuts: CV }; }, p.two ? {} : { keep: (x, y) => y > -(13 + p.hitch * 0.9) });
+    if (p.drop > 0.5) G0.pop();
+    add('boot' + id, [cone(V.mix(L.kn, L.an, 0.62), f.at(0, 1), 7.4, 6.4, 0), ell(f.at(1, -2), [7.4, 5.8, 6], f, 2), ell(f.at(9, -3.6), [7.6, 4.6, 6], f, 3), box(f.at(5, -6.6), [11, 1.6, 5.6], f, 0.8, 0)], (q, n, v) => { const [a, u] = f.inv(q); if (u < -5.6) return { R: IRON, v: 0, i: mod(a, 3) < 1.4 ? 4 : 1, fix: 1 }; if (abs(mod(u, 5) - 2.5) < 0.8 && a > 3 && u > 0) return { R: HOSE, v: 0, i: 3, fix: 1 }; return { R: BOOT, v: v + dv + 0.08 + glint(n, 12) * 0.24, cuts: CW }; }); }
   void p;
 }
 
@@ -137,7 +138,7 @@ function arm(S, A, id, far, add, mk) {
   mk['hand' + id] = V.add(A.wr, D, 8);
 }
 // ---------------------------------------------------------------- the bouquet: five maces, and some roses, and a bow
-function bouquet(S, add, mk) {
+export function bouquet(S, add, mk) {
   const { p } = S; if (!p.bq) return; const o = mk[p.bq === 1 ? 'handN' : 'handF'], a = p.bd[0] * rad, z = (p.bd[1] || 0) * rad, D = V.unit([cos(a) * cos(z), -sin(a) * cos(z), sin(z)]), Z0 = V.unit(V.sub([0, 0, 1], V.mul(D, D[2]))), X = V.unit(V.cross(D, Z0)), at = (d, x = 0, y = 0) => V.add(V.add(V.add(o, D, d), X, x), Z0, y), fr = { F: D, U: X, N: Z0 };
   const HEADS = [[29, 0, 9], [31, -15, 1], [29, 15, 2], [43, -8.6, -4], [42, 9.4, -3]];
   add('stems', HEADS.map(([d, x, y]) => cone(at(-13, -x * 0.34, -y * 0.3), at(d, x, y), 1.5, 1.5, 0)), (q, n, v) => ({ R: OAK, v: v + 0.06, cuts: CW }), { eps: 0.4 });
@@ -154,6 +155,11 @@ function inHand(S, add, mk) {
   const { p } = S; if (!p.hl) return; const [a0, z0 = 0, back = 34] = p.hl, a = a0 * rad, z = z0 * rad, D = V.unit([cos(a) * cos(z), -sin(a) * cos(z), sin(z)]), o = mk.handN, A = V.add(o, D, -back), B = V.add(o, D, 84 - back), X = V.unit(V.cross(D, [0, 0, 1]));
   add('spear', [cone(A, B, 1.8, 1.8, 0)], (q, n, v) => { const d = V.dot(V.sub(q, A), D); return { R: d < 3 || abs(d - 8) < 1.4 ? IRON : OAK, v: v + 0.1, cuts: d < 3 || abs(d - 8) < 1.4 ? CI : CW }; }, { eps: 0.4 }); add('spearhead', [cone(B, V.add(B, D, 19), 3.6, 0.5, 0), cone(V.add(B, D, 8), V.add(V.add(B, D, -4), X, 7), 1.8, 0.5, 0), cone(V.add(B, D, 8), V.add(V.add(B, D, -4), X, -7), 1.8, 0.5, 0)], iron(0.24, 0.8), { eps: 0.4 }); mk.hpTip = V.add(B, D, 19); mk.hpEnd = A;
 }
+// one of her stockings, with a stone in the toe of it: sl [degrees round, how high its end is over the hand, how long]
+function stocking(S, add, mk) {
+  const { p } = S; if (!p.sl) return; const [a0, up, len] = p.sl, a = a0 * rad, o = mk.handN, E = V.add(o, [cos(a) * len, -up, sin(a) * len * 0.8]), M = V.add(V.mix(o, E, 0.5), [0, up > 0 ? 4 : 3, 0]), n = 7, O = [], at = (t) => V.add(V.add(V.mul(o, (1 - t) ** 2), M, 2 * t * (1 - t)), E, t * t); for (let i = 0; i < n; i++) O.push(cone(at(i / n), at((i + 1) / n), 2 + i * 0.16, 2.1 + i * 0.16, 0.6)); O.push(ell(E, [8, 7.4, 7.6], frameOf([0, 0, 0], 0, 0), 2));
+  add('stocking', O, (q, nn, v) => { const d = V.len(V.sub(q, o)); return mod(d, 6.4) < 3.2 ? { R: ROSE, v: v + 0.06, cuts: C5.concat(0.95) } : { R: HOSE, v: v + 0.06, cuts: C5 }; }, { eps: 0.4 }); mk.slEnd = E;
+}
 // the painted groom: a board as they put up at a fair, with a hole to put your face through. Nobody has. t: [across, up] of a spot on him, from the middle of his foot
 export const GRW = 19, GRH = 92;
 export function groomSkin(x, y, v, back) {
@@ -166,8 +172,8 @@ export function groomSkin(x, y, v, back) {
   if (X < 14.4 - (y > 40 ? 0 : (40 - y) * 0.16)) { if (X < 1 && mod(y, 5) < 2.4) return { R: GOLD, v: v + 0.1, cuts: CG }; if (X > 9.4 && X < 10.6 && y < 54) return { R: ROSE, v: v - 0.3, cuts: C5.concat(0.95) }; if (hypot(x - 5, y - 50) < 2.6) return { R: ROSE, v: v + 0.12, cuts: C5.concat(0.95) }; if (abs(y - 35) < 3 && X < 5) return { R: B4.velSkin, v: v + 0.06, cuts: C5.concat(0.97) }; return { R: ROSE, v: v - 0.12, cuts: C5.concat(0.95) }; }
   return { R: B, v: v - 0.2, cuts: C5.concat(0.94) };
 }
-export function groomAt(add, o, a, yw, name = 'groom') {
-  const fr = frameOf(o, yw, 90 - a < 90 ? a : a), up = fr.U, F = fr.F, N = fr.N, at = (x, y, z = 0) => V.add(V.add(V.add(o, N, x), up, y - GRH / 2), F, z), sk = (q) => { const d = V.sub(q, o); return [V.dot(d, N), V.dot(d, up) + GRH / 2, V.dot(d, F)]; }, flip = 1;
+export function groomAt(add, o, a, yw, tl = 0, name = 'groom') {
+  const f0 = frameOf([0, 0, 0], yw, tl), c0 = cos(a * rad), s0 = sin(a * rad), up = V.add(V.mul(f0.U, c0), f0.N, -s0), F = f0.F, N = V.add(V.mul(f0.N, c0), f0.U, s0), at = (x, y, z = 0) => V.add(V.add(V.add(o, N, x), up, y - GRH / 2), F, z), sk = (q) => { const d = V.sub(q, o); return [V.dot(d, N), V.dot(d, up) + GRH / 2, V.dot(d, F)]; }, flip = 1;
   const top = (x) => (abs(x) < 13 ? GRH : GRH - 13), inside = (x, y) => abs(x) < GRW && y > 0 && y < top(x) && hypot(x, (y - 69) * 0.92) > 8.2;
   add(name, [box(at(0, GRH / 2), [2, GRH / 2, GRW], { F, U: up, N }, 0.4, 0)], (q, n, v) => { const [x, y, z] = sk(q), f = V.dot(n, F); return abs(f) < 0.6 ? { R: OAK, v: v + 0.1, cuts: CW } : groomSkin(x * flip, y, v, f < 0); }, { eps: 0.4, keep: (x, y, z) => { const [a1, b1] = sk([x, y, z]); return inside(a1, b1); }, through: true });
   add(name + 'foot', [cone(at(-13, 1, 0), at(-13, 1, -9), 1.6, 1.4, 0), cone(at(13, 1, 0), at(13, 1, -9), 1.6, 1.4, 0)], (q, n, v) => ({ R: OAK, v, cuts: CW }), { eps: 0.4 }); return { at };
@@ -180,13 +186,15 @@ export const VN = 14;
 export const plumb = (S, tail = 84) => { const a = S.hd.at(-9, 13), h = -a[1], g = gownAt(S), b = S.pel.at(-17, 6, 0), e = g(8, PI, 56), m = g(34, PI, 47), n = g(58, PI, 37), L = [[a[0], h], [a[0] - 9, h - 9], [a[0] - 14, h - 26], [b[0] - 3, -b[1] + 14], [b[0] - 5, -b[1] - 4], [n[0], -n[1]], [m[0], -m[1]], [e[0], 9], [e[0] - 9, 2.5]]; for (let i = 1; i < 6; i++) L.push([e[0] - 9 - i * tail / 5, 2]); return L; };
 const spl = (P, t) => { const n = P.length - 1, i = clamp(floor(t), 0, n - 1), k = t - i, g = (j) => P[clamp(j, 0, n)], a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2); return b.map((_, j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * k + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * k * k + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * k * k * k)); };
 function veil(Q, S, mk) {
-  const { p, hd, ch } = S, L = p.vl || plumb(S), UU = 30, VV = 60, D = [], nz = hd.N, yw = ch.N;
+  const { p, hd, ch } = S, L = p.vl || plumb(S), UU = 30, VV = 60, D = [], nz = hd.N, yw = ch.N, tk = clamp((p.yaw - 32) / 58) * PI / 2, ck = cos(tk), sk = sin(tk);
   for (let a = 0; a <= UU; a++) { const u = a / UU * 2 - 1, C = []; for (let b = 0; b <= VV; b++) { const v = b / VV, q = spl(L, v * (L.length - 1)), wd = (9.4 + 12 * min(1, v * 4.4) + 34 * clamp((v - 0.2) / 0.4)) * p.vw * (v > 0.6 ? 1 - (v - 0.6) * 0.9 : 1), N = V.unit(V.mix(nz, yw, min(1, v * 4))), f = (1.2 + 2.2 * min(1, v * 2)) * sin(u * 8 + v * 1.4) * min(1, v * 4);
-      const q2 = spl(L, min(L.length - 1.001, v * (L.length - 1) + 0.06)), q1 = spl(L, max(0, v * (L.length - 1) - 0.06)), tx = q2[0] - q1[0], ty = q2[1] - q1[1], tl = hypot(tx, ty) || 1, n2 = [-ty / tl, tx / tl], g = u * 1.12, wr = (1 - cos(g)) * wd * 1.05, lie = clamp((9 - q[1]) / 6) * clamp(-tx / tl * 1.6 - 0.2);
-      const up = [q[0] + n2[0] * wr + N[0] * sin(g) * wd + f * 0.7, -(q[1] + n2[1] * wr) + N[1] * sin(g) * wd, sin(g) * wd * 1.02 + (q[2] || 0)], dn = [q[0] + f, -(0.6 + (1 - u) * 3.6 * (1.5 - v * 0.9) + 1.5 * (1 + sin(v * 34 + u * 2.6))), u * wd]; C.push(V.mix(up, dn, lie)); } D.push(C); }
-  sheet(Q, 'veil', D, (s, l) => { const u = abs(s.u * 2 - 1), ed = min((1 - u) * 26, (1 - s.v) * 150), x = s.v * 150, w = sin((s.u * 2 - 1) * 8 + s.v * 1.4); const dirt = clamp((s.v - 0.72) * 2.2) * 0.3;
-    if (ed < 1.3) return { R: VEIL, v: l + 0.12 - dirt, cuts: CS }; if (ed < 5.4) { const g = hypot(mod(x, 6) - 3, ed - 3.4); return { R: VEIL, v: l + (g < 1 ? -0.44 : g < 2 ? 0.06 : -0.16) - dirt, cuts: CS }; }
-    return { R: VEIL, v: l * 0.9 + 0.06 + (w > 0.8 ? 0.1 : w < -0.75 ? -0.2 : 0) - dirt + (s.in ? -0.12 : 0), cuts: CS }; }, { W, H, OX, OY, cast: 0.1, selfSeam: 5 });
+      const q2 = spl(L, min(L.length - 1.001, v * (L.length - 1) + 0.06)), q1 = spl(L, max(0, v * (L.length - 1) - 0.06)), tx = q2[0] - q1[0], ty = q2[1] - q1[1], tl = hypot(tx, ty) || 1, n2 = [-ty / tl, tx / tl], g = u * 1.12, wr = (1 - cos(g)) * wd * 1.05, lie = max(clamp((9 - q[1]) / 6) * clamp(-tx / tl * 1.6 - 0.2), clamp((19 - q[1]) / 7) * (q[3] || 0));
+      const up = [q[0] + n2[0] * wr * ck + (N[0] * ck - sk) * sin(g) * wd + f * 0.7, -(q[1] + n2[1] * wr) + N[1] * sin(g) * wd, sin(g) * wd * 1.02 * ck + wr * sk + (q[2] || 0)], dn = [q[0] + f, -(q[1] * 0.72 * (0.45 + 0.55 * (1 - abs(u))) * (q[3] || 0) + 0.6 + (1 - u) * 3.6 * (1.5 - v * 0.9) + 1.5 * (1 + sin(v * 34 + u * 2.6))), u * wd]; C.push(V.mix(up, dn, lie)); } D.push(C); }
+  sheet(Q, 'veil', D, (s, l) => { const u = abs(s.u * 2 - 1), ed = min((1 - u) * 26, (1 - s.v) * 150), x = s.v * 150, w = sin((s.u * 2 - 1) * 8 + s.v * 1.4), fd = mod(s.u * 5.2 + 0.24 * sin(s.v * 5.2 + s.u * 3), 1); const dirt = clamp((s.v - 0.72) * 2.2) * 0.3;
+    if (S.p.soot && s.v > 0.9 - 0.05 * sin(s.u * 21)) return { R: B4.sable, v: l * 0.7, cuts: CL };   // (burnt at the end of it)
+    if (ed < 1.3) return { R: VEIL, v: s.in ? 0.36 : l + 0.12 - dirt, cuts: CS }; if (ed < 4.6) { const g = hypot(mod(x, 5) - 2.5, ed - 1.4); return { R: VEIL, v: s.in ? 0.24 : l + (g < 2 ? 0.1 : -0.34) - dirt, cuts: CS }; }
+    if (s.in) return { R: VEIL, v: max(0.24, l * 0.7) - (fd < 0.16 ? 0.12 : 0), cuts: CS };
+    return { R: VEIL, v: l * 0.9 + 0.06 + (w > 0.8 ? 0.06 : 0) - (fd < 0.16 ? 0.3 : fd < 0.34 ? 0.13 : 0) * clamp(s.v * 9) - dirt + (s.in ? -0.46 : 0), cuts: CS }; }, { W, H, OX, OY, cast: 0.1, selfSeam: 5, flip: 1 });
   mk.veil = L;
 }
 
@@ -245,17 +253,18 @@ export function faceOf(eye, mouth, hold = 'level') {
 }
 export const stamp = (L, x, y, M, K, ok) => M.forEach((l, j) => [...l].forEach((c, i) => { if (c === '.') return; const X = round(x) + i, Y = round(y) + j; if (X >= 0 && Y >= 0 && X < L.w && Y < L.h && (!ok || ok(X, Y))) L.d[Y * L.w + X] = num(K[c] || '#ff00ff'); }));
 const headAt = (S, mk) => (L, Q) => {
-  const { hd, p } = S, F = faceOf(p.eye, p.face, HOLD(p.hd)), o = hd.at(0, 4), x = round(o[0]) + OX - 11, y = round(o[1]) + OY - 11, z = o[2], ok = (X, Y) => { const k = Y * W + X, g = Q.groups[Q.g[k]]; return !Q.g[k] || (g && /^(veil|hair|neck|collar)/.test(g.name)) || Q.z[k] < z + 7; };
-  if (!(p.over > 0.4)) F.G.forEach((l, j) => stamp(L, x + F.dx(j), y + j + (HOLD(p.hd) === 'down' ? 1 : 0), [l.join('')], FC, ok)); const c = [x + 3 + F.cr[0] + (HOLD(p.hd) === 'level' ? 0 : F.dx(0) - F.cr[0]), y - 6 + (HOLD(p.hd) === 'down' ? 1 : 0)]; stamp(L, c[0], c[1], CROWN, CRF, ok); mk.crownAt = c;
+  const { hd, p } = S, F = faceOf(p.eye, p.face, HOLD(p.hd)), o = hd.at(0, 4), x = round(o[0]) + OX - 11, y = round(o[1]) + OY - 11, z = o[2], ok = (X, Y) => { const k = Y * W + X, g = Q.groups[Q.g[k]]; return !Q.g[k] || (g && /^(veil|hair|neck|collar|gown0)/.test(g.name)) || Q.z[k] < z + 7; };
+  if (!(p.over > 0.4)) F.G.forEach((l, j) => stamp(L, x + F.dx(j), y + j + (HOLD(p.hd) === 'down' ? 1 : 0), [l.join('')], FC, ok)); const c = [x + 3 + (HOLD(p.hd) === 'level' ? 0 : F.dx(0)) + p.cw[0], y - 6 + (HOLD(p.hd) === 'down' ? 1 : 0) + p.cw[1]]; stamp(L, c[0], c[1], CROWN, CRF, ok); mk.crownAt = c;
 };
 
 // ---------------------------------------------------------------- painted
 const STEP = stepUp([GOWN, VEIL, GOLD, IRON, ROSE, OAK, SKIN]), TRAIL = [STEEL[3], STEEL[5], STEEL[6], STEEL[7]];
 function sweep(L, P, w, T, over) { const n = P.length - 1, D = new Map(), m = 260, g = (j) => P[clamp(j, 0, n)]; for (let i = 0; i <= m; i++) { const t = i / m, q = spl(P, t * n); void g; D.set(i, [q, t]); } for (const [q, t] of D.values()) { const r = (w / 2) * t * min(1, (1 - t) * 9 + 0.4), c = T[min(T.length - 1, floor(t * T.length))]; for (let b = -r; b <= r; b += 0.5) for (let a = -r; a <= r; a += 0.5) { if (a * a + b * b > r * r) continue; const X = floor(q[0] + a) + OX, Y = floor(-q[1] + b) + OY, k = Y * W + X; if (X < 0 || Y < 0 || X >= W || Y >= H || (!over && L.d[k])) continue; L.d[k] = num(c); } } }
 export const cutHand = (L, Q, C) => { for (const c of C) { const R = c.far ? SKIN : GLOVE; for (let i = 0; i + 1 < c.length; i++) { const [a, b] = [c[i], c[i + 1]], n = max(1, Math.ceil(hypot(b[0] - a[0], b[1] - a[1]))); for (let j = 0; j <= n; j++) { const t = j / n, x = floor(lerp(a[0], b[0], t)) + OX, y = floor(lerp(a[1], b[1], t)) + OY, k = y * W + x; if (x > 0 && y > 0 && x < W && y < H && Q.g[k] && /^hand/.test(Q.groups[Q.g[k]].name) && Q.z[k] < lerp(a[2], b[2], t) + 4) L.d[k] = num(R[1]); } } } };
+export const tipOf = (p) => { const { mk } = bride(p); return mk; };
 export function bride(p) {
   const S = solve(p), G = [], mk = {}, add = (name, solids, mat, o = {}) => G.push({ name, solids, mat, eps: 0.5, ao: 0.44, cast: 0.16, ...o });
-  legs(S, add); body(S, add, mk); arm(S, S.aF, 'F', 1, add, mk); arm(S, S.aN, 'N', 0, add, mk); bouquet(S, add, mk); quiver(S, add); inHand(S, add, mk); if (p.two) cage(null, S, add); else arrows(S, add); if (p.gr) groomAt(add, [p.gr.o[0], -p.gr.o[1], p.gr.o[2]], p.gr.a || 0, p.gr.y ?? 30);
+  legs(S, add, G); body(S, add, mk); arm(S, S.aF, 'F', 1, add, mk); arm(S, S.aN, 'N', 0, add, mk); bouquet(S, add, mk); quiver(S, add); inHand(S, add, mk); stocking(S, add, mk); if (p.two) cage(null, S, add); else arrows(S, add); if (p.gr) groomAt(add, [p.gr.o[0], -p.gr.o[1], p.gr.o[2]], p.gr.a || 0, p.gr.y ?? 40, p.gr.t || 0);
   if (p.rg) { const w = mk['hand' + p.rg], O = []; for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI, b = (i + 1) / 12 * 2 * PI, q = (t) => V.add(w, [3.4 * cos(t), 1 + 1.2 * sin(t), 4.4 * sin(t)]); O.push(cone(q(a), q(b), 1.1, 1.1, 0)); } add('ring', O, iron(0.3, 0.8), { eps: 0.3 }); }
   const h = S.hd; add('hair', [ell(h.at(-6, 3), [8, 8, 8], h, 0), ell(h.at(-10, -3), [5.4, 5.4, 5.4], h, 2)], (q, n, v) => ({ R: HAIR, v: v + 0.06 + (mod(h.inv(q)[1] - h.inv(q)[0] * 0.4, 3) < 0.9 ? -0.16 : 0), cuts: [0.2, 0.4, 0.62, 0.86] }));
   return { S, G, mk, sheets: (Q) => { if (!p.two) gown(Q, S, mk); else rags(Q, S); veil(Q, S, mk); if (p.over) overFace(Q, S); }, post: (L, Q) => { cutHand(L, Q, mk.cuts || []); headAt(S, mk)(L, Q); } };
@@ -263,6 +272,6 @@ export function bride(p) {
 export function finish(B, o = {}) {
   const Q = new Pic().cast(B.G); B.sheets(Q); Q.shade().tidy(2).seams(1.8); const L = new Img(W, H); Q.bake(L); rim(L, STEP); for (let k = OY * W; k < L.d.length; k++) L.d[k] = 0; settle(L); B.post(L, Q); L.outline(OUTLINE); for (let k = (OY + 1) * W; k < L.d.length; k++) L.d[k] = 0; for (const [pts, w, T, over] of o.smear || []) sweep(L, pts, w, T || TRAIL, over); return { L, Q };
 }
-const KEYS = ['handN', 'handF', 'bq', 'bqTip', 'chest', 'waist', 'hpTip', 'hpEnd', 'slit1', 'slit2'];
+const KEYS = ['handN', 'handF', 'bq', 'bqTip', 'chest', 'waist', 'hpTip', 'hpEnd', 'slEnd', 'slit1', 'slit2'];
 export function paint(p) { const B = bride({ ...BASE, ...p }), { L } = finish(B, { smear: p.smear }), at = {}; for (const k of KEYS) if (B.mk[k]) at[k] = [round(B.mk[k][0]), round(B.mk[k][1])]; const h = B.S.hd.at(0, 4); at.head = [round(h[0]), round(h[1])]; return { layers: { body: L }, at }; }
 void sqrt; void SILK; void HR;
