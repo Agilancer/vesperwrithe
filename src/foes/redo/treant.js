@@ -8,7 +8,7 @@ const K = 'treant', CONE = set(K, 'cone', 4), ROOTS = [16, -23, 96, 23], UP = 64
 // the roots want sound floor all the way
 const ground = (e, F) => { for (let d = ROOTS[0]; d <= ROOTS[0] + ROOTS[2]; d += F.TILE) if (F.floorAt(e.x + e.face * d, e.y - 2, e.y + 2, false) !== e.y) return false; return true; };
 const half = (e) => e.ford && e.hp * 2 <= e.hpMax;
-const after = (e, F) => rest(e, F, half(e) ? F.irnd(48, 68) : e.ford ? F.irnd(62, 90) : F.irnd(70, 120));
+const after = (e, F) => rest(e, F, half(e) ? F.irnd(48, 68) : e.ford ? F.irnd(62, 90) : F.irnd(80, 130));
 const split = (s, F) => { F.sfx('knock'); F.debris(s.x, s.y, 4, ['#7a5a4c', '#443034', '#8aa04a']); };
 // it goes over to its mark while it is up there, and comes straight down on it; it hurts on its way down, and is over where it meets the floor it was marked on
 const fall = (s, F) => { const q = s.t / OVER; if (q < 1) s.vx = s.v0 * (1 - q); else { s.vx = 0; s.x = s.tx; } s.r = s.vy > 0 ? 9 : -99; if (s.vy > 0 && s.y + s.vy >= s.fl - 6) { s.y = s.fl - 6; s.dead = true; } };
@@ -34,7 +34,7 @@ export default own(K, {
   free(e, F) {
     const p = F.p, dx = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); F.face(e);
     if (e.cd <= 0 && dy < 50 && dx < 210 && e.ground && F.seen(e)) {
-      if (e.ncd <= 0 && dx >= 40 && dy < 30 && begin(e, F, 'shed', 'ranged', 240, F.irnd(460, 660))) return;
+      if (e.ncd <= 0 && dx >= 40 && dy < 30 && begin(e, F, 'shed', 'ranged', 240, F.irnd(560, 780))) return;
       const far = (half(e) || (!e.ford && dx > 50)) && !e.rooted && dx < 110 && ground(e, F);
       if (far || dx < 70) { if (begin(e, F, far ? 'roots' : 'attack')) { e.shook = 0; if (far) { const an = F.an(e), w = an.dur.slice(0, 4).reduce((a, b) => a + b, 0); F.telegraph(e, 'heavy', w, { hold: false }); e.mark = F.rune(e.x + e.face * (ROOTS[0] + ROOTS[2] / 2), e.y, w, { w: ROOTS[2] }); } return; } }
     }
