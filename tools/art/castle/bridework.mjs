@@ -77,8 +77,8 @@ export function guests(K, x, f, L, o = {}) {
 // ---------------------------------------------------------------- the cake
 export function cake(K, x, f) {
   const Y = f - 28; for (const s of [-1, 1]) { K.timber(x + s * 27, f, x + s * 19, Y + 2, 5, M.oak, { ...st, z: 6 }); K.timber(x + s * 13, f, x + s * 21, Y + 2, 5, M.oak, { ...st, z: 4 }); } K.slab(quad(x - 34, Y - 2, 68, 5), M.oak, { z: 16, bev: 1.4, h: 2, uv: (a, b) => [a, b] });
-  K.field([x - 32, Y - 3, x + 32, Y + 15], (a, b) => b < Y + 6 + 7 * abs(sin((a - x) / 64 * PI * 3)), (a) => 20 + 2 * sin((a - x) * 0.6), { R: A.linen, b: 2.1, amp: 2, tex: 'cloth' }, { t: (a, b) => (mod(a - x + 2, 8) < 1.2 && b > Y + 2 ? -1 : 0) });
-  const IC = { R: A.linen, b: 2.3, amp: 2.8, tex: 'none' }, T = [[24, 17], [17, 15], [10, 13]]; let y = Y - 3;
+  K.field([x - 32, Y - 3, x + 32, Y + 15], (a, b) => b < Y + 6 + 7 * abs(sin((a - x) / 64 * PI * 3)), (a) => 20 + 2 * sin((a - x) * 0.6), { R: A.linen, b: 1.6, amp: 2, tex: 'cloth' }, { t: (a, b) => (mod(a - x + 2, 8) < 1.2 && b > Y + 2 ? -1 : 0) });
+  const IC = { R: A.linen, b: 1.9, amp: 2.8, tex: 'none' }, T = [[24, 17], [17, 15], [10, 13]]; let y = Y - 3;
   T.forEach(([r, h], i) => { const y1 = y, y0 = y - h, dx = i === 2 ? 2 : 0; K.field([x - r + dx, y0 - 3, x + r + dx, y1 - 1], (a, b) => b >= y0 || mod(a - x - dx + 60, 6) < 3.5, (a) => 22 - i * 3 + 9 * sqrt(max(0, 1 - ((a + 0.5 - x - dx) / (r + 1)) ** 2)), IC, { t: (a, b) => { const v = b - y0, u = mod(a - x - dx + 60, 10) / 10; return (abs(v - 4 - 3.4 * sin(u * PI)) < 0.8 ? -1.7 : 0) + (v < 0 ? 0.3 : v < 1 ? -0.8 : 0) + (b >= y1 - 2 ? -0.7 : 0); } });
     K.after.push((I) => { for (let a = -r + 3; a < r - 2; a += 10) { I.px(x + dx + a, y0 + 4, R4[2]); I.px(x + dx + a + 1, y0 + 4, R4[1]); I.px(x + dx + a, y0 + 5, R4[1]); } }); y = y0; });
   // what came through the window, and stayed; and what it did

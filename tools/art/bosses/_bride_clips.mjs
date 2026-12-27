@@ -11,7 +11,10 @@ const mix = (a, b, t) => { const o = {}; for (const k of new Set([...Object.keys
 function clip(L, o = {}) {
   const d = [], p = [], key = {}; let was = o.from || null;
   for (const [q, T, n = 1, ease = '', name] of L) { for (let i = 1; i <= n; i++) { p.push(was && i < n ? { ...mix(was, q, EASE[ease](i / n)), smear: null } : q); d.push(max(1, round((T * i) / n) - round((T * (i - 1)) / n))); } was = q; if (name) key[name] = p.length - 1; }
-  return { d, p: hang(p, d, o), key, loop: !!o.loop };
+  const R = hang(p, d, o); if (o.lay) { // let down behind her as she goes, and never dropped in a heap: from how it hung to how it is going to lie
+    const A = hang([o.from], [1])[0].vl, Z = hang([o.lay], [40], { loop: 1 })[0].vl, all = d.reduce((a, b) => a + b, 0); let t = 0;
+    R.forEach((q, i) => { const u = EASE.io(min(1, (t + d[i] / 2) / (all * 0.7))), h = q.vl[0]; t += d[i]; const S = A.map((a, k) => [a[0] + (Z[k][0] - a[0]) * u, a[1] + (Z[k][1] - a[1]) * u]), dx = h[0] - S[0][0], dy = h[1] - S[0][1]; q.vl = S.map(([x, y], k) => { const w = max(0, 1 - k / 5); return [+(x + dx * w).toFixed(1), +max(2, y + dy * w).toFixed(1), 0, u > 0.5 ? Z[k][3] : 0]; }); }); }
+  return { d, p: R, key, loop: !!o.loop };
 }
 
 // ---------------------------------------------------------------- what hangs from her, worked out tick by tick
@@ -62,7 +65,7 @@ function shared(t) {
   const up = Q({ hip: [-6, H - 1], lean: -7, bend: -7, yaw: 40, hd: -6, ...both([-12, 154, 18], [128, 0]), eN: [-0.4, 0.5, 1], eF: [0.9, 0.2, -0.6], face: 'shout', fN: [-12, 0, 12], fF: [24, 6, -10], kF: -10 }), up2 = { ...up, hip: [-9, H - 3], lean: -11, ...both([-17, 150, 16], [146, 0]), fF: [26, 9, -10] };
   const dn = Q({ hip: [22, H - 20], lean: 24, bend: 18, yaw: 24, hd: 8, ...both([58, 47, 14], [-12, 0]), eN: [-0.4, 0.2, 1], eF: [0, -0.6, -0.8], face: 'shout', fN: [-16, 0, 12], fF: [52, 0, -10], kN: 16 }), dn2 = { ...dn, hip: [21, H - 18], ...both([57, 51, 14], [-6, 0]) };
   C.smashWind = clip([[Q({ hip: [-2, H - 5], lean: 6, ...both([22, 78, 26], [60, 0]), hd: 6 }), 6], [up, 16, 3, 'out', 'up']]); C.smashHold = clip([[up2, 8], [{ ...up2, hip: [-9, H - 2.4], ...both([-16, 152, 16], [143, 0]) }, 6]], { loop: 1 });
-  C.smash = clip([[{ ...swept(up2, mix(up2, dn, 0.55), 'bqTip', 15, { e: 'in' }), face: 'shout' }, 3], [{ ...swept(up2, dn, 'bqTip', 19, { e: 'in', from: 0.3 }), face: 'shout' }, 4, 1, '', 'hit'], [dn2, 9], [dn, 9], [{ ...dn, face: 'set', hd: 4 }, 8, 1, '', 'stuck'], [Q({ hip: [8, H - 9], lean: 10, bend: 8, ...both([40, 74, 20], [24, 0]), fN: [-12, 0, 12], fF: [36, 0, -10] }), 8, 1, 'io'], [I, 9, 2, 'io']], { go: 0 });
+  C.smash = clip([[{ ...swept(up2, mix(up2, dn, 0.55), 'bqTip', 9, { e: 'in' }), face: 'shout' }, 3], [{ ...swept(up2, dn, 'bqTip', 12, { e: 'in', from: 0.3 }), face: 'shout' }, 4, 1, '', 'hit'], [dn2, 9], [dn, 9], [{ ...dn, face: 'set', hd: 4 }, 8, 1, '', 'stuck'], [Q({ hip: [8, H - 9], lean: 10, bend: 8, ...both([40, 74, 20], [24, 0]), fN: [-12, 0, 12], fF: [36, 0, -10] }), 8, 1, 'io'], [I, 9, 2, 'io']], { go: 0 });
 
   // ---- the toss. She has turned her back to him (what she faces is the wall): a wish first, with her eyes shut
   const wish = Q({ hip: [2, H - 9], lean: 12, bend: 12, hd: 14, eye: 'shut', face: 'kiss', ...both([28, 74, 22], [40, 0]) }), wish2 = { ...wish, hip: [2, H - 14], ...both([26, 62, 22], [22, 0]), face: 'glad' };
@@ -75,7 +78,8 @@ function shared(t) {
   // somebody has caught it
   const ch = (o) => Q({ bq: 0, face: 'glad', eye: 'glad', hN: [13, 113, 17], hF: [19, 114, -6], dN: [-0.25, 1, 0], dF: [0.1, 1, 0], nN: [-0.4, 0, -0.9], nF: [-0.9, 0, 0.3], cN: 0.12, cF: 0.12, eN: [0.4, -1, 0.8], eF: [0.6, -1, -0.5], ...o });
   C.gasp = clip([[Q({ bq: 0, yaw: 60, face: 'gasp', eye: 'wide', hip: [0, H + 1], hN: [26, 118, 34], hF: [30, 108, 0], cN: 0.1, cF: 0.1 }), 8], [Q({ bq: 0, yaw: 84, face: 'gasp', eye: 'wide', hN: [14, 116, 40], hF: [14, 104, 32], cN: 0.1, cF: 0.1 }), 4, 1, '', 'half'], [ch({ hip: [0, H + 3], face: 'gasp', eye: 'wide' }), 8, 1]], { from: clasp });
-  C.glee = clip([[ch({ hip: [0, H - 5], hr: 5 }), 6], [ch({ hip: [0, H + 1], hr: 2 }), 5], [ch({ hip: [0, H + 4], hr: -4, fN: [-2, 5, 12], fF: [24, 5, -10], kN: 22, kF: 22 }), 6], [ch({ hip: [0, H + 1], hr: -5 }), 5], [ch({ hip: [0, H - 5], hr: -3 }), 6], [ch({ hip: [0, H + 1], hr: 1 }), 5], [ch({ hip: [0, H + 4], hr: 5, fN: [-2, 5, 12], fF: [24, 5, -10], kN: 22, kF: 22 }), 6], [ch({ hip: [0, H + 1], hr: 6 }), 5]], { loop: 1 });
+  const joy = (o) => ch({ hN: [25, 101, 12], hF: [26, 101, 3], dN: [0.35, 0.9, -0.2], dF: [0.35, 0.9, 0.2], nN: null, nF: null, cN: 0.62, cF: 0.62, eN: [-0.6, -0.8, 0.6], eF: [-0.4, -0.9, -0.5], hd: -5, ...o });
+  C.glee = clip([[joy({ hip: [0, H - 5], hr: 5 }), 6], [joy({ hip: [0, H + 1], hr: 2 }), 5], [joy({ hip: [0, H + 4], hr: -4, fN: [-2, 5, 12], fF: [24, 5, -10], kN: 22, kF: 22 }), 6], [joy({ hip: [0, H + 1], hr: -5 }), 5], [joy({ hip: [0, H - 5], hr: -3 }), 6], [joy({ hip: [0, H + 1], hr: 1 }), 5], [joy({ hip: [0, H + 4], hr: 5, fN: [-2, 5, 12], fF: [24, 5, -10], kN: 22, kF: 22 }), 6], [joy({ hip: [0, H + 1], hr: 6 }), 5]], { loop: 1 });
   C.sorry = clip([[ch({ face: 'set', eye: '', hip: [0, H - 2] }), 12], [Q({ bq: 0, hN: [30, 60, 28], hF: [28, 74, -8], hip: [6, H - 10], lean: 18, bend: 12, hd: 12, cN: 0.3 }), 10, 2, 'io', 'reach'], [Q({ hN: [30, 66, 28], hip: [4, H - 8], lean: 12, bend: 10, hd: 10, bd: [40, 0] }), 6, 1, '', 'got'], [I, 9, 2, 'io']]);
 
   // ---- a harpoon off her back; down, and level with the top of the wall
@@ -115,7 +119,7 @@ function one() {
 
   // ---- she lets herself down into it, one storey inside another, and looks over the wall
   const sunk = (o = {}) => Q({ bq: 0, drop: 1, hip: [2, 9], lean: 2, bend: 4, yaw: 30, hd: 2, hp: 0, hN: [-10, 48, 37], hF: [33, 48, -16], cN: 0.86, cF: 0.86, dN: [0.3, 0.5, 1], dF: [1, 0.4, -0.3], nN: [0, -1, 0.2], nF: [0.2, -1, 0], eN: [-0.3, -1, 0.3], eF: [0, -1, -0.4], lit: 0, ...o });
-  C.sink = clip([[Q({ hip: [0, H + 4], eye: 'wide', face: 'gasp', ...both([18, 96, 22], [84, 0]) }), 5], [Q({ bq: 0, drop: 0.4, hip: [0, 50], eye: 'shut', hN: [16, 78, 28], hF: [22, 76, -16], hp: 1, lit: 0 }), 4], [sunk({ hip: [2, -12], eye: 'shut' }), 6, 2, 'in', 'shut'], [sunk(), 8, 2, 'out']], { from: I });
+  C.sink = clip([[Q({ hip: [0, H + 4], eye: 'wide', face: 'gasp', ...both([18, 96, 22], [84, 0]) }), 5], [Q({ bq: 0, drop: 0.4, hip: [0, 50], eye: 'shut', hN: [16, 78, 28], hF: [22, 76, -16], hp: 1, lit: 0 }), 4], [sunk({ hip: [2, -12], eye: 'shut' }), 6, 2, 'in', 'shut'], [sunk(), 8, 2, 'out']], { from: I, lay: sunk() });
   C.sunk = clip([[sunk(), 22], [sunk({ hip: [2, 12], hd: -3 }), 14], [sunk({ hip: [2, 11], eye: 'wide' }), 20], [sunk({ hip: [2, 3], eye: 'shut' }), 9], [sunk({ hip: [2, 8] }), 12]], { loop: 1 });
   C.popWind = clip([[sunk({ hip: [2, -10], eye: 'shut' }), 6], [sunk({ hip: [2, -16], eye: 'shut' }), 24, 1, '', 'low']]);
   const jack = Q({ hip: [0, 104], lean: -4, bend: -10, puff: 0.42, yaw: 46, hN: [-4, 174, 32], hF: [26, 166, -16], cF: 0.1, dF: [0.4, 1, 0], bd: [84, 0], face: 'shout', eye: 'wide', hd: -10, eN: [0.4, 0, 1], fN: [-8, 14, 14], fF: [22, 18, -12], kN: 34, kF: 30 });
@@ -164,7 +168,7 @@ function two() {
   const beat = (W, X, En, sm) => ({ wind: clip([[W, 14, 3, 'io', 'back']], { from: hug }), hit: clip([[{ ...mix(W, X, 0.5), face: 'shout', gr: { ...mix(W.gr, X.gr, 0.55), a: (W.gr.a + X.gr.a) / 2 } }, 3], [sm ? { ...X, smear: sm } : X, 4, 1, '', 'hit'], [En, 7, 1, 'out'], [hug, 8, 2, 'io', 'on']]) });
   const L = beat(lowW, lowH, lowE, null), Hh = beat(highW, highH, highE, null), Dp = beat(dipW, dipH, { ...dipH, hip: [15, H - 18] }, null);
   C.oneWind = L.wind; C.one = L.hit; C.twoWind = Hh.wind; C.two = Hh.hit; C.threeWind = Dp.wind; C.three = Dp.hit;
-  C.honour = clip([[w({ hip: [0, H - 14], lean: 18, bend: 12, hd: 15, eye: 'shut', face: 'glad', hN: [20, 62, 46], hF: [24, 62, -42], cN: 0.9, cF: 0.9, fN: [-22, 0, 12], fF: [24, 0, -10], kN: 18 }), 16, 3, 'io', 'bow'], [w({ hip: [0, H - 13], lean: 17, bend: 12, hd: 15, eye: 'shut', face: 'glad', hN: [20, 63, 46], hF: [24, 63, -42], cN: 0.9, cF: 0.9, fN: [-22, 0, 12], fF: [24, 0, -10], kN: 18 }), 20]], { from: hug });
+  C.honour = clip([[w({ hip: [0, H - 14], lean: 18, bend: 12, hd: 15, eye: 'shut', face: 'glad', hN: [20, 62, 46], hF: [24, 62, -42], cN: 0.9, cF: 0.9, fN: [-22, 0, 12], fF: [24, 0, -10], kN: 18 }), 16, 3, 'io', 'bow'], [w({ hip: [0, H - 13], lean: 17, bend: 12, hd: 15, eye: 'shut', face: 'glad', hN: [20, 63, 46], hF: [24, 63, -42], cN: 0.9, cF: 0.9, fN: [-22, 0, 12], fF: [24, 0, -10], kN: 18 }), 20]], { from: { ...hug, bq: 0 } });
   C.dizzy = clip([[w({ hip: [3, H - 5], hr: 8, tip: [0, 7], lean: 6, eye: 'shut', face: 'gasp', hN: [16, 126, 18], hF: [36, 78, -22], cN: 0.3, cF: 0.1 }), 10], [w({ hip: [0, H - 3], hr: 0, lean: 0, eye: 'shut', face: 'gasp', hN: [16, 126, 18], hF: [32, 82, -24], cN: 0.3, cF: 0.1 }), 9], [w({ hip: [-4, H - 5], hr: -8, tip: [0, -7], lean: -6, eye: 'shut', face: 'gasp', hN: [14, 126, 18], hF: [28, 80, -24], cN: 0.3, cF: 0.1 }), 10], [w({ hip: [0, H - 3], hr: 0, lean: 0, eye: 'shut', face: 'gasp', hN: [16, 126, 18], hF: [32, 82, -24], cN: 0.3, cF: 0.1 }), 9]], { loop: 1 });
 
   // ---- the end of it. She sits down
