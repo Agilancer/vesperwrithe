@@ -6,7 +6,7 @@
 //            one eye. A heavy blow, fire, or one from behind goes in. It ends when the weather is over
 import { wolf, glint, done, go, since, fresh, blow } from './_moonpack.js';
 
-const DART = Array.from({ length: 16 }, (_, i) => ['rd_rimehowl_s_dart_' + i]), CHIPS = ['#6cb0d0', '#b4e4ee', '#f4ffff'], MOUTH = [32, -66];
+const DART = Array.from({ length: 16 }, (_, i) => ['rd_rimehowl_s_dart_' + i]), CHIPS = ['#6cb0d0', '#b4e4ee', '#f4ffff'], MOUTH = [44, -52];
 function volley(e, F) {
   const x = e.x + e.face * MOUTH[0], y = e.y + MOUTH[1], low = (e.volleys = (e.volleys || 0) + 1) % 2, a = Math.atan2(F.p.y - (low ? 24 : 48) - y, F.p.x - x), s = F.p.x < x ? -1 : 1;
   for (const g of [a, a + (low ? 0.2 : -0.2) * s]) F.shoot(e, { x, y, vx: 3.3 * Math.cos(g), vy: 3.3 * Math.sin(g), frames: DART[(Math.round((g * 8) / Math.PI) + 16) % 16], parry: true, r: 4, life: 115, onEnd: (q) => F.debris(q.x, q.y, 4, CHIPS) });

@@ -26,10 +26,15 @@ export function lay(L, Q, G, R, B, o = {}) {
       const u = (w0 * a[3] + w1 * b[3] + w2 * c[3]) / nu, v = (w0 * a[4] + w1 * b[4] + w2 * c[4]) / nv, t = 0.36 + 0.6 * V.dot(n, LIGHT) + (face ? 0 : -0.06) + (o.dv || 0) - (o.deep ? o.deep(u, v) : 0); let i = 0; while (i < cuts.length && t > cuts[i]) i++;
       I[k] = i; F[k] = (face ? 1 : 2) | (o.hem && v > 1 - o.hem.w ? 4 : 0); } };
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { tri([i, j], [i + 1, j], [i + 1, j + 1]); tri([i, j], [i + 1, j + 1], [i, j + 1]); }
+  // the lining shows as a turned edge three wide at least, or not at all
+  { const lin = (k) => I[k] >= 0 && !(F[k] & 1), keep2 = new Uint8Array(W * H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; let all = true; for (let b = -1; b <= 1 && all; b++) for (let a = -1; a <= 1; a++) if (!lin(k + b * W + a)) { all = false; break; } if (all) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) keep2[k + b * W + a] = 1; } for (let k = 0; k < W * H; k++) if (lin(k) && !keep2[k]) F[k] = 1 | (F[k] & 4); }
   for (let t = 0; t < 3; t++) { const S = Int8Array.from(I); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (S[k] < 0) continue; const cn = new Float32Array(9); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = k + b * W + a; if (S[q] >= 0 && F[q] === F[k]) cn[S[q]] += a || b ? 1 : 1.5; } let m = cn[S[k]], bi = S[k]; for (let c = 0; c < 9; c++) if (cn[c] > m) { m = cn[c]; bi = c; } I[k] = bi; } }
   const keep = (Q.keep ??= new Set()), up = o.up ?? 1, on = new Set(), free = (k) => I[k] >= 0 && (!Q.g[k] || Q.z[k] < z[k] + up); for (let k = 0; k < W * H; k++) if (free(k)) on.add(k);
+  // where one fold lies over another there is a line, and it is a line: no stitches
+  const ed = new Set(); for (const k of on) if ([k + 1, k - 1, k + W, k - W].some((q) => on.has(q) && z[q] - z[k] > 5)) ed.add(k);
+  const seen = new Set(); for (const k0 of [...ed]) { if (seen.has(k0)) continue; const c = [k0]; seen.add(k0); for (let i = 0; i < c.length; i++) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = c[i] + b * W + a; if (ed.has(q) && !seen.has(q)) { seen.add(q); c.push(q); } } if (c.length < 6) for (const q of c) ed.delete(q); }
   for (const k of on) { const T = F[k] & 4 && F[k] & 1 ? o.hem.R : F[k] & 1 ? R : B; let c = T[clamp(I[k], 0, T.length - 1)];
-    for (const q of [k + 1, k - 1, k + W, k - W]) if (on.has(q) ? z[q] - z[k] > 5 : Q.g[q] && L.d[q] && !(o.root && z[k] < Q.z[q])) { c = on.has(q) ? T[0] : INK; break; }
+    for (const q of [k + 1, k - 1, k + W, k - W]) if (on.has(q) ? ed.has(k) : Q.g[q] && L.d[q] && !(o.root && z[k] < Q.z[q])) { c = on.has(q) ? T[0] : INK; break; }
     L.d[k] = c; }
   for (const k of on) { keep.add(k); Q.g[k] = Q.g[k] > 0 ? -1 : -1; Q.z[k] = z[k]; }
   return on;
