@@ -6,6 +6,7 @@ import { V, frameOf, ell, cone, stage } from './_solid.mjs';
 import { settle } from './_figure.mjs';
 import { sheet } from './_seer_cloth.mjs';
 import { GOLD, VELVET, SILVER, SOUL, CG, CP, CS, CROWNS, CRC, crownRing, stamp, num } from './_throne.mjs';
+import { ENV } from '../palette.mjs';
 const { sin, cos, PI, hypot, abs, min, max, floor, atan2 } = Math, mod = (a, n) => ((a % n) + n) % n;
 const solid = (W, H, ox, oy, fill) => { const Pic = stage(W, H, ox, oy), G = [], add = (name, solids, R, cuts, o = {}) => { G.push({ name, solids, eps: 0.4, ao: 0.4, cast: 0.16, ...o, mat: o.mat || ((q, n, v) => ({ R, v: v + (o.dv || 0), cuts })) }); }; fill(add); const Q = new Pic().cast(G); Q.shade().tidy(2).seams(1.6); const L = new Img(W, H); Q.bake(L); settle(L); L.outline(OUTLINE); return L; };
 export const CARPET = 20;   // half as wide as it is laid, out to the eye and in
@@ -32,6 +33,11 @@ export function kit(pk) {
   { const L = cloth(40, 24, 10, 18, (t) => [t * 18 - 8, 0], 8); for (let y = 8; y < 18; y += 2) { const x = 10 + 10; if (L.d[y * 40 + x - 1]) for (let q = 0; q < 4; q++) L.d[y * 40 + x + q] = num(GOLD[q < 2 ? 3 : 2]); } L.outline(OUTLINE); pk.put('hem', L.crop(10, 0, 30, 24), 0, 18, 'carpet'); }
   // the roll of it, going away from him, and getting less
   for (const [k, r] of [12, 9, 6].entries()) for (let i = 0; i < 4; i++) { const a0 = i * PI / 2, c = [0, -r, 0]; pk.put(`roll_${k}_${i}`, solid(44, 44, 22, 36, (add) => add('roll', [cone(V.add(c, [0, -CARPET * LEAN, -CARPET]), V.add(c, [0, CARPET * LEAN * 0.4, CARPET]), r, r, 0)], VELVET, CP, { mat: (q, n, v) => { const z = q[2], x = q[0], y = q[1] - (c[1] + z * LEAN * 0.7), d = hypot(x, y), a = atan2(y, x); if (z > CARPET - 0.6 || n[2] > 0.8) { const s = mod(d + (a - a0) / (2 * PI) * 4, 4); return s < 1.3 ? { R: GOLD, v, i: 3, fix: 1 } : { R: VELVET, v, i: s < 2.6 ? 2 : 1, fix: 1 }; } const w = CARPET - abs(z); if (w < 5) return { R: GOLD, v, cuts: CG }; if (w < 8) return { R: VELVET, v, i: 0, fix: 1 }; return { R: VELVET, v: v + (mod(a + a0, PI / 2) < 0.5 ? 0.24 : 0), cuts: CP }; } })), 22, 36, 'carpet'); }
+
+  // ---- what the floor gives up when all of it comes down at once: a low roll of dust going away from it along the flags (to the right; the fight turns it over for the other side)
+  { const D = ENV.hall, T = [D[3], D[4], D[5], D[6]], L = [[2, 7, 0.2], [12, 13, 0.5], [24, 9, 0.1], [35, 14, 0.9], [48, 8, 0.35], [58, 10, 0.7], [70, 5, 0.2], [18, 6, 1], [30, 5, 0.6], [43, 6, 0.8]], W = 116, H = 44; for (let i = 0; i < 6; i++) { const I = new Img(W, H), go = [0.62, 0.95, 1.16, 1.32, 1.43, 1.5][i], big = [0.86, 1.1, 1.06, 0.9, 0.66, 0.4][i], Z = new Float32Array(W * H).fill(-99);
+    for (const [j, [x, r, h]] of L.entries()) { const cx = x * go + 6, rr = r * big * 1, cy = H - 1 - rr * 0.6 - (j > 6 ? 11 + i * 2.6 : 0) - i * h * 1.8; for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) { const u = (px + 0.5 - cx) / rr, v = (py + 0.5 - cy) / (rr * 0.8), d = u * u + v * v; if (d > 1 || (i > 1 && hypot(u + 0.7 - h * 0.5, v - 0.7) < [0, 0, 0.5, 0.86, 1.12, 1.3][i])) continue; const z = Math.sqrt(1 - d) * rr + j * 0.6, k = py * W + px; if (z < Z[k]) continue; Z[k] = z; const n = -u * 0.45 - v * 0.78 + Math.sqrt(1 - d) * 0.3; I.d[k] = num(T[max(0, min(3, floor(1.5 + n * 1.9) - (i > 3 ? 1 : 0)))]); } }
+    settle(I); pk.put('gust_' + i, I, 6, H - 1, 'dust'); } }
 
   // ---- what is left in the air where a king was: curls of it, four sizes
   const K = { a: SOUL[1], b: SOUL[2], c: SOUL[3], d: SOUL[4], e: SOUL[5] }; [['..bcc..', '.bdddc.', 'bdeedcb', 'bcddcb.', '.bccb..'], ['..bc.', '.bddb', 'bdedb', '.bcb.'], ['.bc.', 'bdcb', '.cb.'], ['bc', 'cb']].forEach((P, i) => { const I = new Img(P[0].length, P.length); P.forEach((l, y) => [...l].forEach((c, x) => { if (K[c]) I.px(x, y, num(K[c])); })); pk.put('wisp_' + i, I, P[0].length >> 1, P.length >> 1, 'wisp'); });

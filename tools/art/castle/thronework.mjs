@@ -75,8 +75,7 @@ export function tenth(K, cx, y) {
     for (let v = 0; v < h; v++) for (let u = -w; u < w; u++) {
       const U = u + 0.5, a = abs(U), D = v - (13 + a * 0.95), e = min(19.5 - a, D * 0.72); let c = at([E.hall[0], E.hall[1], E.wood[0], E.wood[1]], 1.2 + (U + w) / 50 - v / 70);
       if (v > 88) c = at([E.hall[1], E.hall[2], E.hall[3]], (v - 88) / 9 + (mod(U + (v - 88) * (U > 0 ? 0.7 : -0.7) + 200, 19) < 1.4 ? -1 : 0));   // (the floor it stands on)
-      if (a < 19.5 && D >= 0 && v < 66) { const p = 9 - max(0, abs(v - 38) - 12) * 0.6, man = v > 27 && (hypot(U, (v - 33) * 0.9) < 5.6 || (v > 38 && a < min(11, 4 + (v - 38) * 0.9)));
-        c = e < 3 ? at(G, (U > 0 ? 3 : 2) + (e > 1 && e < 2 ? 1 : 0)) : e < 4 ? V[0] : man ? (hypot(U, (v - 33) * 0.9) < 4.6 || (v > 40 && a < min(9.6, 2.6 + (v - 38) * 0.9)) ? INK : V[0]) : mod(floor((U + 60) / 6 + v / 7) + floor((U + 60) / 6 - v / 7 + 60), 2) ? V[3] : V[2]; void p; }
+      if (a < 19.5 && D >= 0 && v < 66) c = e < 3 ? at(G, (U > 0 ? 3 : 2) + (e > 1 && e < 2 ? 1 : 0)) : e < 4 ? V[0] : abs(v - 33.5) < 2 && abs(a - 3.5) < 3 ? V[0] : mod(floor((U + 60) / 6 + v / 7) + floor((U + 60) / 6 - v / 7 + 60), 2) ? V[2] : V[1];
       if (a < 17 && v >= 62 && v < 73) c = v < 65 ? V[4] : v < 70 ? V[3] : V[1]; if (a < 18 && v >= 73 && v < 78) c = at(G, (U > 0 ? 3 : 2) - (v > 75 ? 1 : 0)); if (abs(a - 7) < 1 && v >= 73 && v < 78) c = G[1];
       if (a > 17 && a < 26 && v >= 54 && v < 60) c = v < 57 ? V[3] : V[1]; if (a > 21 && a < 25 && v >= 60 && v < 78) c = at(G, U > 0 ? 3 : 2);
       if (abs(U) + abs(v - 9) * 0.8 < 4.4 || abs(a - 19) + abs(v - 26) * 0.8 < 4) c = at(G, U > 0 ? 4 : 3);
@@ -85,21 +84,21 @@ export function tenth(K, cx, y) {
       // its feet: hands, flat on the floor
       seg([20, 78], [23, 87], 2.6, 2.2, -1); seg([23, 87], [22, 96], 2.4, 2, -1); for (const i of [-3, 0, 3]) seg([22 + i * 0.4, 96], [22 + i * 1.5, 100], 1.3, 1.1, 0);
       // its hands: out, and open
-      seg([20, 24], [30, 44], 3.2, 2.8, 0); seg([30, 44], [16, 58], 2.8, 2.2, 0); seg([15, 59], [11, 61], 3.4, 3, 1); for (const [a, b] of [[4, 57], [3, 60], [4, 63], [6, 66]]) seg([10, 60 + (b - 61) * 0.5], [a, b], 1.4, 1.2, 1); seg([14, 57], [10, 53], 1.4, 1.2, 1);
+      seg([20, 24], [30, 44], 3.2, 2.8, 0); seg([30, 44], [24, 58], 2.8, 2.2, 0); seg([23, 59], [19, 61], 3.4, 3, 1); for (const [a, b] of [[12, 57], [11, 60], [12, 63], [14, 66]]) seg([18, 60 + (b - 61) * 0.5], [a, b], 1.4, 1.2, 1); seg([22, 57], [18, 53], 1.4, 1.2, 1);
       for (const [a, b, r] of [[20, 24, 3.6], [30, 44, 3.4]]) for (let y2 = -5; y2 < 5; y2++) for (let x = -5; x < 5; x++) { const d = hypot(x + 0.5, y2 + 0.5); if (d < r + 1) px(m(a + x), b + y2, d > r ? INK : at(G, 3.4 - y2 * 0.4 + x * 0.25 * s)); }
     }
     for (const u of [-3, 1]) for (let i = 0; i < 2; i++) { px(u + i, 32, SOUL.at(-2)); px(u + i, 33, SOUL.at(-3)); }
   }); }
 
 // ---------------------------------------------------------------- the step, and the cloth over it
-const PALE = { R: [A.plum[0], A.plum[1], E.hall[3], E.hall[4], A.plum[2]], b: 1.9, amp: 2, tex: 'cloth' };
+const P0 = A.plum, PALE = { R: [P0[0], P0[1], P0[2], P0[3]], b: 1.9, amp: 2, tex: 'cloth' }, DUST = { R: [P0[0], E.hall[2], E.hall[3], E.hall[4]], b: 2.35, amp: 0, tex: 'none' }, DEEP = { R: [P0[0], P0[1], P0[2]], b: 1.25, amp: 0, tex: 'none' };
 export function estate(K, cx, f, o = {}) {
   const w = o.w ?? 128, top = o.top ?? 92, x0 = cx - w / 2, x1 = cx + w / 2, s = f - 24;
-  // the cloth of honour, let down behind: gone the colour of dust, all but where the back of the chair was
-  const ch = (x, y, g = 0) => { const a = abs(x + 0.5 - cx), v = s - y; return v > 0 && ((a < 28 + g && v < 154 + g - a * 0.95 && v > 22) || a + abs(v - 158) * 0.7 < 6 + g || abs(a - 28) + abs(v - 132) * 0.6 < 6 + g || (a < 44 + g && abs(v - 66) < 5 + g) || (a > 33 - g && a < 43 + g && v < 66) || (a < 40 && abs(v - 34) < 8 + g)); };
-  K.field([x0, top + 14, x1 - 1, s - 1], () => true, (x) => 2 + 1.7 * sin((x - cx) * 0.31), PALE, { t: (x, y) => 0.7 * sin((x - cx) * 0.31 + 0.9) - (y < top + 40 ? (top + 40 - y) / 22 : 0) + (vnoise(x / 13, y / 19, 3) - 0.5) * 0.7 - (ch(x, y) ? 1.1 : ch(x, y, 2) ? 0.8 : 0) });
-  // (and there it is what it was: red, with the mark of every stud)
-  K.field([cx - 46, s - 168, cx + 46, s - 1], (x, y) => ch(x, y), (x) => 2.2 + 1.7 * sin((x - cx) * 0.31), { R: V, b: 1.5, amp: 1.7, tex: 'cloth' }, { t: (x, y) => 0.5 * sin((x - cx) * 0.31 + 0.9) });
+  // the cloth of honour, let down behind in long plain folds: gone the colour of dust, all but where the back of the chair was, and its arms, and there it is as deep as the day it was hung
+  const far = (x, y) => { const a = abs(x + 0.5 - cx), v = s - y; return max(min(24.5 - a, 150 - a * 1.3 - v), 4.6 - hypot(a, v - 155), min(3.6 - abs(a - 28), 132 - v), 5 - hypot(a - 28, v - 135), min(43 - a, 70 - v, max(v - 60, a - 34)), min(39 - a, 42 - v)); };
+  const fold = (x) => { const u = mod(x + 0.5 - cx + 7, 14) / 14, k = floor((x + 0.5 - cx + 7) / 14); return (u < 0.14 ? -1.15 : u < 0.34 ? -0.4 : u < 0.72 ? 0.35 : u < 0.86 ? 1.05 : 0.1) + (hash(k, 5) - 0.5) * 0.3; }, over = (y) => (y < top + 44 ? (y < top + 36 ? -1.2 : -0.6) : 0);
+  K.field([x0, top + 14, x1 - 1, s - 1], () => true, () => 9, DUST, { t: (x, y) => fold(x) + over(y) - (far(x, y) > -3 ? 0.55 : 0) });
+  K.field([cx - 46, s - 168, cx + 46, s - 1], (x, y) => far(x, y) > 0, () => 9.4, DEEP, { t: (x, y) => fold(x) * 0.8 + over(y) + (far(x, y) < 1.6 ? 0.3 : 0) });
   // the tester: a carved box of a roof, its cornice, his V on the front of it, a deep valance cut in tongues
   K.slab(quad(x0 - 12, top - 14, w + 24, 5), GIL, { z: 26, bev: 1.6, h: 2.6 }); K.slab(quad(x0 - 8, top - 9, w + 16, 9), { ...GILD, b: GILD.b - 0.3 }, { z: 21, bev: 2.4, h: 3, t: (x) => (mod(x - cx + 4, 8) < 1 ? -1.3 : 0) }); K.slab(quad(x0 - 11, top, w + 22, 4), GIL, { z: 25, bev: 1.4, h: 2 });
   for (let i = 0; i < 5; i++) { const a = cx + (i - 2) * (w / 4.4), H = i === 2 ? 20 : 11; K.slab([[a - 7, top - 13], [a - 3, top - 13 - H * 0.6], [a, top - 13 - H], [a + 3, top - 13 - H * 0.6], [a + 7, top - 13]], GIL, { z: 27, bev: 2.4, h: 3.4 }); }
