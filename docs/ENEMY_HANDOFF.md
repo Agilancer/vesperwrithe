@@ -30,6 +30,7 @@ These outrank everything else, this file included. Newest first.
 
 | Date | Words | What it means for you |
 |---|---|---|
+| 27 Dec | "Yes to all!" | Asked whether Father Oast, Vesperwing and any of the 18 in full armour are ours: all twenty are. The 36 knights are still not. |
 | 25 Dec, again | "Make sure everyone's faces are built the same way Straker's is!!! Put this in the style guide/bible/whatever so you stop missing that detail." | Every person's face is laid out with `visage()` (`tools/art/foes/redo/_visage.mjs`) on Straker's skull and looked at beside his at 6x before the bake. The rule whole: "Faces" in `docs/ART_BIBLE.md`. |
 | 25 Dec | "Make sure to check all the faces on characters with normal faces and make sure they're built the same Way. Also, completely redo the knights at the beginning of the game, they don't look very good now. Be sure to use to use the directive to make them and reference Straker and his face!!!" | Every plain human face is built on Straker's own skull: rows 37 and 38 say how. The knights at the beginning are the blood-red guard of the Barbican, all eight, drawn again from nothing. The rule below still holds for every other knight. |
 | 22 Dec | "No, redo him." | Asked whether the Hanging Legionnaire counts as a knight. He alone among men in armour is ours. |
@@ -70,8 +71,8 @@ The first request also asked for unique attack and defence patterns, and for clo
 
 | Left to do | How many | What to know |
 |---|---|---|
-| Ordinary enemies whose pictures are still the original game's | **2** | `oastfather` and `vesperwing`, and only with the owner's yes: see "Then, in this order". |
-| Enemies in full armour, waiting for the owner's yes or no | 18 | Section 4 of `ENEMY_LIST.md` and `pictures/in_armour_ask_the_owner_first.png`. They were asked on 23 and again on 25 December and have not answered. Do not start on one without a yes. |
+| Ordinary enemies whose pictures are still the original game's | **20** | `oastfather`, `vesperwing` and the 18 in full armour. The owner said yes to all of them on 27 December. In four groups: section 2 of `enemy_handoff/START_HERE.md`. |
+| Enemies waiting for the owner's yes | 0 | |
 | Untouched kinds that stand in no room | 18 | `auroraserpent` `mastiff` `bellhermit` `portrait` `firefiend` `flytrap` `seedspitter` `snapper` `thornvine` `ashback` `ashlycan` `greyfang` `nightmane` `bonepillar` `gargoyle` `grotesque` `hanged` `mold`. Last of all, and only if one is given a post. |
 | The "again" list | see `ENEMY_LIST.md`, section 2 | Not ours since the owner said "Make sure you don't update monsters/enemies that already have updates." (row 4 of the table). Ask before you start on one. |
 
@@ -162,14 +163,14 @@ The four robed magi are a good start for other robed ones: `_firepriest.mjs` (ho
    - `inquisitor` `boltwarden` `headsman` `brander`; `brute` `convict` `starveling`; `doll` `ballerina`
    - Black Procession 4, 7, 8, 9, 10
    - last, because nobody meets them in any room today: `apprentice` `dressform` `haemomancer` `hexer` `lichpriest`
-2. **The sixty never touched are done, but for two**: `oastfather` (Father Oast, a furnace in plate) and `vesperwing` (a woman in plate with two sabres, the Vigil's) come near to being knights. The owner was asked on 27 December and has not answered: **not without their yes**. All sixty as they were on 26 December: `pictures/the_sixty_left_originals.png`.
+2. **The last twenty**: `oastfather` and `vesperwing`, left over from the sixty, and the eighteen in full armour (`pictures/in_armour_ask_the_owner_first.png`), all with the owner's yes of 27 December. Groups 13 to 16 of `enemy_handoff/START_HERE.md`, the most met first. All sixty as they were on 26 December: `pictures/the_sixty_left_originals.png`.
    Look at `git log -- src/foes/redo/index.js` too: other sessions take kinds from this list. **Never the great centipede `rootmaw`**, nor `bosun` `tidepriest` `frostarcher` `astronomer` `lich`, whose pictures are already not the original's.
-   `ENEMY_LIST.md` counts 25 never remade: these 2, the 18 that stand in no room, and `rootmaw` `bosun` `tidepriest` `frostarcher` `lich` (`astronomer` was done by another session and counts as done).
+   `ENEMY_LIST.md` counts 43 never remade: these 20, the 18 that stand in no room, and `rootmaw` `bosun` `tidepriest` `frostarcher` `lich` (`astronomer` was done by another session and counts as done).
 3. **The Black Procession is finished**, but for 4, 7, 8, 9 and 10 of the "again" list (ask first) and its seven lords (another account's).
 4. **Kinds that stand in no room today** (marked in the list) come last of all. They may be called up by others or be out of use: look before you spend anything on one.
 
 ### Ask the owner first
-**Eighteen enemies in full armour** (section 4 of the list, `pictures/in_armour_ask_the_owner_first.png`): the owner has forbidden all work on knights, and these look like knights. Show the picture and ask which, if any, are yours.
+Nobody is left to ask about but the "again" list. (The eighteen in full armour: yes, 27 December.) **The 36 knights stay off limits**, and so do their painters in `tools/art/foes/panoply/`: a new man in armour may stand on their rig from a file of his own, and nothing of theirs may change by a pixel.
 
 ### Things learned about the old families
 - **States the core takes for standing about** (`LIBERTY`, `src/foes.js`): idle walk wait hover move run stalk pace perch circle flee back block strain sit prowl orbit drift chase hunt above float crawl roam patrol follow keep home ride swim glide. A blow, a wind-up or a held pose is never given one of these as its STATE, nor a word of `_own.js`'s own table (`under` `wide` `ring` `poise` `fell` `open` `may` `shell` `size` `low` ...). The clip may be called what it likes. `node shots/liberty.mjs` lists offenders.

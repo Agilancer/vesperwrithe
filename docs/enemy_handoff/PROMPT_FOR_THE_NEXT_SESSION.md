@@ -4,7 +4,7 @@ For the owner to paste, whole, into a new Claude session (Opus 5.6) that has the
 
 ---
 
-You are taking over the repainting of the ordinary enemies in my game, Vesperwrithe: repository `Agilancer/vesperwrithe`, branch `main`. Another Claude session did all the others. Finish the last two. You have none of its conversation; everything it knew is in the repository.
+You are taking over the repainting of the ordinary enemies in my game, Vesperwrithe: repository `Agilancer/vesperwrithe`, branch `main`. Another Claude session did the others, and is at the last twenty. Pick up exactly where it stopped. You have none of its conversation; everything it knew is in the repository.
 
 **Read these first, all of them, in this order, before you change anything**
 1. `docs/enemy_handoff/START_HERE.md`: where things stand, the order of work, the steps, what is loose
@@ -16,8 +16,8 @@ You are taking over the repainting of the ordinary enemies in my game, Vesperwri
 
 **Where it stands**
 - All finished work is merged. Nothing is half done, no branch is waiting, the notes `in_progress_task_*.md` say who holds which group.
-- 2 enemies still have the original game's pictures: `oastfather` and `vesperwing`. They are your work, **and I say yes to them by sending you this** (take out the one I do not want before you paste it). They are in one picture, with the fifty-eight that are done: `docs/enemy_handoff/pictures/the_sixty_left_originals.png`.
-- All twelve groups of `START_HERE.md` are done. `oastfather` (`portent7`) goes on the clay like his cousins in `redo/portent7/`; `vesperwing` belongs to the Vigil and to its own small baker (section 4 of `START_HERE.md`), and has a woman's face under her helm if you open it: `visage()`.
+- 20 enemies still have the original game's pictures: `oastfather`, `vesperwing` and the 18 in full armour (`docs/enemy_handoff/pictures/in_armour_ask_the_owner_first.png`). They are your work: I said yes to all of them on 27 December.
+- They are groups 13 to 16 of `START_HERE.md`; a claim note in `docs/enemy_handoff/reference/` says who is at which. The eleven of the Vigil and `vesperwing` go through its own small baker (section 4 there); `oastfather` goes on the clay like his cousins in `redo/portent7/`.
 
 **What I want for each enemy**
 - New art and animation that plainly beats the original's: the same creature at a glance, with the same body plan, size and main colours, better drawn. Similar in feeling, not a replica. Not everything has to be gruesome.
@@ -26,9 +26,8 @@ You are taking over the repainting of the ordinary enemies in my game, Vesperwri
 - If a new picture does not plainly beat the old one after two tries, keep the old one and tell me.
 
 **What you must not touch**
-- Any enemy that already has an update. Only the 2 on the list. Before each group, check that no other session has done or claimed one of them: look at the open pull requests, at the recent commits to `src/foes/redo/index.js`, and at the notes `docs/enemy_handoff/reference/in_progress_task_*.md`.
+- Any enemy that already has an update. Only the 20 on the list. Before each group, check that no other session has done or claimed one of them: look at the open pull requests, at the recent commits to `src/foes/redo/index.js`, and at the notes `docs/enemy_handoff/reference/in_progress_task_*.md`.
 - Any knight, any boss, any room art, the Capstan Bull, the great centipede (`rootmaw`), `src/roomedits.js`.
-- The 18 enemies in full armour, unless I say yes in this conversation. I have not answered that yet.
 
 **How to work**
 1. Set up as in section 3 of `START_HERE.md`: your own branch or worktree from a fresh `origin/main`, the original game beside it as `../foes-base` (revision `e9c2786`, read only), and the workshop scripts copied into `shots/`. Run the two small trial commands there to see that everything works.
