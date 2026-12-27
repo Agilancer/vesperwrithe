@@ -4,8 +4,8 @@ Written 26 December 2026 by the session that did the last 160 of them, for whoev
 
 ## 1. Where things stand
 
-- **Everything that is finished is merged. Group 5 is being made** (claimed: `reference/in_progress_task_adderquill.md`; if nothing has been pushed for a day it is free). The last group was group 4, the five that hang in the air (Gibbet Moon, Sailor's Lantern, Mourning Lace, Pearl Widow, Calamari Regent).
-- **40 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
+- **Everything that is finished is merged. Group 6 is being made** (claimed: `reference/in_progress_task_sawhelix.md`; if nothing has been pushed for a day it is free). The last group was group 5, the five that are rooted where they stand (Adder Quill, Clot Rose, King Bolete, Well Wisher, Tripe Pipe).
+- **35 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
 - **18 in full armour** wait for the owner's yes or no (`pictures/in_armour_ask_the_owner_first.png`; asked 23 and again 25 December, no answer yet). Without a yes, not one of them.
 - **18 more** stand in no room. Leave them unless one is given a post.
 - **The "again" list** (36, section 2 of `ENEMY_LIST.md`): not ours, because of the owner's words "Make sure you don't update monsters/enemies that already have updates." Ask before touching one.
@@ -21,8 +21,8 @@ By family, so that a group shares its old file, its flight or its gait. Only one
 | 2, done | `choirdodo` `fleamheron` `gallowibis` `keystrider` `velvetfan` | `portent5` (birds on foot) | `cockatrice`, `plaguebeak`, `crow` |
 | 3, done | `briarhart` `mirelynx` `pallsteed` `saltbison` `shiverbun` | `portent4`, `portent0` | `hornbrute`, `bear`, `quillhog`, `twinhound`; fur: `redo/wolves/` |
 | 4, done | `gibbetmoon` `kelpieflame` `mourninglace` `pearlwidow` `squidcrown` | `portent3` (all hang in the air) | `stormspirit`, `angler`, `flitter` |
-| **5, claimed** | `adderquill` `clotrose` `kingbolete` `pailworm` `tripepipe` | `portent2` (all rooted) | `pitcher`, `frillspitter`, `centipede` |
-| 6 | `sawhelix` `scaldpot` `eelsurgeon` `mousquet` `gallwing` | `portent0`, `portent6`, `hellbrood` | `embertortoise`, `putto`, `locust` |
+| 5, done | `adderquill` `clotrose` `kingbolete` `pailworm` `tripepipe` | `portent2` (all rooted) | `pitcher`, `frillspitter`, `centipede` |
+| **6, claimed** | `sawhelix` `scaldpot` `eelsurgeon` `mousquet` `gallwing` | `portent0`, `portent6`, `hellbrood` | `embertortoise`, `putto`, `locust` |
 | 7 | `bonevise` `clamprelic` `crookjaw` `ironrook` `organmite` | the Vigil: **read section 4 first** | `irongolem`, `basilisk`, `raven` |
 | 8 | `gravewheel` `lanternwyrm` `roselance` `starwarden` `hellcoil` | the Vigil, `hellbrood` | `clockowl`, `pendulum`, `twinhound` |
 | 9 | `glasslung` `gutspool` `hivesexton` `tollhusk` `brineclaw` | `wake0` to `wake3` (dead men with a thing) | `jawjack`, `plaguedead`, `drowned`, `fettered` |
@@ -49,7 +49,7 @@ By family, so that a group shares its old file, its flight or its gait. Only one
    A cloud container is thrown away when idle: commit and push what matters.
 3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png jawjack 40 0 6 6 barbican_1 spring force`. Look at both pictures.
 4. **See whether anybody was quicker**: open pull requests; `git log --oneline -20 origin/main -- src/foes/redo/index.js`; notes `docs/enemy_handoff/reference/in_progress_task_*.md`. Then claim the five: write such a note and get it onto `main`.
-5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 adderquill clotrose kingbolete pailworm tripepipe`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
+5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 sawhelix scaldpot eelsurgeon mousquet gallwing`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
 
 ## 4. How one group is made
 
@@ -87,6 +87,7 @@ Newest first, in their own words. They outrank every page here.
 **Small things of ours the critics left open, or that were mended after their last look.** Worth a glance if you are in the file anyway:
 - never looked at by a critic after their last repair: `redbow`; the hornbrute's lowered rush box; the snow golem's eyes and the bear's far paw; the comet's flight out of the room; Jawjack lying on his belly in `jam`, `guard` and `jolt`; the Keelborn's far arm in `hurl` and his bilge and splinters in `death`
 - the chandelier's links are hardly seen while it falls; the bombardier's mandible tip blinks; the bombard's flame is still on its knee in `death` 0; the cube's shadow is faint in `guard`; the chest's keyhole is missing in `bite` 3 and `gather` 2; the ooze's eye loses its white in a half blink; the rug's two eyes run together in `idle` 1 to 3; the owl's bell mouth is a black lump in `jolt` 0; the hound's muzzle stands 16 px past its box in `guard`
+- of the five that are rooted: both critics approved the five (one of them asked for two last keys of the pipe's steam to be painted again as soft wisps, and for no further look; that is done). Small things they left were mended after their last look: a green fleck at the rose's stem, teeth in the king's upper jaw at rest. The king's sweep in `slam` 0 looks a little like a horn in a still picture; it lasts three ticks and was kept
 - of the five that hang in the air: both critics approved all five; two small things they left were mended after their last look (the mourner's lace is dustier and blunt at its end; the moon's lock is off its nose as it rights itself). One of them would drop the checker in the lantern's beam once it lies lower than about 30 degrees, the other asked for it at every length: it was kept
 - of the five beasts on four feet: both critics' last notes were mended after their last look (the tuft of the lynx's tail now ends the tail when it is turned round, and its `lash` arc and box go out to it, 4 px; one shard of salt in the bison's beard, always the same one; the hare's fists up in `box`)
 - of the five birds on foot: the heron's near hock comes down to the floor line itself in `lance` 5 to 7; the ibis's eye is open on `guard` 2 (a peep between two blinks)
