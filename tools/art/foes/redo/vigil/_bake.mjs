@@ -3,7 +3,8 @@
 // bakePack() is the form tools/art/packs/*.mjs have, for a full bake.
 import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
 import { applyRedo } from '../../_redo.mjs'; import { finishSheet } from '../../_relief.mjs';
-export const LINE = ['bonevise', 'clamprelic', 'crookjaw', 'gravewheel', 'ironrook', 'lanternwyrm', 'organmite', 'roselance', 'starwarden'];
+export const LINE = ['bonevise', 'clamprelic', 'crookjaw', 'gravewheel', 'ironrook', 'lanternwyrm', 'organmite', 'roselance', 'starwarden',
+  'veilrazor', 'vesperwing'];   // (the last of them: the men in harness, on ./_men.mjs)
 export const bakePack = async (some) => { const want = !Array.isArray(some) && some && some.filter, kinds = Array.isArray(some) ? some : want ? LINE.filter((k) => ('foe_rd_' + k).includes(want) || 'vigil_rd.mjs'.includes(want)) : LINE; if (!kinds.length) return []; const out = (await applyRedo({ atlas: { items: [] }, meta: { kinds: {} } }, 'vigil', undefined, kinds)).filter((d) => kinds.includes(d.kind)).map(({ name, atlas, meta }) => ({ name, atlas, meta })); if (out.length < kinds.length) throw new Error('vigil: one did not bake'); return out; };
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const f = 'assets/art.json', lock = 'assets/.art.lock', t0 = Date.now(), made = [];
