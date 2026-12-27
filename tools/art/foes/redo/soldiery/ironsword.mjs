@@ -31,7 +31,7 @@ const KITE = { top: 11, foot: -14.4, hw: HW, w: 8, curve: 2.4, yaw: 48, tilt: 0,
 export const kite = (c, A) => { if (c.p.slung) return; const h = A.hand; shield(c, A, { ...KITE, ...(h[0] < 4 && !c.p.lying ? { at: [h[0], h[1], 6] } : {}), ...(c.p.sh || {}) }); };
 const mark = (s, u) => (s > 3 && s < 6.4 && u > 9.6 && u < 12.8 && Math.abs(s - 4.7) + Math.abs(u - 11.2) < 1.7 ? GD[4] : 0);
 export const RIG = guard({ id: 'ironsword', head: LOOK, neck: 2.8, neckS: S.dark, weapon: sword, shield: kite, wlen: S0 + LEN, trunk: cuirass(S.dark, [GD[1], GD[2], GD[4]], { mark }), build: { shr: 8.9, cw: 1.06, cd: 1.06, ww: 0.94, leg: 1.04, foot: 1.05 },
-  ...plates(DARK, GD, PAL.PHOBOS.black, { pauld: { n: 2 } }),
+  ...plates(DARK, GD, PAL.PHOBOS.black, { pauld: { n: 2 } }), gripF: 1,
   cloth: [RAG(S.grey, { len: 23 }), FAULD(S.dark, [GD[1], GD[2], GD[4]]), PLUME({ id: 'plume', root: [6, 0.4], a0: -28, curl: -132, len: 24, ramp: YEL, stiff: 0.6, w: [1.4, 2.7, 2.6, 2, 0.7] })],
   before: (c) => { if (c.p.slung) { const a0 = c.g.at(9, -13, 6, 44), at = [a0[0], a0[1], 9]; shield(c, c.g.armF, { ...KITE, yaw: 132, tilt: (c.p.lean || 0) * 0.8, at, out: 0 }); } },
   over: (c) => { gorget(S.dark, { T: [GD[1], GD[2], GD[4]] })(c);  },
