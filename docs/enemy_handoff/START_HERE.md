@@ -4,9 +4,8 @@ Written 26 December 2026 by the session that did the last 160 of them, for whoev
 
 ## 1. Where things stand
 
-- **All twelve groups are done and merged (27 December), but for two enemies the owner must be asked about first**: `oastfather` (group 11) and `vesperwing` (group 12) look close to knights; asked 27 December, no answer yet. Nobody has claimed anything. **There is nothing to begin here without a word from the owner**: a yes to one of those two, a yes to some of the 18 in full armour, or a new wish. The last group was group 12, two wolves, a scorpion and a spider (Duskrend, Rimehowl, Ironsting, Vaultweaver).
-- **2 enemies** still have the original game's pictures, those two. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
-- **18 in full armour** wait for the owner's yes or no (`pictures/in_armour_ask_the_owner_first.png`; asked 23 and again 25 December, no answer yet). Without a yes, not one of them.
+- **Groups 1 to 12 are done and merged (27 December).** The owner has said yes to the twenty that were left to ask about ("Yes to all!"). They are groups 13 to 16, below; group 13 is claimed: `reference/in_progress_task_boneguard.md`; if nothing has been pushed for a day it is free.
+- **20 enemies** still have the original game's pictures: `oastfather`, `vesperwing` and the 18 in full armour (`pictures/in_armour_ask_the_owner_first.png`). All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
 - **18 more** stand in no room. Leave them unless one is given a post.
 - **The "again" list** (36, section 2 of `ENEMY_LIST.md`): not ours, because of the owner's words "Make sure you don't update monsters/enemies that already have updates." Ask before touching one.
 - Never: the 36 knights, any boss, the seven lords of the Procession, `rootmaw`, `bosun`, `tidepriest`, `frostarcher`, `lich`, `astronomer`, the Capstan Bull, any room art.
@@ -29,6 +28,10 @@ By family, so that a group shares its old file, its flight or its gait. Only one
 | 10, done | `pallchoir` `rackwalker` `sumpglutton` `charnelape` `dirgeorgan` | `wake2`, `wake4`, `glutton`, `portent7` | `bonegiant`, `bloat`, `anvilhead` |
 | 11, done but for `oastfather` (ask first) | `ossuarch` `ironmaw` `rimeback` `treant` `oastfather` | `razorbacks`, `plants`, `portent7` | `redo/razorbacks/`, `snowgolem` |
 | 12, done but for `vesperwing` (ask first) | `duskrend` `rimehowl` `ironsting` `vaultweaver` `vesperwing` | `moonfang`, `carapace`, `silk`, the Vigil | `redo/wolves/`, `scorpion`, `redo/silk/` |
+| **13, claimed** | `boneguard` `risewarden` `sluiceguard` `ironsword` `ironhalberd` | `soldiery` (one table of clips and one fight between them) | the knights' rig, from a file of your own; `redo/soldiery/_guard.mjs` |
+| 14 | `oastfather` `vesperwing` `veilrazor` `standardbearer` `duellistduke` | `portent7`, the Vigil, `lords` | `redo/portent7/`, `redo/vigil/_base.mjs` |
+| 15 | `ashmantle` `candlemass` `chimesplitter` `frostprior` `gibbetkey` | the Vigil | group 14's |
+| 16 | `gildedasp` `ironabbot` `ivoryhart` `oxbell` `tidehook` | the Vigil | group 14's |
 
 - `vesperwing` (a woman in plate with two sabres) and `oastfather` (a furnace in plate) come near to being knights. Show the owner their pictures and ask before you begin them.
 - The last three groups have rich pictures already. If a new one does not plainly beat the old after two tries at the gate, leave the old one in and say so. That is allowed, and expected of some.
