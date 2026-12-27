@@ -129,24 +129,5 @@
   "frostarcher": "its picture is no longer the original's: leave it",
   "rootmaw": "the owner's favourite: never touched"
  },
- "ask": [
-  "ironhalberd",
-  "ironsword",
-  "sluiceguard",
-  "risewarden",
-  "boneguard",
-  "standardbearer",
-  "duellistduke",
-  "oxbell",
-  "ironabbot",
-  "frostprior",
-  "gibbetkey",
-  "tidehook",
-  "veilrazor",
-  "ashmantle",
-  "chimesplitter",
-  "ivoryhart",
-  "candlemass",
-  "gildedasp"
- ]
+ "ask": []
 }
