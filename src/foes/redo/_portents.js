@@ -7,7 +7,7 @@ import { portents } from '../portents.js';
 export { play, rest, begin, set, slow, sgn, puff };
 const PERIOD = [17, 20, 23, 26, 29], BOB = [8, 12, 7, 10, 6], PACE = [1.6, 1.2, 1.7, 1.1, 1.35];   // in the order of the old family: pinpriest inkray emberkite molarfly rosaryfinch; pearlwidow kelpieflame gibbetmoon mourninglace squidcrown
 // the pictures of a thing painted at nine angles (aimed, tools/art/foes/redo/portent1/_sails.mjs), by the way it flies
-const shown = (A, n, vx, vy) => { const k = Math.max(0, Math.min(8, Math.round(Math.atan2(vy, Math.abs(vx)) / 0.3927) + 4)); return A.slice(k * n, k * n + n); };
+export const shown = (A, n, vx, vy) => { const k = Math.max(0, Math.min(8, Math.round(Math.atan2(vy, Math.abs(vx)) / 0.3927) + 4)); return A.slice(k * n, k * n + n); };
 export function portent(kind, S, M, stats = {}) {
   const row = portents.find((r) => r[0] === kind), j = portents.indexOf(row) % 5, [, , , , , , , REACH, COOL] = row, ALL = set(kind, S.frames, S.n * 9);
   const let1 = (e, F, o) => F.shoot(e, { r: 4, dur: 4, parry: true, life: 128, own: true, ...o, frames: shown(ALL, S.n, o.vx, o.vy), flip: o.vx < 0 });
