@@ -1,12 +1,12 @@
 // The Rimeback, remade: the ape of the high rookeries, that sat out one winter too many up there and never thawed. Cream fur, a face as blue as a plum, tufts at its ears, dark iron on its arms, and a ridge of clear ice down its back that it breaks bits off.
 //   curl    it breaks a block out of the ridge and sends it along the floor like a curling stone: jump it. Then it steps on its own ice
 //   guard   it hauls a slab of ice up out of the floor before it
-import { painter, head, eye, clips, AP, K, Z, STUFF, PAL, INK, bakeTable, casts, S, TAU, lerp, clamp, join, egg, ball, bar, rope, slab, cut, go, stones, turn3, mul, cos, G, thing } from './_knife.mjs';
+import { painter, head, eye, clips, AP, K, Z, STUFF, PAL, INK, bakeTable, casts, S, TAU, lerp, clamp, join, egg, ball, bar, rope, slab, cut, go, stones, turn3, mul, cos, G, thing, lock } from './_knife.mjs';
 const { ENV: E, PHOBOS: P0, FOES_BEASTS: FB, FOES_GARRISON: GA, FOES_DEAD: FD } = PAL;
 const FU = FD.parch, SK = GA.nightblue, IC = E.ice, ST = GA.black, KN = GA.steel, BL = P0.blood;
-export const LOOK = { ROCK: IC, FU, SK, LG: SK, MAIL: ST, FT: SK, FI: ST, KN, PL: ST, toe: IC, eye: [IC[5], IC[6]], RM: [FU, SK, IC, ST, KN, BL],
+export const LOOK = { ROCK: IC, FU, SK, LG: SK, shaggy: 1, MAIL: ST, FT: SK, FI: ST, KN, PL: ST, toe: IC, eye: [IC[5], IC[6]], RM: [FU, SK, IC, ST, KN, BL],
   cuff: (t, a) => (t < 0.12 || t > 0.9 ? 2 : Math.abs(a + 0.1) < 0.12 ? 2 : Math.abs(t - 0.52) < 0.05 ? -2 : 0),
-  breast: ({ x, y, z }) => (y > 2.4 + Math.abs(x - 8) * 0.12 && x > -6 && x < 21 && Math.abs(z) < 10.4 ? { R: SK, d: Math.abs(x - 13.6) < 0.7 && y > 8 ? -2 : y > 10 ? 1 : 0, th: STUFF.skin } : false),
+  breast: ({ x, y, z }) => (y > 2.4 + Math.abs(x - 8) * 0.12 && x > -6 && x < 21 && Math.abs(z) < 10.4 ? x < 11 + S(z * 1.7) * 1.4 ? { R: SK, d: lock(-x, y + z * 0.6) - 1, th: STUFF.skin } : { R: SK, d: Math.abs(x - 13.6 - S(z * 1.3) * 0.5) < 0.6 && y > 8 && Math.abs(z) < 6 ? -2 : y > 10 ? 1 : 0, th: STUFF.skin } : false),
   // the ridge: clear blades of ice, each a flat lit face and a dark one
   crest(c, T, p) { [[23, -9, 13, 44, 2.6], [18.4, -11, 20, 30, 3.2], [13, -11.6, 16, 14, 3], [8, -11, 20, 0, 3.2], [2.6, -9.6, 13, -20, 2.7]].forEach(([x, y, l, a, w], i) => { if (p.no === i) return; const M = mul(T.M, turn3([0, a + (p.br || 0) * (i - 2) * 6])); c.body({ f: slab([[-w, 3], [-w * 1.1, -l * 0.62], [-0.4, -l], [w, -l * 0.7], [w, 3]], 1.5, 0.3), at: T.p([x, y + 2, 1.6 - (i & 1) * 3]), M, mid: [0, -l / 2, 0], r: l / 2 + 5, R: IC, d: 1, lo: 2, th: STUFF.wet, id: 20 + i, tone: ({ x, y }) => (x > w * 0.1 + (y / l) * 0.8 ? 1 : x > -w * 0.25 + (y / l) * 0.8 ? 0 : -2) }); }); },
   gear() {},
