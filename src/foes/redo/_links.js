@@ -76,7 +76,7 @@ function walk(e, F, P) {
 }
 // ---- the chain, link by link: a face link, an edge link, by turns; upright where it hangs steep
 const INK = '#140d1f', K = ['#38425f', '#56668a', '#8094b2', '#b6c8dc', '#eaf4fc'];
-function links(ctx, P0, hot) {   // P0: its line, any number of points
+export function links(ctx, P0, hot) {   // P0: its line, any number of points
   let acc = 0, i = 0; const put = []; for (let j = 1; j < P0.length; j++) { const [x0, y0] = P0[j - 1], [x1, y1] = P0[j], n = hypot(x1 - x0, y1 - y0) || 1e-6; for (; acc <= n; acc += 3.5) { const t = acc / n; put.push([round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), abs(y1 - y0) > abs(x1 - x0) * 1.2, i++ & 1]); } acc -= n; }
   ctx.fillStyle = INK; for (const [x, y, v, e] of put) if (e) ctx.fillRect(x - (v ? 1 : 2), y - (v ? 2 : 1), v ? 3 : 5, v ? 5 : 3); else ctx.fillRect(x - (v ? 2 : 3), y - (v ? 3 : 2), v ? 5 : 6, v ? 6 : 5);
   for (const [x, y, v, e] of put) if (e) { ctx.fillStyle = K[hot ? 3 : 2]; ctx.fillRect(x - (v ? 0 : 1), y - (v ? 1 : 0), v ? 1 : 3, v ? 3 : 1); } else { ctx.fillStyle = K[hot ? 4 : 3]; ctx.fillRect(x - (v ? 1 : 2), y - (v ? 2 : 1), v ? 3 : 4, 1); ctx.fillStyle = K[hot ? 2 : 1]; if (v) { ctx.fillRect(x - 1, y + 1, 3, 1); ctx.fillStyle = K[hot ? 3 : 2]; ctx.fillRect(x - 1, y - 1, 1, 2); ctx.fillRect(x + 1, y - 1, 1, 2); } else { ctx.fillRect(x - 2, y + 1, 4, 1); ctx.fillStyle = K[hot ? 3 : 2]; ctx.fillRect(x - 2, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); } }
