@@ -280,4 +280,4 @@ function before(Q) {
   for (const o of e.booms) if (o.t >= 0) one(Q, o.n + min(6, [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3][o.t] ?? 4 + floor((o.t - 14) / 7)), o.x, o.y);
 }
 
-export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(glee|haul|jam|bop|dizzy)$/.test(e.state), hide: 0.06, open: 62, hugN: 110, floor: (e) => e.fl, glint: (e) => [e.x, e.fl - (/^(jam|bop)$/.test(e.state) ? 116 : e.state === 'haul' ? 148 : 170)] });
+export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(glee|haul|jam|bop|dizzy)$/.test(e.state), hide: 0.06, open: 62, hugN: 110, floor: (e) => e.fl, glint: (e) => [e.x, e.fl - (/^(jam|bop)$/.test(e.state) ? 116 : /^(haul|dizzy)$/.test(e.state) ? 148 : 164)] });

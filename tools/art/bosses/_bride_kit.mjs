@@ -34,19 +34,25 @@ export function kit(pk) {
   const PET = [['.bb', 'bab', 'ba.'], ['ab', 'bb', '.b'], ['bba', '.bb'], ['a.', 'ab', '.b'], ['.b.', 'bab'], ['ba', '.b', '.a']], PC = { a: ROSE[4], b: ROSE[3] }; PET.forEach((M, i) => { const I = new Img(5, 5); M.forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') I.d[(y + 1) * 5 + x + 1] = num(PC[c]); })); pk.put('petal_' + i, I, 2, 2, 'petals'); });
   void HOSE;
 
-  // ---- powder. One burst with torn edges, thrown out along the floor in uneven tongues; then fire breaking up in dark smoke; then the smoke of it, coming to pieces as it goes up. fl: it is under her gown (wide and low), and not a keg
-  { const F = ENV.flame, S = [FOLK.grey[1], FOLK.grey[2], FOLK.grey[3], FOLK.grey[4]];
-    const burst = (name, W, H, side, up, sd, fr) => { for (let i = 0; i < 7; i++) {
-      const I = new Img(W, H), cx = W / 2, cy = H - 8, big = [0.5, 0.92, 1, 1.02, 0.98, 0.94, 0.9][i], rise = [0, 0, 0, 0, 8, 17, 27][i], hot = [2.1, 1.5, 1.02, 0.52, -1, -1, -1][i], N = (x, y, c) => noise(x + 60, y + 60, c);
-      for (let y = 2; y < H - 1; y++) for (let x = 2; x < W - 2; x++) {
-        const X = x + 0.5 - cx, Y = y + 0.5 - cy + rise, Yb = min(Y, 3), q = hypot(X / side, Yb / up), a = atan2(X / side, -Yb / up) + 0.16 * sin(q * 7 + sd), low = abs(a) / (PI / 2);   // (a: 0 straight up, 1 along the floor)
-        const tg = N(a * fr + sd, i * 0.16, sd + 1), t2 = N(a * fr * 2.7, sd + i * 0.2, sd + 4), R = big * (0.44 + 0.62 * tg * tg * 1.5 + 0.26 * (t2 - 0.4) + 0.4 * clamp((low - 0.72) * 4) * (0.5 + t2)); let d = q / max(0.12, R); d += (N(x / 5, y / 5 + i, sd + 7) - 0.5) * 0.34; if (d > 1 || Y > (i > 3 ? 8 - 16 * N(x / 5, i, sd + 20) : 8)) continue;
-        const lump = N(x / 11 + i * 0.3, (y + rise) / 9, sd + 9), fine = N(x / 4.6, (y + rise) / 4, sd + 12); if (i > 3 && lump * 0.7 + fine * 0.3 < [0, 0, 0, 0, 0.3, 0.44, 0.55][i] + 0.1 * d) continue;
-        const h = hot - d * [0.9, 1.05, 1.1, 1][i > 3 ? 3 : i] + (lump - 0.5) * 1.1 + (fine - 0.5) * 0.36, li = (N(x / 11 + i * 0.3 - 0.35, (y + rise) / 9 - 0.45, sd + 9) - lump) * 3.4 + 0.5;
-        I.d[y * W + x] = num(h > 0.02 ? F[h > 1.02 ? 5 : h > 0.7 ? 4 : h > 0.42 ? 3 : h > 0.2 ? 2 : 1] : S[li > 0.8 ? 3 : li > 0.52 ? 2 : li > 0.24 ? 1 : 0]); }
+  // ---- powder. Tongues of it thrown out from one place, each its own length and its own bend, pale at the root and dark red at the torn end; and then the smoke, which rolls up in billows with the light on the tops of them and comes
+  // to pieces as it goes. L: the tongues [which way (0 up, 90 along the floor), how long, how thick, how it bends]; nb: how many billows
+  { const F = ENV.flame, S = [FOLK.grey[2], FOLK.grey[3], FOLK.grey[4], STEEL[4]], P01 = (x) => max(0, x);
+    const burst = (name, W, H, side, up, sd, L, nb, br) => { for (let i = 0; i < 7; i++) {
+      const I = new Img(W, H), cx = W / 2, cy = H - 8, N = (x, y, c) => noise(x + 60, y + 60, c), put = (x, y, c) => { I.d[y * W + x] = num(c); };
+      const puffs = i < 2 ? [] : Array.from({ length: nb }, (_, k) => { const u = nb > 1 ? k / (nb - 1) * 2 - 1 : 0, q = [0, 0, 0.62, 0.98, 1.03, 1, 1][i], r = br * (0.84 + 0.32 * N(k * 3.1, 2, sd)) * q, X = u * side * 0.66 * (1 + 0.012 * (i - 2)), Y = -(up * (0.2 + 0.26 * (1 - u * u)) * (1 + 0.17 * (i - 2)) + (k & 1) * br * 0.44); return [[0, 0.1, 0.8], ...Array.from({ length: 11 }, (_, n) => { const a = n * 2.4 + k, d = 0.42 + 0.5 * ((n * 0.618) % 1); return [cos(a) * d * 1.12, sin(a) * d * 0.86, 0.3 + 0.24 * N(n * 2.3, k * 4, sd + 5)]; })].map(([a, b, m], n) => [X + a * r, Y + b * r, r * m * (0.94 + 0.12 * N(n * 3, i * 0.4, sd + 9)) * (i < 5 ? 1 : max(0, 1.5 - [0, 0.62][i - 5] - [1.1, 1.3][i - 5] * N(n * 1.7, k * 2.3, sd + 40))), n ? r * (0.34 + 0.4 * b) : 0, b]); }).flat();
+      for (let y = 2; y < H - 1; y++) for (let x = 2; x < W - 2; x++) { const X = x + 0.5 - cx, Y = y + 0.5 - cy, wob = (N(x / 5, y / 5, sd + i) - 0.5) * 3; if (Y > 7) continue;
+        let z = -1e9, lit = 0; for (const [a, b, r, dz, low] of puffs) { const dx = X - a, dy = Y - b, d = hypot(dx, dy) + wob; if (d > r) continue; const h = sqrt(r * r - d * d) + dz; if (h > z) { z = h; lit = (-dy * 0.8 - dx * 0.4) / r - low * 0.62 + (N(x / 5, y / 4, sd + 21) - 0.5) * 0.4; } }
+        if (z > -1e9) put(x, y, i === 3 && lit < -0.7 && Y > -up * 0.55 ? F[lit < -1.02 ? 2 : 1] : S[lit > 0.86 ? 3 : lit > 0.32 ? 2 : lit > -0.34 ? 1 : 0]);
+        if (i > 3) continue; let hot = -9; const lick = N(x / 6, y / 6 + i, sd + 11) - 0.5;
+        L.forEach(([a0, len, wd, bend], k) => { const a = a0 * rad, dx = sin(a), dy = -cos(a), R = len * [0.52, 0.94, 1.05, 0.98][i] / hypot(sin(a) / side, cos(a) / up), s = (X * dx + Y * dy) / R; if (s < -0.12 || s > 1) return; const o = X * -dy + Y * dx - bend * R * s * s + lick * 9 * P01(s);
+          const w = wd * [0.86, 1, 0.8, 0.5][i] * (0.55 + 0.45 * min(1, P01(s) * 4)) * P01(1 - s) ** 0.62 * (0.74 + 0.52 * N(s * 6 + k * 7, i, sd + 3)) + 1, d = abs(o) / w; if (d > 1 || s > 0.7 + 0.34 * N(o / 2.6 + k * 4, k, sd + 6)) return; if (i === 3 && (s < 0.3 + 0.4 * N(x / 8, y / 8, sd + 8) || N(x / 9, y / 9, sd + 14) > 0.56)) return;
+          hot = max(hot, [1.34, 1.3, 1.06, 0.7][i] - P01(s) * [0.7, 1.06, 0.98, 0.6][i] - d * d * 0.42 + lick * 0.3); });
+        const root = i < 3 ? hypot(X / (side * [0.3, 0.42, 0.3][i]), Y / (up * [0.2, 0.26, 0.18][i])) + lick * 0.3 : 9; if (root < 1) hot = max(hot, 1.3 - root * 0.5 - (i === 2 ? 0.2 : 0));
+        if (hot > -9 && (i !== 3 || z < -1e8)) put(x, y, F[hot > 0.98 ? 5 : hot > 0.72 ? 4 : hot > 0.44 ? 3 : hot > 0.16 ? 2 : 1]); }
       for (let n = 0; n < 2; n++) for (let k = W + 1; k < W * H - W - 1; k++) if (I.d[k]) { let c = 0; for (const q of [-1, 1, W, -W, W + 1, W - 1, 1 - W, -1 - W]) if (I.d[k + q]) c++; if (c < 3) I.d[k] = 0; }
       if (i < 4) I.outline(OUTLINE); pk.put(name + '_' + i, I, cx, cy, 'powder'); } };
-    burst('boom', 124, 92, 56, 74, 3, 2.3); burst('blast', 252, 140, 122, 116, 8, 2.9); }
+    burst('boom', 124, 92, 54, 74, 3, [[-84, 0.96, 13, 0.1], [-48, 0.72, 13, 0.14], [-10, 0.98, 15, -0.12], [34, 0.8, 13, -0.1], [80, 1, 13, -0.1]], 3, 17);
+    burst('blast', 252, 140, 120, 122, 8, [[-88, 1, 17, 0.06], [-66, 0.8, 18, 0.12], [-36, 0.96, 20, 0.12], [-4, 0.72, 19, -0.08], [26, 0.98, 20, -0.14], [58, 0.76, 18, -0.12], [87, 0.98, 17, -0.06]], 5, 25); }
   // ---- and a puff of smoke, small
   for (let i = 0; i < 4; i++) { const I = new Img(28, 28), S = [FOLK.grey[2], FOLK.grey[3], FOLK.grey[4]]; for (const [x, y, r] of [[-3, 1, 5], [4, -1, 5.4], [0, -5, 4.4]]) { const R = r * [0.8, 1.1, 1.05, 0.7][i], X = 14 + x * (1 + i * 0.16), Y = 15 + y * (1 + i * 0.2); for (let py = 0; py < 28; py++) for (let px = 0; px < 28; px++) { const u = (px + 0.5 - X) / R, v = (py + 0.5 - Y) / R; if (u * u + v * v > 1 || (i > 1 && hypot(u - 0.3, v - 0.3) < [0, 0, 0.6, 0.9][i])) continue; I.d[py * 28 + px] = num(S[-u * 0.5 - v * 0.8 > 0.42 ? 2 : -u - v > -0.3 ? 1 : 0]); } } pk.put('puff_' + i, I, 14, 14, 'smoke'); }
 }
