@@ -9,8 +9,11 @@
 //   guard   the lance held level before him, and all the gatehouse hangs down between you: a light blow is lost in the cloth
 import { soldier, play, rest, set, whole, swungAt, dmgOf } from './_soldiery.js';
 const LANCE = set('standardbearer', 'lance', 16), STOOD = set('standardbearer', 'stood', 4), NEAR = 35, TAU = Math.PI * 2;
-const draw = (ctx, s, sx, sy, F) => F.drawFrame(ctx, s, s.lies ? STOOD[s.lies < 5 ? 0 : s.lies < 10 ? 1 : s.lies < 16 ? 2 : 3] : LANCE[((Math.round((Math.atan2(s.vy, s.vx) / TAU) * 16) % 16) + 16) % 16], sx, sy, s.lies ? s.dir < 0 : false, null);
+// (it leaves his hand at the angle he held it at, and turns up along its way in the first ten ticks)
+const turn = (s) => { const v = Math.atan2(s.vy, Math.abs(s.vx)), k = Math.min(1, (s.n || 0) / 10), a = -0.4 + (v + 0.4) * k; return Math.round(((s.vx < 0 ? Math.PI - a : a) / TAU) * 16); };
+const draw = (ctx, s, sx, sy, F) => F.drawFrame(ctx, s, s.lies ? STOOD[s.lies < 5 ? 0 : s.lies < 10 ? 1 : s.lies < 16 ? 2 : 3] : LANCE[((turn(s) % 16) + 16) % 16], sx, sy, s.lies ? s.dir < 0 : false, null);
 function fall(s, F) {
+  s.n = (s.n || 0) + 1;
   if (s.hitT) s.r = -99; else if (s.r > 0 && Math.abs(F.p.x - s.x) < 13 && F.p.y > s.y - 7 && F.p.y - 54 < s.y + 7) s.hitT = 1;   // (once, though it goes on through him)
   if (s.lies) { s.lies++; if (!s.from || s.from.dead) s.dead = true; return; }
   if (s.vy > 0 && s.y >= s.to - 4) { s.y = s.to; s.vx = s.vy = s.g = 0; s.lies = 1; s.r = -99; F.shake(3); F.sfx('slam'); F.spawnFx('dust', s.x - 6, s.to); F.spawnFx('dust', s.x + 6, s.to); }
