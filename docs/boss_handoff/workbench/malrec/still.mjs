@@ -1,0 +1,4 @@
+// poses of either figure on one line, each saved alone: node still.mjs <puppet|malrec> <out prefix> '<json pose>' ...
+const [who, out, ...P] = process.argv.slice(2); const m = await import(`/home/user/vesperwrithe/tools/art/bosses/_${who}.mjs`); const { Img } = await import('/home/user/vesperwrithe/tools/art/px.mjs');
+const A = P.map((j) => { const { layers, at } = m.paint(eval('(' + j + ')')), L = Object.values(layers)[0]; return { L, at }; }); const bs = A.map((a) => a.L.bounds()), w = bs.reduce((s, b) => s + b.w + 24, 24), S = new Img(w, 250); let x = 24; S.clear(0xff543e46);
+for (let i = 0; i < A.length; i++) { const b = bs[i]; S.blit(A[i].L.crop(b.x, b.y, b.w, b.h), x, 236 - (m.OY - b.y)); x += b.w + 24; } S.save(out + '.png'); S.scale(4).save(out + '_4.png'); console.log(w, bs.map((b) => b.w + 'x' + b.h).join(' '), JSON.stringify(A[0].at));
