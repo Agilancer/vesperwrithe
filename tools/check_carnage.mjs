@@ -143,7 +143,7 @@ for (const [area,b] of Object.entries(BOSSES)) {
     let rewards=0;
     hitFoe(e,{dmg:9999,cls:'test'},G.player,()=>rewards++);
     assert.equal(rewards,1,area);
-    check(F.fluid(e),area);
+    if (b.gentle) assert.equal(G.gibs.length+G.jets.length+G.wallDecals.length,0,area+' sheds'); else check(F.fluid(e),area);   // (a chair: nothing comes off it)
     if (twins) for (const k of e.k) assert(G.gibs.some(g=>Math.abs(g.x-k.x)<18));
     checkTimeline(e,area);
   } finally { b.hit=hit; b.incoming=incoming; }
