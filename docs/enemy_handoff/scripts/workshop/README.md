@@ -38,7 +38,7 @@ Everything runs from the root of the checkout. What needs the game running is st
 | What it does with its time against a man who stands still (does its new move ever come?) | `node shots/trace.mjs <kind> <px away> <ticks>` |
 | It wakes by itself, in a room where it stands | `node shots/film_home.mjs out.png <kind> <room> -130` |
 | **Is there a way out of every move, and does the guard hold what it says** | `bash shots/ways.sh <name> "a b"` with `shots/cases_<name>_a.mjs` ... (copy `cases_example_a.mjs`) |
-| Its death at both sizes, with the console watched | `bash shots/deaths_both.sh '{"<kind>":"<room>"}' '{"<kind>":"<room>"}' <name>` |
+| Its death at both sizes, with the console watched | `bash shots/deaths_both.sh '{"<kind>":"<room>"}' '{"<kind>":"<room>"}' <name>` (it stands to his right; if it only idles there is a wall there: `SIDE=-1` before it) |
 
 ## The gates
 `bash shots/gate_dry.sh` runs the checks that need no game (about a minute and a half, four at a time) and names those that fail. `bash shots/serve_for.sh bash shots/gate_game.sh kind,kind` runs every room, the memory walk and the ways about.
