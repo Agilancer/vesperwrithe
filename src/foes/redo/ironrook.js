@@ -8,8 +8,8 @@ const QUILL = set('ironrook', 'quill', 9), BITS = ['#6b6373', '#9b97a2', '#803a8
 // a quill: up, over, and straight down on its mark; it stands there till it is called; and home
 function fall(s, F) {
   const p = F.p, e = s.from; s.n = (s.n || 0) + 1;
-  if (s.home) { const dx = e.x - s.x, dy = e.y - 38 - s.y, d = Math.hypot(dx, dy) || 1, v = Math.min(7, 1 + (s.n - s.home) * 0.4); s.vx = (dx / d) * v; s.vy = (dy / d) * v; s.frames = shown(QUILL, 1, s.vx, s.vy); s.flip = s.vx < 0; if (d < 14 || s.n - s.home > 80) s.dead = true; return; }
-  if (s.down) { s.vx = s.vy = 0; if (!e || e.dead || e.dying || s.n > 210) { s.dead = true; F.debris(s.x, s.y - 6, 3, BITS); } else if (e.call && s.n > FALL + 8) { s.home = s.n; F.sfx('tick'); } else if (e.state === 'hurt' || e.state === 'idle') s.home = s.n; return; }
+  if (s.wing) { const dx = e.x - s.x, dy = e.y - 38 - s.y, d = Math.hypot(dx, dy) || 1, v = Math.min(8, 1 + (s.n - s.wing) * 0.6); s.vx = (dx / d) * v; s.vy = (dy / d) * v; s.frames = shown(QUILL, 1, s.vx, s.vy); s.flip = s.vx < 0; if (d < 14 || s.n - s.wing > 80) s.dead = true; return; }
+  if (s.down) { s.vx = s.vy = 0; if (!e || e.dead || e.dying || s.n > 210) { s.dead = true; F.debris(s.x, s.y - 6, 3, BITS); } else if (e.call && s.n > FALL + 8) { s.wing = s.n; F.sfx('tick'); } else if (e.state === 'hurt' || e.state === 'idle') s.wing = s.n; return; }
   s.vy += s.gv; s.vx = s.n < s.over ? s.v0 * (1 - s.n / s.over) : 0; s.frames = shown(QUILL, 1, s.vx * 0.6, s.vy); s.flip = s.vx < 0;
   if (!s.hitHim && s.vy > 0 && s.y > s.fl - 34 && !p.dead && Math.abs(p.x - s.x) < 10 && p.y > s.y - 6 && p.y - 50 < s.y) s.hitHim = F.hurt(s.dmg, s.x) !== false;
   if (s.y >= s.fl - 9) { s.y = s.fl - 9; s.x = s.mark; s.vx = s.vy = 0; s.down = 1; s.frames = [QUILL[8]]; F.sfx('stab'); F.debris(s.x, s.fl - 2, 2, BITS); }

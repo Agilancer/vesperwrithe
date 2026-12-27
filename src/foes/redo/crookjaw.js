@@ -3,7 +3,7 @@
 //                       gets to it then tells double (longer if a wall stopped it)
 //   guard               flat to the floor, every plate on end
 import { sentry, play, rest, begin, lane } from './_sentry.js';
-export default sentry('crookjaw', { drill: { gnash: 81, pounce: 98 }, speed: 1.33, cool: 3, breath: 150 }, {
+export default sentry('crookjaw', { drill: { gnash: 81, pounce: 98 }, speed: 1.33, cool: 2.2, breath: 80 }, {
   fell: 'growl', wide: 28, each(e) { e.harmless = e.state === 'dazed' || e.state === 'rouse'; if (e.secT !== e.sec0) { e.secT += e.secT - (e.sec0 || 0) > 80 ? 170 : 0; e.sec0 = e.secT; } },   // (the core's own leap, run and second bite come half as often as they might: it has enough of its own)
   start: (e, F, d) => d > 58 && d < 200 && lane(e, F) && begin(e, F, 'wind', 'melee', 260, F.irnd(460, 700)),
   wind(e, F) { if (F.frame(e) < 3) F.face(e); if (F.done(e)) { const d = Math.abs(F.dx(e)); e.run = F.clamp(Math.round((d + 74) / 3.6), 30, 74); F.sfx('dash'); play(e, F, 'roll'); } },
