@@ -15,6 +15,7 @@ Everything runs from the root of the checkout. What needs the game running is st
 | A kind's keys straight from its painter, **no bake**, a part on each core | `bash shots/look_split.sh shots/a.png 3 <folder>/<kind> idle,walk death` (the folder under `tools/art/foes/redo/`) |
 | Six hex values of a master ramp | `node shots/hx.mjs PHOBOS.bone ENV.gold` |
 | Replace exact text in a painter; it says so when the text is not there exactly once | `from sub import sub; sub(path, [(old, new), ...])` (`sub.py`) |
+| Try poses before keying them: one a line in, a picture out, the painter put back | `python3 shots/zz.py <folder> <kind> shots/a.png 3 < poses.txt` |
 | Put a new kind in `src/foes/redo/index.js` (its controller must exist) | `python3 shots/register.py <kind> ...` |
 | Bake several at once (it knows that a `procession_NN` is baked by a script of its own) | `bash shots/bake_many.sh <kind> ...` |
 
@@ -37,7 +38,7 @@ Everything runs from the root of the checkout. What needs the game running is st
 | What it does with its time against a man who stands still (does its new move ever come?) | `node shots/trace.mjs <kind> <px away> <ticks>` |
 | It wakes by itself, in a room where it stands | `node shots/film_home.mjs out.png <kind> <room> -130` |
 | **Is there a way out of every move, and does the guard hold what it says** | `bash shots/ways.sh <name> "a b"` with `shots/cases_<name>_a.mjs` ... (copy `cases_example_a.mjs`) |
-| Its death at both sizes, with the console watched | `bash shots/deaths_both.sh '{"<kind>":"<room>"}' '{"<kind>":"<room>"}' <name>` |
+| Its death at both sizes, with the console watched | `bash shots/deaths_both.sh '{"<kind>":"<room>"}' '{"<kind>":"<room>"}' <name>` (it stands to his right; if it only idles there is a wall there: `SIDE=-1` before it) |
 
 ## The gates
 `bash shots/gate_dry.sh` runs the checks that need no game (about a minute and a half, four at a time) and names those that fail. `bash shots/serve_for.sh bash shots/gate_game.sh kind,kind` runs every room, the memory walk and the ways about.
