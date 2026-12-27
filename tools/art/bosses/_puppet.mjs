@@ -25,7 +25,7 @@ export const mod = (a, n) => ((a % n) + n) % n, HV = V.unit([-0.42, -0.62, 1.6])
 // hip [x, height, z]; yaw; lean, bend (how much further his breast goes), twist, roll; hy hn hr: his head's turn, nod and roll; jaw: how far it has dropped (0..1); neck: how far it is drawn up out of his collar
 // fN fF: the feet [x, lift, z]; kN kF how far the toes hang; hN hF: his hands [x, height, z]; eN eF where the elbows go; sw: the sabre [degrees up from ahead, out to the eye]; head: 0 he has none
 // mt: the mantle, [how far its foot is blown back, how far it has swung]; low: things lie on the floor (a heap)
-export const BASE = { hip: [0, 47, 0], yaw: 38, lean: 5, bend: 8, twist: 0, roll: 0, hy: -10, hn: 10, hr: 5, jaw: 0.15, neck: 1, fN: [-6, 0, 8], fF: [9, 2, -7], kN: 14, kF: 30, hN: [28, 68, 27], hF: [-13, 80, -24], eN: [-0.5, -1, 0.7], eF: [-0.4, -1, -0.5], sw: [40, 0.15], head: 1, crown: 1, mt: [0, 0], low: 0, sword: 1, smear: null };
+export const BASE = { hip: [0, 47, 0], yaw: 38, lean: 5, bend: 8, twist: 0, roll: 0, hy: -10, hn: 10, hr: 5, jaw: 0.15, neck: 1, fN: [-6, 0, 8], fF: [9, 2, -7], kN: 14, kF: 30, hN: [28, 68, 27], hF: [-37, 86, -25], eN: [-0.5, -1, 0.7], eF: [-0.4, -1, -0.5], sw: [40, 0.15], head: 1, crown: 1, mt: [0, 0], low: 0, sword: 1, smear: null };
 export const UPA = 20, FOA = 19, THI = 22, SHI = 22, AH = 5, KH = 1.2;
 export function solve(p) {
   const pel = frameOf([p.hip[0], -p.hip[1], p.hip[2] || 0], p.yaw, p.lean, [0, 0, 0], p.roll), ch = frameOf(pel.at(0, 12, 0), p.yaw + p.twist, p.lean + p.bend, [0, 0, 0], p.roll), nk = ch.at(1, 25 + p.neck, 0), hd = frameOf(nk, p.yaw + p.twist * 0.5 + p.hy, p.lean * 0.4 + p.hn, [0, -13 * KH, 0], p.roll + p.hr);

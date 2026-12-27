@@ -84,7 +84,7 @@ export function kit(pk) {
   for (let k = 0; k < 2; k++) for (let j = 0; j < 3; j++) add('pl_' + k + j, pleat(k, j), 0, PLH + BOT); add('poke_0', poke(0), 20, 13); add('poke_1', poke(1), 20, 13);
   const bh = { yaw: 70, hy: -34, hn: 0, hr: 0, roll: 0, lean: 6, fN: [-7, 0, 8], fF: [7, 0, 6], kN: 0, kF: 0, hN: [-25, 88, 34], hF: [25, 84, 34], eN: [-1, -0.4, 0.2], eF: [1, -0.4, 0.2] }, P = [bh, { ...bh, hip: [1.5, 48.4, 0], fN: [-7, 5, 8], hN: [-24, 94, 36], hF: [26, 78, 30], hr: 5 }, { ...bh, hip: [-1.5, 48.4, 0], fF: [7, 5, 6], hN: [-26, 78, 30], hF: [24, 94, 36], hr: -5 }, { ...bh, hN: [-26, 92, 32], hF: [20, 60, 2], lean: -2, roll: 6, hr: 8 }, { ...bh, hN: [-24, 70, 20], hF: [2, 66, 56], lean: 16, hr: -4 }];
   P.forEach((p, i) => { for (let j = 0; j < 3; j++) for (const [k, h] of PHASE.entries()) if (i < 3 || !k) { const q = behindCloth(p, j * PLW + h); add('bulge_' + i + '_' + (j * 4 + k), q.img, q.ox, q.oy); } if (i < 3) { const f = feetOnly(p); add('feet_' + i, f.img, f.ox, f.oy); } });
-  for (let k = 0; k < 3; k++) add('wave_' + k, wave(k), 33, 42); add('swan', swan(), 62, 86); add('moon', moon(), MOON.cx, MOON.cy); add('moonA', moon(1), MOON.cx, MOON.cy); add('moonB', moon(2), MOON.cx, MOON.cy);
+  for (let k = 0; k < 3; k++) add('wave_' + k, wave(k), 33, 42); { const S = swan(); add('swan', S, 62, 86); add('swanF', S.crop(0, 51, S.w, S.h - 51), 62, 35); } add('moon', moon(), MOON.cx, MOON.cy); add('moonA', moon(1), MOON.cx, MOON.cy); add('moonB', moon(2), MOON.cx, MOON.cy);
   for (let i = 0; i < 4; i++) add('cross_' + i, cross(i), OX, OY); for (let k = 0; k < 3; k++) add('bag_' + k, bag(k - 1), OX, OY); add('light', ghostLight(0), OX, OY); add('lightMask', ghostLight(1), OX, OY); add('eye', eye(), 4, 7);
 }
 void box; void COAT;

@@ -190,7 +190,7 @@ const boss = {
   back(ctx, e, sx, sy, F) { const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; behind(Q); if (e.state === 'remains') { const A = F.an(e); if (A) body(ctx, e, sx, sy, F, A); } },
   draw(ctx, e, sx, sy, F) {
     if (e.state === 'remains') return; const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }, rim = !!e.outline, A = F.an(e); if (!A) return;
-    if (!rim) { strings(Q, 0); if (e.dl && e.dl.c && e.dl.tied) doll(Q); if (e.yo && e.yo.far) skull(Q); } if (!e.hid) body(ctx, e, sx, sy - round(e.air || 0), F, A); if (!rim) { strings(Q, 1); if (e.cur && e.cur.st === 'fall') drape(Q); before(Q); }
+    if (!rim) { strings(Q, 0); if (e.dl && e.dl.c && e.dl.tied) doll(Q); if (e.yo && e.yo.far) skull(Q); } if (!e.hid) body(ctx, e, sx, sy - round(e.air || 0), F, A); if (!rim) { if (e.swan && e.state === 'sea' && !e.hid) floored(Q, () => one(Q, 'swanF', ...swanAt(e))); strings(Q, 1); if (e.cur && e.cur.st === 'fall') drape(Q); before(Q); }
   },
   // what is in front of them both: the light
   front(ctx, e, sx, sy, F) { const Q = { ctx, e, F, cx: e.x - sx, cy: e.y - sy }; if (e.spot) limelight(Q); if (e.bulge) { if (e.state === 'poke') one(Q, 'poke_' + (e.tick < 12 ? 1 : 0), e.x, e.fl - 66); else if (e.state === 'pokeWind' && e.tick > 14) one(Q, 'poke_0', e.x, e.fl - 66); } },
@@ -243,9 +243,9 @@ function wait(e, F, n) { go(e, F, 'wait', 'idle'); e.cd = n; if (e.ph > 1 && (!e
 // cut deep, he thinks of his guard
 function after(e, F, quick) { const deep = e.took > e.hpMax * 0.075; e.took = 0; if (deep && e.sinceGuard > 520 && (e.ph > 1 || e.hp > e.hpMax * HALF)) { e.last = 'guard'; start(e, F, 'guard'); return; } wait(e, F, quick ? F.irnd(6, 14) : F.irnd(10, 22)); }
 // which hand has the string: the one that throws it, or the one he holds up; and when he wants both, it is at his belt
-const holds = (e, F) => { const s = e.state, k = /^(harpUp|play|retune|hark|barWind|barHold)$/.test(s) ? 'waist' : /^(yo|dog|round|moon|take|tumble|flat|w[or]|unwind|getup)/.test(s) ? 'fN' : 'fF', h = hand(e, F, k, [54, -100]); return k === 'waist' ? [h[0] - e.face * 12, h[1]] : k === 'fF' ? [h[0], h[1], 1] : h; };
+const holds = (e, F) => { const s = e.state, k = /^(harpUp|play|retune|hark|barWind|barHold|bar)$/.test(s) ? 'waist' : /^(yo|dog|round|moon|take|tumble|flat|w[or]|unwind|getup)/.test(s) ? 'fN' : 'fF', h = hand(e, F, k, [54, -100]); return k === 'waist' ? [h[0] - e.face * 12, h[1]] : k === 'fF' ? [h[0], h[1], 1] : h; };
 const SITS = [35, 33, 20, 28, 26, 29, 18, 22], LIES = 2;   // how high the middle of the head is, lying on each side of it; which of them it comes to rest on
-const hang = (e, F) => { const h = holds(e, F); e.yo = { m: 'hang', t: 0, x: h[0], y: h[1] + 36, i: 0, L: 5 }; };
+const hang = (e, F) => { const h = holds(e, F); e.yo = { m: 'hang', t: 0, x: h[0], y: min(e.fl - 38, h[1] + 36), i: 0, L: 5 }; };
 
 // ---- the strings of the house: every one of them in its turn, from one end or from the other
 function strung(e, F, half) { const L = [], P = 62, x0 = MID - 4.5 * P + (half ? P / 2 : 0), dir = e.x > MID ? -1 : 1; for (let i = 0; i < 10; i++) { const x = round(x0 + i * P); if (x > STAGE[0] + 14 && x < STAGE[1] - 14) L.push({ x, t: -(dir > 0 ? i : 9 - i) * 2, up: 0, v: 0 }); } if (dir < 0) L.reverse(); e.harp = { L, t: 0, done: 0, got: e.harp ? e.harp.got : 0 }; }
@@ -277,7 +277,7 @@ function setBox(e, F) {
   const b = e.box || (e.box = [0, 0, 0, 0]), s = e.state, put4 = (x0, x1, h, lo = 0) => { b[0] = e.face > 0 ? e.x + x0 : e.x - x1; b[2] = x1 - x0; b[1] = e.fl - (e.air || 0) - h; b[3] = h - lo; }, none = () => { b[0] = e.x - 1; b[1] = e.fl + 40; b[2] = 2; b[3] = 2; }; void F;
   if (s === 'remains' || s === 'dying') { put4(-50, 60, 40); return; } if (/^(behind|pokeWind|poke|partHold)$/.test(s)) { b[0] = e.x - 32; b[2] = 64; b[1] = e.fl - 134; b[3] = 134; return; } if (/^(moon|moonThrow)$/.test(s)) { const q = bagAt(e); b[0] = q[0] - 15; b[2] = 30; b[1] = q[1] - 2; b[3] = 34; return; }
   if (e.hid || /^(lime|sea|shut|above)$/.test(s) && !(s === 'sea' && e.swan && e.swan.up >= 1)) { none(); return; }
-  if (/^(listen|heap|flopUp)$/.test(s)) { put4(-26, 50, 60); return; } if (s === 'flat') { put4(-70, 54, 48); return; } if (s === 'dragged' || (s === 'yank' && e.tick > 4)) { put4(-80, 66, 44); return; } if (s === 'fly' || /^wire/.test(s)) { put4(-46, 60, 104, 20); return; } if (/^bowed$|^bowBack$/.test(s)) { put4(-34, 44, 104); return; } if (s === 'land') { put4(-34, 44, 80); return; }
+  if (/^(listen|heap|flopUp)$/.test(s)) { put4(-26, 50, 60); return; } if (s === 'flat') { put4(-70, 54, 48); return; } if (s === 'dragged' || (s === 'yank' && e.tick > 4)) { put4(-80, 66, 44); return; } if (s === 'fly' || /^wire/.test(s)) { put4(-46, 60, 104, 20); return; } if (s === 'bowed') { put4(-40, 66, 104); return; } if (s === 'bowBack') { put4(-30, 46, 128); return; } if (s === 'cut') { put4(-34, 44, e.cut > 5 ? 60 : 128); return; } if (s === 'land') { put4(-34, 44, 80); return; }
   if (/^(high|low)$/.test(s)) { put4(-16, 62, s === 'low' ? 100 : 104); return; } if (/^(yo|yoOut|bar)$/.test(s)) { put4(-14, 74, 116); return; } if (/^(dog|dogOut|dogWind|dogHold)$/.test(s)) { put4(-14, 72, 104); return; } if (s === 'part') { put4(-20, 48, 116); return; }
   put4(-24, e.ph > 1 ? 48 : 34, e.ph > 1 ? 136 : 128);
 }
@@ -340,14 +340,15 @@ function drape(Q) {
   const { e } = Q, c = e.cur, B = e.bulge, fall = c.st === 'fall', u = c.k * c.k * (3 - 2 * c.k), P = 3 + (PW - 3) * u, put = () => { for (const f of [1, -1]) for (let n = 0; n < PLEATS; n++) { const i = f > 0 ? n : PLEATS - 1 - n; const x = f > 0 ? ARCH[0] + i * P : ARCH[1] - PW - i * P, d = fall ? max(0, c.t - abs(x - e.x) * 0.018) : 0, dy = 0.62 * d * d; if (dy < 300) one(Q, 'pl_' + (u < 0.6 && i < PLEATS - 1 ? 1 : 0) + (f > 0 ? i : PLEATS * 2 - 1 - i) % 3, x, e.fl + dy); } };
   if (fall) floored(Q, put); else put(); if (!B || fall) return; const s = e.state, n = s === 'pokeWind' ? (e.tick > 8 ? 3 : 0) : s === 'poke' ? (e.tick < 12 ? 4 : 0) : s === 'partHold' ? 3 : B.go ? 1 + ((B.t >> 3) & 1) : 0; one(Q, 'feet_' + (B.go ? 1 + ((B.t >> 3) & 1) : 0), B.x, e.fl); { const k = n > 2 ? round((B.x - ARCH[0]) / PW) * 4 : round((B.x - ARCH[0]) * 4 / PW); one(Q, 'bulge_' + n + '_' + k % 12, ARCH[0] + (k >> 2) * PW + PHASE[k & 3], e.fl); }
 }
+const swanAt = (e) => { const s = e.swan; return [s.x, e.fl + (s.up < 1 ? -s.up * 4.4 : 0) + (s.down || 0) - s.bob, s.f < 0]; };
 function behind(Q) {
   const { ctx, e, F, cx, cy } = Q;
-  if (e.moon) lune(Q); if (e.swan) { const s = e.swan; floored(Q, () => { const y = e.fl + (s.up < 1 ? -s.up * 4.4 : 0) + (s.down || 0) - s.bob; one(Q, 'swan', s.x, y, s.f < 0); }); }
+  if (e.moon) lune(Q); if (e.swan) floored(Q, () => one(Q, 'swan', ...swanAt(e)));
   if (e.cur && e.cur.st !== 'fall') drape(Q);
   if (e.dl && !(e.dl.c && e.dl.tied)) doll(Q);
   if (e.light) { const l = e.light, up = l.up * l.up * (3 - 2 * l.up); floored(Q, () => one(Q, l.mask ? 'lightMask' : 'light', l.x, e.fl + 1 + (1 - up) * 108)); if (l.on) { const t = F.G.tick || 0, x = round(l.x - cx), y = round(e.fl - 87 - cy), k = (t >> 3) % 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [r, a] of [[46, 0.05], [30, 0.07], [16, 0.1]]) { ctx.globalAlpha = a; ctx.fillStyle = '#ffc23c'; for (let j = -r; j < r; j += 4) { const w = round(sqrt(max(0, r * r - j * j))); ctx.fillRect(x - w, y - 4 + j, w * 2, 4); } } ctx.restore(); ctx.fillStyle = '#f47a18'; ctx.fillRect(x - 2, y - 3 - k, 4, 5 + k); ctx.fillStyle = '#ffc23c'; ctx.fillRect(x - 1, y - 5 - k, 2, 6 + k); ctx.fillStyle = '#fff6e0'; ctx.fillRect(x - 1, y - 2, 2, 3); } }
   if (e.yo && e.yo.m === 'lie') one(Q, 'head_' + LIES, e.yo.x, e.fl - SITS[LIES], e.dl ? e.dl.f < 0 : false);
-  for (const o of e.bits) if (o.k === 'cross') one(Q, 'cross_' + (o.vy === 0 ? 0 : (o.t >> 2) & 3), o.x, o.y);
+  for (const o of e.bits) if (o.k === 'cross') { const k = o.vy === 0 ? 0 : (o.t >> 2) & 3; one(Q, 'cross_' + k, o.x, min(o.y, e.fl - [4, 34, 47, 34][k])); }
 }
 // the moon, the rope that it is on, and what is on the other end of the rope
 function lune(Q) {
