@@ -7,14 +7,14 @@
 // Her gown turns a blade (openings.js: a sixteenth, a grey figure); a blow bites in full for a second after a thing she has done, and whenever something has gone wrong for her.
 //   The bouquet    up in both hands, and down. Step back
 //   The toss       she turns her back to him, and shuts her eyes, and wishes, and throws it over her shoulder. Get out from under. Or strike it as it comes down: he has caught it. She is so pleased
-//   The harpoon    level, at the height of his chest, the whole length of the hall. Duck. It has a rope to it, and now she picks up her skirts and comes along the rope. Stay down: she goes over him.
+//   The harpoon    level, at the height of his chest, the whole length of the hall. Duck. It has a rope to it, and now she gathers up all three storeys and comes along the rope in her stockings. Stay down: she goes over him.
 //                  At the end of it she has to get it out of the wall again
 //   The curtsey    the lamps come up in one storey of her gown, and that storey shoots. The lowest: jump. The one over it: duck. Three times, as she pleases
 //   Shut up in it  (her guard) she lets herself down into the gown, one storey in another, and looks over the wall. No blade on the ground does anything. From the air, on the crown: it goes down over
 //                  her eyes, and the storeys jam. Left alone, she comes up out of it like a thing on a spring
 // At half her life one of her own lamps gets at the hide, and all her powder goes at once. After that there is only the frame of it, and her drawers, and her temper.
 //   The harpoon    again; and now the last of the kegs are tied on behind her, as they do for a wedding. Duck, and then jump
-//   A stone in a stocking   round her head, and away. It goes down the hall in long hops: under it, or over it. Two of them
+//   A stone in a stocking   round over her head: it goes at the height of his. Round at her side: it goes along the floor. One of each, in either order
 //   The first dance   she has the groom off his foot by a ribbon, and they dance, slowly, in three. One, he goes round low: jump. Two, he goes round high: duck. Three, up, and down on his feet: be
 //                  elsewhere. Then the same with the first two changed about. Then she curtseys to him, and the room goes on turning
 //   The bouquet and the toss, as before
@@ -31,8 +31,8 @@ const DMG = { smash: 1, toss: 0.92, harp: 0.8, run: 0.98, bolt: 0.62, pop: 0.92,
 const OPEN = { glee: 98, haul: 104, jam: 124, dizzy: 96 };
 const HIDE = ['#3d332b', '#90887d', '#d8c69a'], STONE = ['#5d556c', '#8a8194', '#b9b0b4'], STRAW = ['#7e4414', '#a8661e', '#cc8e34'], OAKC = ['#45271a', '#8a5a30', '#b3824a'];
 const ATK = new Set(['wake', 'sob', 'smashWind', 'smashHold', 'smash', 'tossTurn', 'tossWind', 'tossHold', 'toss', 'hope', 'harpWind', 'harpHold', 'harp', 'go', 'run', 'crash', 'volleyWind', 'low', 'high', 'lowShot', 'highShot', 'sink', 'sunk', 'popWind', 'pop',
-  'alight', 'bang', 'slingWind', 'whirl', 'sling', 'beckon', 'sway', 'oneWind', 'one', 'twoWind', 'two', 'threeWind', 'three', 'honour', 'unjam', 'gasp', 'free']);
-const BOTH = /^(idle|walk|turn|smashWind|smashHold|smash|tossWind|tossHold|toss|hope|back|gasp|glee|sorry|harpWind|harpHold|harp|go|run|crash|haul|free)$/, IN_TWO = /2$|^(bang|slingWind|whirl|sling|slingUp|beckon|sway|one|oneWind|two|twoWind|three|threeWind|honour|dizzy|death)$/;
+  'alight', 'bang', 'slingWind', 'whirl', 'sling', 'reel', 'bowl', 'beckon', 'sway', 'oneWind', 'one', 'twoWind', 'two', 'threeWind', 'three', 'honour', 'unjam', 'gasp', 'free']);
+const BOTH = /^(idle|walk|turn|smashWind|smashHold|smash|tossWind|tossHold|toss|hope|back|gasp|glee|sorry|harpWind|harpHold|harp|go|run|crash|haul|free)$/, IN_TWO = /2$|^(bang|slingWind|whirl|sling|reel|bowl|slingUp|beckon|sway|one|oneWind|two|twoWind|three|threeWind|honour|dizzy|death)$/;
 
 const boss = {
   area: 'procession_37', id: 'procession_37', name: 'The Siege Bride', pages: [TWO], field: FIELD, remains: true, tall: 150,
@@ -77,7 +77,7 @@ const boss = {
       case 'hope': { const b = e.bq; if (!b) { rest(e, F, 20); break; } if (b.st === 'caught' && e.tick > 6) { go(e, F, 'gasp'); F.sfx('sigh'); } else if (b.st === 'lie' && b.t > 20) { go(e, F, 'back'); b.st = 'home'; b.t = 0; b.x0 = b.x; F.sfx('flap'); } break; }
       case 'back': if (at('got')) { e.bq = null; F.sfx('knock'); } if (F.done(e)) { e.bq = null; rest(e, F, 26); } break;
       case 'gasp': if (at('half')) { e.face = -e.face; F.sfx('flap'); } if (F.done(e)) { go(e, F, 'glee'); e.hold = OPEN.glee; F.sfx('orbRise'); } break;
-      case 'glee': if (e.tick % 22 === 4) { F.sfx('step'); F.spawnFx('dust', e.x + 10, e.fl - 2); } if (e.tick % 9 === 0) petals(e, e.x + sin(e.tick) * 40, e.fl - 150, 1, 1); if (--e.hold <= 0) go(e, F, 'sorry'); break;
+      case 'glee': if (at('off')) F.sfx('flap'); if (at('land')) { F.sfx('thud'); F.sfx('creak'); F.shake(3); for (const x of [-54, -24, 24, 54]) F.spawnFx('dust', e.x + x, e.fl - 2); } if (e.tick % 9 === 0) petals(e, e.x + sin(e.tick) * 40, e.fl - 150, 1, 1); if (--e.hold <= 0) go(e, F, 'sorry'); break;
       case 'sorry': if (at('reach') && e.bq) { e.bq.st = 'home'; e.bq.t = 0; e.bq.x0 = e.bq.x; F.sfx('flap'); } if (at('got')) { e.bq = null; F.sfx('knock'); } if (F.done(e)) { e.bq = null; after(e, F); } break;
 
       // ================================================================ the harpoon, and along the rope
@@ -86,12 +86,12 @@ const boss = {
       case 'harp':
         if (at('let')) { e.spear = { st: 'fly', f: e.face, x: e.x + e.face * 116, y: e.fl - 48, t: 0, hit: 0 }; F.sfx('dash'); F.shake(2); }
         if (F.done(e) && e.spear && e.spear.st === 'in' && e.spear.t > 8) { go(e, F, 'go'); F.telegraph(e, 'heavy', 22, { hold: false, socket: true, tip: [48, -74] }); F.sfx('growl'); if (e.ph === 2) for (let i = 0; i < 3; i++) e.kegs.push({ x: e.x - e.face * (30 + 12 * i), y: e.fl - 10, vx: 0, vy: 0, i, t: 0, way: 0, st: 'tied' }); } break;
-      case 'go': if (F.done(e)) { go(e, F, 'run'); e.hitOnce = false; e.stop = e.face > 0 ? BUTT[1] - 78 : BUTT[0] + 78; } break;
+      case 'go': if (at('up')) { F.sfx('flap'); F.sfx('knock'); } if (F.done(e)) { go(e, F, 'run'); e.hitOnce = false; e.stop = e.face > 0 ? BUTT[1] - 78 : BUTT[0] + 78; } break;
       case 'run': {
         const left = (e.stop - e.x) * e.face, v = min(RUN, 3 + e.tick * 0.4); e.x += e.face * min(v, max(0, left)); if (first && (fr === 1 || fr === 4)) { F.sfx('step'); F.shake(1); F.spawnFx('dust', e.x - e.face * 10, e.fl - 2); }
         hitWith(e, F, [-14, -126, 74, 86], 'run'); if (left <= v) { e.x = e.stop; go(e, F, 'crash'); F.sfx('slam'); F.shake(9); F.freeze(3); F.debris(e.x + e.face * 74, e.fl - 60, 10, STRAW); for (const k of e.kegs) { k.st = 'loose'; k.vx = e.face * (5.4 - k.i * 0.4); k.fuse = 16 + k.i * 9; } } break;
       }
-      case 'crash': if (F.done(e)) { go(e, F, 'haul'); e.spear = null; e.hold = OPEN.haul; F.sfx('groan'); } break;
+      case 'crash': if (fr === 1 && first) { F.sfx('thud'); for (const x of [-46, 46]) F.spawnFx('dust', e.x + x, e.fl - 2); } if (F.done(e)) { go(e, F, 'haul'); e.spear = null; e.hold = OPEN.haul; F.sfx('groan'); } break;
       case 'haul': if (at('tug')) { F.sfx('creak'); F.debris(e.x + e.face * 78, e.fl - 50, 2, STRAW); } if (--e.hold <= 0) { go(e, F, 'free'); F.sfx('smash'); F.debris(e.x + e.face * 78, e.fl - 50, 9, STRAW); } break;
       case 'free': if (fr === 0) slide(e, -e.face * 3, 1); if (at('home')) F.sfx('ting'); if (F.done(e)) rest(e, F, 8, 1); break;
 
@@ -117,9 +117,10 @@ const boss = {
       case 'bang': if (e.tick < 5) hitWith(e, F, [-84, -120, 168, 120], 'bang'); if (at('down')) { F.sfx('slam'); F.shake(4); } if (at('sees')) F.sfx('sigh'); if (at('war')) { F.sfx('growl'); F.shake(5); } if (at('reach') && e.bq) { e.bq.st = 'home'; e.bq.t = 0; e.bq.x0 = e.bq.x; } if (at('got')) { e.bq = null; F.sfx('knock'); } if (F.done(e)) { e.bq = null; e.took = 0; wait(e, F, 14); } break;
 
       // ================================================================ a stone in a stocking
-      case 'slingWind': if (at('stoop')) { F.sfx('knock'); F.debris(e.x + e.face * 48, e.fl - 6, 3, STONE); } if (F.done(e)) { go(e, F, 'whirl'); e.hold = TELL.sling; e.shots = 0; star(e, F, 'heavy', TELL.sling, 'slEnd'); } break;
-      case 'whirl': if (first && fr === 2) F.sfx('swing'); if (e.hold > 8 && ad < 110) slide(e, -e.face * 0.8); if (--e.hold <= 0) { go(e, F, 'sling'); F.sfx('swingHeavy'); } break;
-      case 'sling': if (at('let')) { e.stones.push({ x: e.x + e.face * 70, y: e.fl - 84, vx: e.face * 4.7, vy: 0.6, t: 0, hit: 0, b: 0 }); F.sfx('dash'); } if (at('empty') && e.shots < 1) { e.shots++; go(e, F, 'whirl'); e.hold = TELL.sling2 + 12; star(e, F, 'heavy', TELL.sling2 + 12, 'slEnd'); break; } if (F.done(e)) go(e, F, 'slingUp'); break;
+      case 'slingWind': if (at('stoop')) { F.sfx('knock'); F.debris(e.x + e.face * 48, e.fl - 6, 3, STONE); } if (F.done(e)) { e.shots = 0; e.order = F.irnd(0, 1) ? ['whirl', 'reel'] : ['reel', 'whirl']; round_(e, F, TELL.sling); } break;
+      // over her head: it goes at the height of his. Round at her side: it goes along the floor
+      case 'whirl': case 'reel': if (first && fr === 2) F.sfx('swing'); if (e.hold > 8 && ad < 110) slide(e, -e.face * 0.8); if (--e.hold <= 0) { go(e, F, e.state === 'reel' ? 'bowl' : 'sling'); F.sfx('swingHeavy'); } break;
+      case 'sling': case 'bowl': if (at('let')) { const lo = e.state === 'bowl'; e.stones.push(lo ? { x: e.x + e.face * 66, y: e.fl - 26, vx: e.face * 4.8, vy: 1.4, g: 0.3, hop: -1.9, t: 0, hit: 0 } : { x: e.x + e.face * 70, y: e.fl - 58, vx: e.face * 5.4, vy: 0, g: 0, hop: 0, t: 0, hit: 0 }); F.sfx('dash'); } if (at('empty') && e.shots < 1) { e.shots++; round_(e, F, TELL.sling2 + 12); break; } if (F.done(e)) go(e, F, 'slingUp'); break;
       case 'slingUp': if (e.tick === 2) F.sfx('sigh'); if (F.done(e)) rest(e, F, 22); break;
 
       // ================================================================ the first dance
@@ -183,9 +184,10 @@ function start(e, F, k) {
   if (k === 'toss') { go(e, F, 'tossTurn', 'turn'); return; } if (k === 'guard') { e.sinceGuard = 0; go(e, F, 'sink'); F.sfx('creak'); return; } if (k === 'dance') { go(e, F, 'beckon'); return; }
   if (k === 'volley') { e.shots = 0; const a = F.irnd(0, 1); e.tiers = a ? ['low', 'high', F.irnd(0, 1) ? 'low' : 'high'] : ['high', 'low', F.irnd(0, 1) ? 'low' : 'high']; go(e, F, 'volleyWind'); return; } go(e, F, k + 'Wind');
 }
+function round_(e, F, n) { const k = e.order[e.shots]; go(e, F, k); e.hold = n; star(e, F, k === 'reel' ? 'glint' : 'heavy', n, 'slEnd'); }
 function tier(e, F, n) { const k = e.tiers[e.shots]; go(e, F, k); e.hold = n; star(e, F, 'glint', n, k === 'low' ? 'slit2' : 'slit1'); F.sfx('ting'); }
 const wind = (s) => TELL.beat + (s === 'threeWind' ? 22 : 15);   // (she makes much of the third)
-function beat(e, F) { const k = e.beats[e.beat], n = wind(k + 'Wind'); if (F.dx(e) * e.face < -30) e.face = -e.face; go(e, F, k + 'Wind'); F.telegraph(e, k === 'three' ? 'heavy' : 'glint', n, { hold: false, socket: true, tip: k === 'three' ? [20, -178] : k === 'one' ? [-50, -60] : [-54, -90] }); }
+function beat(e, F) { const k = e.beats[e.beat], n = wind(k + 'Wind'); if (F.dx(e) * e.face < -30) e.face = -e.face; go(e, F, k + 'Wind'); F.telegraph(e, k === 'three' ? 'heavy' : 'glint', n, { hold: false, socket: true, tip: k === 'three' ? [20, -178] : k === 'one' ? [-100, -22] : [-94, -108] }); }
 function hold(e, F, m, at, how = 'glint') { go(e, F, m + 'Hold'); e.hold = TELL[m]; star(e, F, how, TELL[m], at); }
 // the star is on the thing itself: the point of the harpoon, the bouquet, the loop that is going to shoot
 function star(e, F, how, n, k) { const A = F.an(e), q = A && A[k] && A[k][0]; F.telegraph(e, how, n, { hold: false, socket: true, tip: q ? [q[0], q[1], 0, 0] : undefined }); }
@@ -205,15 +207,15 @@ function hitWith(e, F, b, m) { if (e.hitOnce || F.p.dead) return; if (F.strike(e
 const hb = (p) => { const h = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54; return [p.x - 6, p.y - h, 12, h]; };
 function setBox(e, F) {
   const b = e.box || (e.box = [0, 0, 0, 0]), s = e.state, put4 = (x0, x1, h) => { b[0] = e.face > 0 ? e.x + x0 : e.x - x1; b[2] = x1 - x0; b[1] = e.fl - h; b[3] = h; }; void F;
-  if (/^(sunk|popWind|bop)$/.test(s) || (s === 'sink' && e.tick > 9)) put4(-50, 50, 74); else if (s === 'jam') put4(-50, 50, 88); else if (/^(smash|sling)$/.test(s)) put4(-44, 60, 118); else if (s === 'haul') put4(-48, 54, 116); else put4(-46, 48, 132);
+  if (/^(sunk|popWind|bop)$/.test(s) || (s === 'sink' && e.tick > 9)) put4(-50, 50, 74); else if (s === 'jam') put4(-50, 50, 88); else if (/^(smash|sling|bowl)$/.test(s)) put4(-44, 60, 118); else if (s === 'haul') put4(-48, 54, 116); else put4(-46, 48, 132);
 }
 
 // ---------------------------------------------------------------- what is loose
 const petals = (e, x, y, n, soft) => { for (let i = 0; i < n && e.bits.length < 70; i++) { const a = i * 2.4 + (e.t || 0) * 0.7; e.bits.push({ k: 'petal', i: (i + (e.t || 0)) % 6, x: x + cos(a) * 12, y: y + sin(a) * 8, vx: soft ? cos(a) * 0.4 : cos(a) * 1.7, vy: soft ? 0.2 : -1.2 - abs(sin(a)) * 1.6, t: 0, life: 110 }); } };
 const puffs = (e, x, y, n) => { for (let i = 0; i < n && e.bits.length < 70; i++) e.bits.push({ k: 'puff', x: x + (i % 3 - 1) * 9, y: y - i * 3, vx: (i % 2 ? 0.3 : -0.2), vy: -0.5 - 0.2 * i, t: -i * 2, life: 26 }); };
-const boom = (e, F, x, y) => { e.booms.push({ x, y, t: 0 }); F.sfx('smash'); F.sfx('slam'); F.shake(9); };
+const boom = (e, F, x) => { e.booms.push({ n: 'boom_', x, y: e.fl, t: 0 }); F.sfx('smash'); F.sfx('slam'); F.shake(9); };
 function burst(e, F) {
-  for (const [x, y, t] of [[0, -44, 0], [-34, -20, -4], [36, -24, -3], [4, -84, -6]]) e.booms.push({ x: e.x + x, y: e.fl + y, t }); F.sfx('smash'); F.sfx('slam'); F.shake(15); F.freeze(6); F.debris(e.x, e.fl - 50, 14, [...HIDE, ...OAKC]);
+  e.booms.push({ n: 'blast_', x: e.x, y: e.fl, t: 0 }); F.sfx('smash'); F.sfx('slam'); F.shake(15); F.freeze(6); F.debris(e.x, e.fl - 50, 14, [...HIDE, ...OAKC]);
   for (let i = 0; i < 12; i++) { const a = -PI * (0.08 + 0.84 * (i / 11)); e.bits.push({ k: 'scrap', i: i % 6, x: e.x + cos(a) * 36, y: e.fl - 48 + sin(a) * 20, vx: cos(a) * (2.4 + (i % 3)), vy: sin(a) * (4.4 + (i % 4) * 0.7) - 1, t: 0, life: 300, b: 0 }); }
   e.bq = { st: 'drop', x: e.x + e.face * 34, y: e.fl - 90, vx: e.face * 1.7, vy: -3.4, t: 0, f: e.face };
 }
@@ -232,12 +234,12 @@ function loose(e, F) {
   if (g) { g.t++; if (g.st === 'fly') { const u = min(1, g.t / 11), gx = e.x + e.face * 38; g.x = g.x0 + (gx - g.x0) * u; g.y = e.fl - 40 * 4 * u * (1 - u) * 0.5; } }
   for (const o of e.bolts) { o.t++; o.x += o.v; if (!o.hit && !p.dead && F.overlap(hb(p), [o.x - 10, o.y - 3, 20, 6])) { o.hit = 1; for (const q of e.bolts) if (abs(q.x - o.x) < 90) q.hit = 1; F.hurt(share(e, F, 'bolt'), o.x - o.v * 4); o.gone = 1; } if (o.x < WALL[0] + 2 || o.x > WALL[1] - 2) { o.gone = 1; F.sfx('step'); F.debris(o.x, o.y, 2, OAKC); } } if (e.bolts.some((o) => o.gone)) e.bolts = e.bolts.filter((o) => !o.gone);
   for (const o of e.stones) {
-    o.t++; o.vy += 0.3; o.x += o.vx; o.y += o.vy; if (o.y > e.fl - 9 && o.vy > 0) { o.y = e.fl - 9; o.vy = -6.6; o.b++; F.sfx('thud'); F.shake(3); F.spawnFx('dust', o.x, e.fl - 2); F.debris(o.x, e.fl - 6, 3, STONE); }
+    o.t++; o.vy += o.g; o.x += o.vx; o.y += o.vy; if (o.y > e.fl - 9 && o.vy > 0) { o.y = e.fl - 9; o.vy = o.hop; F.sfx('thud'); F.shake(1); F.spawnFx('dust', o.x, e.fl - 2); F.debris(o.x, e.fl - 6, 2, STONE); }
     if (!o.hit && !p.dead && F.overlap(hb(p), [o.x - 9, o.y - 9, 18, 18])) { o.hit = 1; F.hurt(share(e, F, 'stone'), o.x - o.vx * 6); } if (o.x < WALL[0] + 10 || o.x > WALL[1] - 10 || o.t > 260) { o.gone = 1; F.sfx('smash'); F.shake(3); F.debris(o.x, o.y, 12, STONE); }
   } if (e.stones.some((o) => o.gone)) e.stones = e.stones.filter((o) => !o.gone);
   for (const k of e.kegs) {
     k.t++; if (k.st === 'tied') { const gx = e.x - e.face * (76 + 34 * k.i), d = (gx - k.x) * 0.24; k.x += d; k.way += d; k.vy += 0.34; k.y += k.vy; if (k.y > e.fl - 10) { k.y = e.fl - 10; k.vy = e.state === 'run' ? -1.6 - (k.t * 7 + k.i * 5) % 3 * 0.6 : 0; if (e.state === 'run' && k.i === 0) F.sfx('step'); } } else { k.x += k.vx; k.way += k.vx; k.vx *= 0.93; k.y = min(e.fl - 10, k.y + 3); }
-    const touch = !p.dead && F.overlap(hb(p), [k.x - 9, k.y - 9, 18, 18]); if ((k.st === 'tied' && touch && e.state === 'run' && p.inv <= 0) || (k.st === 'loose' && --k.fuse <= 0)) { k.gone = 1; boom(e, F, k.x, k.y); if (!p.dead && F.overlap(hb(p), [k.x - 32, e.fl - 58, 64, 58])) F.hurt(share(e, F, 'keg'), k.x); }
+    const touch = !p.dead && F.overlap(hb(p), [k.x - 9, k.y - 9, 18, 18]); if ((k.st === 'tied' && touch && e.state === 'run' && p.inv <= 0) || (k.st === 'loose' && --k.fuse <= 0)) { k.gone = 1; boom(e, F, k.x); if (!p.dead && F.overlap(hb(p), [k.x - 32, e.fl - 58, 64, 58])) F.hurt(share(e, F, 'keg'), k.x); }
     if (k.t % 4 === 0) e.bits.push({ k: 'puff', x: k.x, y: k.y - 12, vx: 0, vy: -0.7, t: 0, life: 20 });
   } if (e.kegs.some((k) => k.gone)) e.kegs = e.kegs.filter((k) => !k.gone);
   for (const o of e.booms) o.t++; if (e.booms.some((o) => o.t > 34)) e.booms = e.booms.filter((o) => o.t <= 34);
@@ -275,7 +277,7 @@ function before(Q) {
   for (const o of e.bolts) one(Q, 'bolt', o.x, o.y, o.v < 0); for (const o of e.stones) one(Q, 'stone_' + ((o.t >> 2) & 3), o.x, o.y, o.vx < 0); for (const k of e.kegs) { one(Q, 'keg_' + (((floor(k.way * 0.13) % 4) + 4) % 4), k.x, k.y); if ((k.t >> 1) & 1) { Q.ctx.fillStyle = '#ffd94c'; Q.ctx.fillRect(round(k.x - Q.cx) - 1, round(k.y - Q.cy) - 13, 3, 3); } }
   if (b && b.st !== 'lie') one(Q, 'bq_' + ((b.t >> 2) & 7), b.x, b.y, (b.f || 1) < 0);
   for (const o of e.bits) if (o.k !== 'scrap' && o.t >= 0) one(Q, o.k === 'petal' ? 'petal_' + ((o.i + (o.y < e.fl - 1 ? o.t >> 3 : 0)) % 6) : 'puff_' + min(3, floor(o.t / 6.5)), o.x, o.y);
-  for (const o of e.booms) if (o.t >= 0) one(Q, 'boom_' + min(6, [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3][o.t] ?? 4 + floor((o.t - 14) / 7)), o.x, o.y);
+  for (const o of e.booms) if (o.t >= 0) one(Q, o.n + min(6, [0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3][o.t] ?? 4 + floor((o.t - 14) / 7)), o.x, o.y);
 }
 
 export default lean(boss, { atk: (e) => ATK.has(e.state), reel: (e) => /^(glee|haul|jam|bop|dizzy)$/.test(e.state), hide: 0.06, open: 62, hugN: 110, floor: (e) => e.fl, glint: (e) => [e.x, e.fl - (/^(jam|bop)$/.test(e.state) ? 116 : e.state === 'haul' ? 148 : 170)] });

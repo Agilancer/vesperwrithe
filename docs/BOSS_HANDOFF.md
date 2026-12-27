@@ -11,8 +11,8 @@ its own pull request.
 | | |
 |---|---|
 | Main lords redone | **24 of 24**, the Gaoler last (#802, 26 December) |
-| Lesser lords of the Black Procession | **3 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, and Throne Without a King (#809, 27 December) |
-| **Next** | **The Siege Bride** (`procession_37`), then the three after her in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
+| Lesser lords of the Black Procession | **4 of 7**: the Cathedral Hound (#804), The Last Procession (#806), both 26 December, Throne Without a King (#809) and The Siege Bride (#PRNUM), both 27 December |
+| **Next** | **The Bell Diver** (`procession_38`), then the two after him in the table of section 2, a pull request each, **each with his room repainted round him and his fight** |
 | Half finished | Nothing. No branch, no loose files: all of it is on `main` |
 | Go or wait | **Go**, for all seven lesser lords and their rooms: "Repaint their rooms to fit the theme of the boss/fight." (26 December) |
 
@@ -100,7 +100,7 @@ His whole story (what was kept, what is new, what is gone, his numbers) is his l
 | `oubliette` | The Gaoler | `oubliette_91` | [#802](https://github.com/Agilancer/vesperwrithe/pull/802) | the near arm as he winds up the hook, his open mouth, both hands on the cage he lifts off his head, a second heave at the snag, a breath more rest after three of his moves |
 | `spire` | Velscour, the Dark Lord | `spire_a3` | [#679](https://github.com/Agilancer/vesperwrithe/pull/679) | - |
 
-### The seven lesser lords of the Black Procession: three done, four to go
+### The seven lesser lords of the Black Procession: four done, three to go
 They stand in ordinary rooms, are painted together in `tools/art/foes/procession/lords.mjs`, and only the Hound, The Last Procession and Throne Without a King have been redone. Each has his room's floor to himself (`BOSSES[id].field`; `node tools/check_muster.mjs` and `check_procession` hold it).
 
 | id | Lord | Room |
@@ -108,7 +108,7 @@ They stand in ordinary rooms, are painted together in `tools/art/foes/procession
 | `procession_18` | Cathedral Hound: **done** (#804) | `chapel_15`, repainted |
 | `procession_19` | The Last Procession: **done** (#806) | `ossuary_3v`, repainted |
 | `procession_20` | Throne Without a King: **done** (#809) | `spire_9n`, repainted |
-| `procession_37` | The Siege Bride | `ramparts_7v` |
+| `procession_37` | The Siege Bride: **done** (#PRNUM) | `ramparts_7v`, repainted |
 | `procession_38` | The Bell Diver | `aqueduct_2w` |
 | `procession_39` | The Unburied Giant | `approach_6` |
 | `procession_40` | Maestro Malrec | `mirrors_5o` |
@@ -124,7 +124,9 @@ Mended after the critics' last look at the Throne (three rounds; both said it an
 How one of them is moved over: his module in `src/bosses/` keeps his id as its `area` and has the same `field` as his line in the cast; `remade` in `src/bosses/index.js` puts it in the place of the old principal; his atlases are `boss_procession_<n>` (listed in `REMADE` in `tools/bake_packs.mjs`); he has a line in `OWN` in `src/stagger.js`.
 His old sheet (`assets/packs/foe_procession_<n>.png`) stays where it is: nothing in the game loads it any more, but `check_procession` still reads it. His words are in `src/lore.js` and his line in the cast stays as it is: other files read his place from it.
 The nearest example for a big man on two legs is the Gaoler: `tools/art/bosses/_gaoler.mjs`, `_gaoler_clips.mjs`, `_gaoler_kit.mjs`, `oubliette.mjs`, and `src/bosses/oubliette.js`; his tools and move list are in the workbench (`oubliette/`, `lords/oubliette.mjs`).
-Where the four still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
+**The Siege Bride is the worked example of a lord with a long cloth and a hollow gown, and of one who is another shape after half her life**: `tools/art/bosses/_bride.mjs` (the gown is a bell of three storeys she can sink into, `drop`; from half her life its bare hoops, with her legs inside them), `_bride_clips.mjs` (`hang`: the veil is a chain of fifteen links worked out tick by tick, pushed out by her back and the gown, and `lay` for a clip in which it is let down and not dropped), `_bride_kit.mjs`, `procession_37.mjs`; the fight `src/bosses/bride.js`; the room `ramparts_7v` in `tools/art/castle/ramparts.mjs`, its new furniture `bridework.mjs`. `bride/ways.mjs` in the workbench forces every move on a man who gives each its right answer (he must never be touched) and on one who stands still (he must be): copy its `ANS` for the next lord.
+
+Where the three still live: size, place and moves in `src/foes/procession_cast.js` (one line each), the fight in `src/foes/procession.js` and `procession_arts.js`, the paint in `tools/art/foes/procession/lords.mjs`. Sir Odran (`procession_17`), who is painted beside them, is a knight: not yours.
 
 **Beware of the word DONE.** In the roster of `docs/BOSS_OVERHAUL.md`, "DONE. (made again, December 2026 ...)" means the Opus 5.6 work. "DONE. (mechanic pass)" means only the pass before it: that is only the knights now, who are not yours.
 

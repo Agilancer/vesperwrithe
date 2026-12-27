@@ -22,7 +22,7 @@ export function wound(K, P, o = {}) {
 export const swag = (K, x0, y0, x1, y1, sag, o) => wound(K, Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [lerp(x0, x1, u), lerp(y0, y1, u) + sag * 4 * u * (1 - u)]; }), o);
 // a bow of the ribbon that is round her flowers
 const BIG = ['.bbb.......bbb.', 'bBBBb.....bBBBb', 'bBBBBb...bBBBBb', 'baBBBBbbbBBBBab', 'baaBBbBBBbBBaab', '.baabbBBBbbaab.', '..bbb.bbb.bbb..', '....baa.aab....', '...bBa...aBb...', '...bBa...aBb...', '..bBa.....aBb..', '..bB.......Bb..', '..b.........b..'], SMALL = ['bb...bb', 'bBb.bBb', 'baBbBab', '.bBBBb.', '..bbb..', '.bB.Bb.', '.B...B.'];
-export const bow = (K, x, y, big = 1) => { const M0 = big ? BIG : SMALL, w = M0[0].length; stamp(K, x - (w >> 1), y + (big ? 11 : 6), M0, { b: BOW[0], a: BOW[1], B: BOW[2] }); };
+export const bow = (K, x, y, big = 1, dim = 0) => { const M0 = big ? BIG : SMALL, w = M0[0].length; stamp(K, x - (w >> 1), y + (big ? 11 : 6), M0, dim ? { b: BOW[0], a: BOW[0], B: BOW[1] } : { b: BOW[0], a: BOW[1], B: BOW[2] }); };
 
 // ---------------------------------------------------------------- the altar
 const ladder = (K, x, y0, y1, w, z) => { for (let y = y0 - 9; y > y1 + 4; y -= 13) K.timber(x - w / 2, y, x + w / 2, y, 3, M.pale, { ...st, z }); for (const s of [-1, 1]) K.timber(x + s * w / 2, y0, x + s * w / 2, y1, 4, M.oak, { ...st, z: z + 3 }); };
@@ -64,14 +64,14 @@ const GUEST = [
   { h: 'sallet', R: 'slate', w: 23, up: 27, rose: 1 }, { h: 'basc', R: 'plum', w: 21, up: 24, wipe: 1 }, { h: 'pail', R: 'ochre', w: 16, up: 14, rose: 1 }, { h: 'great', R: 'olive', w: 26, up: 28, bonnet: 1 }, { h: 'kettle', R: 'teal', w: 22, up: 24, nod: 1 }, { h: 'kettle', R: 'copper', w: 22, up: 26, flower: 1 },
 ];
 export function guests(K, x, f, L, o = {}) {
-  const p = o.p ?? 28, w = L.length * p + 10; for (const s of [-1, 1]) K.field(box(x + s * (w / 2 - 12), f - 7, 12), (a, b) => abs(a + 0.5 - x - s * (w / 2 - 12)) < 8.4 + 1.6 * cos((b - f + 7) / 7 * 1.4) && b >= f - 14 && b < f, (a) => 6 + 6 * sqrt(max(0, 1 - ((a + 0.5 - x - s * (w / 2 - 12)) / 11) ** 2)), { ...M.oak, b: 2 }, { t: (a, b) => (abs(b - f + 11) < 1 || abs(b - f + 3) < 1 ? -1.4 : 0) + (mod(a - x, 5) < 1 ? -0.6 : 0) });
-  L.forEach((k, i) => { const G = GUEST[k], X = x + (i - (L.length - 1) / 2) * p, T = f - 18 - G.up, r = { slate: F.slate, plum: A.plum, ochre: F.ochre, olive: F.olive, teal: F.teal, copper: A.copper }[G.R]; coat(K, X, T, f - 17, G.w, r, { b: 2.1, z: 10 }); const H = HELM[G.h], hw = H[0].length >> 1, hy = T + 4 + (G.nod ? 5 : 0), hx = X - hw - (G.nod ? 5 : 0);
-    stamp(K, hx, hy, H, steel(A.silver, k % 2 ? -1 : 0)); const t = hy - H.length;
-    if (G.rose) bow(K, X - 3, T + 10, 0);
+  const p = o.p ?? 28, w = L.length * p + 10; for (const s of [-1, 1]) K.field(box(x + s * (w / 2 - 12), f - 7, 12), (a, b) => abs(a + 0.5 - x - s * (w / 2 - 12)) < 8.4 + 1.6 * cos((b - f + 7) / 7 * 1.4) && b >= f - 14 && b < f, (a) => 6 + 6 * sqrt(max(0, 1 - ((a + 0.5 - x - s * (w / 2 - 12)) / 11) ** 2)), { ...M.oak, b: 1 }, { t: (a, b) => (abs(b - f + 11) < 1 || abs(b - f + 3) < 1 ? -1.4 : 0) + (mod(a - x, 5) < 1 ? -0.6 : 0) });
+  L.forEach((k, i) => { const G = GUEST[k], X = x + (i - (L.length - 1) / 2) * p, T = f - 18 - G.up, r = { slate: F.slate, plum: A.plum, ochre: F.ochre, olive: F.olive, teal: F.teal, copper: A.copper }[G.R]; coat(K, X, T, f - 17, G.w, r, { b: 0.9, z: 10 }); const H = HELM[G.h], hw = H[0].length >> 1, hy = T + 4 + (G.nod ? 5 : 0), hx = X - hw - (G.nod ? 5 : 0);
+    stamp(K, hx, hy, H, { ...steel(IR, -1), d: at(A.silver, 1) }); const t = hy - H.length;
+    if (G.rose) bow(K, X - 3, T + 10, 0, 1);
     if (G.flower) stamp(K, hx + 5, t + 7, ['.rRr.g', 'rRPRgg', '.rRr..', '.gg...'], { r: R4[1], R: R4[2], P: R4[3], g: at(LEAF, 3) });
-    if (G.bonnet) stamp(K, hx - 1, t + 14, ['.....iiiiiiiii....', '...iilLLLLlllii...', '..ilLLLLllllllli..', '.ilLLLlllllllllli.', 'ilLLllllllllllllli', 'iLiLiLiiillllllli.', '.i.i.i...ilillllli', '..........illlllli', '..........ililllli', '...........illllli', '...........illlli.', '..........iliilli.', '...........i..ii..'], { i: INK, l: A.crimson[3], L: A.crimson[4] });
-    if (G.wipe) { K.timber(X, T + 8, X - 11, T + 1, 2.2, M.pale, { ...st, z: 16 }); K.timber(X - 11, T + 1, X - 10, T - 8, 2.2, M.pale, { ...st, z: 16 }); stamp(K, X - 16, T + 2, ['.iiiii..', 'iwwwwwi.', 'iwWwwWwi', 'iwWwwWwi', '.iwWwwi.', '.iwwWwi.', '..iwwi..', '...ii...'], { i: INK, w: A.linen[4], W: A.linen[2] }); } });
-  K.slab(quad(x - w / 2, f - 18, w, 5), M.oak, { z: 24, bev: 1.4, h: 2, uv: (a, b) => [a, b] });
+    if (G.bonnet) stamp(K, hx - 1, t + 14, ['.....iiiiiiiii....', '...iilLLLLlllii...', '..ilLLLLllllllli..', '.ilLLLlllllllllli.', 'ilLLllllllllllllli', 'iLiLiLiiillllllli.', '.i.i.i...ilillllli', '..........illlllli', '..........ililllli', '...........illllli', '...........illlli.', '..........iliilli.', '...........i..ii..'], { i: INK, l: A.crimson[1], L: A.crimson[2] });
+    if (G.wipe) { K.timber(X, T + 8, X - 11, T + 1, 2.2, M.pale, { ...st, z: 16 }); K.timber(X - 11, T + 1, X - 10, T - 8, 2.2, M.pale, { ...st, z: 16 }); stamp(K, X - 16, T + 2, ['.iiiii..', 'iwwwwwi.', 'iwWwwWwi', 'iwWwwWwi', '.iwWwwi.', '.iwwWwi.', '..iwwi..', '...ii...'], { i: INK, w: A.linen[2], W: A.linen[1] }); } });
+  K.slab(quad(x - w / 2, f - 18, w, 5), { ...M.oak, b: 1.1 }, { z: 24, bev: 1.4, h: 2, uv: (a, b) => [a, b] });
 }
 
 // ---------------------------------------------------------------- the cake

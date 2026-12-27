@@ -1,6 +1,6 @@
 // What comes loose about the Siege Bride: her bouquet in the air, a harpoon, the bolts out of her loops, kegs on ribbons, a stone, the painted groom on his foot, scraps of the gown, petals, and
 // what powder does when it goes. Each is built and lit at every way up it is seen in: no bitmap is turned. Skipped by tools/bake_packs.mjs.
-import { Img } from '../px.mjs';
+import { Img, clamp } from '../px.mjs';
 import { OUTLINE } from '../rig.mjs';
 import { V, frameOf, ell, cone, box, stage } from './_solid.mjs';
 import { settle, noise } from './_figure.mjs';
@@ -34,11 +34,19 @@ export function kit(pk) {
   const PET = [['.bb', 'bab', 'ba.'], ['ab', 'bb', '.b'], ['bba', '.bb'], ['a.', 'ab', '.b'], ['.b.', 'bab'], ['ba', '.b', '.a']], PC = { a: ROSE[4], b: ROSE[3] }; PET.forEach((M, i) => { const I = new Img(5, 5); M.forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') I.d[(y + 1) * 5 + x + 1] = num(PC[c]); })); pk.put('petal_' + i, I, 2, 2, 'petals'); });
   void HOSE;
 
-  // ---- powder: a flash, a fire, and what is left of it. Hard tones; lumps, each of which has its own time
-  { const F = ENV.flame, S = [FOLK.grey[0], FOLK.grey[1], FOLK.grey[2], FOLK.grey[3], FOLK.grey[4]], W = 132, H = 116, cx = 66, cy = 76, L = [[0, 0, 22, 0], [-20, -8, 16, 1], [21, -6, 17, 2], [-9, -24, 16, 0], [12, -26, 15, 2], [-30, 4, 12, 3], [31, 6, 11, 1], [2, -40, 12, 3], [-24, -28, 10, 2], [26, -30, 9, 0], [0, 12, 14, 1]];
-    for (let i = 0; i < 7; i++) { const I = new Img(W, H), Z = new Float32Array(W * H).fill(-99); for (const [j, [x, y, r, s]] of L.entries()) { const go = [0.35, 0.8, 1.05, 1.2, 1.32, 1.42, 1.5][i], big = [0.7, 1.12, 1.24, 1.2, 1.02, 0.74, 0.42][i], X = cx + x * go, Y = cy + y * go - max(0, i - 2) * (2 + s * 1.5), R = r * big; if (i === 0 && j > 4) continue;
-        for (let py = max(0, floor(Y - R * 1.3)); py < min(H, Y + R * 1.3); py++) for (let px = max(0, floor(X - R * 1.3)); px < min(W, X + R * 1.3); px++) { const u = (px + 0.5 - X) / R, v = (py + 0.5 - Y) / R, w = atan2(v, u), d = (u * u + v * v) * (1 + 0.09 * sin(w * 3 + j * 2 + i) + 0.06 * sin(w * 7 + j * 3)); if (d > 1) continue; if (i > 3 && hypot(u - 0.5 * cos(j * 2.4), v - 0.55) < [0, 0, 0, 0, 0.6, 1.02, 1.3][i]) continue; const z = sqrt(1 - d) * R + j * 0.5, k = py * W + px; if (z < Z[k]) continue; Z[k] = z; const n = -u * 0.5 - v * 0.75, hot = [5, 4.6, 3.6, 1.6, -1, -2, -2][i] - d * [1.2, 2.2, 3, 3.6, 0, 0, 0][i] + (s - 1) * 0.35; I.d[k] = num(hot > 0.4 ? F[max(1, min(5, floor(hot + 0.4)))] : S[max(0, min(4, floor(2.2 + n * 2.2)))]); } }
-      if (i < 4) I.outline(OUTLINE); for (let k = 0; k < W * H; k++) { let n = 0; for (const q of [-1, 1, W, -W, W + 1, W - 1, 1 - W, -1 - W]) if (I.d[k + q]) n++; if (I.d[k] && n < 2) I.d[k] = 0; } pk.put('boom_' + i, I, cx, cy + 12, 'powder'); } }
+  // ---- powder. One burst with torn edges, thrown out along the floor in uneven tongues; then fire breaking up in dark smoke; then the smoke of it, coming to pieces as it goes up. fl: it is under her gown (wide and low), and not a keg
+  { const F = ENV.flame, S = [FOLK.grey[1], FOLK.grey[2], FOLK.grey[3], FOLK.grey[4]];
+    const burst = (name, W, H, side, up, sd, fr) => { for (let i = 0; i < 7; i++) {
+      const I = new Img(W, H), cx = W / 2, cy = H - 8, big = [0.5, 0.92, 1, 1.02, 0.98, 0.94, 0.9][i], rise = [0, 0, 0, 0, 8, 17, 27][i], hot = [2.1, 1.5, 1.02, 0.52, -1, -1, -1][i], N = (x, y, c) => noise(x + 60, y + 60, c);
+      for (let y = 2; y < H - 1; y++) for (let x = 2; x < W - 2; x++) {
+        const X = x + 0.5 - cx, Y = y + 0.5 - cy + rise, Yb = min(Y, 3), q = hypot(X / side, Yb / up), a = atan2(X / side, -Yb / up) + 0.16 * sin(q * 7 + sd), low = abs(a) / (PI / 2);   // (a: 0 straight up, 1 along the floor)
+        const tg = N(a * fr + sd, i * 0.16, sd + 1), t2 = N(a * fr * 2.7, sd + i * 0.2, sd + 4), R = big * (0.44 + 0.62 * tg * tg * 1.5 + 0.26 * (t2 - 0.4) + 0.4 * clamp((low - 0.72) * 4) * (0.5 + t2)); let d = q / max(0.12, R); d += (N(x / 5, y / 5 + i, sd + 7) - 0.5) * 0.34; if (d > 1 || Y > (i > 3 ? 8 - 16 * N(x / 5, i, sd + 20) : 8)) continue;
+        const lump = N(x / 11 + i * 0.3, (y + rise) / 9, sd + 9), fine = N(x / 4.6, (y + rise) / 4, sd + 12); if (i > 3 && lump * 0.7 + fine * 0.3 < [0, 0, 0, 0, 0.3, 0.44, 0.55][i] + 0.1 * d) continue;
+        const h = hot - d * [0.9, 1.05, 1.1, 1][i > 3 ? 3 : i] + (lump - 0.5) * 1.1 + (fine - 0.5) * 0.36, li = (N(x / 11 + i * 0.3 - 0.35, (y + rise) / 9 - 0.45, sd + 9) - lump) * 3.4 + 0.5;
+        I.d[y * W + x] = num(h > 0.02 ? F[h > 1.02 ? 5 : h > 0.7 ? 4 : h > 0.42 ? 3 : h > 0.2 ? 2 : 1] : S[li > 0.8 ? 3 : li > 0.52 ? 2 : li > 0.24 ? 1 : 0]); }
+      for (let n = 0; n < 2; n++) for (let k = W + 1; k < W * H - W - 1; k++) if (I.d[k]) { let c = 0; for (const q of [-1, 1, W, -W, W + 1, W - 1, 1 - W, -1 - W]) if (I.d[k + q]) c++; if (c < 3) I.d[k] = 0; }
+      if (i < 4) I.outline(OUTLINE); pk.put(name + '_' + i, I, cx, cy, 'powder'); } };
+    burst('boom', 124, 92, 56, 74, 3, 2.3); burst('blast', 252, 140, 122, 116, 8, 2.9); }
   // ---- and a puff of smoke, small
   for (let i = 0; i < 4; i++) { const I = new Img(28, 28), S = [FOLK.grey[2], FOLK.grey[3], FOLK.grey[4]]; for (const [x, y, r] of [[-3, 1, 5], [4, -1, 5.4], [0, -5, 4.4]]) { const R = r * [0.8, 1.1, 1.05, 0.7][i], X = 14 + x * (1 + i * 0.16), Y = 15 + y * (1 + i * 0.2); for (let py = 0; py < 28; py++) for (let px = 0; px < 28; px++) { const u = (px + 0.5 - X) / R, v = (py + 0.5 - Y) / R; if (u * u + v * v > 1 || (i > 1 && hypot(u - 0.3, v - 0.3) < [0, 0, 0.6, 0.9][i])) continue; I.d[py * 28 + px] = num(S[-u * 0.5 - v * 0.8 > 0.42 ? 2 : -u - v > -0.3 ? 1 : 0]); } } pk.put('puff_' + i, I, 14, 14, 'smoke'); }
 }
