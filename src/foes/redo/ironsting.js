@@ -63,7 +63,7 @@ export default own(K, {
     const d = Math.abs(F.dx(e)), up = Math.abs(F.dy(e)); if (d > 355 || up > 115) { if (e.state !== 'idle') rest(e, F); return; } F.face(e);
     if (e.cd <= 0 && F.seen(e, 10)) {
       if ((e.ncd <= 0 || e.pent > 24) && (d > 40 || e.pent > 24) && d < 160 && up < 24 && Math.abs(F.p.x - e.home) < POST + 50 && sound(e, F, e.x) && ![70, 100, 130].some((h) => F.solid(e.x, e.y0 - h)) && begin(e, F, 'coil', 'melee', 260, F.irnd(560, 760))) return;
-      const far = d > 109; if (d >= 43 && (far || up < 38) && begin(e, F, far ? 'shoot' : 'attack', far ? 'ranged' : 'melee')) { e.hd = true; return; }
+      const far = d > 99; if (d >= 43 && (far || up < 38) && begin(e, F, far ? 'shoot' : 'attack', far ? 'ranged' : 'melee')) { e.hd = true; return; }
     }
     const dir = d < 49 ? -1 : d > 87 ? 1 : 0, nx = e.x + e.face * dir; if (!dir || (Math.abs(nx - e.home) > POST && Math.abs(nx - e.home) > Math.abs(e.x - e.home)) || F.step(e, e.face * dir)) { e.pent = dir < 0 ? (e.pent || 0) + 1 : 0; if (e.state !== 'idle') { F.anim(e, 'idle'); e.state = 'idle'; } return; }
     e.pent = 0; if (e.state !== 'walk') { F.anim(e, 'walk'); e.state = 'walk'; }
