@@ -125,7 +125,7 @@ const boss = {
       // ================================================================ the window goes
       case 'out':
         if (at('crack')) { F.sfx('tick'); F.telegraph(e, 'heavy', TELL.burst, { hold: false, socket: true, tip: [22, -128] }); e.mark = F.rune(e.x, e.fl, TELL.burst, { w: 176 }); } if (at('crack2')) { F.sfx('tick'); F.sfx('bubble'); } if (at('crack3')) { F.sfx('tick'); F.sfx('bubble'); F.shake(3); } if (fr > K(e, F, 'crack2') && fr < K(e, F, 'burst') && e.tick % 3 === 0) squirt(e, 1);
-        if (at('burst')) { e.ph = 2; e.rope = 0; if (e.mark) e.mark.t = e.mark.n; e.mark = null; F.sfx('smash'); F.sfx('flood'); F.shake(12); F.freeze(6); squirt(e, 26); shards(e); F.debris(e.x + e.face * 26, e.fl - 124, 12, WET); } { const k = K(e, F, 'burst'); if (fr >= k && fr <= k + 1) hitWith(e, F, [-84, -150, 168, 150], 'burst'); }
+        if (at('burst')) { e.ph = 2; e.rope = 0; if (e.mark) e.mark.t = e.mark.n; e.mark = null; F.sfx('smash'); F.sfx('flood'); F.shake(12); F.freeze(6); squirt(e, 26); shards(e); F.debris(e.x + e.face * 26, e.fl - 124, 12, WET); } { const k = K(e, F, 'burst'); if (fr >= k + 1 && fr <= k + 2) hitWith(e, F, [-84, -150, 168, 150], 'burst'); }
         if (at('free')) F.sfx('howl'); if (at('hat')) { toll(e, F, e.x, e.fl - 130, 1); F.shake(3); } if (F.done(e)) { e.took = 0; wait(e, F, 12); } break;
 
       // ================================================================ the lash
@@ -304,7 +304,7 @@ function arm(Q, a) { const t = a.t - TELL.drain, i = t < 2 ? 0 : t < 4 ? 1 : t <
 function cloud(Q) { const t = Q.e.inkT, i = t < 3 ? 0 : t < 7 ? 1 : t < 38 ? 2 : t < 52 ? 3 : t < 66 ? 4 : t < 80 ? 5 : 6; one(Q, 'ink_' + i, Q.e.inkX, Q.e.fl); }
 function before(Q) {
   const { ctx, e, cx, cy } = Q, C = e.cups;
-  if (C) { const L = C.L.map((c, i) => [c, i]), s = C.sw; if (s && C.st === 'mix') L.sort((a, b) => (a[1] === s.b) - (b[1] === s.b) || (b[1] === s.a) - (a[1] === s.a)); const tipAt = C.st === 'show' ? C.t > 8 && C.t < 54 : C.st === 'pick' && C.t % 96 > 62 && C.t % 96 < 84; for (const [c, i] of L) { if (tipAt && i === C.in) one(Q, 'tip_' + [0, 1, 2, 1][(C.t >> 3) & 3], c.x + 26, e.fl + 1); one(Q, c.rock > 0 ? ((c.rock >> 2) & 1 ? 'cup_l' : 'cup_r') : 'cup', c.x, e.fl + 1); } }
+  if (C && !(e.state === 'ink' || (C.st === 'out' && C.t < 20))) { const L = C.L.map((c, i) => [c, i]), s = C.sw; if (s && C.st === 'mix') L.sort((a, b) => (a[1] === s.b) - (b[1] === s.b) || (b[1] === s.a) - (a[1] === s.a)); const tipAt = C.st === 'show' ? C.t > 8 && C.t < 54 : C.st === 'pick' && C.t % 96 > 62 && C.t % 96 < 84; for (const [c, i] of L) { if (tipAt && i === C.in) one(Q, 'tip_' + [0, 1, 2, 1][(C.t >> 3) & 3], c.x + 26, e.fl + 1); one(Q, c.rock > 0 ? ((c.rock >> 2) & 1 ? 'cup_l' : 'cup_r') : 'cup', c.x, e.fl + 1); } }
   for (const c of e.crabs) if (c.t >= 0 && !(c.st === 'over' && c.n > 58 && c.n & 2)) one(Q, c.st === 'over' ? 'crabOver_' + ((c.n >> 3) & 1) : c.st === 'peep' ? 'crabPeep_' + (c.n > 8 && c.n < 20 ? 1 : 0) : 'crab_' + ((c.n >> 1) & 3), c.x, e.fl + 1 + (c.st === 'over' ? round(c.y) : 0), c.f < 0);
   for (const o of e.bits) { if (o.k === 'bub') one(Q, 'bub_' + (o.t > o.life - 6 ? 3 : o.i), o.x, o.y); else if (o.k === 'glass') one(Q, 'glass_' + ((o.i + (o.still ? 0 : o.t >> 2)) & 3), o.x, o.y); else if (o.k === 'chime') one(Q, 'chime_' + ((o.i + (o.still ? 0 : o.t >> 2)) & 3), o.x, o.y - 3); else if (o.k === 'drop') { ctx.fillStyle = o.t & 4 ? WET[2] : WET[1]; ctx.fillRect(round(o.x - cx), round(o.y - cy), 2, 3); } }
   // what a bell says: a ring of it, going out in arcs
