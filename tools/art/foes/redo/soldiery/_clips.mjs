@@ -55,14 +55,15 @@ export const backOf = (w, k = 0.5) => ({ loop: 1, raw: w.map(([d, p, x = {}]) =>
 
 // ---- the clips cooked: grips, cloth and feet by the rig, then the smears along the weapon's own way
 export function cook(rig, C) {
-  const src = {}; for (const [name, c] of Object.entries(C)) { const keys = c.raw || c.keys, go = keys.map((q) => (q[2] && q[2].go) || 0); let w = 0;
-    src[name] = { loop: !!c.loop, go, X: keys.map((q) => q[2] || {}), frames: keys.map(([d, p, x = {}], i) => { w += go[i]; const q = { ...p }; if (!c.loop && w) { q.fn = [p.fn[0] - w, p.fn[1], p.fn[2]]; q.ff = [p.ff[0] - w, p.ff[1], p.ff[2]]; } return f(d, q, { adv: c.loop ? go[(i + 1) % go.length] : go[i + 1] || 0, ...(x.hit ? { hit: x.hit } : {}), pt: 'tip' }); }) }; }
+  const src = {}, K = rig.sk.k || 1;   // (K: a man grown: his feet are given at a man's size, the ground he covers in the picture's own px)
+  for (const [name, c] of Object.entries(C)) { const keys = c.raw || c.keys, go = keys.map((q) => (q[2] && q[2].go) || 0); let w = 0;
+    src[name] = { loop: !!c.loop, go, X: keys.map((q) => q[2] || {}), frames: keys.map(([d, p, x = {}], i) => { w += go[i] / K; const q = { ...p }; if (!c.loop && w) { q.fn = [p.fn[0] - w, p.fn[1], p.fn[2]]; q.ff = [p.ff[0] - w, p.ff[1], p.ff[2]]; } return f(d, q, { adv: c.loop ? go[(i + 1) % go.length] : go[i + 1] || 0, ...(x.hit ? { hit: x.hit } : {}), pt: 'tip' }); }) }; }
   const made = rig.kindOf(() => src).anims();
   for (const [n, a] of Object.entries(made)) { (a.X || []).forEach((x, i) => { const q = a.frames[i]; if (x.sm) { const r = x.sm(rig, a.frames, i); q.p = { ...q.p, ...(typeof r === 'function' ? { fx: q.p.fx ? ((a, b) => (F, c) => { a(F, c); b(F, c); })(q.p.fx, r) : r } : { smear: r }) }; } }); if (C[n] && C[n].after) C[n].after(a, rig); }
   return made;
 }
 // where his body is in a key, hips to hat: what can be struck of him
-const bodyOf = (rig, p) => { const g = rig.sk.solve(p), A = g.at(0, 0, 0), B = g.at(15, 0, 0), x = Math.round(Math.min(A[0], B[0]) - 8), w = Math.round(Math.max(A[0], B[0]) + 8) - x, h = Math.round(Math.min(57, -B[1] + 13)); return [x, -h, w, h]; };
+const bodyOf = (rig, p) => { const g = rig.sk.solve(p), K = rig.sk.k || 1, A = g.at(0, 0, 0), B = g.at(15, 0, 0), x = Math.round(Math.min(A[0], B[0]) - 8 * K), w = Math.round(Math.max(A[0], B[0]) + 8 * K) - x, h = Math.round(Math.min(57 * K, -B[1] + 13 * K)); return [x, -h, w, h]; };
 export function clipOf(rig, a) {
   const X = a.X || [], fr = a.frames, out = { body: [], frames: [], dur: fr.map((q) => q.dur), loop: !!a.loop, hit: {}, ev: {}, tell: {}, pt: {} }; if (a.go && a.go.some(Boolean)) out.adv = a.loop ? a.go : [...a.go.slice(1), 0];   // (the game takes a key's step as it leaves it)
   fr.forEach((q, i) => { const x = X[i] || {}; out.frames.push(rig.figure(q.p, {})); out.body.push(x.body || bodyOf(rig, q.p)); if (x.hit) out.hit[i] = x.hit; if (x.ev) out.ev[i] = x.ev; if (x.pt) out.pt[i] = [x.pt[0], -x.pt[1]]; if (x.tell) { const t = x.at ? [x.at[0], -x.at[1]] : q.pt; out.tell[i] = [[Math.round(t[0]) - 2, Math.round(Math.min(t[1], -5)) - 2, 4, 4], x.tell[0], x.tell[1]]; } });
