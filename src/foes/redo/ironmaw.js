@@ -5,7 +5,7 @@
 //   guard   its hands behind its back and its iron chin put out: a light blow from in front rings off it; a heavy one, or one from behind, does not
 import { razorback } from './_razorback.js';
 export default razorback('ironmaw', {
-  first: 0, own: { name: 'trap', near: 50, far: 118, rest: [500, 680], tell: 27, after: 'spent' }, guard: { name: 'guard', rest: [260, 400] },
+  first: 0, own: { name: 'trap', near: 50, far: 118, rest: [500, 680], tell: 35, after: 'spent' }, guard: { name: 'guard', rest: [260, 400] },
   ev(e, F, n, x, y) {
     if (n === 'click') F.sfx('tick'); else if (n === 'tug') F.sfx('grind');
     else if (n === 'snap') { F.sfx('clang'); F.shake(3); F.debris(x, y, 3, ['#fcdc70', '#eaf2fa']); }

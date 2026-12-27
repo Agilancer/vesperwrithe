@@ -4,14 +4,14 @@
 //   guard   it shuts its eyes, and is a tree: one light blow brings a few leaves down
 import { own, begin, play, rest, set, puff } from './_own.js';
 import { pays, open } from '../_beats.js';
-const K = 'treant', CONE = set(K, 'cone', 4), ROOTS = [16, -23, 96, 23], UP = 64, GREEN = ['#4a6a3a', '#8aa04a', '#2a4a3a'];
+const K = 'treant', CONE = set(K, 'cone', 4), ROOTS = [16, -23, 96, 23], UP = 64, OVER = 38, GREEN = ['#4a6a3a', '#8aa04a', '#2a4a3a'];
 // the roots want sound floor all the way
 const ground = (e, F) => { for (let d = ROOTS[0]; d <= ROOTS[0] + ROOTS[2]; d += F.TILE) if (F.floorAt(e.x + e.face * d, e.y - 2, e.y + 2, false) !== e.y) return false; return true; };
 const half = (e) => e.ford && e.hp * 2 <= e.hpMax;
-const after = (e, F) => rest(e, F, half(e) ? F.irnd(48, 68) : e.ford ? F.irnd(62, 90) : F.irnd(70, 110));
+const after = (e, F) => rest(e, F, half(e) ? F.irnd(48, 68) : e.ford ? F.irnd(62, 90) : F.irnd(70, 120));
 const split = (s, F) => { F.sfx('knock'); F.debris(s.x, s.y, 4, ['#7a5a4c', '#443034', '#8aa04a']); };
-// a cone hurts on its way down, and is over where it meets the floor it was marked on
-const fall = (s, F) => { s.r = s.vy > 0 ? 9 : -99; if (s.vy > 0 && s.y + s.vy >= s.fl - 6) { s.y = s.fl - 6; s.dead = true; } };
+// it goes over to its mark while it is up there, and comes straight down on it; it hurts on its way down, and is over where it meets the floor it was marked on
+const fall = (s, F) => { const q = s.t / OVER; if (q < 1) s.vx = s.v0 * (1 - q); else { s.vx = 0; s.x = s.tx; } s.r = s.vy > 0 ? 9 : -99; if (s.vy > 0 && s.y + s.vy >= s.fl - 6) { s.y = s.fl - 6; s.dead = true; } };
 export default own(K, {
   guard: { odds: 0.28, r: 70, cd: [260, 380] }, wide: 30, fell: 'groan', lands: 'slam', ring: 'knock',
   init(e, F) { e.home = e.x; e.cd = 32; e.ford = F.G.roomId === 'woods_8'; if (e.ford) e.hp = e.hpMax = Math.round(e.hpMax * 1.2); },
@@ -29,7 +29,7 @@ export default own(K, {
   spent(e, F) { if (F.done(e)) rest(e, F, F.irnd(18, 36)); },
   ev(e, F, v, x, y) {   // three, where he is and a step to either side; each floor of its own, none through a wall
     F.sfx('swingHeavy'); F.debris(x, y, 10, GREEN); const t = UP, g = 0.2;
-    for (const s of [0, -1, 1]) { const tx = F.p.x + s * 50, fl = F.floorAt(tx, F.p.y - 30, F.p.y + 60); if (fl === null || F.solid(tx, fl - 20)) continue; F.rune(tx, fl, t, { w: 30 }); F.shoot(e, { x, y, vx: (tx - x) / t, vy: (fl - 6 - y) / t - g * (t + 1) / 2, g, r: -99, fl, frames: CONE, dur: 4, life: t + 20, ghost: true, own: 1, dmg: Math.ceil(F.st(e).atk * 0.8), think: fall, onEnd: split }); }
+    for (const s of [0, -1, 1]) { const tx = F.p.x + s * 56, fl = F.floorAt(tx, F.p.y - 30, F.p.y + 60); if (fl === null || F.solid(tx, fl - 20)) continue; F.rune(tx, fl, t, { w: 30 }); F.shoot(e, { x, y, vx: 0, v0: (tx - x) * 2 / (OVER - 1), tx, vy: (fl - 6 - y) / t - g * (t + 1) / 2, g, r: -99, fl, frames: CONE, dur: 4, life: t + 20, ghost: true, own: 1, dmg: Math.ceil(F.st(e).atk * 0.8), think: fall, onEnd: split }); }
   },
   free(e, F) {
     const p = F.p, dx = Math.abs(F.dx(e)), dy = Math.abs(F.dy(e)); F.face(e);
