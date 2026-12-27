@@ -418,6 +418,6 @@ The whole prompt, ready to paste into a new session on any account, is [`docs/bo
 > In the Vesperwrithe repository (https://github.com/Agilancer/vesperwrithe, branch `main`), read `docs/BOSS_HANDOFF.md` to the end and do exactly as it says. This message is the go for the lesser lords of the Black Procession who are left, one at a time, a pull request each. Repaint their rooms to fit the lord and his fight. Follow my directive to a T, critique and iterate. Show me before
 > and after pictures, and don't pause for an answer. You may push, open a pull request and merge once the checks pass. Never use a paid generator without asking me first.
 
-### Waiting for the owner's answer
-1. Stevie the Stronger's hair and eye colours, so that the picture of Stevie in the game is right.
-2. Is there to be a dedication card to Stevie in the credits (`CARDS` in `src/ending.js`)?
+### What the owner has answered (27 December 2026)
+1. Stevie the Stronger has brown, curly hair and hazel/green eyes; Lily Belle the Veiled has straight brown hair and bright icy blue eyes. Both are painted so (`tools/art/folk/heads.mjs`).
+2. The credits end on a dedication to the two of them and a picture of them with Straker (`CARDS` in `src/ending.js`, `tools/art/family.mjs`). Nothing is waiting for an answer now.
