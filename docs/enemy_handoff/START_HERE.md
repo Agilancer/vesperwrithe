@@ -4,8 +4,8 @@ Written 26 December 2026 by the session that did the last 160 of them, for whoev
 
 ## 1. Where things stand
 
-- **Everything that is finished is merged. Group 12, the last, is being made** (claimed: `reference/in_progress_task_duskrend.md`; if nothing has been pushed for a day it is free; `oastfather`, left over from group 11, and `vesperwing` look close to knights and wait for the owner's yes: asked 27 December). The last group was group 11, three apes and a tree (Ossuarch, Ironmaw, Rimeback, Walking Yew).
-- **6 enemies** still have the original game's pictures. They are the work. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
+- **All twelve groups are done and merged (27 December), but for two enemies the owner must be asked about first**: `oastfather` (group 11) and `vesperwing` (group 12) look close to knights; asked 27 December, no answer yet. Nobody has claimed anything. **There is nothing to begin here without a word from the owner**: a yes to one of those two, a yes to some of the 18 in full armour, or a new wish. The last group was group 12, two wolves, a scorpion and a spider (Duskrend, Rimehowl, Ironsting, Vaultweaver).
+- **2 enemies** still have the original game's pictures, those two. All sixty there were before group 1, by name: `pictures/the_sixty_left_originals.png`.
 - **18 in full armour** wait for the owner's yes or no (`pictures/in_armour_ask_the_owner_first.png`; asked 23 and again 25 December, no answer yet). Without a yes, not one of them.
 - **18 more** stand in no room. Leave them unless one is given a post.
 - **The "again" list** (36, section 2 of `ENEMY_LIST.md`): not ours, because of the owner's words "Make sure you don't update monsters/enemies that already have updates." Ask before touching one.
@@ -28,7 +28,7 @@ By family, so that a group shares its old file, its flight or its gait. Only one
 | 9, done | `glasslung` `gutspool` `hivesexton` `tollhusk` `brineclaw` | `wake0` to `wake3` (dead men with a thing) | `jawjack`, `plaguedead`, `drowned`, `fettered` |
 | 10, done | `pallchoir` `rackwalker` `sumpglutton` `charnelape` `dirgeorgan` | `wake2`, `wake4`, `glutton`, `portent7` | `bonegiant`, `bloat`, `anvilhead` |
 | 11, done but for `oastfather` (ask first) | `ossuarch` `ironmaw` `rimeback` `treant` `oastfather` | `razorbacks`, `plants`, `portent7` | `redo/razorbacks/`, `snowgolem` |
-| **12, claimed** | `duskrend` `rimehowl` `ironsting` `vaultweaver` `vesperwing` | `moonfang`, `carapace`, `silk`, the Vigil | `redo/wolves/`, `scorpion`, `redo/silk/` |
+| 12, done but for `vesperwing` (ask first) | `duskrend` `rimehowl` `ironsting` `vaultweaver` `vesperwing` | `moonfang`, `carapace`, `silk`, the Vigil | `redo/wolves/`, `scorpion`, `redo/silk/` |
 
 - `vesperwing` (a woman in plate with two sabres) and `oastfather` (a furnace in plate) come near to being knights. Show the owner their pictures and ask before you begin them.
 - The last three groups have rich pictures already. If a new one does not plainly beat the old after two tries at the gate, leave the old one in and say so. That is allowed, and expected of some.
@@ -49,7 +49,7 @@ By family, so that a group shares its old file, its flight or its gait. Only one
    A cloud container is thrown away when idle: commit and push what matters.
 3. **See that it works**: `bash shots/look_split.sh shots/a.png 3 frost/comet idle,guard lash`, then `bash shots/serve_for.sh node shots/film.mjs shots/b.png jawjack 40 0 6 6 barbican_1 spring force`. Look at both pictures.
 4. **See whether anybody was quicker**: open pull requests; `git log --oneline -20 origin/main -- src/foes/redo/index.js`; notes `docs/enemy_handoff/reference/in_progress_task_*.md`. Then claim the five: write such a note and get it onto `main`.
-5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 duskrend rimehowl ironsting vaultweaver vesperwing`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
+5. **Look at the five originals whole**: `python3 shots/orig_page.py ../foes-base shots/orig.png 2 1800 oastfather vesperwing`, and read their TODAY'S fight in `src/foes/` (the Portents are in `portents.js`, with their beats), never the fight in `foes-base`.
 
 ## 4. How one group is made
 
@@ -87,6 +87,7 @@ Newest first, in their own words. They outrank every page here.
 **Small things of ours the critics left open, or that were mended after their last look.** Worth a glance if you are in the file anyway:
 - never looked at by a critic after their last repair: `redbow`; the hornbrute's lowered rush box; the snow golem's eyes and the bear's far paw; the comet's flight out of the room; Jawjack lying on his belly in `jam`, `guard` and `jolt`; the Keelborn's far arm in `hurl` and his bilge and splinters in `death`
 - the chandelier's links are hardly seen while it falls; the bombardier's mandible tip blinks; the bombard's flame is still on its knee in `death` 0; the cube's shadow is faint in `guard`; the chest's keyhole is missing in `bite` 3 and `gather` 2; the ooze's eye loses its white in a half blink; the rug's two eyes run together in `idle` 1 to 3; the owl's bell mouth is a black lump in `jolt` 0; the hound's muzzle stands 16 px past its box in `guard`
+- of the two wolves, the scorpion and the spider: three rounds; in the third both critics signed all four and said that all four beat their originals (the Ironsting was only EQUAL to critic one in the second, and its head, its back plates and its near arm were made again for that). What the two of them still named was made after the last look and has not been seen by them: the Ironsting's lamps stand clear of its foreleg in dark rings, its near pincer lies below the mask in the wind-up, its jaw is behind the shut gate; the Duskrend's cape is torn in every pose on all fours, its head and eyes stand clear of the cape in `whirl`, both hands hang under it.
 - of the three apes and the tree: three rounds; both critics said in the third that all four beat their originals. Critic two signed all four, critic one the Ossuarch and the Rimeback; the one fix critic one still asked for on each of the others was made after the last look and has not been seen by them (the Ironmaw pulls at its jaw from below with one hand, its eye and brow bare; the Yew's bare tips are crooked and twigged), and so were critic two's two remarks (more of the torn stone in sight, a longer cord for the bell).
 - of the five big ones: three rounds; both critics said in the third that all five beat their originals and signed four each; the one fix each still asked for was made after their last look (the ape's crown is round again, with the tufts down his nape; the glutton is no longer put back from the man as it falls, so it lands on its mark to the pixel).
 - of the five workmen of the Wake: three rounds; both critics signed all five in the third. Three small things they left were mended after their last look: the winch lay over the raised apron in `jolt` 0, and the skull sank into the floor as the ringer crouched and landed.
