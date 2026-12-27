@@ -48,6 +48,8 @@ function hands(a, open = 0, shake = 0) {
   // (his sleeves go up into the dark of the flies: three steps of it, ragged)
   return done(G, { after: (L) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = y * W + x; if (!L.d[k]) continue; const t = y - 6 * sin(x * 0.7) - 3 * sin(x * 1.9), i = t < 24 ? 3 : t < 42 ? 2 : t < 60 ? 1 : 0; if (i === 3) L.d[k] = 0; else if (i) L.d[k] = num(COAT[2 - i] || COAT[0]); } } });
 }
+// the cross by itself, let go of: over and over
+function cross(i) { const G = [], a = i * 45; crossOf(group(G), [0, 0, 0], [a, 0.02], {}, CROSS.k); return done(G); }
 function bag(k) { const G = [], add = group(G), f = frameOf([0, 0, 0], 20, 0, [0, 0, 0], k * 7), C = PAL.FOLK.cream; add('bag', [ell(f.at(0, -12), [11.6, 13, 10.6], f, 0), ell(f.at(0, -20), [12.4, 8, 11.4], f, 5), cone(f.at(0, -6), f.at(0, 5), 8, 3.4, 5)], (q, n, v) => { const [x, y] = f.inv(q); if (abs(y + 1) < 1.6) return { R: PH.rope, v: v + 0.1, cuts: C5 }; if (abs(x - 1) < 1 && y < -4) return { R: C, v: v - 0.2, cuts: C5 }; if (abs(y + 22) < 0.8) return { R: C, v: v - 0.16, cuts: C5 }; return { R: C, v: v - 0.02 - (k === 2 && y < -16 ? 0.1 : 0), cuts: C5 }; }, { selfSeam: 4 }); add('ear', [cone(f.at(0, 4), f.at(-4, 9), 2.6, 3.6, 1), cone(f.at(0, 4), f.at(4, 9), 2.6, 3.6, 1)], cl(C, 0.06)); add('ringB', [cone(f.at(-2, 8), f.at(2, 8), 1.6, 1.6, 0)], cl(EN.iron, 0.3)); return done(G); }
 // the light that is left on when everyone has gone home: a candle in a wire, on a stand with three feet
 function ghostLight(mask) {
@@ -56,8 +58,8 @@ function ghostLight(mask) {
   if (mask) { const f = frameOf([5, -52, 9], 62, 6, [0, 0, 0], 8), K = 1.0; maskOf(add, { ...f, at: (x, y, z = 0) => f.at(x * K * 1.1, y * K * 1.1, z * K * 1.1), inv: (q) => V.mul(f.inv(q), 1 / 1.1) }, 'smile'); add('ribbon', [c([-2, 64, 4], [0, 72, 2], 1), c([10, 62, 4], [1, 72, 2], 1)], cl(RED, 0.1), { eps: 0.3 }); } return done(G);
 }
 // a pleat of the curtain, H px of it, lit from the left and gone dark at the top; the fringe at the foot
-const PLH = 214, PLW = PLT, BOT = 8;
-function pleat(k) { const I = new Img(PLW, PLH); for (let y = 0; y < PLH; y++) for (let x = 0; x < PLW; x++) { const up = PLH + BOT - y, i = clamp(pleatAt(x, up) - (y < 26 + (x % 5) ? 2 : y < 58 + ((x * 3) % 7) ? 1 : 0) - k, 0, 5), e = PLH - 1 - y, G = e < 5 || (e > 7 && e < 10); I.d[y * PLW + x] = num(G ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); } return I; }
+const PLH = 292, PLW = PLT, BOT = 8;
+function pleat(k) { const I = new Img(PLW, PLH); for (let y = 0; y < PLH; y++) for (let x = 0; x < PLW; x++) { const up = PLH + BOT - y, i = clamp(pleatAt(x, up) - (y < 20 + (x % 5) ? 5 : y < 44 + ((x * 3) % 7) ? 3 : y < 78 + ((x * 5) % 9) ? 2 : y < 118 + ((x * 3) % 7) ? 1 : 0) - k, 0, 5), e = PLH - 1 - y, G = e < 5 || (e > 7 && e < 10); I.d[y * PLW + x] = num(G ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); } return I; }
 // the end of a sword through a cloth
 function poke(k) { const I = new Img(28, 40), S = PH.plate; for (let y = 0; y < 40; y++) for (let x = 0; x < 28; x++) { const u = x - 13.5, v = y - 20; if (abs(u) < 7 - abs(v) * 0.42 && abs(v) < 16) I.d[y * 28 + x] = num(DARK[1]); if (k && abs(u) < 4.4 - abs(v + 1) * 0.3 && abs(v + 1) < 14) I.d[y * 28 + x] = num(S[u < -1.6 ? 6 : u < 0.8 ? 5 : 3]); } if (k) I.outline(OUTLINE); return I; }
 // a ring in the boards, for the end of a string
@@ -71,6 +73,6 @@ export function kit(pk) {
   const bh = { yaw: 88, hy: -4, roll: 0, fN: [-7, 0, 8], fF: [7, 0, 6], kN: 0, kF: 0, hN: [-22, 62, 20], hF: [22, 62, 20], eN: [-1, 0, 0.4], eF: [1, 0, 0.4] }, P = [bh, { ...bh, hip: [1.5, 48.4, 0], fN: [-7, 5, 8] }, { ...bh, hip: [-1.5, 48.4, 0], fF: [7, 5, 6] }, { ...bh, hN: [-16, 80, 20], hF: [16, 76, 20], lean: -4 }, { ...bh, hN: [-6, 74, 56], hF: [14, 62, 24], lean: 8 }];
   P.forEach((p, i) => { const q = behindCloth(p); add('bulge_' + i, q.img, q.ox, q.oy); if (i < 3) { const f = feetOnly(p); add('feet_' + i, f.img, f.ox, f.oy); } });
   for (let k = 0; k < 3; k++) add('wave_' + k, wave(k), 33, 42); add('swan', swan(), 62, 86); add('moon', moon(), MOON.cx, MOON.cy); add('moonA', moon(1), MOON.cx, MOON.cy); add('moonB', moon(2), MOON.cx, MOON.cy);
-  for (let k = 0; k < 3; k++) add('bag_' + k, bag(k - 1), OX, OY); add('light', ghostLight(0), OX, OY); add('lightMask', ghostLight(1), OX, OY); add('eye', eye(), 4, 7);
+  for (let i = 0; i < 4; i++) add('cross_' + i, cross(i), OX, OY); for (let k = 0; k < 3; k++) add('bag_' + k, bag(k - 1), OX, OY); add('light', ghostLight(0), OX, OY); add('lightMask', ghostLight(1), OX, OY); add('eye', eye(), 4, 7);
 }
 void box; void COAT;

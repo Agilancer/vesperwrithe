@@ -133,7 +133,7 @@ export function behindCloth(p0, reach = 152) {
   for (let t = 0; t < 7; t++) { const S = Z.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += S[(y + j) * w + x + i]; Z[y * w + x] = s / 9; } }
   const z = (x, y) => Z[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)], BOT = 8;
   // every pleat goes on down through him: it is pulled wide where he pushes, and what light there is falls on the shape of it
-  for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) { const up = h - y, d = z(x, y), f = clamp((d - 2) / 11), n = V.unit([z(x - 2, y) - z(x + 2, y), (z(x, y - 2) - z(x, y + 2)) * 0.8, 4]), l = 0.32 + 0.66 * (n[0] * -0.52 + n[1] * -0.5 + n[2] * 0.66), t0 = pleatAt(x, up), t = t0 * (1 - f * 0.6) + f * (l * 4.3 - 0.85 + (t0 - 2.4) * 0.2) - (f > 0.2 && f < 0.6 ? 0.5 : 0), i = clamp(round(t), 0, 5), e = h - BOT - 1 - y, g = e < 5 || (e > 7 && e < 10); I.d[y * w + x] = num(g ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); }
+  for (let y = 0; y < h - BOT; y++) for (let x = 0; x < w; x++) { const up = h - y, d = z(x, y); if (d < 2.2 + ((x * 7 + y * 3) % 5) * 0.12) continue; const f = clamp((d - 2) / 11), n = V.unit([z(x - 2, y) - z(x + 2, y), (z(x, y - 2) - z(x, y + 2)) * 0.8, 4]), l = 0.32 + 0.66 * (n[0] * -0.52 + n[1] * -0.5 + n[2] * 0.66), t0 = pleatAt(x, up), t = t0 * (1 - f * 0.6) + f * (l * 4.3 - 0.85 + (t0 - 2.4) * 0.2) - (f > 0.2 && f < 0.6 ? 0.5 : 0), i = clamp(round(t), 0, 5), e = h - BOT - 1 - y, g = e < 5 || (e > 7 && e < 10); I.d[y * w + x] = num(g ? GOLD[clamp(i - (e < 5 && x % 3 === 0 ? 2 : 0), 0, 4)] : RED[i]); }
   settle(I); return { img: I, ox: HX, oy: h };
 }
 // and what is to be seen of him under it

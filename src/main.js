@@ -1,5 +1,4 @@
 import { gloom } from './gloom.js';
-import {showSet} from './foes/procession_sets.js';
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
 import { WAVE, flagWork } from './flags.js';
@@ -398,7 +397,7 @@ function paint(bare) {
   drawCityAir(w, cx, cy);          // theirs too: sparks, ash, crows, what glints on the water (src/cityair.js)
   drawLights(w, lights, cx, cy);   // light pools lie on the wall and the floor: behind every prop, drop, enemy and the hero
   drawOrbUnder(w, cx, cy);         // a fallen lord's soul lights the wall behind it (src/soulorb.js)
-  showSet(w,G,cx,cy); drawFoesBack(w, cx, cy);
+  drawFoesBack(w, cx, cy);
   drawDoors(w, cx, cy); drawScenario(w, cx, cy);            // the doors, turned in 3D on their hinges: behind everyone who walks through them
   drawFeats(w, cx, cy);            // the winged posts of a room that can be crossed off its floor (src/feats.js)
   drawGins(w, cx, cy);             // what moves in the room by itself, and carries him (src/gins.js)
