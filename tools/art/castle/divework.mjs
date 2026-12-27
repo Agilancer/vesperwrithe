@@ -9,6 +9,8 @@ import { Img } from '../px.mjs';
 import { PHOBOS } from '../palette.mjs';
 import { GREENED, BRONZE, bolt } from './waterwork.mjs';
 import { IRO, WAL, WALP, WALD, mod } from './fabric.mjs';
+// (what stands behind the fight is wet wood by moonlight, two steps under him and cooler: his canvas is the only warm brown on the floor)
+const TIM = { ...WALD, R: [...E.bark], b: 2.6, amp: 1.6, rim: undefined }, TIMP = { ...WALP, R: [...E.bark], b: 3.1, amp: 1.6, rim: undefined };
 const { sin, cos, abs, max, min, floor, round, sqrt, hypot, PI } = Math, INK = '#140d1f', st = { sq: 1, wob: 0, rough: 0 }, rd = { wob: 0, rough: 0 };
 const ROPE = { R: [...PHOBOS.rope], b: 2.6, amp: 2.6, tex: 'none' }, BONE = { R: A.linen, b: 2.4, amp: 3, tex: 'none' }, flat = (a, b) => [a, b];
 export const stamp = (K, x, y, rows, of, flip) => K.after.push((I) => rows.forEach((row, j) => { for (let a = 0; a < row.length; a++) if (of[row[a]]) I.px(round(x) + (flip ? row.length - 1 - a : a), round(y) + j, of[row[a]]); }));
@@ -24,14 +26,14 @@ export function bell(K, x, y, w, h, o = {}) {
 // ---------------------------------------------------------------- what he goes down from
 // two great timbers crossed under the vault and lashed, a third behind them, a rung or two up one of them; the wheel hung in the crutch of them. y the wheel's middle
 export function shears(K, x, f, y, o = {}) {
-  const w = o.w ?? 78, T = y - 34, z = 22; K.timber(x + 6, f, x - 1, T - 2, 9, WALD, { ...st, z: z - 12 });
-  for (const s of [1, -1]) { K.timber(x + s * w, f, x - s * 10, T - 9, 11, s < 0 ? WALP : WAL, { sq: 1, z: z + (s < 0 ? 4 : 0), wob: 0.6, rough: 0.04 }); K.slab([[x + s * w - 11, f], [x + s * w + 11, f], [x + s * w + 8, f - 9], [x + s * w - 8, f - 9]], IRO, { z: z + 8, bev: 2 }); bolt(K, x + s * w, f - 5, z + 12, 2, BRONZE); }
-  const at = (b) => lerp(x - w, x + 7, (f - b) / (f - T)); for (let i = 0; i < 9; i++) { const b = f - 34 - i * 17; K.timber(at(b) - 9, b, at(b) + 9, b - 2, 3, WAL, { ...rd, z: z + 9 }); }
-  K.timber(lerp(x - w, x + 7, 0.42), lerp(f, T, 0.42), lerp(x + w, x - 7, 0.42), lerp(f, T, 0.42), 6, WAL, { ...st, z: z + 1 });
+  const w = o.w ?? 78, T = y - 34, z = 22; K.timber(x + 6, f, x - 1, T - 2, 9, { ...TIM, b: 1.7 }, { ...st, z: z - 12 });
+  for (const s of [1, -1]) { K.timber(x + s * w, f, x - s * 10, T - 9, 11, s < 0 ? TIMP : TIM, { sq: 1, z: z + (s < 0 ? 4 : 0), wob: 0.6, rough: 0.04 }); K.slab([[x + s * w - 11, f], [x + s * w + 11, f], [x + s * w + 8, f - 9], [x + s * w - 8, f - 9]], IRO, { z: z + 8, bev: 2 }); bolt(K, x + s * w, f - 5, z + 12, 2, BRONZE); }
+  const at = (b) => lerp(x - w, x + 7, (f - b) / (f - T)); for (let i = 0; i < 9; i++) { const b = f - 34 - i * 17; K.timber(at(b) - 9, b, at(b) + 9, b - 2, 3, TIM, { ...rd, z: z + 9 }); }
+  K.timber(lerp(x - w, x + 7, 0.42), lerp(f, T, 0.42), lerp(x + w, x - 7, 0.42), lerp(f, T, 0.42), 6, TIM, { ...st, z: z + 1 });
   for (let i = 0; i < 5; i++) for (const q of [-1, 1]) K.timber(x - 9 - i * 0.3, T + 14 + i * 3 - q * 3, x + 9 + i * 0.3, T + 14 + i * 3 + q * 3, 2.8, ROPE, { ...rd, z: z + 11 + q });
   // the wheel in its cheeks: grooved, five spokes, the bright of his rope on the rim
   for (const q of [-1, 1]) K.timber(x + q * 3, T + 24, x + q * 3, y - 10, 2.6, ROPE, { ...rd, z: z + 8 }); K.field([x - 18, y - 18, x + 18, y + 18], (a, b) => { const d = hypot(a + 0.5 - x, b + 0.5 - y), t = mod(Math.atan2(b + 0.5 - y, a + 0.5 - x) + 0.3, PI / 2.5); return d < 17 && (d > 10.5 || d < 5 || abs(t - PI / 5) < 0.3); }, (a, b) => { const d = hypot(a + 0.5 - x, b + 0.5 - y); return z + 12 - (d > 13 && d < 15.4 ? 2.6 : 0) + (d < 5 ? 2 : 0); }, { ...BRONZE, over: undefined, b: 3.4 }, { t: (a, b) => { const d = hypot(a + 0.5 - x, b + 0.5 - y); return d > 13.4 && d < 15 ? -1.8 : d > 15 ? 0.8 : 0; } });
-  K.slab([[x - 4, y - 21], [x + 4, y - 21], [x + 5, y + 2], [x, y + 8], [x - 5, y + 2]], WALP, { z: z + 20, bev: 2, h: 3 }); bolt(K, x, y, z + 24, 2.8, IRO);
+  K.slab([[x - 4, y - 21], [x + 4, y - 21], [x + 5, y + 2], [x, y + 8], [x - 5, y + 2]], TIMP, { z: z + 20, bev: 2, h: 3 }); bolt(K, x, y, z + 24, 2.8, IRO);
 }
 // a line hung between two places, laid of strands: it is seen against whatever it crosses
 export const line = (K, x0, y0, x1, y1, sag, o = {}) => K.after.push((I) => { const n = round(max(abs(x1 - x0), abs(y1 - y0))), R = o.R || ROPE.R, P = []; for (let i = 0; i <= n; i++) { const u = i / n; P.push([round(lerp(x0, x1, u)), round(lerp(y0, y1, u) + sag * 4 * u * (1 - u)), i]); } for (const [x, y] of P) for (const [p, q] of [[-1, 0], [2, 0], [0, -1], [1, -1], [0, 1], [1, 1]]) I.px(x + p, y + q, INK); for (const [x, y, i] of P) { I.px(x, y, R[i % 5 < 2 ? 3 : 4]); I.px(x + 1, y, R[2]); } });
@@ -40,7 +42,7 @@ export const line = (K, x0, y0, x1, y1, sag, o = {}) => K.after.push((I) => { co
 // a dead man, dressed: his bones, a striped jersey gone at the ribs and the elbows, breeches, a knitted cap. J: his joints, [ahead, up, toward the eye]; J.tilt, J.turn his head; d which way he faces
 const Q5 = [0.2, 0.42, 0.64, 0.86];
 function man(J, o = {}) {
-  const Pic = stage(112, 84, 56, 76), G = [], at = (p) => [p[0], -p[1], p[2] || 0], add = (name, solids, mat, q = {}) => G.push({ name, solids, mat, eps: 0.35, ao: 0.42, cast: 0.18, ...q }), bone = (dv = 0) => (q, n, v) => ({ R: A.linen, v: v - 0.08 + dv, cuts: Q5 }), cloth = (R, dv = 0) => (q, n, v) => ({ R, v: v - 0.12 + dv, cuts: Q5 });
+  const dim = o.dim ?? 0.26, Pic = stage(112, 84, 56, 76), G = [], at = (p) => [p[0], -p[1], p[2] || 0], add = (name, solids, mat0, q = {}, mat = (a, b, c) => { const m = mat0(a, b, c); return m.fix ? m : { ...m, v: m.v - dim }; }) => G.push({ name, solids, mat, eps: 0.35, ao: 0.42, cast: 0.18, ...q }), bone = (dv = 0) => (q, n, v) => ({ R: A.linen, v: v - 0.08 + dv, cuts: Q5 }), cloth = (R, dv = 0) => (q, n, v) => ({ R, v: v - 0.12 + dv, cuts: Q5 });
   const hip = at(J.hip), sh = at(J.sh), up = V.unit(V.sub(sh, hip)), z = [0, 0, 1], fr = (() => { const F = V.unit(V.cross(z, up)); const f2 = F[0] < 0 ? V.mul(F, -1) : F; return { o: hip, F: f2, U: up, N: z }; })(), L = V.len(V.sub(sh, hip)), P = (f, u, r) => V.add(V.add(V.add(hip, fr.F, f), up, u), z, r), JER = o.jer || F.slate, BR = E.wood;
   // the jersey: hoops round it; where it has gone at the side, his ribs
   add('body', [ell(P(0, 2, 0), [7, 5.4, 7.4], fr, 4), ell(P(0.6, L * 0.62, 0), [7.4, L * 0.42, 8.2], fr, 5), cone(P(-0.4, L * 0.98, -6.6), P(-0.4, L * 0.98, 6.6), 3.6, 3.6, 4)], (q, n, v) => { const d = V.sub(q, hip), u = V.dot(d, up), a = V.dot(d, fr.F); const hole = q[2] > 2 && hypot((a + 0.6) / 3.8, (u - L * 0.56) / 5) < 1; if (hole) return mod(u, 3.2) < 1.9 ? { R: A.linen, v: v, cuts: Q5 } : { R: E.wood, i: 0, fix: 1, v }; return mod(u + 40.4, 6.4) < 2.6 ? { R: A.linen, v: v - 0.22, cuts: Q5 } : { R: JER, v: v - 0.14, cuts: Q5 }; }, { ao: 0.3 });
@@ -50,15 +52,15 @@ function man(J, o = {}) {
   }
   const c = at(J.head), H = frameOf(c, 26, J.tilt || 0), socket = (a, b, q) => { const p = H.inv(q); return hypot(p[0] - a, p[1] - b) ; }; add('neck', [cone(P(0, L, 0), c, 1.9, 1.9, 0)], bone(-0.1));
   add('skull', [ell(H.at(0, 1, 0), [6.2, 5.9, 5.4], H, 0), ell(H.at(3.4, -3, 0), [3.2, 3.2, 3.6], H, 3), ell(H.at(3.2, -6.4 - (J.jaw || 0), 0), [2.9, 1.6, 3], H, 0.4)], (q, n, v) => { const p = H.inv(q); if (p[0] > 1.5 && hypot(p[1] + 0.4, abs(p[2]) - 2.4) < 1.75) return { R: E.wood, i: 0, fix: 1, v }; if (p[0] > 5 && hypot(p[1] + 3, p[2]) < 0.9) return { R: E.wood, i: 0, fix: 1, v }; if (p[0] > 3.6 && p[1] < -4.4 && p[1] > -5.4 && !J.jaw) return { R: E.wood, i: 1, fix: 1, v }; return { R: A.linen, v: v - 0.02, cuts: Q5 }; }, { eps: 0.3 });
-  if (!o.bald) add('cap', [ell(H.at(-0.9, 3.2 + (J.pull ? -1.4 : 0), 0), [7, 5.6, 6.3], H, 2), ell(H.at(-6.4, 6.4, 0), [2.2, 2.2, 2.2], H, 2)], (q, n, v) => { const p = H.inv(q); return { R: RED, v: v + (p[1] < (J.pull ? 1 : 2.4) ? -0.36 : -0.18), cuts: Q5 }; }, { keep: (x, y, zz) => { const p = H.inv([x, y, zz]); return p[1] > (J.pull ? -1.2 : 0.8) - p[0] * 0.06; } });
+  if (!o.bald) add('cap', [ell(H.at(-0.9, 3.2 + (J.pull ? -1.4 : 0), 0), [7, 5.6, 6.3], H, 2), ell(H.at(-6.4, 6.4, 0), [2.2, 2.2, 2.2], H, 2)], (q, n, v) => { const p = H.inv(q); return { R: RED, v: v + (p[1] < (J.pull ? 1 : 2.4) ? -0.5 : -0.34), cuts: Q5 }; }, { keep: (x, y, zz) => { const p = H.inv([x, y, zz]); return p[1] > (J.pull ? -1.2 : 0.8) - p[0] * 0.06; } });
   const L2 = new Img(112, 84), Q = new Pic().cast(G).shade().tidy(2).seams(1.5); Q.bake(L2); L2.outline(num(INK)); return L2;
 }
 export const deadman = (K, x, f, J, o = {}) => { const I0 = man(J, o); K.after.push((I) => { const d = o.d ?? 1; for (let y = 0; y < I0.h; y++) for (let X = 0; X < I0.w; X++) { const c = I0.d[y * I0.w + X]; if (!c) continue; const a = d > 0 ? x - 56 + X : x + 55 - X, b = f - 76 + y; if (b < f && a >= 0 && b >= 0 && a < I.w && b < I.h) I.d[b * I.w + a] = c; } }); };
 // the windlass: two cheeks, a barrel with his rope on it, a crank at each end; and them. One has gone to sleep on the handle, one has let his own go slack and is listening, one is sat at the pump with his cap down
 export function crew(K, x, f) {
-  const y = f - 33, w = 58, z = 10; for (const s of [-1, 1]) { K.slab([[x + s * w / 2 - 10, f], [x + s * w / 2 + 10, f], [x + s * w / 2 + 5, y - 13], [x + s * w / 2 - 5, y - 13]], WAL, { z: z + 8, bev: 2.4, h: 4, uv: (a, b) => [b, a] }); K.slab(quad(x + s * w / 2 - 14, f - 6, 28, 6), WALP, { z: z + 12, bev: 1.8 }); }
-  K.field([x - w / 2 + 4, y - 15, x + w / 2 - 4, y + 15], (a, b) => abs(b + 0.5 - y) < (abs(a + 0.5 - x) > w / 2 - 9 ? 15 : 12 - 1.4 * abs(sin((a - x) * 0.2))), (a, b) => z + 12 * sqrt(max(0, 1 - ((b + 0.5 - y) / 15) ** 2)), ROPE, { t: (a, b) => (abs(a + 0.5 - x) > w / 2 - 9 ? 0.6 : mod(a + (b - y) * 0.16, 4) < 1 ? -1.7 : 0.2) });
-  for (const [s, ex, ey] of [[-1, -15, 11], [1, 12, 13]]) { const X = x + s * (w / 2 + 2); K.timber(X, y, X + ex, y - ey, 4, IRO, { ...rd, z: z + 22 }); K.timber(X + ex - 6, y - ey, X + ex + 6, y - ey, 4, WALP, { ...rd, z: z + 26 }); bolt(K, X, y, z + 25, 3.4, BRONZE); }
+  const y = f - 33, w = 58, z = 10; for (const s of [-1, 1]) { K.slab([[x + s * w / 2 - 10, f], [x + s * w / 2 + 10, f], [x + s * w / 2 + 5, y - 13], [x + s * w / 2 - 5, y - 13]], TIM, { z: z + 8, bev: 2.4, h: 4, uv: (a, b) => [b, a] }); K.slab(quad(x + s * w / 2 - 14, f - 6, 28, 6), TIMP, { z: z + 12, bev: 1.8 }); }
+  K.field([x - w / 2 + 4, y - 15, x + w / 2 - 4, y + 15], (a, b) => abs(b + 0.5 - y) < (abs(a + 0.5 - x) > w / 2 - 9 ? 15 : 12 - 1.4 * abs(sin((a - x) * 0.2))), (a, b) => z + 12 * sqrt(max(0, 1 - ((b + 0.5 - y) / 15) ** 2)), { ...ROPE, b: 1.5, amp: 2 }, { t: (a, b) => (abs(a + 0.5 - x) > w / 2 - 9 ? 0.6 : mod(a + (b - y) * 0.16, 4) < 1 ? -1.7 : 0.2) });
+  for (const [s, ex, ey] of [[-1, -15, 11], [1, 12, 13]]) { const X = x + s * (w / 2 + 2); K.timber(X, y, X + ex, y - ey, 4, IRO, { ...rd, z: z + 22 }); K.timber(X + ex - 6, y - ey, X + ex + 6, y - ey, 4, TIMP, { ...rd, z: z + 26 }); bolt(K, X, y, z + 25, 3.4, BRONZE); }
   deadman(K, x - 66, f, { hip: [-6, 27], sh: [13, 42], head: [23, 45], tilt: 62, pull: 1, kF: [6, 16, -4], fF: [8, 2, -5], kN: [-6, 13, 5], fN: [-18, 2, 6], eF: [22, 40, -8], hF: [27, 45, -6], eN: [24, 34, 9], hN: [18, 46, 9], grip: 1 }, { jer: F.slate });
   deadman(K, x + 57, f, { hip: [-2, 29], sh: [-5, 50], head: [-4, 60], tilt: -34, jaw: 1.6, kF: [6, 16, -4], fF: [6, 2, -5], kN: [-4, 15, 5], fN: [-13, 2, 6], eF: [6, 40, -8], hF: [14, 47, -6], eN: [-1, 36, 9], hN: [9, 27, 10] }, { d: -1, jer: F.slate });
 }

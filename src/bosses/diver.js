@@ -30,7 +30,7 @@ const LO = 132, HI = 492, LO2 = 96, HI2 = 540, HALF = 0.55, V = [42 / 48, 42 / 4
 // how long each tell is held (ticks), and what each blow is of his attack
 const LIFT = 42;   // (his pictures going round the room are painted this far off the floor, for the ones where he is upside down)
 const TELL = { anchor: 26, bell: 24, ram: 32, flop: 30, low: 26, high: 26, next: 20, clap: 30, drain: 34, boo: 34, burst: 62, crab: 34 };
-const DMG = { anchor: 1.08, ram: 1.08, crab: 0.56, flop: 1.02, burst: 0.86, low: 0.86, high: 0.94, clap: 1.06, drain: 0.86, boo: 1 };
+const DMG = { anchor: 1.08, ram: 1.08, crab: 0.62, flop: 1.05, burst: 0.98, low: 0.98, high: 1.02, clap: 1.08, drain: 0.98, boo: 1.05 };
 const OPEN = { tug: 90, sat: 108, flat: 112, rung: 88, stuck: 104, bare: 124 };
 const GOT = 0.55;   // a blow that found him costs the lord little: it is the man who was not there who gets the whole of the opening
 const STONE = ['#5d556c', '#8a8194', '#b9b0b4'], WET = ['#228480', '#56c8ac', '#b6f8e0'], CLOTH = ['#5a4028', '#8a6a34', '#c0a05a'];
@@ -40,10 +40,10 @@ const BOTH = /^(idle|walk|turn|ring)$/, IN_TWO = /2$|^(out|low|lowWind|lowHold|h
 
 const boss = {
   area: 'procession_38', id: 'procession_38', name: 'The Bell Diver', pages: [TWO], field: FIELD, remains: true, tall: 152,
-  hp: 640, atk: 10, def: 2, xp: 120, gold: [40, 70], w: 40, h: 110, touch: 0, armour: true, weak: ['crush'], resist: [], gentle: true, bloodless: true,
+  hp: 710, atk: 10, def: 2, xp: 120, gold: [40, 70], w: 40, h: 110, touch: 0, armour: true, weak: ['crush'], resist: [], gentle: true, bloodless: true,
 
   init(e, F) {
-    Object.assign(e, { state: 'listen', tick: 0, cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, air: 0, has: 0, bits: [], crabs: [], arms: [], rings: [], cups: null, suit: 0, inkT: -1, rope: 1, sinceGuard: 0, n: 0 });
+    Object.assign(e, { state: 'listen', tick: 0, cd: 60, ph: 1, lf: -1, last: '', liveCycle: true, fl: e.y, took: 0, face: -1, air: 0, has: 0, bits: [], crabs: [], arms: [], rings: [], cups: null, suit: 0, inkT: -1, slab: null, rope: 1, sinceGuard: 0, n: 0 });
     F.need(TWO); e.gone0 = !!(F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]);
     if (e.gone0) { e.state = e.st = 'remains'; e.ph = 2; e.rope = 0; e.harmless = true; e.untargetable = true; e.asleep = false; e.atlas = TWO; e.anim = 'death'; e.at = 9999; e.face = 1; } else play(e, F, 'listen');
     setBox(e, F);
@@ -72,14 +72,14 @@ const boss = {
       case 'anchorHold': if (e.hold > 8 && ad > 96) slide(e, e.face * 1.2); if (--e.hold <= 0) { go(e, F, 'anchor'); F.sfx('swingHeavy'); } break;
       case 'anchor': {
         const k = K(e, F, 'hit'); if (fr < k) slide(e, e.face * 4); if (fr === k) hitWith(e, F, [34, -92, 84, 92], 'anchor');
-        if (at('hit')) { F.sfx('slam'); F.sfx('clang'); F.shake(9); F.freeze(4); const x = e.x + e.face * 96; for (const d of [-16, 0, 16]) F.spawnFx('dust', x + d, e.fl - 2); F.spawnFx('spark', x, e.fl - 6); F.debris(x, e.fl - 6, 9, STONE); } if (F.done(e)) { const got = e.hitOnce; go(e, F, 'tug'); e.hold = OPEN.tug * (got ? GOT : 1); } break;
+        if (at('hit')) { F.sfx('slam'); F.sfx('clang'); F.shake(9); F.freeze(4); const x = e.x + e.face * 98; e.slab = { x, f: e.face, t: 0 }; for (const d of [-16, 0, 16]) F.spawnFx('dust', x + d, e.fl - 2); F.spawnFx('spark', x, e.fl - 6); F.debris(x, e.fl - 6, 9, STONE); } if (F.done(e)) { const got = e.hitOnce; go(e, F, 'tug'); e.hold = OPEN.tug * (got ? GOT : 1); } break;
       }
       case 'tug': if (at('pull')) { F.sfx('creak'); F.debris(e.x + e.face * 98, e.fl - 6, 2, STONE); } if (at('look')) F.sfx('bubble'); if (--e.hold <= 0) { go(e, F, 'free'); } break;
       case 'free': if (at('out')) { F.sfx('smash'); F.shake(3); F.debris(e.x + e.face * 96, e.fl - 6, 8, STONE); } if (fr === K(e, F, 'out')) slide(e, -e.face * 2.4); if (F.done(e)) after(e, F, 1); break;
 
       // ================================================================ the bell, over his head
-      case 'bellWind': if (at('take')) F.sfx('ting'); if (F.done(e)) hold(e, F, 'bell', 'bell'); break;
-      case 'bellHold': if (e.hold > 7 && ad > 76) slide(e, e.face * 1.7); if (--e.hold <= 0) { go(e, F, 'bell'); F.sfx('swingHeavy'); } break;
+      case 'bellWind': if (at('take')) F.sfx('ting'); if (F.done(e)) { hold(e, F, 'bell', 'bell'); e.mark = F.rune(e.x + e.face * 70, e.fl, TELL.bell, { w: 60 }); } break;
+      case 'bellHold': if (e.hold > 7 && ad > 76) slide(e, e.face * 1.7); if (e.mark) e.mark.x = e.x + e.face * 70; if (--e.hold <= 0) { go(e, F, 'bell'); F.sfx('swingHeavy'); } break;
       case 'bell': {
         const k = K(e, F, 'down'); if (fr < k) slide(e, e.face * 2);
         if (fr === k && !e.hitOnce && !p.dead) { const inv = p.inv > 0; if (F.strike(e, [40, -62, 60, 62], 1)) { e.hitOnce = true; if (!inv && !p.dead) { e.has = 1; p.inv = 0; } } }
@@ -87,8 +87,8 @@ const boss = {
       }
       // somebody in it
       case 'toll':
-        if (p.dead) { if (F.done(e)) rest(e, F, 20); break; } if (fr < K(e, F, 'let') && e.has) { under(e, F); if (at('dong') || at('dong2')) { toll(e, F, e.x + e.face * 72, e.fl - 28, 1); F.shake(6); F.freeze(3); p.inv = 0; blow(e, F, 0.045, e.x); if (!p.dead) under(e, F); } }
-        if (at('let') && e.has) { letGo(e, F); F.sfx('swingHeavy'); p.x = clampW(e.x + e.face * 92); p.y = e.fl - 40; p.inv = 0; blow(e, F, 0.05, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 28; const far = (e.face > 0 ? WALL[1] - p.x : p.x - WALL[0]) - 30; p.vx = e.face * max(0.4, min(5.4, far / 34)); p.vy = far < 90 ? -5.6 : -4.6; p.onGround = false; p.inv = 90; e.thrown = 48; } } if (at('on')) F.sfx('knock'); if (F.done(e)) rest(e, F, 26); break;
+        if (p.dead) { if (F.done(e)) rest(e, F, 20); break; } if (fr < K(e, F, 'let') && e.has) { under(e, F); if (at('dong') || at('dong2')) { toll(e, F, e.x + e.face * 72, e.fl - 28, 1); F.shake(6); F.freeze(3); p.inv = 0; blow(e, F, 0.05, e.x); if (!p.dead) under(e, F); } }
+        if (at('let') && e.has) { letGo(e, F); F.sfx('swingHeavy'); p.x = clampW(e.x + e.face * 92); p.y = e.fl - 40; p.inv = 0; blow(e, F, 0.055, e.x); if (!p.dead) { p.state = 'hurt'; p.hurtT = 28; const far = (e.face > 0 ? WALL[1] - p.x : p.x - WALL[0]) - 30; p.vx = e.face * max(0.4, min(5.4, far / 34)); p.vy = far < 90 ? -5.6 : -4.6; p.onGround = false; p.inv = 90; e.thrown = 48; } } if (at('on')) F.sfx('knock'); if (F.done(e)) rest(e, F, 26); break;
       // nobody in it. He cannot think why
       case 'knock': if (at('knock') || at('knock2')) F.sfx('knock'); if (at('ear')) F.sfx('creak'); if (at('peep')) F.sfx('bubble'); if (at('scratch')) F.sfx('rattle'); if (at('on')) { F.sfx('knock'); } if (F.done(e)) after(e, F, 1); break;
 
@@ -212,7 +212,7 @@ function start(e, F, k) {
 }
 function hold(e, F, m, at, how = 'glint') { go(e, F, m + 'Hold'); e.hold = TELL[m]; star(e, F, how, TELL[m], at); }
 function star(e, F, how, n, k) { const A = F.an(e), q = A && A[k] && A[k][0]; F.telegraph(e, how, n, { hold: false, socket: true, tip: q ? [q[0], q[1], 0, 0] : undefined }); }
-function go(e, F, s, clip = s) { e.state = s; e.tick = 0; e.hitOnce = false; play(e, F, clip, 1); }
+function go(e, F, s, clip = s) { e.state = s; e.tick = 0; e.hitOnce = false; play(e, F, clip, 1); if (e.box) setBox(e, F); }
 function play(e, F, n, again) { const k = e.ph === 2 && BOTH.test(n) ? n + '2' : n; e.atlas = IN_TWO.test(k) ? TWO : ONE; if (again || e.anim !== k) { F.anim(e, k, true); e.lf = -1; e.newly = true; } }
 function rest(e, F, n) { go(e, F, 'recover', 'idle'); e.hold = n; }
 function wait(e, F, n) { go(e, F, 'wait', 'idle'); e.cd = n; }
@@ -227,7 +227,7 @@ function hitWith(e, F, b, m) { if (e.hitOnce || F.p.dead) return; if (F.strike(e
 const hb = (p) => { const h = p.state === 'crouch' || (p.atk && p.atk.stance === 'crouch') ? 34 : p.state === 'slide' ? 22 : 54; return [p.x - 6, p.y - h, 12, h]; };
 function setBox(e, F) {
   const b = e.box || (e.box = [0, 0, 0, 0]), s = e.state, y = e.fl - (e.air || 0), put4 = (x0, x1, h) => { b[0] = e.face > 0 ? e.x + x0 : e.x - x1; b[2] = x1 - x0; b[1] = y - h; b[3] = h; }; void F;
-  if (s === 'cups' || s === 'booWind') { const c = e.cups && e.cups.L[e.cups.in]; b[0] = (c ? c.x : e.x) - 20; b[1] = e.fl - 50; b[2] = 40; b[3] = 50; } else if (/^(bare|crawl|boo)$/.test(s)) put4(-40, 40, 66); else if (/^(flat|splat)$/.test(s)) put4(-66, 58, 50); else if (/^(sat|getup)$/.test(s)) put4(-40, 46, 100); else if (/^(ram|ramHold)$/.test(s)) put4(-34, 78, 84); else if (/^(tug|anchor)$/.test(s)) put4(-34, 60, 112); else if (s === 'knock') put4(-34, 62, 104); else if (/^(float|flopWind|puffUp)$/.test(s)) put4(-40, 40, 134); else if (s === 'whizz') { put4(-36, 36, 96); b[1] -= LIFT + 8; } else if (s === 'rung') put4(-36, 58, 112); else if (s === 'stuck') put4(-44, 52, 112); else put4(-34, 40, 128);
+  if (s === 'cups' || s === 'booWind') { const c = e.cups && e.cups.L[e.cups.in]; b[0] = (c ? c.x : e.x) - 20; b[1] = e.fl - 50; b[2] = 40; b[3] = 50; } else if (/^(bare|crawl|boo)$/.test(s)) put4(-40, 40, 66); else if (/^(clap|rung)/.test(s)) put4(-36, 50, 112); else if (s === 'whizz') { put4(-36, 36, 96); b[1] -= LIFT + 8; } else { const A = F.an(e), i = F.frame(e), q = (k) => A && A[k] && A[k][i], c = q('chest'), h = q('crown'), g = q('glass'); if (!c || !h || !g || s === 'hatOn') { put4(-36, 40, s === 'dress' && !h ? 62 : 128); return; } const fat = /^(float|flopWind)$/.test(s) ? 12 : 0, x0 = min(c[0] - 34, h[0] - 14, g[0] - 40, /^(splat|flat)$/.test(s) ? -66 : 99) - fat, x1 = max(c[0] + 24, h[0] + 12, g[0] + 4) + fat; put4(x0, x1, max(46, -min(h[1] - 1, g[1] - 14, c[1] - 26) + (/^ram/.test(s) && s !== 'ramWind' ? 14 : 0))); }
 }
 // he is under the bell: nothing of him is to be seen, and nothing else can get at him
 function under(e, F) { const p = F.p, gx = e.x + e.face * 70; e.has = 1; p.gone = true; p.x += (gx - p.x) * 0.6; p.y = e.fl; p.vx = p.vy = 0; p.state = 'hurt'; p.hurtT = 20; p.onGround = false; p.atk = null; p.inv = max(p.inv, 6); }
@@ -239,14 +239,14 @@ const squirtAt = (e, x, n, h = 4) => { for (let i = 0; i < n && e.bits.length < 
 const shards = (e) => { for (let i = 0; i < 10; i++) { const a = -0.9 + i * 0.17; e.bits.push({ k: 'glass', i: i % 4, x: e.x + e.face * 30, y: e.fl - 126, vx: e.face * cos(a) * (3 + i % 3), vy: sin(a) * 4 - 1, t: 0, life: 160, b: 0 }); } for (let i = 0; i < 3; i++) e.bits.push({ k: 'chime', i, x: e.x - 10 + i * 10, y: e.fl - 60, vx: (i - 1) * 1.6 + 0.4, vy: -4 - i * 0.5, t: 0, life: 240, b: 0 }); };
 function down(e, F) { toll(e, F, e.x, e.fl - 24, 1); F.sfx('slam'); F.shake(9); F.freeze(4); for (const x of [-64, -32, 0, 32, 64]) F.spawnFx('dust', e.x + x, e.fl - 2); F.debris(e.x, e.fl - 6, 6, STONE); }
 // two of them, one from either end; the second a while after the first
-function call(e, F) { const s = F.irnd(0, 1) ? 1 : -1, n = e.ph === 2 ? 3 : 2; for (let i = 0; i < n; i++) { const f = i & 1 ? -s : s, x = f > 0 ? WALL[0] + 14 : WALL[1] - 14; e.crabs.push({ x, f, t: -TELL.crab - i * 54, st: 'run', n: 0, way: 0, look: F.irnd(150, 330), hit: 0 }); } }
+function call(e, F) { const s = F.irnd(0, 1) ? 1 : -1, n = e.ph === 2 ? 3 : 2; for (let i = 0; i < n; i++) { const f = i & 1 ? -s : s, x = f > 0 ? WALL[0] + 14 : WALL[1] - 14; e.crabs.push({ x, f, t: -TELL.crab - i * 62, st: 'run', n: 0, way: 0, look: F.irnd(150, 330), hit: 0 }); } }
 function tip(c, F) { if (c.st === 'over') return; c.st = 'over'; c.n = 0; c.vy = -3.6; c.y = 0; F.sfx('ting'); F.sfx('squeal'); F.freeze(2); F.spawnFx('spark', c.x, F.p.y - 6); }
 function reach(e, F) {
   const p = F.p; let L = DRAINS.map((x, i) => [i, abs(x - p.x - (p.vx || 0) * 14)]).filter(([i]) => i !== e.drain && !e.arms.some((a) => a.g === i && a.t < TELL.drain + 20)).sort((a, b) => a[1] - b[1]); const put = (i) => { e.arms.push({ g: i, x: DRAINS[i], t: 0, hit: 0, f: F.irnd(0, 1) ? 1 : -1 }); F.rune(DRAINS[i], e.fl, TELL.drain, { w: 44 }); };
   if (L.length) put(L[0][0]); if (e.shots >= 2 && L.length > 1) put(L[1][0]); F.sfx('bubble');
 }
 // ---- the three bells
-function deal(e, F) { e.suitX = e.x; const c = max(WALL[0] + SLOT + 40, min(WALL[1] - SLOT - 40, e.x)); e.cups = { L: [0, 1, 2].map((i) => ({ x: e.x, to: c + (i - 1) * SLOT, rock: 0, spent: 0 })), in: F.irnd(0, 2), st: 'out', t: 0, n: 0, sw: null, wrong: 0 }; F.sfx('clank'); }
+function deal(e, F) { e.suitX = e.x; const s0 = F.irnd(0, 1) ? 1 : -1, c = [s0, -s0, 3 * s0, -3 * s0].map((k) => e.x + k * SLOT / 2).find((x) => x >= WALL[0] + SLOT + 34 && x <= WALL[1] - SLOT - 34) ?? 326; e.cups = { L: [0, 1, 2].map((i) => ({ x: e.x, to: c + (i - 1) * SLOT, rock: 0, spent: 0 })), in: F.irnd(0, 2), st: 'out', t: 0, n: 0, sw: null, wrong: 0 }; F.sfx('clank'); }
 function cups(e, F) {
   const C = e.cups; if (!C) { go(e, F, 'crawl'); return; } C.t++; for (const c of C.L) if (c.rock > 0) c.rock--;
   if (C.st === 'out') { if (C.t < 20) return; const u = min(1, (C.t - 20) / 18); for (const c of C.L) c.x = e.suitX + (c.to - e.suitX) * (1 - (1 - u) ** 2); if (C.t === 38) F.sfx('clank'); if (C.t >= 46) { C.st = 'show'; C.t = 0; F.sfx('bubble'); } return; }
@@ -258,12 +258,12 @@ function cups(e, F) {
     c.spent = 1; c.rock = 16; toll(e, F, c.x, e.fl - 40, 1); F.sfx('squeal'); F.shake(4); const f = sign(F.p.x - c.x) || 1; e.crabs.push({ x: c.x + f * 20, f, t: -16, st: 'run', n: 0, way: 0, look: 9999, hit: 0 }); }
   if (C.t > 250) { const c = C.L[C.in]; go(e, F, 'booWind', 'heap'); F.telegraph(e, 'heavy', TELL.boo, { hold: false }); F.rune(c.x, e.fl, TELL.boo, { w: 176 }); }
 }
-function swap(C, F) { const P = [[0, 1], [1, 2], [0, 2]], near = C.L.map((c, i) => [i, c.x]).sort((a, b) => a[1] - b[1]).map((q) => q[0]); let k = F.irnd(0, 2); if (C.sw && k === C.sw.k) k = (k + 1) % 3; const [a, b] = P[k].map((i) => near[i]); C.sw = { k, a, b, xa: C.L[a].x, xb: C.L[b].x, T: (k === 2 ? 34 : 26) - C.n * 2 }; F.sfx('dash'); }
+function swap(C, F) { const near = C.L.map((c, i) => [i, c.x]).sort((a, b) => a[1] - b[1]).map((q) => q[0]), k = C.sw ? (C.sw.same || F.irnd(0, 2) ? 1 - C.sw.k : C.sw.k) : F.irnd(0, 1), [a, b] = [near[k], near[k + 1]]; C.sw = { k, same: C.sw && C.sw.k === k, a, b, xa: C.L[a].x, xb: C.L[b].x, T: 26 - C.n * 2 }; F.sfx('dash'); }   // (two that are side by side, and the third stands still)
 function toss(e, F, c) { e.bits.push({ k: 'cup', x: c.x, y: e.fl - 30, vx: (F.p.x > c.x ? -1 : 1) * 3, vy: -6.4, t: 0, life: 150, b: 0 }); F.sfx('clang'); }
 
 // ---------------------------------------------------------------- what is loose
 function loose(e, F) {
-  const p = F.p; if (e.inkT >= 0 && ++e.inkT > 96) e.inkT = -1;
+  const p = F.p; if (e.inkT >= 0 && ++e.inkT > 96) e.inkT = -1; if (e.slab && !/^(anchor|tug|free)$/.test(e.state) && ++e.slab.t > 50) e.slab = null;
   for (const c of e.crabs) {
     c.t++; if (c.t < 0) { if (c.t === -TELL.crab + 1 || c.t === -15) { F.sfx('rattle'); F.rune(c.x, e.fl, min(TELL.crab, -c.t), { w: 34 }); } continue; } c.n++;
     if (c.st === 'over') { c.vy += 0.3; c.y = min(0, c.y + c.vy); if (c.n > 80) c.gone = 1; continue; }
@@ -305,6 +305,7 @@ function cloud(Q) { const t = Q.e.inkT, i = t < 3 ? 0 : t < 7 ? 1 : t < 38 ? 2 :
 function before(Q) {
   const { ctx, e, cx, cy } = Q, C = e.cups;
   if (C && !(e.state === 'ink' || (C.st === 'out' && C.t < 20))) { const L = C.L.map((c, i) => [c, i]), s = C.sw; if (s && C.st === 'mix') L.sort((a, b) => (a[1] === s.b) - (b[1] === s.b) || (b[1] === s.a) - (a[1] === s.a)); const tipAt = C.st === 'show' ? C.t > 8 && C.t < 54 : C.st === 'pick' && C.t % 96 > 62 && C.t % 96 < 84; for (const [c, i] of L) { if (tipAt && i === C.in) one(Q, 'tip_' + [0, 1, 2, 1][(C.t >> 3) & 3], c.x + 26, e.fl + 1); one(Q, c.rock > 0 ? ((c.rock >> 2) & 1 ? 'cup_l' : 'cup_r') : 'cup', c.x, e.fl + 1); } }
+  if (e.slab) one(Q, 'slab', e.slab.x, e.fl, e.slab.f < 0);
   for (const c of e.crabs) if (c.t >= 0 && !(c.st === 'over' && c.n > 58 && c.n & 2)) one(Q, c.st === 'over' ? 'crabOver_' + ((c.n >> 3) & 1) : c.st === 'peep' ? 'crabPeep_' + (c.n > 8 && c.n < 20 ? 1 : 0) : 'crab_' + ((c.n >> 1) & 3), c.x, e.fl + 1 + (c.st === 'over' ? round(c.y) : 0), c.f < 0);
   for (const o of e.bits) { if (o.k === 'bub') one(Q, 'bub_' + (o.t > o.life - 6 ? 3 : o.i), o.x, o.y); else if (o.k === 'glass') one(Q, 'glass_' + ((o.i + (o.still ? 0 : o.t >> 2)) & 3), o.x, o.y); else if (o.k === 'chime') one(Q, 'chime_' + ((o.i + (o.still ? 0 : o.t >> 2)) & 3), o.x, o.y - 3); else if (o.k === 'drop') { ctx.fillStyle = o.t & 4 ? WET[2] : WET[1]; ctx.fillRect(round(o.x - cx), round(o.y - cy), 2, 3); } }
   // what a bell says: a ring of it, going out in arcs
