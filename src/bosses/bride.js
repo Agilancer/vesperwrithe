@@ -238,7 +238,7 @@ function loose(e, F) {
     if (!o.hit && !p.dead && F.overlap(hb(p), [o.x - 9, o.y - 9, 18, 18])) { o.hit = 1; F.hurt(share(e, F, 'stone'), o.x - o.vx * 6); } if (o.x < WALL[0] + 10 || o.x > WALL[1] - 10 || o.t > 260) { o.gone = 1; F.sfx('smash'); F.shake(3); F.debris(o.x, o.y, 12, STONE); }
   } if (e.stones.some((o) => o.gone)) e.stones = e.stones.filter((o) => !o.gone);
   for (const k of e.kegs) {
-    k.t++; if (k.st === 'tied') { const gx = e.x - e.face * (76 + 34 * k.i), d = (gx - k.x) * 0.24; k.x += d; k.way += d; k.vy += 0.34; k.y += k.vy; if (k.y > e.fl - 10) { k.y = e.fl - 10; k.vy = e.state === 'run' ? -1.6 - (k.t * 7 + k.i * 5) % 3 * 0.6 : 0; if (e.state === 'run' && k.i === 0) F.sfx('step'); } } else { k.x += k.vx; k.way += k.vx; k.vx *= 0.93; k.y = min(e.fl - 10, k.y + 3); }
+    k.t++; if (k.st === 'tied') { const gx = e.x - e.face * (112 + 32 * k.i), d = (gx - k.x) * 0.24; k.x += d; k.way += d; k.vy += 0.34; k.y += k.vy; if (k.y > e.fl - 10) { k.y = e.fl - 10; k.vy = e.state === 'run' ? -1.6 - (k.t * 7 + k.i * 5) % 3 * 0.6 : 0; if (e.state === 'run' && k.i === 0) F.sfx('step'); } } else { k.x += k.vx; k.way += k.vx; k.vx *= 0.93; k.y = min(e.fl - 10, k.y + 3); }
     const touch = !p.dead && F.overlap(hb(p), [k.x - 9, k.y - 9, 18, 18]); if ((k.st === 'tied' && touch && e.state === 'run' && p.inv <= 0) || (k.st === 'loose' && --k.fuse <= 0)) { k.gone = 1; boom(e, F, k.x); if (!p.dead && F.overlap(hb(p), [k.x - 32, e.fl - 58, 64, 58])) F.hurt(share(e, F, 'keg'), k.x); }
     if (k.t % 4 === 0) e.bits.push({ k: 'puff', x: k.x, y: k.y - 12, vx: 0, vy: -0.7, t: 0, life: 20 });
   } if (e.kegs.some((k) => k.gone)) e.kegs = e.kegs.filter((k) => !k.gone);
