@@ -1,6 +1,7 @@
 import {vigil} from './vigil_roster.js';
 import {ART} from '../assets.js';
 import {part} from './_strikes.js';
+import {openMark} from '../bosses/openings.js';
 
 // How each of them fights beside its own blows, so that no two sentries are the same duel. Data for the core's TURNS
 // (src/foes.js): what it does to a man out of its reach, and to one inside it.
@@ -220,11 +221,6 @@ export const caldris={
       }
     }
     F.drawAnim(ctx,e,sx,sy);
-    if(e.exposed&&!e.dying){
-      const x=Math.round(sx+e.face*8),y=Math.round(sy-51);
-      const n=2+((e.at>>2)%3);
-      ctx.fillStyle='#ffc23c';ctx.fillRect(x-n,y,n*2+1,1);ctx.fillRect(x,y-n,1,n*2+1);
-      ctx.fillStyle='#fff7c2';ctx.fillRect(x-1,y-1,3,3);
-    }
+    if(e.exposed&&!e.dying)openMark(ctx,sx+e.face*4,sy-F.st(e).h-(e.boss?18:12),e.t,undefined,!e.boss);
   }
 };

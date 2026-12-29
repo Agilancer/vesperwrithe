@@ -1,6 +1,6 @@
 // What the player sets for himself: how loud the music is, how loud everything else is, and how hard the picture shakes. It belongs to the device, not
 // to a journey: kept in the browser beside the journeys, and the same in a trial and in the Second Night. The page of the book that
-// sets it is in src/ui.js (drawSettingsPage); the levels are used by src/audio.js, the shake by src/main.js.
+// sets it is in src/ui.js (drawSettingsPage), and the title opens the same one from its journeys (src/title.js); the levels are used by src/audio.js, the shake by src/main.js.
 //   music, sfx: 0 to TOP, TOP as it was mixed. shake: 0 none, 1 half, 2 full (none to begin with where the system asks for less motion).
 import { setLevels } from './audio.js';
 export const TOP = 10, SHAKES = ['NONE', 'HALF', 'FULL'];

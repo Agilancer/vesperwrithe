@@ -5,6 +5,19 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### What the outside review asked for, second part · 29 December 2026
+Three touches the reviewer asked for and two things the critics had left over from the first part:
+- **The Castle Gate counts his lords** (`src/gatestones.js`; the band is painted into `approach_2` by `castleGate` in `tools/art/phobos/approach.mjs`, the cups' places are `STONES` in `src/phobos.js`, what is lit and moves is the pack `gatestones`,
+  `node tools/art/packs/gatestones.mjs`): eleven iron cups over the passage, a bolt after the seventh. A light leaves him for each lord he has felled, in his own order, from the moment he comes in; seven draw the bolt and the grid goes up. The guard before it stands to and lets them all go up, says his say (one for each count, `SAYS`) and only then levels his spear (`e.stay` in
+  `src/foes.js`: a foe told to stand and wait); struck first, he says it all the same. At eleven the stone king opens his eyes and the view goes up to show it (`G.gaze`, `src/world.js`). Only a count is ever shown: no lord who still stands is named. `save.gateLit`, `save.gateSaid`. From behind, by a name that begins beyond it, or in a trial it is up already.
+- **The Cathedral Hound's rope frays** at the first cut and stays frayed till it is cut again or rehung (`frayed` in `tools/art/bosses/_hound_kit.mjs`, `rope` in `src/bosses/hound.js`); once it has parted a stub hangs on his collar. Every older frame of his is pixel-identical.
+- **The Larder Butcher's first chop nicks a ham's hook** (`nick`, `SWING` in `src/bosses/undercroft.js`): ham, hook and chain swing for good, leaning in four painted poses, and his next chop past it shears it off: he shows the way himself. His first chop is kept until a ham is in its way, and his hook leaves the best placed of them alone till then. Every kind of weapon can cut any ham down off one leap now (`FOOT`).
+- **"Strike now" has a shape of its own** (`openMark` in `src/bosses/openings.js`): a gold ring come apart in two halves that draw in as the time runs out, in place of the four-pointed glint, which now only ever means a blow is coming. The knights of the vigil and Caldris have it too, and so do the two bells that are to be struck while they are held (the Hound's and the Hollow Abbess's). After three blows
+  a lord's hide has turned he is told once what to wait for.
+- **Settings from the title**: a key on the journeys page opens the book's own page (`drawSettingsPage` with `m.home`), and Velscour has four things to say about it.
+- A sign's words no longer write over somebody who is speaking (`G.msg.lord`). `boss_undercroft` was missing from `REMADE` in `tools/bake_packs.mjs`, so baking the Butcher spoilt his sheet; it is there now.
+- **The critics** passed it after two rounds. Left: a Butcher fought against the east wall, beyond the end of his rail, never shows the loose ham; the lords' own slips still hang over their boots where the view is low (the guard's shows the cure: `G.msg.floor`).
+
 ### What the outside review asked for, first part · 29 December 2026
 An outside player reviewed the game; the owner chose what to act on. Done here:
 - **The ending is written like a rest** (`writeJourney` in `src/state.js`): a death after it can no longer lose the crown, the Second Night or Velscour's fall; journeys finished before this are mended as they are opened. What Velscour has already
@@ -17,8 +30,7 @@ An outside player reviewed the game; the owner chose what to act on. Done here:
 - **On a phone**: the wake-up slip, the rest's banner, the font's warning and the prompts of fonts and way rings all hang under his feet, between the pad and the keys (`floor` on a `G.msg` or `G.banner`, `foot` on a `G.prompt`). The map draws itself as large as still
   shows all he knows, and arrows on its edges say where it runs on (under a finger they are keys that slide it); its key names only the marks in view.
 - **`tools/mem_walk.mjs` measured nothing** since a death began to go back to the last rest: it stood in the inn all the way. It walks again (76 rooms, 267 MB at most, level).
-- **Two critics looked twice.** Left for the owner: the glint of an opening and the glint of a blow about to come are the same four-pointed star; the red ring of the hug answer can close while the glint is still lit (both are the shared recipe of all
-  the approved lords); settings cannot be reached from the title; a death in the first five rooms of the wood still walks back through the whole town (ten rooms to the new font); a lord's words on a slip lie over his boots.
+- **Two critics looked twice.** Left for the owner: the red ring of the hug answer can close while an opening is still lit (the shared recipe of all the approved lords); a death in the first five rooms of the wood still walks back through the whole town (ten rooms to the new font); a lord's words on a slip lie over his boots.
 
 ### The bosses made again · 22 to 26 December 2026: the main lords are done
 The owner's order: every lord who is not a knight redone one at a time, art, animation, fight and room, a pull request each, to the owner's monster art directive.

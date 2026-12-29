@@ -430,6 +430,7 @@ export function camera(snap = false) {
   // a boss awake: lift the view to take in its crown, as far as he stays in it (a short phone view is the one that needs it)
   if (b && b.tall && !b.asleep && !b.dead && b.state !== 'death' && b.state !== 'remains') ty = Math.max(Math.min(ty, b.y - b.tall - 16), p.y + 28 - G.wh);
   if (G.tide && G.tide.u !== G.tide.to && G.sea.y0 * 16 > p.y + 80) ty = Math.max(ty, p.y - 88);   // (he has turned the tide from over it: the view goes down with him in it, to see it go)
+  if (G.gaze != null) ty = Math.min(ty, G.gaze);   // (something over him to be seen, for a moment, even if his own feet go out of the picture: src/gatestones.js)
   ty = clamp(ty, 0, Math.max(0, G.rh - G.wh));
   if (snap) { G.cam.x = bx; G.cam.y = ty; } else { if (!G.slide) G.cam.x += (bx - G.cam.x) * 0.12;   // (going up or down from room to room the view keeps its line: src/main.js drawSlide)
     if (Math.abs(bx - G.cam.x) < 0.5) G.cam.x = bx; G.cam.y += (ty - G.cam.y) * (p.onGround ? 0.1 : 0.16); }

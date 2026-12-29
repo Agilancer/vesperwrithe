@@ -92,7 +92,7 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   Older journeys keep their existing progress as the first checkpoint at their last known font, or the lodge
   if they have none.
   A journey that has been damaged shows on the title as *A Torn Page*. Nothing is written over it unless you choose to erase it.
-* **Settings**: the book's *Settings* page sets the music, the effects and how hard the screen shakes, for this device.
+* **Settings**: the book's *Settings* page, which the title opens too, sets the music, the effects and how hard the screen shakes, for this device.
 * **Resuming**: close the game while alive and the automatic save lets you pick up where you left off.
   Doors, pickups, menu changes and time on safe ground keep that save current without moving your Heartfont.
   Wayrings let you travel between rings you have awakened.

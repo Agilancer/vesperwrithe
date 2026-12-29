@@ -27,7 +27,7 @@
 // takes a sixteenth of his life, and every blow bites half as deep again while he stands dark (150 ticks, 120 in his
 // second phase); then he blazes up again with a Flare. Once it has doused him the ladle does not bed in again for ten
 // seconds (eight in his second phase).
-import { lean, struck, own } from './openings.js';
+import { lean, struck, own, openMark } from './openings.js';
 import { zap, anchor, frameStart, dirIndex, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, FIRE = ['#ffc23c', '#f47a18', '#fff3a8'], WAXC = ['#b8a48c', '#e2d6b6', '#7a6260'], SOOT = ['#141018', '#221c28', '#342c3c'], G_ = 0.3;
@@ -159,7 +159,7 @@ export default lean({
     for (const g of e.globs) put('gob' + dirIndex(g.vx, g.vy, 8), g.x, g.y);
     for (const m of e.embers) if (m.t >= 0) put('coal' + ((m.t >> 2) % 3), m.x, m.y);
     for (const s of e.fx) { const j = s.t / s.per | 0; if (j >= s.wait) put(s.n + (s.n === 'shard' ? s.k : Math.min(3, j)), s.x, s.y, s.flip); }
-    if (e.st === 'tug' && e.cue) { const a = tk * 0.16; glint(ctx, e.cue[0] - cx + Math.cos(a) * 25, fl - 32 - cy + Math.sin(a) * 7, tk); }   // (it runs round the bowl's rim: that is the thing to strike)
+    if (e.st === 'tug' && e.cue) { const a = tk * 0.16; openMark(ctx, e.cue[0] - cx + Math.cos(a) * 25, fl - 32 - cy + Math.sin(a) * 7, tk); }   // (it runs round the bowl's rim: that is the thing to strike)
     for (const m of e.embers) mark(ctx, m.x - cx, fl - cy, 46, m.t > 18, tk);
     if (e.st === 'cast' && e.setT > SHELL - CRACK) mark(ctx, sx, fl - cy, 208, e.setT > SHELL - 16, tk);
     if (e.st === 'spill' && e.tm < (e.ph === 2 ? 40 : 48)) mark(ctx, sx, fl - cy, 248, e.tm > (e.ph === 2 ? 22 : 30), tk);
@@ -193,9 +193,6 @@ const lit = (e) => e.st !== 'wait' && e.st !== 'remains' && e.st !== 'doused' &&
 const FALLS = 50;   // (ticks a coal takes from the beams to the floor)
 function trackOf(e, F, name) { const a = e.anim; e.anim = name; const an = F.an(e); e.anim = a; return an; }
 function frameOf(e, F) { return F.frame(e); }
-function glint(ctx, x, y, tk) {   // strike here
-  x = Math.round(x); y = Math.round(y); const k = (tk >> 3) & 1 ? 3 : 2; ctx.fillStyle = FIRE[(tk >> 3) % 3]; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2); ctx.fillStyle = FIRE[2]; ctx.fillRect(x - 1, y - 1, 2, 2);
-}
 // the shell goes: cracks run down it from the top, the fire in him showing in them ([x, height] from his feet, facing right)
 // They go down the hollows between the runnels and jump from one to the next, and no two stretches of one are as wide
 const SPLIT = [[[13, 160], [12, 144], [17, 138], [16, 116], [4, 110], [5, 84], [11, 78], [10, 58]], [[-31, 156], [-32, 128], [-24, 122], [-25, 98], [-36, 90], [-35, 60]], [[37, 150], [38, 122], [31, 116], [32, 84], [40, 78], [39, 40]], [[4, 110], [-10, 106], [-12, 124], [-24, 122]], [[10, 58], [24, 52], [25, 30], [32, 22]], [[-25, 98], [-10, 88], [-12, 50], [-19, 44], [-18, 14]]];

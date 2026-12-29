@@ -102,9 +102,11 @@ const PHG = {
 for (const [g, [text, look]] of Object.entries(PHG)) { GATES[g] = { needs: g, text, look }; NEEDS[g] = [g]; }
 // The Castle Gate: the city's lords hold it shut between them; it opens when seven of the eleven are dead.
 export const LORDS = DISTRICTS.map((d) => d.id), LORDS_NEEDED = 7;
+// a stone for each of them in the band over its passage (src/gatestones.js lights them; tools/art/phobos/approach.mjs lays the cups): the middles of the eleven cups, how far down the room they are, and the bolt after the seventh
+export const STONES = { x: [261, 273, 285, 297, 309, 321, 333, 359, 371, 383, 395], y: 263, bolt: 346 };
 export const lordsDown = (save) => LORDS.filter((id) => save && save.bosses && save.bosses[id]).length;
 const castleNeeds = (save) => lordsDown(save) >= LORDS_NEEDED || !!(save && save.gateOpen);   // gateOpen: a journey begun beyond it (src/secrets.js)
-const castleText = (save) => { const n = LORDS_NEEDED - lordsDown(save); return 'THE CASTLE GATE. IT ANSWERS WHEN SEVEN LORDS OF THE CITY ARE DEAD. ' + (n === 1 ? 'ONE STILL STANDS BETWEEN.' : ['', '', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'][n] + ' MORE MUST FALL.'); };
+const castleText = (save) => { const n = LORDS_NEEDED - lordsDown(save); return 'A STONE FOR EVERY LORD OF THE CITY. THE BOLT LIFTS AT SEVEN. ' + (n === 1 ? 'ONE MORE.' : ['', '', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'][n] + ' MORE MUST FALL.'); };
 
 // what a street of each district has in it (src/phobos.js buildStreet); the art is tools/art/phobos/
 const STYLE = {

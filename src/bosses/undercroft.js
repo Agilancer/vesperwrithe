@@ -18,7 +18,9 @@
 //            is cut down is gone until the rail is wound down again (when he goes berserk, and eight seconds after the
 //            last ham has fallen)
 //   chop     he sinks, heaves the cleaver up and back over his head and holds it there (the tell: for as long as he
-//            likes); a crimson rim runs round him an eighth of a second before it falls. It comes down through the
+//            likes); a crimson rim runs round him an eighth of a second before it falls. THE FIRST ONE OF THE FIGHT nicks
+//            the hook of a ham on its way over (`nick`), and the ham swings and creaks on its chain from then on: so he is
+//            shown that the rail is loose. The next blow to meet it, Straker's or his, has it straight down. It comes down through the
 //            planks in front of him and bites deep: he has to work it free. Punish him then. He turns with Straker
 //            while he heaves it up, not once it is held
 //   rake     he whirls the hook round over his head on its chain (the tell), throws it out OVER Straker to bite the
@@ -76,6 +78,7 @@ const spent = (e) => !!OPEN[e.state] || e.t < (e.winded || 0) || (e.state === 't
 const STEPS = [[6, 11], [13, 18], [20, 25], [28, 33], [36, 41]];
 const ZIG = [[6, 11], [15, 21], [7, 12], [17, 23], [9, 14]];   // the east racks, wall-out-wall-out-wall
 const HAMS = 6, GAP = 88, HANG = 148, TRACK = 250, CAPHOOK = -140;              // the rail: how many, how far apart, how high the middle of a ham hangs, how high the track is they run on
+const FOOT = 106;   // how high the foot of a ham is that a blade must reach: off one leap a thrust gets to 114, a knife to 118, a sword to 149
 const HAUL = { out: 264, v: 2.3, dip: 90, from: 40, back: 3.4, gal: [22, 58], cd: 640 };   // the row hauled at Straker: how far, how fast, how far down it hangs then (its middle at 58 px: a man who ducks is under it), how far before him it comes down, and between which tiles (the galleries' ends)
 const LUNCH = { far: 165, below: 0.9, bite: 0.022, cd: 960 };   // his dinner: how far off Straker is, how hurt he is himself, what a mouthful gives him, how long till the next
 const HIGH = [50, -156, 74, 44], LOW = [58, -104, 62, 104];   // a cleaver coming over (where the blade of it is), and the cut down into the planks
@@ -146,18 +149,30 @@ function shove(e, F) {
 function rail(e, F) {
   const fy = F.floorAt(e.x, e.y - 40, e.y + 80) ?? e.y, mid = F.G.rw / 2; e.fy = fy; e.hams = []; e.run = null;
   for (let i = 0; i < HAMS; i++) {
-    const x = Math.round(mid + (i - (HAMS - 1) / 2) * GAP), h = { x0: x, x, y: fy - HANG, top: fy - TRACK, kind: i % 3, st: 'hang', jerk: 0, lt: 0, low: 0 }; e.hams.push(h);
+    const x = Math.round(mid + (i - (HAMS - 1) / 2) * GAP), h = { x0: x, x, y: fy - HANG, top: fy - TRACK, kind: i % 3, st: 'hang', jerk: 0, lt: 0, low: 0, nick: 0, off: 0, lean: 0, mid: 0 }; e.hams.push(h);
     F.shoot(e, { x, y: h.y, r: -999, life: 1e9, ghost: true, rail: true, pierce: true, dmg: Math.round(F.st(e).atk * DMG.ham),
       think: (s) => {
         if (i === 0) runRow(e, F);
-        s.x = h.x; s.y = h.y = fy - HANG + h.low; s.vx = s.vy = 0; if (h.jerk > 0) h.jerk--;
+        if (h.nick) swing(h, e, F); s.x = h.x + h.mid; s.y = h.y = fy - HANG + h.low; s.vx = s.vy = 0; if (h.jerk > 0) h.jerk--;
         s.dmg = Math.round(F.st(e).atk * DMG.row); s.r = e.run && e.run.ph === 'out' && h.st === 'hang' && !e.dying && !e.dead && (h.low > 60 || Math.abs(F.p.y - (fy - 96)) < 20) && (h.x - e.x) * e.run.d > 20 ? 11 : -999;   // (up at the galleries the row goes by at a man's head)
         if (h.st === 'lower') { if (++h.lt >= 50) { h.st = 'hang'; h.jerk = 14; F.sfx('clank'); } return; }
-        const ab = F.atkBox(); if (!ab || (h.st !== 'hang' && h.st !== 'hooked') || !F.overlap(ab, [h.x - 14, h.y - 24, 28, 48])) return;
+        const ab = F.atkBox(); if (!ab || (h.st !== 'hang' && h.st !== 'hooked') || !F.overlap(ab, h.low > 0 ? [h.x - 14, h.y - 24, 28, 48] : [h.x + h.mid - (h.nick ? 20 : 14), h.y - (h.nick ? 40 : 24), h.nick ? 40 : 28, HANG - (h.nick ? 90 : FOOT) + (h.nick ? 40 : 24)])) return;   // (its foot is in reach of a fist, a knife or a thrust off one leap; a nicked one lets go at a touch, off a short leap: a thumb that leaves JUMP to strike)
         if (h.low > 30) knock(e, F, h); else dropHam(e, F, h, false); F.sfx('hit'); F.debris(h.x, h.y - 24, 3, IRON); F.shake(2);
       },
       draw: (ctx, s, sx, sy) => { if (e.dead) drawHam(ctx, e, F, h, sx, sy); } });
   }
+}
+// the hook the first chop of the fight has caught on its way over: its ham goes to and fro on the chain, less and less, and never quite hangs still again. k: how far one has come from its rest
+const SWING = { far: [30, 130], out: 9, still: 4, turn: 0.075, die: 0.9965 };
+const ahead = (e, face = e.face) => { const a = (h) => (h.x - e.x) * face; return e.hams.filter((h) => h.st === 'hang' && a(h) > SWING.far[0] && a(h) < SWING.far[1]).sort((g, h) => Math.abs(a(g) - 80) - Math.abs(a(h) - 80)); };   // the hams a chop goes past, the best placed first
+function nick(e, F) {
+  const near = ahead(e), loose = near.find((h) => h.nick);
+  if (loose) { dropHam(e, F, loose, true, 10); F.sfx('hit'); F.debris(loose.x, loose.y - 24, 3, IRON); return; }
+  const h = near[0]; if (e.nicked || !h) return; e.nicked = true; h.nick = 1; h.arc = SWING.out; h.way = e.face; F.sfx('clang'); F.sfx('creak'); F.spawnFx('spark', h.x - e.face * 4, h.y - 34); F.debris(h.x, h.y - 30, 6, IRON);
+}
+function swing(h, e, F) {
+  if (h.st !== 'hang' || h.low > 0 || e.run || e.dying || e.dead) { if (h.st === 'gone' || h.st === 'lower') h.nick = 0; h.off = h.lean = h.mid = 0; return; }
+  const was = Math.cos((h.nick - 1) * SWING.turn), now = Math.cos(h.nick * SWING.turn); h.arc = Math.max(SWING.still, h.arc * SWING.die); h.off = Math.round(h.arc * h.way * Math.sin(h.nick * SWING.turn)); h.lean = Math.abs(h.off) < 3 ? 0 : (Math.abs(h.off) < 6 ? 1 : 2) * Math.sign(h.off); h.mid = h.off + h.lean * 5; if (was > 0 !== now > 0 && h.arc > 7) F.sfx('creak'); h.nick++;
 }
 // the row on the move: out over his head and down at Straker while he hauls; up out of the way and home again when he lets go
 function runRow(e, F) {
@@ -187,6 +202,10 @@ function knock(e, F, h) {
 // one hook of the rail at (hx, hy) on the screen: its truck on the track, the chain, and what is still on it (or the bare hook)
 function drawHam(ctx, e, F, h, hx, hy) {
   const k = h.st === 'lower' ? 1 - (1 - Math.max(0, h.lt) / 50) ** 2 : 1, dy = Math.round((h.top + 76 - h.y) * (1 - k)), y1 = hy + dy - 58, y0 = hy + (h.top - h.y) + 20, jx = h.jerk > 0 && h.st !== 'gone' ? ((h.jerk >> 1) & 1 ? 1 : -1) : 0; hx = Math.round(hx);
+  if (h.off && h.st === 'hang') {   // swinging: a short length of chain at a time, each a little farther over than the one it hangs from
+    const Y = hy - 58, at = (y) => Math.round((h.off * Math.max(0, y - y0)) / (Y - y0)); for (let y = Y - 12; y > y0 - 12; y -= 12) still(ctx, e, F, 'rail12', hx + at(y + 9), y);
+    still(ctx, e, F, 'truck' + (((h.x % 24) + 24) % 24 / 6 | 0), hx, y0 - 20); still(ctx, e, F, h.lean ? `lean_${h.kind}${h.lean < 0 ? h.lean + 2 : h.lean + 1}` : 'hang_' + h.kind, hx + h.off, hy); return;
+  }
   let yy = y1; while (yy - 48 >= y0 - 4) { yy -= 48; still(ctx, e, F, 'rail', hx, yy); } while (yy > y0) { yy -= 12; still(ctx, e, F, 'rail12', hx, yy); }
   still(ctx, e, F, 'truck' + (((h.x % 24) + 24) % 24 / 6 | 0), hx, y0 - 20);
   if (h.st === 'gone') { still(ctx, e, F, 'railhook', hx, y1 + 58); return; }
@@ -200,9 +219,10 @@ const fallFrame = (s, n = 5) => `fall_${s.kind}_` + (Math.floor(s.t / n) % 8);
 function dropHam(e, F, h, hurt, tell = 0) {
   if (h.st === 'gone' || h.st === 'lower') return; h.st = 'gone';
   const fy = e.fy;
-  F.shoot(e, { x: h.x, y: h.y, vx: 0, vy: 0, g: 0, r: hurt ? 10 : -999, life: 400, ghost: true, tell, kind: h.kind, dmg: Math.round(F.st(e).atk * 0.8),
+  const x0 = h.x + h.mid; h.nick = h.off = h.lean = h.mid = 0;
+  F.shoot(e, { x: x0, y: h.y, vx: 0, vy: 0, g: 0, r: hurt ? 10 : -999, life: 400, ghost: true, tell, kind: h.kind, dmg: Math.round(F.st(e).atk * 0.8),
     think: (s) => {
-      if (s.tell > 0) { s.tell--; s.x = h.x; s.y = h.y; s.vy = 0; if (s.tell) return; F.sfx('swing'); }
+      if (s.tell > 0) { s.tell--; s.x = x0; s.y = h.y; s.vy = 0; if (s.tell) return; F.sfx('swing'); }
       s.g = 0.34;
       const hd = pt(e, F, 'head');
       if (hd && !e.dying && !e.dead && !e.beaten && !LEFT[e.state] && !DOWN[e.state] && s.x > Math.min(hd[0], e.x) - 26 && s.x < Math.max(hd[0], e.x) + 22 && s.y > hd[1] - 18 && s.y < hd[1] + 34) { s.dead = s.spent = true; brain(e, F, s); return; }
@@ -218,14 +238,15 @@ function dropHam(e, F, h, hurt, tell = 0) {
 function brain(e, F, s) {
   const dmg = Math.max(1, Math.round(e.hpMax * BRAIN));
   e.hp = Math.max(1, e.hp - dmg); if (!e.p2 && e.hp <= e.hpMax / 2) e.wantP2 = true;
-  F.number(e.x, e.y - 150, dmg, '#ffb35a', true); F.sfx('squelch'); F.sfx('thud'); F.sfx('groan'); F.shake(7); F.freeze(5); F.debris(s.x, s.y, 10, SMOKED); e.flash = 6;
+  e.owed = dmg; F.sfx('squelch'); F.sfx('thud'); F.sfx('groan'); F.shake(7); F.freeze(5); F.debris(s.x, s.y, 10, SMOKED); e.flash = 6;
   unhook(e); letGo(e); e.struck = 0; e.brains = (e.brains || 0) + 1; e.rob = false;
   e.harmless = true; go(e, F, 'brained');
 }
 // the ham that hangs nearest Straker, within the hook's reach
 function nearestHam(e, F) {
   let best = null, bd = 1e9;
-  for (const h of e.hams) { if (h.st !== 'hang') continue; const d = Math.abs(h.x - F.p.x), r = Math.abs(h.x - e.x); if (r > 300 || d > 200) continue; if (d < bd) { bd = d; best = h; } }
+  const first = e.nicked ? [] : ahead(e).slice(0, 2);   // (nor either of those his first chop is meant for; nor ever the one it has caught)
+  for (const h of e.hams) { if (h.st !== 'hang' || h.nick || first.includes(h)) continue; const d = Math.abs(h.x - F.p.x), r = Math.abs(h.x - e.x); if (r > 300 || d > 200) continue; if (d < bd) { bd = d; best = h; } }
   return best;
 }
 
@@ -392,7 +413,7 @@ export default {
         break;
       case 'chop': {
         if (fr === 0) F.strike(e, HIGH, Math.round(atk * DMG.chop)); else if (fr === 1) F.strike(e, chopBox(e, F, ['hand']), Math.round(atk * DMG.chop));
-        if (fr === 1 && first) bite(e, F, 'tip', 7);
+        if (fr === 0 && first) nick(e, F); if (fr === 1 && first) bite(e, F, 'tip', 7);
         if (fin) go(e, F, 'chopStuck');
         break;
       }
@@ -453,7 +474,8 @@ export default {
         break;
       }
       // ---- the ham on his head
-      case 'brained': if (first && fr === 1) { F.sfx('thud'); F.shake(5); dust(F, e.x + e.face * 20, e.y, 4); } if (fin) go(e, F, 'dazed'); break;
+      case 'brained': if (e.owed && (fr >= 1 || fin)) { F.number(e.x, e.y - 112, e.owed, '#ffb35a', true); e.owed = 0; } if (first && fr === 1) {   // (his knee goes first, and then it is told what it cost him)
+        F.sfx('thud'); F.shake(5); dust(F, e.x + e.face * 20, e.y, 4); } if (fin) go(e, F, 'dazed'); break;
       case 'dazed': { const n = e.rob ? LIE.robbed : LIE.dazed[P2]; if (e.k === n - 24) { F.telegraph(e, 'heavy', 34, { hold: false }); F.sfx('groan'); } if (e.k > n) go(e, F, 'getUp'); break; }
       case 'getUp':   // he heaves up under the crimson rim: whoever still stands against him is thrown
         if (fr === 1 && e.k < 12) { const b = e.box; strikeBox(e, F, [b[0] - 14, b[1], b[2] + 28, b[3]], Math.round(atk * DMG.heave)); if (first) { F.shake(3); dust(F, e.x, e.y, 3); } }
@@ -622,6 +644,7 @@ function choose(e, F) {
   }
   if (pick !== 'walk' && L[0] === pick && (L[1] === pick || pick === 'bargeUp')) pick = e.p2 ? (pick === 'chopUp' ? 'throwUp' : 'chopUp') : up ? 'walk' : pick === 'caskLift' ? 'hookSwing' : pick === 'chopUp' ? 'gaffSwing' : pick === 'bargeUp' ? 'chopUp' : 'caskLift';
   if (pick === 'gaffSwing' && !e.p2 && !nearestHam(e, F)) pick = 'chopUp';
+  if (pick === 'chopUp' && !e.p2 && !e.nicked && !ahead(e, Math.sign(F.dx(e)) || e.face).length && (e.kept = (e.kept || 0) + 1) < 6) pick = L[0] === 'bargeUp' || d > 110 ? 'walk' : 'bargeUp';   // (his first chop is kept for where there is a ham in the way of it: but not for ever)
   if (pick === 'caskLift' && up) e.lob = true;
   if (pick === 'bargeUp') { barge(e, F, e.p2 && d >= 80); return; }
   L.unshift(pick); L.length = Math.min(L.length, 2);

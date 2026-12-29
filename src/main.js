@@ -62,6 +62,7 @@ import { filmTick, filmCamera, drawFilm, filmOut, drawOut } from './cine.js';   
 import { throneWatch } from './throne.js';   // Velscour: the talk on his throne, between his bodies, and when time stops
 import { gateEnter, gateWatch, gateTick, gateCamera, drawGateBridge, drawGateSending, drawGateScene } from './gatescene.js';   // the Gate of Phobos: its drawbridge, and the scene on the bank
 import { castlePlay, castleEnter, castleWatch, drawCastle, drawCastleFront, drawCastleTalk } from './castlescenes.js';   // whom he meets in the castle, and what is said (src/scenes/)
+import { stonesEnter, stonesTick, drawStones, drawStonesFront } from './gatestones.js';   // the eleven stones over the Castle Gate of Phobos, its bolt and its grid
 import { keepEnter, keepWatch, drawKeepGate, drawKeepFront } from './keepgate.js';   // the castle's own gate: its portcullis, and the scene before it
 import { boxStart, report } from './blackbox.js';   // where the browser fell over, for a console that cannot say
 
@@ -166,7 +167,7 @@ function goRoom(id, x, y, face) {
   if (!p) { G.player = makePlayer(x, y); if (face) G.player.face = face; } else { Object.assign(p, makePlayer(x, y), { face: face ?? p.face }); }
   if (!G.room.passing) G.save.room = id;   // (a place a scene goes through is not where the journey stands: src/dawn.js)
   G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); camera(true); markSeen(); armScenario(); after();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); stonesEnter(); castleEnter(); resetMagic(); camera(true); markSeen(); armScenario(); after();
   arriveArea(); G.fade = 1; storeSave();
 }
 // Tear down the failed attempt before rebuilding the world from the saved sheet.
@@ -212,7 +213,7 @@ function passInto(t, x, y, ox, oy, n) {
   const p = G.player, W0 = G.ww, H0 = G.wh, pic = snapWorld(), cam = { x: Math.round(G.cam.x) + ox, y: Math.round(G.cam.y) + oy };
   enterRoom(t.id); carry(p, x - p.x, y - p.y); p.x = x; p.y = y; p.flight = p.cameDown = p.ride = p.well = p.gr = null;
   G.save.room = t.id; G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
-  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); armScenario(); after();
+  spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); stonesEnter(); castleEnter(); resetMagic(); armScenario(); after();
   if (pic && G.ww === W0 && G.wh === H0) G.slide = { t: 0, n, x: cam.x, y: cam.y }; else { if (pic) was.width = was.height = 0; G.fade = 0.7; }
   G.swapped = true; return cam;
 }
@@ -292,7 +293,7 @@ function update() {
     const x=clamp(p.x,left+8,right-8);
     if(x!==p.x){p.x=x;p.vx=0}
   }
-  gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateNight(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
+  gateWatch(); keepWatch(); stonesTick(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateNight(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
   if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
   // A pickup, trader or Wayring on the lethal tick must not trap the death screen.
   if (G.player.dead && !G.trial) {
@@ -422,6 +423,7 @@ function paint(bare) {
   drawFeats(w, cx, cy);            // the winged posts of a room that can be crossed off its floor (src/feats.js)
   drawGins(w, cx, cy);             // what moves in the room by itself, and carries him (src/gins.js)
   drawProps(w, cx, cy);
+  drawStones(w, cx, cy);           // the Castle Gate of the city: its lit stones, its bolt, its grid (src/gatestones.js)
   drawKeepGate(w, cx, cy);         // the castle's gate: its grate, and the ear it listens with (src/keepgate.js)
   drawCastle(w, cx, cy);           // whoever stands in this room to be met, and what the projector shows (src/castlescenes.js)
   drawGateSending(w, cx, cy);      // Lord Velscour's sending over the moat, while the scene plays
@@ -433,7 +435,7 @@ function paint(bare) {
   drawDrops(w, cx, cy);
   const him = !G.hideHim;   // (left out of the picture the old room is kept as while the view goes to the next: snapWorld)
   if (him) drawFamFloor(w, cx, cy); drawEnemies(w, cx, cy); if (him) drawFamBehind(w, cx, cy);   // a familiar's web under the dead; one that flies, behind him
-  if (him) { drawTrial(w, cx, cy); drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); }
+  if (him) { drawTrial(w, cx, cy); drawStairMark(w, cx, cy); drawPlayer(w, cx, cy + ((film && G.player && G.player.pose && G.player.pose.up) || 0)); drawCastleFront(w, cx, cy); drawFoesFront(w, cx, cy); drawKeepFront(w, cx, cy); drawMagic(w, cx, cy); drawStonesFront(w, cx, cy); }
   drawNight(w, cx, cy);            // a second night's sworn foes, and where a red one is about to burst (src/night.js)
   drawGinsFront(w, cx, cy);        // and what of it can hurt him, never hidden behind him
   drawOrb(w, cx, cy);              // the soul, its sparks, and the motes that pour into him

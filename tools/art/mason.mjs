@@ -134,7 +134,8 @@ export class Mason {
   }
   // ---- the head of a gate that stands in a cross wall (its bar's `head`: src/areakit.js crossWall): the lintel, the foot of the leaf hanging in its slot when it has been drawn up (the leaf's own, tools/art/phobos/gates.mjs), and the shoe it comes down on
   gateHeads(K) { for (const b of this.bars || []) { if (!b.head) continue; const Y = b.y0 * TILE, tr = TRIM; let l = b.x0, r = b.x1; while (l > b.x0 - 2 && this.sol(l - 1, b.y0 - 1)) l--; while (r < b.x1 + 2 && this.sol(r + 1, b.y0 - 1)) r++; const X = l * TILE, X1 = (r + 1) * TILE, c = (b.x0 + b.x1 + 1) * TILE / 2;
-    K.slab(quad(X - 3, Y - 15, X1 - X + 6, 15), tr, { z: 20, bev: 2.6, h: 4, t: (x) => ((round(x - X) + 290) % 29 < 1 ? -1.4 : 0) }); K.slab(quad(X - 5, Y - 19, X1 - X + 10, 5), tr, { z: 23, bev: 1.8, h: 2.6 }); if (b.kind === 'dark') continue;
+    const low = b.head === 'low';   // (low: under a course that runs right over it, so no cap of its own)
+    K.slab(quad(X - 3, Y - (low ? 8 : 15), X1 - X + 6, low ? 8 : 15), tr, { z: 20, bev: 2.6, h: 4, t: (x) => ((round(x - X) + 290) % 29 < 1 ? -1.4 : 0) }); if (!low) K.slab(quad(X - 5, Y - 19, X1 - X + 10, 5), tr, { z: 23, bev: 1.8, h: 2.6 }); if (b.kind === 'dark') continue;
     const F = (b.y1 + 1) * TILE, L = b.look && leafOf(b.look); K.slab(quad(c - 15, F, 30, 6), { ...M.iron, rim: undefined, b: 2.2 }, { z: 16, bev: 1.4 });
     K.after.push((I) => { for (let x = c - 13; x < c + 13; x++) for (let y = Y - 10; y < Y; y++) I.px(x, y, E.deep[y < Y - 8 || x < c - 11 ? 0 : 1]); if (L) for (let j = 0; j < 14; j++) for (let i = 0; i < L.w; i++) { const p = L.get(i, L.h - 14 + j); if (p >>> 24) I.px(c - (L.w >> 1) + i, Y - 9 + j, p); } for (let x = c - 11; x < c + 11; x++) { I.px(x, F + 2, E.iron[0]); I.px(x, F + 3, E.iron[1]); } }); } }
   // and on the wall behind, the way through it: a jamb each side, the dusk of the passage between
