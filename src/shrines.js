@@ -7,14 +7,15 @@
 //   up round him till he blinks out, and on the far platform it all runs backwards and leaves him standing.
 // In the castle the font stands in a room of its own (kind 'save') in a chapel; Bellmourn's stands beside its Wayring in the Pilgrims' Court.
 // src/enemies.js calls updateShrine / drawShrine for each; src/main.js ticks the rite and draws its front.
-import { G, storeSave, rnd, irnd, DRAUGHT } from './state.js';
+import { ROOMS, TILE, T } from './rooms.js';
+import { G, storeSave, saveAtHeartfont, rnd, irnd, DRAUGHT } from './state.js';
 import { stepWay, stormTo, flicker, still, drawWay, drawWayFront } from './wayring.js';
 import { FONT, stepFont, drawFont, drawGift, giveTo, holdBreath, burn, giveBack } from './heartfont.js';
 import { pressed, force, rawHeld, ACTIONS } from './input.js';
 import { found } from './magic.js';
 import { sfx } from './audio.js';
 // the font's blood-glass is the same blood-magic Velscour hoards: it holds his place by drawing on it, and the debt is the world's
-export const HEARTFONT_PACT = 'THE HEARTFONT IS BLOOD-GLASS, AND IT DRINKS THE SAME STOLEN MAGIC HE HOARDS. IT KEEPS YOUR PLACE. THE WORLD KEEPS THE DEBT.';
+export const HEARTFONT_PACT = 'THE BLOOD-GLASS REMEMBERS YOU. IF YOU DIE, YOU RETURN TO YOUR LAST HEARTFONT AND LOSE ALL PROGRESS SINCE THAT REST.';
 
 const BLOOD = ['#5e0818', '#981020', '#d42a2a', '#ff7a6a', '#ffe3c6'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
 let motes = [], room = null;
@@ -53,7 +54,10 @@ export function updateShrine(e, p) {
   stepFont(e, p, !!(G.rite && G.rite.e === e));
   // the first rest of a journey: what the font is, a slip hung over it when the notice has gone (src/lore.js)
   if (e.tell && !G.rite && !G.banner && !G.msg && Math.abs(p.x - e.x) < 200) { e.tell = false; (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y - 144, life: 330 }; storeSave(); }
-  if (!G.rite && Math.abs(p.x - e.x) < 62 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) { G.prompt = { x: e.x, y: e.y - 132, text: 'REST' }; if (pressed.up) G.rite = { kind: 'save', e, t: 0 }; }
+  if (!p.dead && !G.rite && Math.abs(p.x - e.x) < 62 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) {
+    G.prompt = { x: e.x, y: e.y - 132, text: G.practice ? '↑ REST' : '↑ REST AND SAVE' };
+    if (pressed.up) G.rite = { kind: 'save', e, t: 0, hp: G.save.hp };
+  }
 }
 export function drawShrine(ctx, e, cx, cy) {
   if (e.type === 'warp') drawWay(ctx, e, cx, cy); else drawFont(ctx, e, cx, cy);
@@ -63,6 +67,26 @@ export function drawShrine(ctx, e, cx, cy) {
 // ---------------------------------------------------------------- the rites
 // tickRite runs once a tick while G.rite is set and returns { go: roomId } on the tick the Wayring carries him off.
 const STAND_OFF = 54, GIVE = 50, BURN = 58, BACK = 66, WHOLE = 116, SAVE_LEN = 136;   // (the font's clock: he gives, it holds a beat, it burns, it gives back, he is whole)
+// Use the same clear side for the kneeling pose and the return. Some fonts back onto a stair.
+function fontSide(room, e, x) {
+  const side = x > e.x ? 1 : -1;
+  const clear = (d) => {
+    const y = Math.floor(e.y / TILE), at = e.x + d * STAND_OFF;
+    for (const dx of [-6, 6]) {
+      const col = Math.floor((at + dx) / TILE);
+      if (room.at(col, y) !== T.SOLID) return false;
+      for (let i = 1; i <= 4; i++) if (room.at(col, y - i) !== T.AIR) return false;
+    }
+    return true;
+  };
+  return clear(side) ? side : clear(-side) ? -side : 0;
+}
+export function heartfontSpot(id, x) {
+  if (!Object.hasOwn(ROOMS, id)) return null;
+  const room = ROOMS[id]; room.at(0, 0);   // build a lazy room before looking for the heart
+  const e = room.ents.find((q) => q.type === 'save');
+  return e ? [e.x + fontSide(room, e, x) * STAND_OFF, e.y] : null;
+}
 // the Wayring's clock, in ticks: the storm builds for GATHER, shuts, and the line of light it leaves takes LINE to go up. Arriving is the same, backwards
 const GATHER = 74, LINE = 15, stormAt = (t) => 0.2 + 0.8 * Math.min(1, t / GATHER) ** 1.25;
 // how far into his oath (the clip `vesperOath`) he is at each tick of the rite: he goes down on his knee as he gives, is held there while the
@@ -82,19 +106,39 @@ export function tickRite() {
   r.t++; const t = r.t, chest = [p.x + p.face * 2, p.y - 38];
   if (r.kind === 'save') {
     const hx = e.x, hy = e.y - FONT.HEART;
+    // The walk up to the heart is part of the rite. A hit before the burn cancels it.
+    if (G.save.hp < r.hp) {
+      if (t <= BURN) { G.rite = null; force(null); return null; }
+      r.struck = true; if (t < WHOLE) r.t = WHOLE - 1;
+    }
+    r.hp = G.save.hp;
     // he stands a pace to one side of the font and faces it, so the blood crosses open air between them (its other side, if there is no floor on his)
-    if (r.side === undefined) { r.side = p.x <= e.x ? -1 : 1; const ok = (s) => { const c = Math.floor((e.x + s * STAND_OFF) / 16), f = Math.floor(e.y / 16); return G.room.at(c, f) && !G.room.at(c, f - 1) && !G.room.at(c, f - 2); }; if (!ok(r.side) && ok(-r.side)) r.side = -r.side; }
+    if (r.side === undefined) r.side = fontSide(G.room, e, p.x);
     const want = e.x + r.side * STAND_OFF, gap = want - p.x;
     if (!r.set) { if (Math.abs(gap) > 2 && t < 90) { force({ [gap > 0 ? 'right' : 'left']: true }); r.t = 0; r.walk = (r.walk || 0) + 1; if (r.walk < 90) return null; } r.set = true; r.t = 1; }
     force({}); p.face = -r.side; const u = r.t;
-    // struck before it burned, he has not rested; struck after, it is done and he is let go
-    if (G.save.hp < r.hp) { if (u < BURN) { G.rite = null; force(null); return null; } r.struck = true; if (u < WHOLE) r.t = WHOLE - 1; } r.hp = G.save.hp;
     if (u === 1) sfx('heartGive');
     if (u < GIVE) giveTo(e, u / GIVE); else if (u < BURN) holdBreath(e); else if (u > BACK && u <= WHOLE) giveBack(e, (u - BACK) / (WHOLE - BACK)); else if (u > WHOLE) e.give = 0;
-    if (u === BURN) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; r.filled = s.vials < DRAUGHT.rest; s.vials = Math.max(s.vials, DRAUGHT.rest); s.room = G.roomId; s.heart = e.id || G.roomId; s.px = e.x; s.py = e.y; storeSave(); burn(e); if (!still()) G.shake = Math.max(G.shake || 0, 3); sfx('heartBurn'); if (!still()) for (let i = 0; i < 22; i++) out(hx + rnd(-8, 8), hy + rnd(-10, 10), BLOOD, rnd(1.2, 3.2), { life: irnd(16, 30) }); }
+    if (u === BURN) {
+      const s = G.save;
+      s.hp = r.hp = s.hpMax; s.mp = s.mpMax;
+      r.filled = s.vials < DRAUGHT.rest; s.vials = Math.max(s.vials, DRAUGHT.rest);
+      r.written = saveAtHeartfont(e);
+      burn(e); sfx('heartBurn');
+      if (!still()) {
+        G.shake = Math.max(G.shake || 0, 3);
+        for (let i = 0; i < 22; i++) out(hx + rnd(-8, 8), hy + rnd(-10, 10), BLOOD, rnd(1.2, 3.2), { life: irnd(16, 30) });
+      }
+    }
     if (!still() && u > BACK + 10 && u < WHOLE && u % 6 === 0) out(p.x + rnd(-6, 6), p.y - 40 + rnd(-12, 10), BLOOD, 0.7, { life: 12 });   // (it goes home in him)
-    if (u === WHOLE) { G.banner = { text: 'THE JOURNEY IS WRITTEN', sub: r.filled ? 'LIFE AND MANA RESTORED. YOUR FLASKS ARE FILLED.' : 'LIFE AND MANA RESTORED.', t: 0 }; sfx('get'); }
-    if (u === WHOLE && !(G.save.loreSeen && G.save.loreSeen.heartfont_0)) e.tell = true;
+    if (u === WHOLE) {
+      const sub = r.filled ? 'LIFE AND MANA RESTORED. YOUR FLASKS ARE FILLED.' : 'LIFE AND MANA RESTORED.';
+      G.banner = r.written || G.practice
+        ? { text: G.practice ? 'RESTED' : 'THE JOURNEY IS WRITTEN', sub, t: 0 }
+        : { text: 'SAVED FOR THIS SESSION ONLY', sub: 'BROWSER STORAGE UNAVAILABLE.', t: 0 };
+      sfx('get');
+      if (!G.practice && !G.save.loreSeen?.heartfont_0) e.tell = true;
+    }
     if (t >= SAVE_LEN || (r.struck && t >= WHOLE)) { G.rite = null; force(null); }
     return null;
   }

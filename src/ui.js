@@ -1113,7 +1113,10 @@ export function drawDeath(ctx) {
     title(c, s, w / 2, 19, RED[4], { align: 0.5 });
   });
   wipeDraw(ctx, a, Math.round(G.vw / 2 - w / 2), Math.round(G.vh / 2) - 30, clamp((p.dead - 110) / 16, 0, 1));
-  if (p.dead > 150 && (G.tick >> 4) & 1) text(ctx, (lastDevice === 'touch' ? 'TAP ' : 'PRESS ') + label('jump') + ' TO RISE AGAIN', G.vw / 2, Math.round(G.vh / 2) + 16, MOON, { align: 0.5 });
+  if (p.dead > 150 && (G.tick >> 4) & 1) {
+    const action = G.practice ? 'RISE AGAIN' : G.save.heart ? 'RETURN TO YOUR HEARTFONT' : 'RETURN TO THE START';
+    text(ctx, (lastDevice === 'touch' ? 'TAP ' : 'PRESS ') + label('jump') + ' TO ' + action, G.vw / 2, Math.round(G.vh / 2) + 16, MOON, { align: 0.5 });
+  }
 }
 
 // ---- touch controls: a D-pad and small round keys, see-through (as much as the player asks: touchUI.alpha; the one
