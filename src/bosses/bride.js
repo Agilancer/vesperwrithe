@@ -19,7 +19,7 @@
 //                  elsewhere. Then the same with the first two changed about. Then she curtseys to him, and the room goes on turning
 //   The bouquet and the toss, as before
 // Dying she sits down in the middle of it. A hoop comes off a keg and rolls to her, and falls over. She looks at it a while. It fits. She lets down her veil. She is there afterwards.
-import { lean, own, struck } from './openings.js';
+import { lean, own, his, struck } from './openings.js';
 const { abs, sign, min, max, round, floor, sin, cos, PI } = Math;
 
 const ONE = 'boss_procession_37', TWO = 'boss_procession_37_two', FIELD = { room: 'ramparts_7v', x: 19, y: 15, x0: 5, x1: 55 };
@@ -147,7 +147,7 @@ const boss = {
       else { e.pecks = (e.pecks || 0) + 1; F.sfx('thud'); F.debris(p.x + p.face * 18, e.fl - 30, 2, HIDE); }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the powder goes before she can be ended
-    if (own(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; petals(e, e.x + e.face * 12, e.fl - 96, 3); } }
+    if (his(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; petals(e, e.x + e.face * 12, e.fl - 96, 3); } }
   },
 
   draw(ctx, e, sx, sy, F) {

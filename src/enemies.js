@@ -483,7 +483,7 @@ afflictHooks(foeBox, (z, d, x, y, o) => smite(z, d, x, y, o));   // src/afflict.
 // o.aff: the affliction it leaves (src/afflict.js); o.quiet: a tick of an affliction (a number in o.col, no impact)
 export function smite(z, dmg, fromX, y, o = {}) {
   if (z.dead || z.dying || z.untargetable || z.state === 'death') return false;
-  const el = o.el, A = { el, hits: o.hits || new Set(), dmg, soft: o.soft, quiet: o.quiet, col: o.col, big: o.big, onHit: o.onHit, echo: o.echo, aff: o.aff, combo: o.combo };
+  const el = o.el, A = { el, hits: o.hits || new Set(), dmg, soft: o.soft, quiet: o.quiet, col: o.col, big: o.big, onHit: o.onHit, echo: o.echo, aff: o.aff, combo: o.combo, fam: o.fam, spell: o.spell };
   // a familiar's blow fills a gauge by its own weight (three fifths, a heavy move whole), never by his attack of the moment; it only LAYS an affliction
   const AO = { chained: o.chained, from: fromX, heavy: o.heavy, light: o.quiet || o.echo || o.lightAff, hand: o.hand, fam: o.fam, lay: o.fam || o.lay, share: o.fam ? (o.heavy ? 1 : 0.6) : dmg / Math.max(1, atkPower()) };
   if (z.fam) {

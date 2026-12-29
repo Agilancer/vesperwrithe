@@ -1,6 +1,6 @@
 // The boss of oubliette: The Gaoler. Art: tools/art/bosses/oubliette.mjs with _gaoler.mjs, _gaoler_clips.mjs and _gaoler_kit.mjs; atlases boss_oubliette, _hot (from half
 // his life) and _loose (what leaves him).
-// A boss module: see the contract at the top of src/bosses/index.js. A lean lord (src/bosses/openings.js): his own blade bites whole only in the windows after a move and while he is down.
+// A boss module: see the contract at the top of src/bosses/index.js. A lean lord (src/bosses/openings.js): a blow of Straker's own bites whole only in the windows after a move and while he is down.
 //
 // The keeper of the pit. He was put down there himself once: the irons are still on his wrists. He is bent double under a hunchback with a birdcage strapped on it, a rat in the
 // cage and a candle by it to read his keys by; there is a stove where his belly was. The Oubliette is black but for the pool of sight round Straker, so everything he does carries its own light

@@ -26,6 +26,7 @@
 // (`tf`, 1 to -1), her head first, her arms crossing before her.
 import { WEAPONS } from '../arms.js';
 import { ART } from '../assets.js';
+import { his } from './openings.js';
 const BODY = 'boss_conservatory', ARMS = 'boss_conservatory_arms', { abs, sign, min, max, round, floor, hypot, sin, cos, sqrt, atan2, PI } = Math, TAU = PI * 2;
 const WAIST = 86, UP = 42, FO = 40, SEG = 6, N = 51, COIL = 13;          // her waist over the floor; the bones of an arm; the vine's joints, how many, and its coil
 const BARK = 1 / 10, OPEN = 1.75, SOFT = 0.35, TEARS = 3;                   // what a blow bites: on bark, on the bud, on the rose or on her bent back; blows of his own on the bud before she is free
@@ -37,7 +38,6 @@ const CHIPS = ['#35212a', '#4a2f31', '#63433a', '#2c6a36'], LEAFY = ['#1a4a32', 
 const REST = { lean: 0, nod: 4, look: 1, jaw: 0, nx: -45, ny: -54, na: 0, fx: 60, fy: -100, sa: 150, op: 9, sink: 0 };
 const frameOf = (at, n) => { const A = ART.atlases[at]; return A && A.frames ? A.frames[n] : null; }, NONE = {}, ptsOf = (at, n) => { const A = ART.atlases[at]; return (A && A.pts && A.pts[n]) || NONE; };
 const T2 = (e, n) => round(n * (e.p2 ? 0.86 : 1)), ease = (t) => t * t * (3 - 2 * t), clamp = (v, a, b) => max(a, min(b, v)), way = (dx, dy, n) => ((round((atan2(dx, dy) * n) / TAU) % n) + n) % n;
-const own = (a) => !a.quiet && !a.soft && !a.echo && !a.fam && !a.projectile && a.cls !== 'throw' && a.cls !== 'shoot';   // his own swung blade
 const guarded = (e) => { const q = e.counterArt; return !!(q && !q.fired && !q.cancelled); }, aloft = (e, F) => (F.G.foeShots || []).some((s) => s.from === e && !s.dead && !s.sprout && (s.token || !s.stuck));
 const bared = (e) => e.state === 'strain' || e.state === 'spilt', soft = (e) => (e.state === 'breath' && e.at > 10) || e.state === 'dig';
 const strike = (F, e, b, dmg) => { const l = e.liveCycle; e.liveCycle = true; const h = F.strike(e, e.face > 0 ? [b[0] - e.x, b[1] - e.y, b[2], b[3]] : [e.x - b[0] - b[2], b[1] - e.y, b[2], b[3]], dmg); e.liveCycle = l; return h; };   // a blow against any box in the world
@@ -73,11 +73,11 @@ export default {
     const kind = a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind; let m = 1;
     for (const t of [a.cls, kind, a.el]) if (t) m *= WEAK.includes(t) ? 1.5 : RESIST.includes(t) ? 0.5 : 1;
     const want = m >= 2 ? 1.4 : m > 1 ? 1.25 : m < 1 ? 0.75 : 1;   // the narrow spread (the core gave it m)
-    return max(1, round(raw * (want / m) * (bared(e) ? (own(a) ? OPEN : 0.5) : soft(e) ? SOFT : BARK)));
+    return max(1, round(raw * (want / m) * (bared(e) ? (his(a) ? OPEN : 0.5) : soft(e) ? SOFT : BARK)));
   },
   hit(e, dmg, a, F) {
     if (e.remains) return false; const d = F.p.face || 1;
-    if (bared(e)) { if (own(a)) { e.tears++; e.d.lean += 5 * d * e.face; e.d.nod -= 5; e.hatv -= 2.4; petals(e, F, 2, 0); } return true; }   // the bud: it bites deep (incoming)
+    if (bared(e)) { if (his(a)) { e.tears++; e.d.lean += 5 * d * e.face; e.d.nod -= 5; e.hatv -= 2.4; petals(e, F, 2, 0); } return true; }   // the bud: it bites deep (incoming)
     if (e.hp <= dmg) return true;
     if (soft(e)) { e.d.lean += 2 * d * e.face; e.hatv -= 1.2; return true; }
     e.flash = 0; e.hp -= dmg; e.chips = (e.chips || 0) + 1; e.swv += 0.25 * d;   // bark: a grey number where the blade met her, a chip of it, no flash

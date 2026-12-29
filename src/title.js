@@ -76,17 +76,17 @@ const sight = (room) => { const a = room === 'road' ? 'approach' : String(room).
 const where = (sv) => (ROOMS[sv.room] ? ROOMS[sv.room].name : '').toUpperCase();
 export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a journey may take from its page (src/trials.js)
   const tried = () => trialsOf(T.saves[T.slot], T.slot);
-  const T = { t: 0, load: 0, ready: false, saves: [null, null, null], mode: 'press', turn: 0, pan: 0, rise: 0, riseTo: 0, w: 0, snap: 0, gone0: 0, at: 0, any: false, padWas: true, sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
+  const T = { t: 0, load: 0, ready: false, saves: [null, null, null], torn: [], mode: 'press', turn: 0, pan: 0, rise: 0, riseTo: 0, w: 0, snap: 0, gone0: 0, at: 0, any: false, padWas: true, sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
   const him = makeGlower();
   const menu = () => (T.mode === 'slot' ? ['Return to the Castle', ...(T.saves[T.slot].cleared ? [nightName(T.saves[T.slot])] : []), ...(tried().length ? ['The Trials'] : []), 'Erase this Journey', 'Back'] : T.mode === 'trials' ? T.L : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
   const leave = (fresh, trial = null) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER', trial]; T.leave = 1; sfx('ok'); };
-  const back = () => { if (T.mode === 'trials') { T.mode = 'slot'; T.sel = 1; } else if (T.mode === 'erase') { T.mode = 'slot'; T.sel = tried().length ? 2 : 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
+  const back = () => { if (T.mode === 'trials') { T.mode = 'slot'; T.sel = 1; } else if (T.mode === 'erase' && T.saves[T.slot]) { T.mode = 'slot'; T.sel = tried().length ? 2 : 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
   const choose = (i) => {
     if (T.leave) return;
-    if (T.mode === 'slots') { T.slot = i; if (T.saves[i]) { T.mode = 'slot'; T.sel = 0; } else { T.mode = 'name'; T.name = ''; T.kx = 0; T.ky = 0; } sfx('tick'); return; }
-    if (T.mode === 'slot') { const m = menu()[i]; if (i === 0) leave(false); else if (T.saves[T.slot].cleared && m === nightName(T.saves[T.slot])) { const k = T.saves.findIndex((q) => !q); if (k < 0) { T.full = T.t; sfx('deny'); } else leave(false, 'night:' + k); } else if (m === 'The Trials') { T.mode = 'trials'; T.sel = 0; T.top = 0; T.L = tried(); sfx('tick'); } else if (m !== 'Back') { T.mode = 'erase'; T.sel = 1; sfx('deny'); } else back(); return; }
+    if (T.mode === 'slots') { T.slot = i; if (T.saves[i]) { T.mode = 'slot'; T.sel = 0; } else if (T.torn[i]) { T.mode = 'erase'; T.sel = 1; } else { T.mode = 'name'; T.name = ''; T.kx = 0; T.ky = 0; } sfx('tick'); return; }
+    if (T.mode === 'slot') { const m = menu()[i]; if (i === 0) leave(false); else if (T.saves[T.slot].cleared && m === nightName(T.saves[T.slot])) { const k = T.saves.findIndex((q, j) => !q && !T.torn[j]); if (k < 0) { T.full = T.t; sfx('deny'); } else leave(false, 'night:' + k); } else if (m === 'The Trials') { T.mode = 'trials'; T.sel = 0; T.top = 0; T.L = tried(); sfx('tick'); } else if (m !== 'Back') { T.mode = 'erase'; T.sel = 1; sfx('deny'); } else back(); return; }
     if (T.mode === 'trials') { leave(false, T.L[i][0]); return; }
-    if (T.mode === 'erase') { if (i === 0) { wipeSave(T.slot); T.saves[T.slot] = null; T.mode = 'slots'; T.sel = T.slot; sfx('door'); } else back(); }
+    if (T.mode === 'erase') { if (i === 0) { wipeSave(T.slot); T.saves[T.slot] = null; T.torn[T.slot] = false; T.mode = 'slots'; T.sel = T.slot; sfx('door'); } else back(); }
   };
   // one key of the name: a letter, DEL (or back out when there is nothing to delete), DONE
   const key = (c) => {
@@ -106,7 +106,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
     e.preventDefault(); e.stopImmediatePropagation(); if (c) key(c); else back();
   }, true);
   T.setLoad = (k) => { T.load = k; }; T.fail = (m) => { T.error = m; };
-  T.setReady = (saves) => { needViews(); ready(); T.ready = true; T.saves = saves; T.at = T.t; let best = -1; saves.forEach((sv, i) => { if (sv && (best < 0 || (sv.saved || 0) > (saves[best].saved || 0))) best = i; }); T.sel = T.slot = Math.max(0, best); };
+  T.setReady = (saves, torn = []) => { needViews(); ready(); T.ready = true; T.saves = saves; T.torn = torn; T.at = T.t; let best = -1; saves.forEach((sv, i) => { if (sv && (best < 0 || (sv.saved || 0) > (saves[best].saved || 0))) best = i; }); T.sel = T.slot = Math.max(0, best); };
   T.update = () => {
     T.t++; { const p = T.mode === 'press' ? 99 : TURN - T.turn; T.w += 1 + (T.leave ? 1 : p < 44 ? 2.4 * (1 - p / 44) : 0); if (T.snap) T.snap++; }
     him.update(T, !T.ready || T.turn > 0 || T.leave > 0 || (T.mode === 'name' && lastDevice === 'touch'), !!(still && still.matches));   // (under a finger the page that asks for a name has no room for a word of his)
@@ -201,6 +201,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
         title(ctx, String(i + 1), x + 7, y + 8, on ? GOLD[4] : DIM);
         if (sv) { const nm = sv.name || 'STRAKER', im = sight(sv.room); title(ctx, nm, x + 22, y + 2, on ? GOLD[4] : PALE); if (sv.cleared || sv.crown) crown(ctx, x + 22 + titleW(nm) + 6, y + 3); if (sv.night) text(ctx, 'NIGHT ' + (['', '', 'II', 'III', 'IV', 'V'][sv.night.n + 1] || 'V+'), x + 22 + titleW(nm) + (sv.cleared || sv.crown ? 24 : 8), y + 4, GOLD[3]); const line = (q, s) => ['LV ' + q.lvl, where(q), clock(q.time)].join(s), sep = T.saves.every((q) => !q || textW(line(q, DOT)) < w - 24 - (sight(q.room) ? 104 : 8)) ? DOT : '  '; text(ctx, line(sv, sep), x + 22, y + 16, on ? PALE : DIM);
           if (im) { R(on ? GOLD[2] : PLATE, x + w - 100, y + 2, 97, 22); ctx.drawImage(im[0], im[1], im[2], 95, 20, x + w - 99, y + 3, 95, 20); } }
+        else if (T.torn[i]) { title(ctx, 'A Torn Page', x + 22, y + 2, on ? GOLD[4] : PALE); text(ctx, 'A JOURNEY IS HERE, AND CANNOT BE READ', x + 22, y + 16, on ? PALE : DIM); }   // (never offered as an empty one: he is asked before it is written over)
         else { title(ctx, 'New Journey', x + 22, y + 2, on ? GOLD[4] : PALE); text(ctx, 'AN EMPTY PAGE', x + 22, y + 16, on ? PALE : DIM); }
         if (hot) T.hot.push({ x: px, y, w: fw, h: 26, fn: () => { T.sel = i; choose(i); } });
       };
@@ -224,7 +225,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
         if (T.top > 0) { text(ctx, '↑', px + fw - 9, y0 + 13, GOLD[4], { align: 0.5 }); T.hot.push({ x: px + fw - 18, y: y0 - 6, w: 36, h: 20, fn: () => { T.sel = Math.max(0, T.top - 1); } }); } if (T.top + rows < L.length) { text(ctx, '↓', px + fw - 9, y0 + rows * 13, GOLD[4], { align: 0.5 }); T.hot.push({ x: px + fw - 18, y: y0 + rows * 13 - 6, w: 36, h: 24, fn: () => { T.sel = Math.min(L.length - 1, T.top + rows); } }); }
       } else {
         slotRow(T.slot, y0, false, false); R(GOLD[1], px + 16, y0 + 27, fw - 32); const warns = T.mode === 'erase', L = menu(), low = L.length > 3 && vh < 250, y1 = y0 + (warns ? 47 : low ? 30 : 31), dy = warns ? 17 : low ? 13 : 16;
-        if (warns) text(ctx, 'THIS CANNOT BE UNDONE', cx, y0 + 33, PALE, { align: 0.5 });
+        if (warns) text(ctx, 'WHAT IS ERASED CANNOT BE BROUGHT BACK', cx, y0 + 33, PALE, { align: 0.5 });
         L.forEach((s, i) => { const y = y1 + i * dy, w = titleW(s), on = i === T.sel, red = warns && i === 0;
           title(ctx, s, cx, y, on ? (red ? RED : GOLD[4]) : DIM, { align: 0.5 });
           if (on) { gem(ctx, cx - (w >> 1) - 13 - bob, y + 4); gem(ctx, cx + (w >> 1) + 8 + bob, y + 4); }

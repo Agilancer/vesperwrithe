@@ -38,7 +38,7 @@ Boxes are never larger than what is drawn; every blow has a way out on foot, by 
 from the vault and no ripple runs along the floor.
 
 A man who dies and comes back finds the bodies he has already beaten with half their life, and is shown their coming in half
-the time (for as long as the game is open).
+the time (kept with the journey, `save.velseen`; in practice for one sitting).
 
 ## Working on him
 * The shell is `src/bosses/spire.js`; a body is a module in `src/bosses/velscour/` (`think`, `draw`, `scene`, `swell`, `felled`,

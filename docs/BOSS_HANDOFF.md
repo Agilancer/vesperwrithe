@@ -67,7 +67,7 @@ The owner's first request also asked for unique attack and defence patterns, and
 - **The seven lords who are knights**: `cloister`, `hall`, `armoury`, `clock`, `keep`, `barracks`, `approach`. They belong to another session, which rebuilt them in
   [PR #628](https://github.com/Agilancer/vesperwrithe/pull/628). Leave alone their painters, modules and rooms, `tools/art/bosses/_knight.mjs`, `tools/art/bosses/_panoply.mjs` and `tools/art/foes/panoply/`.
 
-- **Two more knights, by the owner's word above:** Caldris, the Red Vow (`caldris`, room `phobos_gate`) and Sir Odran, the Divided (`procession_17`, room `approach_4`). Leave both as they are in the game. The session that wrote this starts no boss at all.
+- **Two more knights, by the owner's word above:** Caldris, the Red Vow (`caldris`, room `phobos_gate`) and Sir Odran, the Divided (`procession_17`, room `approach_4`). Their art is never touched. (Their fights were made harder on 29 December 2026, by the owner's word: `odran()` in `src/foes/procession.js`, `caldris` in `src/foes/vigil.js`; not a pixel of either moved.) The session that wrote this starts no boss at all.
 
 ### Redone with Opus 5.6, 22 to 26 December: do not begin these again
 Files for each: painter `tools/art/bosses/<id>.mjs` with its `_<name>*.mjs` parts, fight `src/bosses/<id>.js`, atlases `boss_<id>` and any further ones named in his module's first lines.

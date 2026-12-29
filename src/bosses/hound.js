@@ -24,7 +24,7 @@
 //   Crash          up on his hind legs as high as he goes, and down on both fists: go in under him and out behind, or right back
 //   and he bounds twice only, but quicker, and what is left of the roof burns.
 // Dying he sits, and looks at the door. Nobody comes in at it. He goes round once and lies down with the bell by his paws, and the windows go out. He is there afterwards.
-import { lean, struck, own } from './openings.js';
+import { lean, struck, own, his } from './openings.js';
 import { drawCrest } from '../jetfire.js';
 const { abs, sign, min, max, round, floor, sin, cos, PI } = Math;
 
@@ -180,7 +180,7 @@ const boss = {
       if (own(a)) { if (a.cls === 'heavy' && F.frame(e) >= K(e, F, 'shut')) { go(e, F, 'reel'); e.curled = e.t + 700; F.sfx('smash'); F.shake(7); F.freeze(4); F.debris(e.x, e.fl - 60, 12, STONE); } else { e.pecks = (e.pecks || 0) + 1; F.sfx('clank'); F.debris(e.x + sign(F.p.x - e.x) * 40, e.fl - 40, 3, STONE); } }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the howl comes before it can be ended
-    if (own(a) && e.openT > 0) e.took += dmg;
+    if (his(a) && e.openT > 0) e.took += dmg;
   },
 
   draw(ctx, e, sx, sy, F) {

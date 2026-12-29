@@ -20,7 +20,7 @@
 //   Three bells    (its guard) ink; and when it has cleared there is nobody in the suit, and three bells on the floor, and one of them moves of itself. They change places. Strike the right one. In a wrong one there is a crab.
 //                  Left alone, it comes out of it by itself, all ways at once
 // Dying it gets out of the suit, and looks at it, and nobody is in it. It lets the bell down over itself. After a while an arm comes out, and takes hold of his sleeve. It is there afterwards.
-import { lean, own, struck, blow } from './openings.js';
+import { lean, own, his, struck, blow } from './openings.js';
 const { abs, sign, min, max, round, floor, sin, cos, hypot, PI } = Math;
 
 const ONE = 'boss_procession_38', TWO = 'boss_procession_38_two', FIELD = { room: 'aqueduct_2w', x: 19, y: 23, x0: 4, x1: 37 };
@@ -173,7 +173,7 @@ const boss = {
       else { e.pecks = (e.pecks || 0) + 1; F.sfx('thud'); F.sfx('creak'); if (!p.dead && p.onGround) { p.vx = sign(p.x - e.x || 1) * 3.4; e.thrown = max(e.thrown || 0, 20); } }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the window goes before he can be ended
-    if (own(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; F.sfx('ting'); if (e.ph === 1) puff(e, e.x + sign(p.x - e.x) * 16, e.box[1] + e.box[3] * 0.5, 1); else squirtAt(e, e.x + sign(p.x - e.x) * 14, 2, e.box[3] * 0.5); } }
+    if (his(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; F.sfx('ting'); if (e.ph === 1) puff(e, e.x + sign(p.x - e.x) * 16, e.box[1] + e.box[3] * 0.5, 1); else squirtAt(e, e.x + sign(p.x - e.x) * 14, 2, e.box[3] * 0.5); } }
   },
   // the Heel: a crab gives a man a spring
   heelBox(e, F, x0, x1, y0, y1) { for (const c of e.crabs) if (c.st !== 'over' && c.t > 0 && x1 > c.x - 15 && x0 < c.x + 15 && y1 > e.fl - 26 && y0 < e.fl) { e.heelC = c; return true; } return false; },

@@ -7,7 +7,8 @@ import { WAVE, flagWork } from './flags.js';
 import { loadArt, ART, draw, veil } from './assets.js';
 import { armScenario, dropScenario, updateScenario, drawScenario } from './scenario.js';
 import { prologue } from './prologue.js';
-import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, deathSave, clamp } from './state.js';
+import { jolt } from './settings.js';
+import { G, VH, WEAPONS, newSave, loadSave, tornSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, deathSave, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI, book } from './input.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
@@ -141,7 +142,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 // cue is fetched and decoded, so the cue can cut in the instant the lord falls.
 function arriveArea() {
   const r = G.room, a = r.area || r.id; if (a !== G.areaShown) { G.areaShown = a; G.banner = { text: r.name, t: 0 }; }
-  if (r.kind === 'boss' || (G.boss && !G.boss.dead)) { musicPrefetch(bossTrack(r)); musicPreload('victory'); }
+  if (r.kind === 'boss' || (G.boss && !G.boss.dead)) { musicPrefetch(bossTrack(r, G.boss?.area)); musicPreload('victory'); }
 }
 // What plays, chosen every tick: the death cue while he lies dead, a boss's theme while one is awake, the victory cue the
 // moment one falls (the fight's music is cut, not faded), one of the scenarios' ten songs while a scenario holds the doors, the shop's
@@ -156,7 +157,7 @@ function score() {
   const f = fighting(); if (wasFighting && !f && G.boss && (G.boss.dead || G.boss.state === 'death')) victory = G.tick || 1; wasFighting = f;
   if (f || (p && p.dead)) victory = 0;
   else if (victory) { const left = musicLeft('victory'); if ((left !== null && left < XF_AT) || musicDone() || G.tick - victory > 60 * 22) { victory = 0; musicRelease('victory'); } }   // (22 s: it never came)
-  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r) : victory ? 'victory' : G.lock ? (scenSong ||= dealScenSong()) : G.shop ? 'shop' : roomTrack(r);
+  const next = G.ending && G.ending.st !== 'close' ? 'credits' : p && p.dead ? 'gameover' : f ? bossTrack(r, G.boss?.area) : victory ? 'victory' : G.lock ? (scenSong ||= dealScenSong()) : G.shop ? 'shop' : roomTrack(r);
   music(next, pick === 'victory' && next !== 'gameover' ? { xfade: XF } : undefined); pick = next;
 }
 function goRoom(id, x, y, face) {
@@ -384,7 +385,7 @@ function render(bare = false) {
   p.x += off; carry(p, off, 0); paint(bare); carry(p, -off, 0); p.x -= off;
 }
 function paint(bare) {
-  const sx = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0, sy = G.shake ? Math.round((Math.random() - 0.5) * G.shake) : 0;
+  const sk = G.shake ? G.shake * jolt() : 0, sx = sk ? Math.round((Math.random() - 0.5) * sk) : 0, sy = sk ? Math.round((Math.random() - 0.5) * sk) : 0;   // (as much of it as he will have: src/settings.js)
   const cx = Math.round(G.cam.x) + sx, cy = Math.round(G.cam.y) + sy, lights = liveLights();
   const w = wctx;   // the world, on the lower canvas
   const film = G.cine && G.cine.film && !bare ? G.cine : null;
@@ -534,7 +535,7 @@ async function boot() {
     switcher.textContent = 'Vespers · Return to Original';
     document.body.append(switcher);
   }
-  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i))); wake();   // (only now: the music is not unpacked while the pictures are)
+  titleScreen.setReady([0, 1, 2].map((i) => loadSave(i)), [0, 1, 2].map(tornSave)); wake();   // (only now: the music is not unpacked while the pictures are)
   if (!alternate && Q.has('practice')) {
     const {prepareFight} = await import('./practice.js');
     const entry = prepareFight(Q.get('practice'),Q.get('weapon'),Q.get('spell'));

@@ -21,7 +21,7 @@
 //   Where is he    (his guard) both hands over his face, and he is not there. A heavy blow, or a kick, and he is. Left alone he does the other half of it himself
 //   The kick, the goose, and there, there, as before
 // Dying, the little man thinks that he will go for a walk, now that there is a door. He gets some way. Then he sits down, and puts his shoes side by side. The hand is there afterwards, open. It is a step.
-import { lean, own, struck, blow } from './openings.js';
+import { lean, own, his, struck, blow } from './openings.js';
 const { abs, sign, min, max, round, floor, sin, cos, PI } = Math;
 
 const ONE = 'boss_procession_39', TWO = 'boss_procession_39_two', FIELD = { room: 'approach_6', x: 60, y: 23, x0: 49, x1: 78 };
@@ -186,7 +186,7 @@ const boss = {
       } else { e.pecks = (e.pecks || 0) + 1; F.sfx('thud'); if (!p.dead && p.onGround) { p.vx = sign(p.x - e.x || 1) * 3.2; e.thrown = max(e.thrown || 0, 20); } }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the wall comes down before he can be ended
-    if (own(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; e.sore = 14; F.debris(p ? p.x + p.face * 30 : e.x, e.box[1] + e.box[3] * 0.5, 2, DUST); if (e.t - (e.cried || 0) > 40) { e.cried = e.t; F.sfx('groan'); } } }
+    if (his(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; e.sore = 14; F.debris(p ? p.x + p.face * 30 : e.x, e.box[1] + e.box[3] * 0.5, 2, DUST); if (e.t - (e.cried || 0) > 40) { e.cried = e.t; F.sfx('groan'); } } }
   },
 
   // behind everything in the hall: the wall, and what is behind the wall (drawFoesBack in src/foes.js)

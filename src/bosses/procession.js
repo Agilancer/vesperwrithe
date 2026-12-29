@@ -24,7 +24,7 @@
 //   Bring it up    once they have got themselves together at the bier he beats on the floor with the lid, and the six of them come through at a run with it empty: jump. He stands and waits till it is by (`attend`)
 // Dying he gives up what he is holding, and looks for his men, and here they come with it. He takes his crown off, shuts his eyes, and falls into it backward. They put the lid on. It is a
 // long way down yet, and there is nobody to make them go: so they lie down round him. They are there afterwards.
-import { lean, own } from './openings.js';
+import { lean, own, his } from './openings.js';
 const { abs, sign, min, max, round, floor, sin, cos, PI } = Math;
 
 const ONE = 'boss_procession_19', TWO = 'boss_procession_19_two', T = 16, FIELD = { room: 'ossuary_3v', x: 129.5, y: 19, x0: 107, x1: 156 };
@@ -183,7 +183,7 @@ const boss = {
       if (a.cls === 'heavy' && F.frame(e) >= K(e, F, 'shut')) { go(e, 'reel'); F.anim(e, 'reel', true); e.guarded = e.t + 620; F.sfx('smash'); F.shake(8); F.freeze(5); F.debris(e.x + e.face * 34, e.fl - 70, 10, OAK); const to = max(WALL[0] + 124, min(WALL[1] - 124, e.x - e.face * 46)); e.toX = to; e.lid = { x: e.x + e.face * 30, y: e.fl - 76, vx: 0, vy: -4.7, g: 0.42, r: 0.158, a: 2, fly: 1, to: to + e.face * 64 }; } else { e.pecks = (e.pecks || 0) + 1; F.sfx('clank'); F.debris(e.x + e.face * 48, e.fl - 60, 3, OAK); }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the lid comes off before it can be ended
-    if (own(a) && e.openT > 0) { e.took += dmg; if (e.ph === 1 && !/^(pinned|topple|stood|crash|spill|break)$/.test(e.state)) { e.cutN += dmg; if (e.cutN > e.hpMax * 0.034) { e.cutN = 0; fell(e, F); } } }
+    if (his(a) && e.openT > 0) { e.took += dmg; if (e.ph === 1 && !/^(pinned|topple|stood|crash|spill|break)$/.test(e.state)) { e.cutN += dmg; if (e.cutN > e.hpMax * 0.034) { e.cutN = 0; fell(e, F); } } }
   },
 
   draw(ctx, e, sx, sy, F) {

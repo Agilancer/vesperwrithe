@@ -25,12 +25,12 @@
 //     down on him from above, then a second while he stays up there (step off the ledge).
 // THE CROSSING (their own). One life, two blades. A blade of one that meets the other, when Straker stood between them as
 // it began and it has not met him, lands on their one life: a brother's blade bites a share of it, and the one struck
-// goes down on one knee, the ash running out of the wound, where his own swung blade, his familiar's blow and his spell
-// bite in full (a burn only chips, a sixth; a thrown or shot weapon takes plate's third). Before he rises the embers
+// goes down on one knee, the ash running out of the wound, where every blow of his own (swung, thrown, shot or cast) and
+// his familiar's bite in full (a burn only chips, a sixth). Before he rises the embers
 // rekindle in his visor, his plate grinds and dust lifts off his knee. Standing plate takes a third of a blow (a grey
 // figure, a clank, no flash).
-// The crossing that leaves their life at its last ember brings both down, and only his own swung blade takes that last
-// point (a familiar, a burn, a spell or a thrown thing leaves them at it). The ways to it:
+// The crossing that leaves their life at its last ember brings both down, and only a blow of his own takes that last
+// point (a familiar or a burn leaves them at it). The ways to it:
 //   THE PINCER (both at once): the Elder draws back to reap and the Younger couches; embers run along the floor from
 //     the feet of each to where he stands, and meet at his feet half a second before the blades do. Jump: the greatsword
 //     and the spear pass under him into each other, and both go down.
@@ -56,6 +56,7 @@
 // them end him (the pincer met is two of them). His sword: 11 on standing plate, 33 on a brother on his knee; a crossing
 // 143 a brother, who kneels near two seconds (a little less at half).
 import { WEAPONS } from '../arms.js';
+import { his } from './openings.js';
 const TILE = 16;
 const DUST = ['#48404a', '#6e6668', '#9a9290'], EMBER = ['#a85a14', '#e8a028', '#ffe070'], GLINT = '#f2f8ff', CRIMSON = '#cc3c3c';
 const JAV = Array.from({ length: 16 }, (_, i) => ['jav_' + i]);
@@ -78,7 +79,6 @@ const VAULT = { T: 34, g: 0.58, reach: 60 };   // ticks in the air, and how far 
 const X0 = 5 * TILE;
 const bro = (e, k) => (e.k[0] === k ? e.k[1] : e.k[0]);
 const over = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
-const own = (a) => !a.soft && !a.quiet && !a.fam && !a.echo && !a.projectile && a.cls !== 'throw' && a.cls !== 'shoot';   // his own swung blade
 const RISE = 24;              // the last ticks of a kneel: the embers rekindle in his visor and he gathers his feet
 const flying = (e, F) => (F.G.foeShots || []).some((s) => s.from === e && !s.dead && !s.stuck);   // a javelin or a token on its way
 
@@ -108,18 +108,17 @@ export default {
     const kind = a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind; let m = 1;
     for (const t of [a.cls, kind, a.el]) if (t) m *= WEAK.includes(t) ? 1.5 : RESIST.includes(t) ? 0.5 : 1;
     const n = Math.min(1.1, Math.max(0.75, m)) / m, k = e.near;
-    // the window: on a brother's knee his blade, his familiar's blow and his spell bite whole (a familiar's comes in soft,
-    // src/enemies.js smite); on standing plate those chip a sixth, a burn chips a sixth always, and a thrown or shot weapon
-    // is plate's even on his knee
+    // the window: on a brother's knee whatever he strikes with bites whole, and his familiar's blow too (it comes in soft, as a spell does:
+    // src/enemies.js smite); on standing plate those two chip a sixth, and a burn chips a sixth always
     const kn = k && k.st === 'kneel';
-    return Math.max(1, Math.round(raw * n * (a.fam || a.soft ? (kn && !a.quiet ? 1 : PLATE / 2) : kn && own(a) ? 1 : PLATE)));
+    return Math.max(1, Math.round(raw * n * (a.fam || a.soft ? (kn && !a.quiet ? 1 : PLATE / 2) : kn && his(a) ? 1 : PLATE)));
   },
   // the Younger takes a blow on his shield while he faces it and is not committed; standing plate only dents
   hit(e, dmg, a, F) {
     const k = e.near; e.struck = k;
     if (dmg <= 0) { e.flash = 0; return false; }
     if (k.who === 'y' && !e.p2Shake && BLOCKS[k.st] && Math.sign(F.p.x - k.x) === k.face) { e.flash = 0; k.clang = 10; F.spawnFx('spark', k.x + k.face * 30, k.y - 80); return false; }
-    if (e.hp <= dmg && !own(a)) { e.flash = 0; e.hp = Math.min(e.hp, Math.max(1, e.hp - dmg)); return false; }   // the last of them is his own blade's to take
+    if (e.hp <= dmg && !his(a)) { e.flash = 0; e.hp = Math.min(e.hp, Math.max(1, e.hp - dmg)); return false; }   // the last of them is his own to take, by blade, shot or spell
     if (k.st === 'kneel' || e.hp <= dmg) return true;   // a brother on his knee: the blow bites (and his own blow on plate may take the last of them)
     e.flash = 0; e.hp -= dmg; e.dents = (e.dents || 0) + 1;
     if (!a.quiet) { const hx = F.clamp(F.p.x + F.p.face * 20, k.x - 22, k.x + 22), hy = F.clamp(F.p.y - 40, k.y - 140, k.y - 10); F.number(hx, hy - 8, dmg, '#8f98b5'); F.debris(hx, hy, 2, DUST); }
