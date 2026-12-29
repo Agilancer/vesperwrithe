@@ -1,6 +1,8 @@
 > **Changed since (23 December 2026):** the `miniboss` track (Steel Behind the Altar) is out of the game. Scenarios play ten songs of
 > their own, dealt at random with none repeated till all have been heard: `SCEN_SONGS` and `dealScenSong` in `src/audio.js`.
 > Every mention of `miniboss` below is history.
+>
+> **Changed since (29 December 2026):** which lord fights to which of the four boss songs is `BOSS_SETS` in `src/audio.js` (it was the default song in fifteen places).
 
 # Claude Code Instructions — Importing the Vesperwrithe Soundtrack
 

@@ -329,11 +329,16 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   `node tools/art/heartfont.mjs <out.png>`, `APSE=<png>` for the castle's chapel, which stands only in rooms of kind `save`). The heart that holds his place (`save.heart`) stays full, its signs lit and its guard
   ajar. It takes 132 x 148 px clear, and he stands 54 px to one side of it to rest: no chest, candle or stair foot nearer than that. Bellmourn's stands in the **Pilgrims' Court** with the way ring
   (`tools/art/town_court.mjs`): behind the ring only low footings, roofs down the hill and sky.
+- **What is kept when he dies**: a rest writes the whole journey (`save.checkpoint`) and a death goes back to it; only `deaths`, `time`, `saved` and what Velscour has shown him (`velseen`) carry over (`deathSave`, `src/state.js`). The ending is written like a rest (`writeJourney`), so nothing after it can lose the crown.
+  A journey that cannot be read is shown on the title as **a torn page** (`tornSave`) and is written over only if he chooses to erase it. `node tools/test_heartfont.mjs` holds all of it.
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one
   each on Ansgar Pike's easel in thirty rooms (`node tools/chart_spots.mjs` checks where they stand). A chart draws its area's
   rooms on every map in gold until he has walked them (`charted`, `CHART` and `SKY` colours); secret rooms are left off.
 - **Staggering** (`src/stagger.js`, its header has the rules and numbers): every kind with `armour: true` and most lords have a gold bar that his blows, heavy ones and last-moment dodges fill; full, they reel (`e.shk`). A lord with a
   break of his own goes in `OWN`; a family with a state machine of its own gives a `staggered(e, F, on)`. `node tools/foe_duel.mjs all --stagger --dry` must report 0 faults.
+- **A lord's opening** (`src/bosses/openings.js`): most lords are only hurt in full while OPEN (`e.openT`, the glint). `his(a)` says what counts there and may take the last of him: a swing, a shot or a spell of Straker's own. `own(a)`, the
+  blade alone, is what a guard, a curtain or a bell asks for. A familiar, a burn or an echo only chips, and a familiar never takes ANY lord's last point (`pet` in `src/foes.js`). `node tools/check_openings.mjs [areas]` (serve first) tries each on every such lord and must report 0 faults.
+- **Settings** (`src/settings.js`; the book's Settings page): music, effects and screen shake, kept on the device and not in the journey. A new shake goes through `G.shake`, which `jolt()` scales; a new sound through `sfx` or the music's own bus.
 - **Barred ways** (`src/barred.js`): a lock on every map where he has met a gate he cannot pass, gold once he has what it wants, gone once he is through (`save.barred`). What bars a room is read from
   the room (`r.gate`, `r.ph`, `r.bars`, a `seal`, `r.crack`, `WOODS_SECRETS`): a new kind of gate needs its line in `NEEDS` (`src/castle.js`), nothing else.
 - **The ending** (`src/ending.js`): once Velscour has fallen in the Throne Spire's arena, his soul is taken and the room

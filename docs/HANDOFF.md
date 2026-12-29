@@ -5,13 +5,28 @@ picking the project up, human or Claude.
 
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
+### What the outside review asked for, first part · 29 December 2026
+An outside player reviewed the game; the owner chose what to act on. Done here:
+- **The ending is written like a rest** (`writeJourney` in `src/state.js`): a death after it can no longer lose the crown, the Second Night or Velscour's fall; journeys finished before this are mended as they are opened. What Velscour has already
+  shown him is kept with the journey (`save.velseen`), not till the page is closed. A journey that cannot be read shows as **a torn page** and is never offered as an empty one.
+- **A second Heartfont in the Gallowswood**, at the carriers' halt before the broken bridge (`woods_5`; `halt`, `parapet`, `crookW` in `tools/art/woods_built.mjs`). The room's grindylow moved to the third gap, out of reach of the font.
+- **Bows, guns, spells and arts count in a lord's opening** and may finish him; familiars never may (`his` in `src/bosses/openings.js`, `pet` in `src/foes.js`; `node tools/check_openings.mjs`).
+- **Sir Odran and Caldris fight back** (numbers and rules only, not a pixel): Odran goes by the shared opening rule (`odran()` in `src/foes/procession.js`), a masher dies at 24 s where he won in 5.5, and the one who cannot die takes 41 s and 1.8 lives; Caldris's guard takes 40% and shows it in grey, a masher
+  wins in 13 s for half his life where it was 6.5 s for a tenth.
+- **A Settings page** (music, effects, screen shake: `src/settings.js`); the four boss songs dealt out again by lord (`BOSS_SETS`: the Procession's eight are asked for by their own id, for they stand in other areas' rooms).
+- **On a phone**: the wake-up slip, the rest's banner, the font's warning and the prompts of fonts and way rings all hang under his feet, between the pad and the keys (`floor` on a `G.msg` or `G.banner`, `foot` on a `G.prompt`). The map draws itself as large as still
+  shows all he knows, and arrows on its edges say where it runs on (under a finger they are keys that slide it); its key names only the marks in view.
+- **`tools/mem_walk.mjs` measured nothing** since a death began to go back to the last rest: it stood in the inn all the way. It walks again (76 rooms, 267 MB at most, level).
+- **Two critics looked twice.** Left for the owner: the glint of an opening and the glint of a blow about to come are the same four-pointed star; the red ring of the hug answer can close while the glint is still lit (both are the shared recipe of all
+  the approved lords); settings cannot be reached from the title; a death in the first five rooms of the wood still walks back through the whole town (ten rooms to the new font); a lord's words on a slip lie over his boots.
+
 ### The bosses made again · 22 to 26 December 2026: the main lords are done
 The owner's order: every lord who is not a knight redone one at a time, art, animation, fight and room, a pull request each, to the owner's monster art directive.
 **All 24 main lords are done**; the last was the Gaoler of the Oubliette (#802).
 - **Where to read**: `docs/BOSS_HANDOFF.md` (who is done with their pull requests, who is left, how one is made, the commands, the traps, what each still owes), `docs/BOSS_OVERHAUL.md` (every lord's fight and numbers), and the tools in
   `docs/boss_handoff/workbench/` (its README; copy them into `shots/`).
 - **And the seven lesser lords of the Black Procession**, each with his ordinary room repainted round him (the owner's answer of 26 December, and the go). The Cathedral Hound (#804), The Last Procession (#806), Throne Without a King (#809), The Siege Bride (#811), The Bell Diver (#815), The Unburied Giant (#817) and Maestro Malrec (#819). Every lord who is not a knight has now been redone; nobody is next.
-- **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room.
+- **Never touched**: the knights and the seven knight lords, Caldris, Sir Odran, the Capstan Bull and his room (their art; the numbers of Caldris and Sir Odran were changed on 29 December 2026, by the owner's word).
 - **Owed**: small repairs made after the critics' last look at most lords (a list in the boss handoff, section 2); on a phone the shared life bar covers the heads of the tallest lords; nothing has been tried on a real phone, an Xbox or a pad, or listened to.
 
 ### The five old test failures · 26 December 2026
@@ -826,7 +841,7 @@ Per area (verdicts and what is left):
 
 - **The Gallowswood** (one round, both REVISE, fixes applied, not re-reviewed: a once-over). A high road through the
   crowns of the Barrows over the ford; climbs in threes; the Sallowrun's stones varied; rewards at the head of every
-  climb; the Heartfont in a dell and the Wayring on a knoll; an ambush at the last toll bar. Left: the mill at woods_5 is
+  climb; the Heartfont in a dell (and since 29 December 2026 a second at the broken bridge, `woods_5`) and the Wayring on a knoll; an ambush at the last toll bar. Left: the mill at woods_5 is
   still backdrop (ledges on its broken wall); woods_7 is one flat screen; the sett and the crypt are one flat box each;
   Bellmourn's roofs could join into one run; woods_4 and woods_8 share a silhouette.
 - **The Barbican** (three rounds, both APPROVE). Left: `barbican_d` to `cinder_2` back way and `chainmarket_g` to the

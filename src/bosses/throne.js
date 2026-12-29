@@ -19,7 +19,7 @@
 //   Be seated, and Tipped back, as before; but he is in it now, and tipped out of it he is away. So he is if it is cut deep. Then it has to find another
 // Dying it lets go. The king gets up, takes off his crown, puts it on the cushion, bows to the man who did it, and goes. It holds a hand out after him. It pats the cushion, twice, at Straker. Then it
 // puts its hands where they belong, and shuts its eyes, and is a chair. It is there afterwards.
-import { lean, own, blow, struck } from './openings.js';
+import { lean, own, his, blow, struck } from './openings.js';
 const { abs, sign, min, max, round, floor, sin, PI } = Math;
 
 const ONE = 'boss_procession_20', TWO = 'boss_procession_20_two', FIELD = { room: 'spire_9n', x: 19.5, y: 23, x0: 3, x1: 37 };
@@ -167,7 +167,7 @@ const boss = {
       else { e.pecks = (e.pecks || 0) + 1; F.sfx('clank'); F.debris(e.x + e.face * 34, e.fl - 56, 3, OAK); if ((p.x - e.x) * e.face <= -30 && e.state === 'tilt') { go(e, F, 'stamp'); e.hitOnce = true; } }   // (from behind he only helps it down)
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // it finds its king before it can be ended
-    if (own(a) && e.openT > 0) { e.took += dmg; if (e.king && e.took > e.hpMax * 0.085 && e.t > (e.kept || 0) && /^(recover|wait|sat|cough|getup)$/.test(e.state)) { e.took = 0; e.kept = e.t + 900; go(e, F, 'lose'); } }
+    if (his(a) && e.openT > 0) { e.took += dmg; if (e.king && e.took > e.hpMax * 0.085 && e.t > (e.kept || 0) && /^(recover|wait|sat|cough|getup)$/.test(e.state)) { e.took = 0; e.kept = e.t + 900; go(e, F, 'lose'); } }
   },
 
   draw(ctx, e, sx, sy, F) {

@@ -16,7 +16,7 @@
 //   breath   he bends down and his lungs open behind him like a peacock's tail, and DRAW: the air of the hall goes in at his grate, and Straker with it,
 //            a pace a tick. Then they shut, and it all comes out again as fire, along the floor before him. Close to, go WITH the draught, past him and out
 //            behind; far off, walk against it till you are out of its length. It empties him: he hangs there wheezing with his fire down, and while he does
-//            Straker's own blade bites whole
+//            a blow of Straker's own bites whole
 //   forge    he puts his iron hand in his own fire and takes out a billet, lays it on the floor at his feet, squares it with two taps (that hurt whoever
 //            is under them), winds up and with the third stroke, from under, sends it down the hall a red-hot sword: along the floor at a man on the
 //            floor (jump it), up in a line at a man on a ledge. It sticks in the wall it meets and goes cold there. STRIKE IT WHILE IT IS HOT: a blade laid on
@@ -25,7 +25,7 @@
 //            on the gantry he will not wade: he stops a stride off the near lip, facing him, and reaches across (a longer tell, never shortened). The
 //            sledge sweeps the gantry but for its far end; its head falls short, into the iron. A man who reads the mark in the pit and drops through the
 //            gantry's near end (down and jump) lands before him, under the hammer's way; and the iron holds the head fast: 100 ticks (90 from half his life)
-//            he is bowed over the haft, heaving, and every blow of Straker's own blade bites THREE TIMES OVER. For the last 30 the iron spits (the floor
+//            he is bowed over the haft, heaving, and every blow of Straker's own bites THREE TIMES OVER. For the last 30 the iron spits (the floor
 //            glows over the pit and a stride and a half each side of it): then he tears the head free, and up it all goes. Get in under the haft, or jump
 //            it. A man who stays up is struck on the gantry and the head does not sink. At a man on the floor across a pit he stands at the lip and forges
 //   guard    Tempered steel, the house's (src/bosses/responses.js): the sledge stood on its head before him and both hands on it, till its answer has flown.
@@ -40,12 +40,12 @@
 // He does not hurt by touch. He starts nothing while a sword of his is still on its way to Straker, or while the house's guard is up. His weakness (ice, crush: a
 // mace or hammer breaks plate, its slash is not counted against it) counts a quarter more (both at once three tenths), his resistance (fire, slash) a fifth less.
 import { WEAPONS } from '../arms.js';
-import { own, struck } from './openings.js';
+import { his, struck } from './openings.js';
 import { frameStart } from './_phobos.js';
 
 const MAN = 'boss_foundry', HOT = 'boss_foundry_hot', LOOSE = 'boss_foundry_loose';
 const HELD = [100, 90], SPIT = 30;   // ticks the iron holds the hammer (whole, and from half his life); for the last SPIT of them it spits
-const PLATE = 1 / 5, OPEN = 3, SPENT = 1;   // what a blow bites on the plate; what his own blade bites while the hammer is held; and while he is spent
+const PLATE = 1 / 5, OPEN = 3, SPENT = 1;   // what a blow bites on the plate; what a blow of his own bites while the hammer is held; and while he is spent
 const WEAK = ['ice', 'crush'], RESIST = ['fire', 'slash'];
 const DMG = { blow: 0.74, haul: 0.56, sweep: 0.68, splash: 0.62, breath: 0.62, blade: 0.52, tap: 0.42 };   // of his attack
 const REACH = 116, STOP = 72, PACE = 46;   // how far before him the head comes down; how far off a lip he stops for a man across the pit; the stride between his three strokes
@@ -85,14 +85,14 @@ export default {
     if (G.save && G.save.bosses && G.save.bosses[e.area]) { e.remains = e.harmless = e.noBar = true; e.ph = 2; e.atlas = HOT; F.need(HOT); e.state = 'remains'; F.anim(e, 'death'); e.at = 99999; e.box = [e.x, -999, 1, 1]; e.sledge = { x: e.x - e.face * 84, y: e.floor, st: 'lie', t: 999, f: e.face < 0 }; }
   },
 
-  // the plate turns four fifths of a blow; held in the iron, his own blade bites three times over. His weapon counts in a
+  // the plate turns four fifths of a blow; held in the iron, a blow of his own (blade, shot or spell) bites three times over. His weapon counts in a
   // narrow spread
   incoming(e, raw, a) {
     if (e.remains) return 0; if (!raw) return 0;
     const kind = a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, of = (ts) => ts.reduce((m, t) => m * (!t ? 1 : WEAK.includes(t) ? 1.5 : RESIST.includes(t) ? 0.5 : 1), 1);
     const m = of([a.cls, kind, a.el]), n = of([kind === 'crush' ? null : a.cls, kind, a.el]);   // (the core gave it m; a hammer or mace breaks plate, it does not cut it: its slash is not counted)
     const want = n >= 2 ? 1.3 : n > 1 ? 1.25 : n < 1 ? 0.8 : 1;   // the narrow spread
-    return max(1, round(raw * (want / m) * (held(e) ? (own(a) ? OPEN : 1) : spent(e) ? (own(a) ? SPENT : 0.4) : PLATE)));
+    return max(1, round(raw * (want / m) * (held(e) ? (his(a) ? OPEN : 1) : spent(e) ? (his(a) ? SPENT : 0.4) : PLATE)));
   },
   hit(e, dmg, a, F) {
     if (e.remains || /^(asleep|intro|roar)$/.test(e.state)) return false;

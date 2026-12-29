@@ -5,7 +5,8 @@
 // picture and every decoded track, after a collection, in each room of a journey through the areas. FAIL=<n> refuses the
 // first request for every nth picture, as a browser short of memory or a dropped connection does, and reports the rooms
 // still unpainted afterwards. WHAT=1 lists what
-// weighs most in the last room. JSON=1 prints the rows, each with a sum of its
+// weighs most in the last room. (He is moved by being killed, and gets up where his last rest was: the walk writes that first.)
+// JSON=1 prints the rows, each with a sum of its
 // painted layers (paint), the same for the same picture: two checkouts, or a run with FAIL and one without, can be set side by side.
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
@@ -51,7 +52,7 @@ const rows = [];
 for (const id of list) {
   const r = await page.evaluate(async (id) => {
     const { G, step } = window.__game, wait = (n) => new Promise((r) => setTimeout(r, n));
-    G.save.room = id; G.save.px = G.save.py = undefined; G.lock = null; G.menu = G.shop = G.cine = G.got = G.cut = null; G.player.dead = 500; step(1);
+    G.save.room = id; G.save.px = G.save.py = undefined; if (G.save.checkpoint) Object.assign(G.save.checkpoint, { room: id, px: undefined, py: undefined }), delete G.save.checkpoint.heart, delete G.save.heart; G.lock = null; G.menu = G.shop = G.cine = G.got = G.cut = null; G.player.dead = 500; step(1);
     let k = 0; const waiting = () => !G.art || G.art.kitWait || G.art.plateWait || G.art.decoWait;
     for (; k < 60 && (k < 12 || waiting()); k++) { G.player.hp = G.save.hp = G.save.hpMax; if (G.menu || G.shop) G.menu = G.shop = null; step(4); await wait(25); }
     let paint = 0; if (G.art && G.art.gen) for (const L of ['back', 'tiles', 'front']) for (const c of G.art.img[L]) if (c) { const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); for (let i = 0; i < d.length; i++) paint = (Math.imul(paint, 31) + d[i]) | 0; }

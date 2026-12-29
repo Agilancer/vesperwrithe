@@ -28,8 +28,12 @@ export const FORMS = [lord, beast, mount, four, all];
 // HE MEASURES HIMSELF AGAINST WHOEVER STANDS BEFORE HIM, through his own depth and nothing else: a hero who comes to him over
 // the level the road makes one (src/state.js roadLevel) raises his with him, one for every STEP of them, up to MOST.
 const STEP = 5, MOST = 4, SEAT = 12;
-let SEEN = 0;                              // the furthest body a hero has been shown this sitting
-export const seen = () => SEEN;
+// THE BODIES A HERO HAS BEEN SHOWN. Those he has beaten come up in half the time, with little more than half their life: kept with the
+// journey (`save.velseen`, which a death does not take back: src/state.js), so it is each journey's own and is there when he comes back tomorrow.
+// In a trial or a practice fight only the showing is shorter, and only for the sitting: their life is always whole.
+let SAT = 0;
+const shown = (F) => (F.G.practice ? SAT : F.G.save.velseen || 0), spent = (F, to) => !F.G.practice && shown(F) > to;
+function show(F, to) { if (F.G.practice) SAT = max(SAT, to); else if (to > (F.G.save.velseen || 0)) F.G.save.velseen = to; }
 const WIDE = [40, 90, 190, 210, 150];      // how far out of the middle a man is moved while the next body comes up
 // the fire he changes in: where, which of the three sizes, and how many ticks after the first. The middle is left open: what he is
 // going to be is seen in it, black
@@ -140,7 +144,7 @@ function felled(e, F, tm) {
 // ---------------------------------------------------------------- and the next comes up
 const MOVE = 46, SWELL = 52, FLICK = 46;
 function change(e, F, tm) {
-  const to = e.form + 1, next = FORMS[to], old = FORMS[e.form], quick = SEEN > to, sw = quick ? 26 : SWELL, fl = quick ? 28 : FLICK;
+  const to = e.form + 1, next = FORMS[to], old = FORMS[e.form], quick = shown(F) > to, sw = quick ? 26 : SWELL, fl = quick ? 28 : FLICK;
   if (tm === 1) { clear(e, F); e.untargetable = e.harmless = true; e.glass = []; F.sfx('blackGlass'); F.need(next.atlas); e.away = to >= 2 && !e.man && abs(e.x - e.m) > 24 ? MOVE : 0; e.x0 = e.man ? e.man.x : e.x; e.y0 = e.man ? e.top : e.y; e.pyre = 0; e.S = 0; }
   if (to >= 1) shove(e, F, WIDE[to]);
   if (e.away && tm <= e.away) {   // to the middle of the hall first, in a column of night
@@ -155,13 +159,13 @@ function change(e, F, tm) {
   if (S >= sw + fl) become(e, F, to);
 }
 function become(e, F, to) {
-  const next = FORMS[to]; SEEN = max(SEEN, to); e.form = to; e.ph = to; e.man = null; e.atlas = next.atlas; e.name = next.name; e.pyre = 0; e.quake = false; if (to > 0) e.throne = 2; e.hide = false; e.oy = 0; e.sip = 0; e.hs = null;
-  e.x = to >= 2 ? e.m : e.x0; e.y = to >= 2 ? next.base || e.fl : e.y0; e.hpMax = max(20, round(F.st(e).hp * e.shares[to])); e.hp0 = round(e.hpMax * (SEEN > to ? 0.55 : 1)); e.hp = 1; next.scene(e, F); go(e, 'roar'); e.blaze = 8; F.freeze(5); F.shake(16); F.sfx('slam'); F.sfx(['lord','beastForm','mountForm','fourForm','entirely'][to]); for (const [x] of PYRES[to]) { chips(e, F, e.x + x, e.y - 40, 6, 7); dust(e, e.x + x, to >= 2 ? e.fl : e.y); } for (const x of PYRES[to]) fx(e, 'ruin', e.x + x * 1.1, to >= 2 ? e.fl : e.y, { s: to > 1 ? 2 : 0 });
+  const next = FORMS[to]; show(F, to); e.form = to; e.ph = to; e.man = null; e.atlas = next.atlas; e.name = next.name; e.pyre = 0; e.quake = false; if (to > 0) e.throne = 2; e.hide = false; e.oy = 0; e.sip = 0; e.hs = null;
+  e.x = to >= 2 ? e.m : e.x0; e.y = to >= 2 ? next.base || e.fl : e.y0; e.hpMax = max(20, round(F.st(e).hp * e.shares[to])); e.hp0 = round(e.hpMax * (spent(F, to) ? 0.55 : 1)); e.hp = 1; next.scene(e, F); go(e, 'roar'); e.blaze = 8; F.freeze(5); F.shake(16); F.sfx('slam'); F.sfx(['lord','beastForm','mountForm','fourForm','entirely'][to]); for (const [x] of PYRES[to]) { chips(e, F, e.x + x, e.y - 40, 6, 7); dust(e, e.x + x, to >= 2 ? e.fl : e.y); } for (const x of PYRES[to]) fx(e, 'ruin', e.x + x * 1.1, to >= 2 ? e.fl : e.y, { s: to > 1 ? 2 : 0 });
 }
 // he shows himself; the bar fills; and it begins
 const KEY = { flames: 0, run: 1, body: 2, n0: 3, crown: 4 };
 function roar(e, F, tm) {
-  const f = FORMS[e.form], n = SEEN > e.form ? 34 : 56; if (e.form >= 2) shove(e, F, WIDE[e.form] * 0.8); f.scene(e, F);
+  const f = FORMS[e.form], n = shown(F) > e.form ? 34 : 56; if (e.form >= 2) shove(e, F, WIDE[e.form] * 0.8); f.scene(e, F);
   if (e.form === 0) e.P = tm < 34 ? ['taunt', 0] : ['idle', (tm >> 3) & 3]; else if (e.form === 1) e.P = ['roar', tm < 10 ? 0 : 1 + ((tm >> 2) & 1)]; else if (e.form === 2) { e.bd = ['gape', tm < 34 ? 2 + ((tm >> 2) & 1) : 0]; e.hd = ['hchoke', 0]; for (const s of [-1, 1]) for (const k of [1, 2, 3]) e.arm[s * k] = ['aout', k - 1]; } else if (e.form === 3) e.hs.forEach((h) => { h.fr = tm > 6 + h.i * 6 && tm < 44 ? 4 : 0; }); else { e.fc = tm < 40 ? (tm & 4 ? 5 : 2) : 0; e.cry = 1; for (const s of [-1, 1]) e.arm[s] = tm < 40 ? ['hold', 0] : ['up', 0]; }
   if (tm % 8 === 1 && tm < 38) F.shake(6 + e.form); e.hp = max(1, round(e.hp0 * min(1, tm / (n - 8))));
   if (tm === n) { e.hp = e.hp0; if (e.form === 4) { e.want = 'c5'; e.wait = 0; } else begin(e, F); }   // (the last of them has something to say first)
@@ -169,7 +173,7 @@ function roar(e, F, tm) {
 function begin(e, F) { e.hp = e.hp0; e.untargetable = e.harmless = false; e.jaw = 0; FORMS[e.form].enter(e, F); }
 // the body as it changes, by turns: what it was, one white shape, and what it will be, a hole in the light
 function drawChange(e, B, F) {
-  const to = e.form + 1, old = FORMS[e.form], next = FORMS[to], S = e.S || 0, quick = SEEN > to, sw = quick ? 26 : SWELL, fl = quick ? 28 : FLICK, late = S - sw; e.shown = false; if (e.hide) return;
+  const to = e.form + 1, old = FORMS[e.form], next = FORMS[to], S = e.S || 0, quick = shown(F) > to, sw = quick ? 26 : SWELL, fl = quick ? 28 : FLICK, late = S - sw; e.shown = false; if (e.hide) return;
   if (late < 0 || late > fl) { if (old) old.draw(e, B, F, S > sw - 14 && (S & 4) ? '#fff0ff' : null); return; }
   const showNew = late > fl - 12 || (late >> 2) % 3 >= (late < fl / 2 ? 2 : 1); if (!showNew) { if (old) old.draw(e, B, F, '#fff0ff'); return; }
   e.shown = true; ghost(e, B, F, next, to);   // (e.shown: the man himself is not drawn as well)

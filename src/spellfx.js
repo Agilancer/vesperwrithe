@@ -151,7 +151,7 @@ function heal(n) { const s = G.save; if (n <= 0 || s.hp >= s.hpMax || G.player.d
 // a blow of the spell: k of its power. The hit-stop and the shake are the spell's own (soft), not one per foe struck.
 function hit(c, z, k = 1, o = {}) {
   if (o.again === undefined && c.hits.has(z)) return false; c.hits.add(z);
-  return smite(z, Math.max(1, Math.round(c.dmg * k)), o.fx ?? G.player.x, o.y ?? z.y - 30, { cls: o.heavy ? 'heavy' : o.cls || 'stab', soft: true, slow: c.sp.slow, stun: o.hold ?? c.sp.hold, push: o.push ?? c.sp.push, el: c.el, onKill: c.sp.leech ? () => heal(c.sp.leech) : null });
+  return smite(z, Math.max(1, Math.round(c.dmg * k)), o.fx ?? G.player.x, o.y ?? z.y - 30, { cls: o.heavy ? 'heavy' : o.cls || 'stab', soft: true, spell: true, slow: c.sp.slow, stun: o.hold ?? c.sp.hold, push: o.push ?? c.sp.push, el: c.el, onKill: c.sp.leech ? () => heal(c.sp.leech) : null });
 }
 // a blow that may land again every `every` ticks (fields, flames, gales)
 function tickHit(c, z, k, every, o = {}) { const last = c.cool.get(z) ?? -999; if (c.t - last < every) return false; c.cool.set(z, c.t); return hit(c, z, k, { ...o, again: true }); }

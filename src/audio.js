@@ -5,6 +5,9 @@ import { LEAN } from './assets.js';
 let samples, roomBed;
 let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
 export const opts = { music: 0.5, sfx: 0.8 };
+// How loud the player will have them (src/settings.js): shares of the mix above. The music keeps to however far a scene has drawn it down.
+const MIX = { ...opts }; let drawn = 1;
+export function setLevels(m, s) { opts.music = MIX.music * m; opts.sfx = MIX.sfx * s; if (!ac) return; const now = ac.currentTime; sfxGain.gain.setTargetAtTime(opts.sfx, now, 0.03); duck(drawn, 0.1); }
 // A browser that knows the page well (one often played in, or come back to from the game itself) lets it sound before anything has been
 // pressed: ask it once, and if it says yes begin; if not, what was asked for is there for the first press to wake.
 let early = null;
@@ -121,7 +124,7 @@ export function roomSound(key) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) samples?.reset(); });
 // The music drawn down under a scene and let back up (src/gatescene.js): k of its level, over about t seconds.
-export function duck(k = 1, t = 0.6) { if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
+export function duck(k = 1, t = 0.6) { drawn = k; if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
 // A voice for a scene: every other letter of a line is a short grunt, a reed's buzz through the two formants of that
 // letter, so a line has the rise and fall of speech and none of its words. 'V' is Lord Velscour's sending: an octave
 // down, slow, a rumble under it, hoarse when he screams. 'v' is the man himself, who has no such thing: thin, quick and a
@@ -248,12 +251,14 @@ const AREA_TRACK = {
   foundry: 'foundry', armoury: 'armoury', clock: 'clockwork', ramparts: 'ramparts', observatory: 'observatory', keep: 'keep', spire: 'spire',
 };
 export const roomTrack = (r) => !r ? null : r.kind === 'save' ? 'save' : AREA_TRACK[r.id] || AREA_TRACK[r.area] || r.music;
-// which of the five boss themes a lord of this area fights to
+// which of the five boss themes a lord fights to, by his own id (the Procession's eight stand in other areas' rooms) or, before he is there, his room's area: chosen for what he is
+// (the slow and monstrous, the quick duels, the high and driving, and, for whoever is not named, the heavy gothic one), and so that two lords met one after the other do not share one
 const BOSS_SETS = [
-  ['boss_deathcore', ['undercroft', 'aqueduct', 'ossuary', 'foundry', 'oubliette']], ['boss_fast', ['clock', 'observatory', 'ramparts', 'keep']],
-  ['boss_mid', ['armoury', 'conservatory', 'menagerie', 'mirrors', 'barbican', 'chainmarket', 'cinder', 'rookeries', 'barracks', 'boneyards', 'wharf', 'tanners', 'magesrise', 'dukesrow', 'approach']],
+  ['boss_deathcore', ['undercroft', 'aqueduct', 'menagerie', 'foundry', 'oubliette', 'barbican', 'wharf', 'procession_18', 'procession_20', 'procession_39']],
+  ['boss_fast', ['stacks', 'conservatory', 'mirrors', 'ramparts', 'keep', 'rookeries', 'tanners', 'approach', 'procession_17', 'procession_40']],
+  ['boss_mid', ['road', 'cloister', 'lab', 'armoury', 'clock', 'cinder', 'barracks', 'magesrise', 'procession_19', 'procession_37']],
 ];
-export const bossTrack = (r) => { const a = r && r.area; if (a === 'spire') return 'boss_final'; for (const [t, as] of BOSS_SETS) if (as.includes(a)) return t; return 'boss'; };
+export const bossTrack = (r, lord) => { const k = lord || r?.area; if (k === 'spire') return 'boss_final'; for (const [t, as] of BOSS_SETS) if (as.includes(k)) return t; return 'boss'; };
 
 const CAN_OGG = (() => { try { const a = document.createElement('audio'); return !!a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') !== ''; } catch { return false; } })();
 const bytes = new Map(), decoded = new Map();   // the files as fetched (small) and decoded (large: only the last one or two are kept)

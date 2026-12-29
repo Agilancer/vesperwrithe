@@ -19,7 +19,7 @@
 //   The duet       the king gets up without his head. He trips; and there is somebody on the other end of him
 //   The moon       (his guard) he goes up in it, and lets the head down on people. There has to be something on the other end of the rope: a heavy blow, or a kick, or three
 // Dying, he sends for the light: one is always left on in a theatre, after, for whoever is still there. He hangs his face on it.
-import { lean, own } from './openings.js';
+import { lean, own, his } from './openings.js';
 const { abs, sign, min, max, round, floor, sin, cos, sqrt, PI } = Math;
 
 const ONE = 'boss_procession_40', TWO = 'boss_procession_40_two', FIELD = { room: 'mirrors_5o', x: 99.5, y: 23, x0: 81, x1: 117 };
@@ -183,7 +183,7 @@ const boss = {
       }
     }
     if (e.ph === 1) { const lo = Math.ceil(e.hpMax * HALF) - 1; if (e.hp - dmg < lo) e.hp = lo + dmg; }   // the strings go before he can be ended
-    if (own(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; F.debris(p ? p.x + p.face * 30 : e.x, e.box[1] + e.box[3] * 0.5, 2, e.ph > 1 ? RAG : CHIPS); F.sfx(e.ph > 1 ? 'tick' : 'knock'); } }
+    if (his(a) && e.openT > 0) { e.took += dmg; if (e.t - (e.shed || 0) > 8) { e.shed = e.t; F.debris(p ? p.x + p.face * 30 : e.x, e.box[1] + e.box[3] * 0.5, 2, e.ph > 1 ? RAG : CHIPS); F.sfx(e.ph > 1 ? 'tick' : 'knock'); } }
   },
 
   // behind everything on the stage: the curtain and who is behind it, what is let down, the sea that is farther off, what has been left lying (drawFoesBack in src/foes.js)

@@ -5,7 +5,8 @@
 //   The Wayring (ent 'warp'): a platform he stands ON, and nothing behind it (src/wayring.js draws it and its storm). It wakes
 //   under him and glows while he looks over the map for where to go (src/waychart.js); when he has chosen, the light swirls
 //   up round him till he blinks out, and on the far platform it all runs backwards and leaves him standing.
-// In the castle the font stands in a room of its own (kind 'save') in a chapel; Bellmourn's stands beside its Wayring in the Pilgrims' Court.
+// In the castle the font stands in a room of its own (kind 'save') in a chapel; Bellmourn's stands beside its Wayring in the Pilgrims' Court, the woods' two at the
+// broken bridge (woods_5) and in the dell before the way-stones (woods_rest).
 // src/enemies.js calls updateShrine / drawShrine for each; src/main.js ticks the rite and draws its front.
 import { ROOMS, TILE, T } from './rooms.js';
 import { G, storeSave, saveAtHeartfont, rnd, irnd, DRAUGHT } from './state.js';
@@ -15,7 +16,7 @@ import { pressed, force, rawHeld, ACTIONS } from './input.js';
 import { found } from './magic.js';
 import { sfx } from './audio.js';
 // the font's blood-glass is the same blood-magic Velscour hoards: it holds his place by drawing on it, and the debt is the world's
-export const HEARTFONT_PACT = 'THE BLOOD-GLASS REMEMBERS YOU. IF YOU DIE, YOU RETURN TO YOUR LAST HEARTFONT AND LOSE ALL PROGRESS SINCE THAT REST.';
+export const HEARTFONT_PACT = 'THE BLOOD-GLASS REMEMBERS YOU. DIE, AND YOU WAKE AT YOUR LAST HEARTFONT. ALL SINCE THEN IS LOST.';
 
 const BLOOD = ['#5e0818', '#981020', '#d42a2a', '#ff7a6a', '#ffe3c6'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
 let motes = [], room = null;
@@ -48,14 +49,14 @@ export function updateShrine(e, p) {
     if (e.t % (on ? 5 : 26) === 0) up(e.x + rnd(-44, 44), e.y - 20 - (e.up || 0), ICE, { front: Math.random() < 0.5 });
     if (e.first) { found({ way: G.room.name }); if (!still()) G.shake = Math.max(G.shake || 0, 3); for (let i = 0; i < 34; i++) out(e.x + rnd(-40, 40), e.y - 26, ICE, rnd(0.8, 3), { life: irnd(20, 44) }); storeSave(); }   // it wakes for good
     if (!on) e.quiet = 0; else if (e.quiet > 0) e.quiet--;   // (he has only now been set down on it: it does not ask him at once)
-    if (on && !G.rite && !p.atk && !e.quiet) { G.prompt = { x: e.x, y: e.y - 116, text: 'TRAVEL' }; if (pressed.up) G.wantWarp = e.id || G.roomId; }
+    if (on && !G.rite && !p.atk && !e.quiet) { G.prompt = { x: e.x, y: e.y - 116, foot: e.y, text: 'TRAVEL' }; if (pressed.up) G.wantWarp = e.id || G.roomId; }
     return;
   }
   stepFont(e, p, !!(G.rite && G.rite.e === e));
   // the first rest of a journey: what the font is, a slip hung over it when the notice has gone (src/lore.js)
-  if (e.tell && !G.rite && !G.banner && !G.msg && Math.abs(p.x - e.x) < 200) { e.tell = false; (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y - 144, life: 330 }; storeSave(); }
+  if (e.tell && !G.rite && !G.banner && !G.msg && Math.abs(p.x - e.x) < 200) { e.tell = false; (G.save.loreSeen = G.save.loreSeen || {}).heartfont_0 = 1; G.msg = { text: HEARTFONT_PACT, t: 0, x: e.x, y: e.y - 144, floor: e.y, life: 330 }; storeSave(); }
   if (!p.dead && !G.rite && Math.abs(p.x - e.x) < 62 && Math.abs(p.y - e.y) < 8 && p.onGround && !p.atk) {
-    G.prompt = { x: e.x, y: e.y - 132, text: G.practice ? '↑ REST' : '↑ REST AND SAVE' };
+    if (G.banner?.floor === undefined && G.msg?.floor === undefined) G.prompt = { x: e.x, y: e.y - 132, foot: e.y, text: G.practice ? '↑ REST' : '↑ REST AND SAVE' };
     if (pressed.up) G.rite = { kind: 'save', e, t: 0, hp: G.save.hp };
   }
 }
@@ -132,9 +133,9 @@ export function tickRite() {
     }
     if (!still() && u > BACK + 10 && u < WHOLE && u % 6 === 0) out(p.x + rnd(-6, 6), p.y - 40 + rnd(-12, 10), BLOOD, 0.7, { life: 12 });   // (it goes home in him)
     if (u === WHOLE) {
-      const sub = r.filled ? 'LIFE AND MANA RESTORED. YOUR FLASKS ARE FILLED.' : 'LIFE AND MANA RESTORED.';
+      const sub = r.filled ? 'LIFE AND MANA RESTORED. TWO DRAUGHTS TO CARRY.' : 'LIFE AND MANA RESTORED.';
       G.banner = r.written || G.practice
-        ? { text: G.practice ? 'RESTED' : 'THE JOURNEY IS WRITTEN', sub, t: 0 }
+        ? { text: G.practice ? 'RESTED' : 'THE JOURNEY IS WRITTEN', sub, t: 0, floor: e.y }
         : { text: 'SAVED FOR THIS SESSION ONLY', sub: 'BROWSER STORAGE UNAVAILABLE.', t: 0 };
       sfx('get');
       if (!G.practice && !G.save.loreSeen?.heartfont_0) e.tell = true;

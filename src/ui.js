@@ -11,6 +11,7 @@ import { ART, draw, canvasOf, screen, veil, need, swept } from './assets.js';
 import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
 import { text, textW, title, titleW, wrap, read, readW, sentence, titled, trimText } from './font.js';
 import { number, motes } from './fx.js';
+import { SET, TOP, SHAKES, turn as setTurn, putBack, asItCame } from './settings.js';
 import { pressed, held, label, lastDevice, touchUI, touchActive, taps, TOUCH_KEYS, TOUCH_ALPHA, TOUCH_SIZE, touchCfg, setTouchCfg, saveTouch, isDefaultTouch, clearInput } from './input.js';
 import { atkPower, heroAs, scarfLook } from './player.js';
 import { coatLookOf, bootLookOf, lookWords as harnessWords } from './coat.js';
@@ -190,14 +191,14 @@ export function drawHud(ctx) {
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = handX + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
   let promptR = null;
-  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ const px = Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2), py = Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height; ctx.drawImage(p, px, py + ((G.tick >> 4) & 1)); promptR = [px - 1, py - 1, p.width + 2, p.height + 3]; }   // its foot stays 71 world px above the thing, clear of his head
+  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ const px = Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2); let py = Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height; if (G.prompt.foot && py < safe.t + (px < hudR + 4 ? 38 : 4)) py = Math.round(v.wy + (G.prompt.foot - Math.round(G.cam.y)) * v.k) + 9; /* (a tall thing in a low view: under its foot) */ ctx.drawImage(p, px, py + ((G.tick >> 4) & 1)); promptR = [px - 1, py - 1, p.width + 2, p.height + 3]; }   // its foot stays 71 world px above the thing, clear of his head
   // what a scenario asks of him (src/scenario.js), and the marks on what is left to do (src/marks.js), kept off the notice
   let noteR = null, bannerR = null, getR = null;
   if (G.get && !G.got) getR = drawFound(ctx, hudR, safe);
-  if (G.banner && !G.got) { const a = bannerArt(G.banner); bannerR = [Math.round(G.vw / 2 - a.width / 2) - 2, 42 + safe.t - 2, a.width + 4, a.height + 4]; }
+  const B = G.banner && !G.got ? hangBanner(G.banner, safe) : null; if (B) bannerR = [B.x - 2, B.y - 2, B.a.width + 4, B.a.height + 4];
   else if (G.note) { const a = noteArt(G.note); noteR = [Math.round(G.vw / 2 - a.width / 2) - 2, 38 + safe.t, a.width + 4, a.height + 4]; }
   if (G.scen && !G.got) drawMarks(ctx, { note: noteR, banner: bannerR, get: getR, prompt: promptR });
-  if (G.banner && !G.got) { const b = G.banner, a = bannerArt(b), bx = Math.round(G.vw / 2 - a.width / 2), by = 42 + safe.t, k = inOut(b.t, 12, lifeOf(b), 14); wipeDraw(ctx, a, bx, by, k); }
+  if (B) wipeDraw(ctx, B.a, B.x, B.y, inOut(G.banner.t, 12, lifeOf(G.banner), 14));
   if (G.note && !G.banner) { const a = noteArt(G.note); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }
   if (G.msg) drawCaption(ctx, G.msg, safe);
 }
@@ -223,14 +224,29 @@ function capArt(m, ww) {
     else lines.forEach((l, i) => read(c, l, w / 2, 5 + i * 11, PALE, { align: 0.5 }));
   });
 }
+// the clear floor of a phone's screen below y: from the pad's edge to the first key's
+function betweenThumbs(y) { const P = touchUI.dpad; let l = P.cy + P.r > y ? P.cx + P.r + 5 : 6, r = G.vw - 6; for (const k of TOUCH_KEYS) { const b = touchUI.btn[k]; if (b.cy + b.r > y) { if (b.cx > G.vw / 2) r = Math.min(r, b.cx - b.r - 5); else l = Math.max(l, b.cx + b.r + 5); } } return P.cx > G.vw / 2 ? [6, Math.min(r, P.cx - P.r - 5)] : [l, r]; }
+// a banner has the head of the screen; one with a `floor` (the world's y of the ground: a rest at a font) goes under his feet on a phone, where the head of the screen is his own
+function hangBanner(b, safe) {
+  let a = bannerArt(b); if (b.floor !== undefined && touchActive()) {
+    const y = Math.round(G.view.wy + (b.floor - Math.round(G.cam.y) + 9) * G.view.k), [l, r] = betweenThumbs(y); if (a.width > r - l && b.sub) a = bannerArt(b.bare ||= { text: b.text });
+    if (a.width <= r - l && y + a.height <= G.vh - 2 - safe.b) return { a, x: clamp(Math.round(G.vw / 2 - a.width / 2), l, r - a.width), y };
+  }
+  return { a: bannerArt(b), x: Math.round(G.vw / 2 - bannerArt(b).width / 2), y: 42 + safe.t };
+}
 function drawCaption(ctx, m, safe) {
   const p = G.player, v = G.view; if (m.x === undefined) { m.x = p.x; m.y = p.y; }   // a word about where he stands is hung there
-  const a = capArt(m, Math.min(232, G.vw - 64 - safe.l - safe.r)), w = a.width, h = a.height;
-  const sx = Math.round(v.wx + (m.x - Math.round(G.cam.x)) * v.k), over = Math.round(v.wy + (m.y - Math.round(G.cam.y) - 64) * v.k), under = Math.round(v.wy + (m.y - Math.round(G.cam.y) + 7) * v.k);
-  const x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : G.boss && !G.boss.asleep && !G.boss.dead && G.boss.state !== 'remains' && !G.boss.noBar ? 14 : 0);   // (clear of a lord's life, too)
+  let a = capArt(m, Math.min(232, G.vw - 64 - safe.l - safe.r)), w = a.width, h = a.height;
+  const sx = Math.round(v.wx + (m.x - Math.round(G.cam.x)) * v.k), over = Math.round(v.wy + (m.y - Math.round(G.cam.y) - 64) * v.k), under = Math.round(v.wy + ((m.floor ?? m.y) - Math.round(G.cam.y) + 7) * v.k);   // (floor: the ground under a tall thing)
+  let x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : G.boss && !G.boss.asleep && !G.boss.dead && G.boss.state !== 'remains' && !G.boss.noBar ? 14 : 0);   // (clear of a lord's life, too)
   // over his head; where the head of the screen leaves no room for that, under his feet
   const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
   let y = over - 4 - h, tail = true; if (m.top) { tail = false; y = top; } else if (y < top || fray || m.low) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b + (m.low ? 12 : 0) ? Math.min(under, G.vh - 2 - safe.b - h) : top; }   // on a phone the foot of the screen is the pad's and the keys'
+  // but what lies between those two is nobody's: where the head of the screen would hang it across his face, it goes there, under his feet
+  if (!tail && !m.top && y === top && touchActive() && (m.foot ??= m.floor !== undefined || y + h > over + 6 && Math.abs(sx - x - w / 2) < w / 2 + 8)) {
+    const [l, r] = betweenThumbs(under), b = r - l >= 170 ? capArt(m, Math.min(232, r - l - 40)) : null;
+    if (b && under + b.height <= G.vh - 4 - safe.b) { a = b; w = a.width; h = a.height; x = clamp(sx - (w >> 1), l, r - w); y = under; }
+  }
   const k = inOut(m.t, 8, m.life || MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
   if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
 }
@@ -359,7 +375,7 @@ export function drawMap(ctx, ox, oy, s, K, view = null, hot = null, own = null) 
   for (const r of Object.values(ROOMS)) { if (!r.mapW) continue; if (view && (r.mapX > view[2] || r.mapY > view[3] || r.mapX + r.mapW < view[0] || r.mapY + r.mapH < view[1])) continue;
     const drawn = charted(r), lit = hot && areaOf(r) === hot, ink = drawn && G.ink && G.ink.t0 !== undefined && G.ink.area === areaOf(r) ? (G.tick - G.ink.t0) * 0.5 : 1e9, was = (i, j) => r.id === own || seen[r.mapX + i + ',' + (r.mapY + j)], has = (i, j) => i >= 0 && j >= 0 && i < r.mapW && j < r.mapH && (was(i, j) || (drawn && (ink > 60 || Math.abs(r.mapX + i - G.ink.x) + Math.abs(r.mapY + j - G.ink.y) * 1.4 < ink))), wallOf = (i, j) => (!was(i, j) ? (lit ? K.hgwall : K.gwall) : lit ? K.hwall : K.wall);
     for (let j = 0; j < r.mapH; j++) for (let i = 0; i < r.mapW; i++) { if (!has(i, j)) continue; const x = ox + (r.mapX + i) * w, y = oy + (r.mapY + j) * h, g = !was(i, j);
-      R(ctx, g ? K.ghost : lit ? K.hot : K.fill, x, y, w + 1, h + 1); R(ctx, g ? K.glit : lit ? K.hlit : K.lit, x + t, y + t, w - t, 1);
+      if (g && KEYED) keyed('ghost', x, y); R(ctx, g ? K.ghost : lit ? K.hot : K.fill, x, y, w + 1, h + 1); R(ctx, g ? K.glit : lit ? K.hlit : K.lit, x + t, y + t, w - t, 1);
       if (s > 1) { if (has(i + 1, j)) for (let k = 2; k < h; k += 4) R(ctx, K.seam, x + w, y + k, 1, 2); if (has(i, j + 1)) for (let k = 2; k < w; k += 4) R(ctx, K.seam, x + k, y + h, 2, 1); }
     }
     // walls go on after every floor of the room, so a neighbour never paints over them
@@ -399,7 +415,8 @@ export function lock(ctx, x, y, open) { const lit = open && ((G.tick >> 3) & 7) 
 // what the map marks: places to rest, warp stones, shops (the librarian, the folk of Bellmourn), bosses not yet beaten, relics not yet taken
 const MARK = { save: '#5fb0ff', warp: '#b06ef0', shop: '#7fe08a', boss: '#d42a2a', relic: '#f7d564' };
 // a mark on the map, never smaller than three pixels and rimmed in ink so it reads on the parchment
-function pin(ctx, col, x, y, s, asleep = false) { const r = Math.max(2, s + 1) + (asleep ? 1 : 0); R(ctx, INK, x - r, y - r, 2 * r, 2 * r); R(ctx, col, x - r + 1, y - r + 1, 2 * r - 2, 2 * r - 2); if (asleep) R(ctx, INK, x - r + 2, y - r + 2, 2 * r - 4, 2 * r - 4); }   // (a Wayring he has not stood on is hollow)
+let KEYED = null; const keyed = (col, x, y) => { const k = KEYED; if (k && x >= k.x && y >= k.y && x < k.x + k.w && y < k.y + k.h) k.on.add(col); };   // the marks that show on the book's page, for its key
+function pin(ctx, col, x, y, s, asleep = false) { keyed(col, x, y); const r = Math.max(2, s + 1) + (asleep ? 1 : 0); R(ctx, INK, x - r, y - r, 2 * r, 2 * r); R(ctx, col, x - r + 1, y - r + 1, 2 * r - 2, 2 * r - 2); if (asleep) R(ctx, INK, x - r + 2, y - r + 2, 2 * r - 4, 2 * r - 4); }   // (a Wayring he has not stood on is hollow)
 export function marker(ctx, x, y, big) {
   const on = (G.tick >> 3) & 1;
   if (!big) { R(ctx, INK, x - 2, y - 1, 5, 3); R(ctx, INK, x - 1, y - 2, 3, 5); R(ctx, on ? MOON : '#ffc23c', x - 1, y, 3, 1); R(ctx, on ? MOON : '#ffc23c', x, y - 1, 1, 3); return; }
@@ -420,7 +437,7 @@ function miniMap(ctx, right, top) {
 }
 
 // ---- the pause book
-const PAGES = ['Status', 'Equipment', 'Outfit', 'Relics', 'Map', 'Codex', 'Hunt'], OUTFIT_PAGE = 2, RELIC_PAGE = 3, MAP_PAGE = 4, CODEX_PAGE = 5, HUNT_PAGE = 6, CONTROLS_PAGE = 7;
+const PAGES = ['Status', 'Equipment', 'Outfit', 'Relics', 'Map', 'Codex', 'Hunt', 'Settings'], OUTFIT_PAGE = 2, RELIC_PAGE = 3, MAP_PAGE = 4, CODEX_PAGE = 5, HUNT_PAGE = 6, SETTINGS_PAGE = 7, CONTROLS_PAGE = 8;
 const pages = () => (touchUI.on ? [...PAGES, 'Controls'] : PAGES);   // the touch controls' page, on a screen that has them
 const setMenu = (m) => { if (!m) dropHunt(); G.menu = m; document.body.classList.toggle('menu', !!(m || G.got)); };
 // the book opens on its first page, or (from the notice of a relic just found) on the Relics page with that relic chosen
@@ -457,16 +474,17 @@ const outLooks = (pick) => { const id = (k) => (pick && k in pick ? (pick[k] ===
 export function updateMenu() {
   const m = G.menu, s = G.save; let act = null;
   for (const t of taps) for (const h of m.hot) if (t.x >= h.x && t.x < h.x + h.w && t.y >= h.y && t.y < h.y + h.h) act = h;
-  const inList = (m.page === 1 && m.focus === 'list') || (m.page === OUTFIT_PAGE && m.ofocus === 'list') || (m.page === CONTROLS_PAGE && m.cf >= 0);
+  const inList = (m.page === 1 && m.focus === 'list') || (m.page === OUTFIT_PAGE && m.ofocus === 'list') || ((m.page === CONTROLS_PAGE || m.page === SETTINGS_PAGE) && m.cf >= 0);
   if (pressed.menu || (pressed.dash && !inList) || (act && act.close)) { setMenu(null); storeSave(); sfx('folioClose'); return; }
-  if (m.page === MAP_PAGE) { m.pan = m.pan || [0, 0]; if (G.tick % 3 === 0) { if (held.up) m.pan[1]--; if (held.down) m.pan[1]++; if (held.attack && held.left) m.pan[0] -= 2; if (held.attack && held.right) m.pan[0] += 2; } }   // up and down slide the chart; strike held, left and right do
+  if (m.page === MAP_PAGE) { m.pan = m.pan || [0, 0]; if (G.tick % 3 === 0) { if (held.up) m.pan[1]--; if (held.down) m.pan[1]++; const by = m.scale > 1 ? 1 : 2; if (held.attack && held.left) m.pan[0] -= by; if (held.attack && held.right) m.pan[0] += by; } if (act && act.slide) { m.pan[0] += act.slide[0]; m.pan[1] += act.slide[1]; sfx('tick'); } }   // up and down slide the chart; strike held, left and right do (a finger has the arrows)
   const order = pressed.attack2 || (pressed.spell && lastDevice !== 'pad');   // (on a pad the bumper that casts turns the page)
   const turn = (d) => { const n = pages().length; m.page = (m.page + d + n) % n; m.cf = -1; m.focus = 'slots'; m.ofocus = 'slots'; if (m.page === 1) m.slot = d > 0 ? 0 : SLOTS.length - 1; if (m.page === OUTFIT_PAGE) m.oslot = d > 0 ? 0 : PLACES.length - 1; sfx('bookPage'); };
   // on the equipment page left and right walk the row of places first, and only turn the page from its ends
   const was = m.page;
   if (pressed.pageL || pressed.pageR) { const sl = m.slot, os = m.oslot; turn(pressed.pageR ? 1 : -1); m.slot = sl; m.oslot = os; m.sure = null; return; }   // two keys that turn it from anywhere, and leave each page as it stood
-  if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && m.page !== CODEX_PAGE && m.page !== HUNT_PAGE && !(m.page === MAP_PAGE && held.attack) && !(m.page === CONTROLS_PAGE && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
+  if (m.page !== 1 && m.page !== OUTFIT_PAGE && m.page !== RELIC_PAGE && m.page !== CODEX_PAGE && m.page !== HUNT_PAGE && !(m.page === MAP_PAGE && held.attack) && !((m.page === CONTROLS_PAGE || m.page === SETTINGS_PAGE) && m.cf >= 0)) { if (pressed.right) turn(1); else if (pressed.left) turn(-1); }
   if (act && act.page !== undefined && act.page !== m.page) { m.page = act.page; m.focus = 'slots'; m.ofocus = 'slots'; m.cf = -1; sfx('bookPage'); }
+  else if (m.page === SETTINGS_PAGE && was === SETTINGS_PAGE) setSettings(m, act);
   else if (m.page === CONTROLS_PAGE && was === CONTROLS_PAGE) {
     // the touch controls: how see-through, how big, and where (the editor). Up and down choose; left and right set a
     // value; a change here is kept at once
@@ -745,17 +763,17 @@ export function drawMenu(ctx) {
   // page names across the head; the castle's bell hangs between them and the way out
   let tx = x + 30;
   // the page names share the head with the way out: as many pages as there are, a little closer when they must be
-  const pg = pages(), wide = pg.reduce((n, p) => n + titleW(p), 0), roomy = (t) => W - 30 - textW(t) - 24, shut = label('menu') + (touch || roomy(label('menu') + ' CLOSE') >= wide + pg.length * 6 ? ' CLOSE' : ''), room = touch ? W - 80 : roomy(shut), gap = clamp(Math.floor((room - wide) / pg.length), 6, 24);
+  const pg = pages(), wide = pg.reduce((n, p) => n + titleW(p), 0), roomy = (t) => W - 30 - textW(t) - 24, shut = label('menu') + (touch || roomy(label('menu') + ' CLOSE') >= wide + pg.length * 6 ? ' CLOSE' : ''), room = touch ? W - 80 : shut === label('menu') ? W - 40 : roomy(shut), gap = clamp(Math.floor((room - wide) / pg.length), 6, 24);
   // more of them than the head can hold (a small phone): they run along behind it, the open one kept in the middle, an arrow at an end that has more
   const over = wide + (pg.length - 1) * gap - room, runs = over > 0; if (runs) { let at = 0; for (let i = 0; i < m.page; i++) at += titleW(pg[i]) + gap; const off = clamp(at + (titleW(pg[m.page]) >> 1) - (room >> 1), 0, over); tx -= off; const Y0 = y + 17; if (off > 0) grid(ctx, x + 19, Y0, ['...4', '..44', '.444', '..44', '...4'], GP); if (off < over) grid(ctx, x + 30 + room + 5, Y0, ['4...', '44..', '444.', '44..', '4...'], GP); ctx.save(); ctx.beginPath(); ctx.rect(x + 26, y + 6, room + 7, 30); ctx.clip(); }
-  pg.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } { const a = Math.max(x + 14, tx - (gap >> 1)), b = Math.min(tx + w + gap - (gap >> 1), x + 30 + room + 12); if (!runs || b - a > 8) m.hot.push({ x: runs ? a : tx - (gap >> 1), y: y + 4, w: runs ? b - a : w + gap, h: 30, page: i }); } tx += w + gap; });
+  pg.forEach((p, i) => { const on = i === m.page, w = titleW(p); title(ctx, p, tx, y + 14, on ? GOLD[4] : FAINT); if (on) { R(ctx, GOLD[4], tx - 3, y + 31, w + 6, 1); grid(ctx, tx + (w >> 1) - 2, y + 29, ['..5..', '.545.', '54p45', '.424.', '..2..'], GP); if (gap >= 13) grid(ctx, tx - 9, y + 17, ['.4.', '4p4', '.2.'], GP); } { const a = Math.max(x + 14, tx - (gap >> 1)), b = Math.min(tx + w + gap - (gap >> 1), x + 30 + room + 12); if (!runs || b - a > 8) m.hot.push({ x: runs ? a : tx - (gap >> 1), y: y + 4, w: runs ? b - a : w + gap, h: 30, page: i }); } tx += w + gap; });
   if (runs) ctx.restore();
   if (touch) { ctx.drawImage(cached('close', 21, 17, (c) => { oct(c, INK, 0, 0, 21, 17, 3); oct(c, GOLD[3], 0, 0, 21, 17, 3, 1); oct(c, RED[1], 0, 0, 21, 17, 3, 2); R(c, RED[2], 4, 2, 13, 1); text(c, '×', 8, 5, MOON); }), x + W - 36, y + 12); m.hot.push({ x: x + W - 46, y, w: 46, h: 34, close: true }); }
-  else text(ctx, shut, x + W - 16, y + 17, FAINT, { align: 1 });
+  else if (shut !== label('menu')) text(ctx, shut, x + W - 16, y + 17, FAINT, { align: 1 });   // (no room for the whole of it: it is said at the foot)
   { const bx = runs ? 0 : Math.min(x + W - 16 - (touch ? 30 : textW(shut) + 8) - 12, Math.max(tx, x + (W >> 1) - 4)); if (bx >= tx - gap + 2) grid(ctx, bx, y + 13, BELL_S, GP); }   // the bell, where the page names leave it room
   const X = x + 14, Y = y + 38, Wc = W - 28, Hc = H - 38 - 13 - (touch ? 0 : 10), pitch = Hc >= 150 ? 10 : 9;
-  const TURN = '    ' + label('pageL') + ' ' + label('pageR') + ': TURN THE PAGE';
-  if (!touch) text(ctx, m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE' + TURN) : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE' + TURN : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION' + TURN : m.page === HUNT_PAGE ? '↑ ↓ CHOOSE    ← → A PLACE' + TURN : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ALL AS WORN' + TURN) : m.page !== 1 ? TURN.trim() : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ORDER' + TURN, x + W / 2, y + H - 21, FAINT, { align: 0.5 });
+  const TURN = '    ' + label('pageL') + ' ' + label('pageR') + ': TURN THE PAGE' + (shut === label('menu') ? '    ' + shut + ': CLOSE' : '');
+  if (!touch) text(ctx, m.page === SETTINGS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('dash') + ': BACK' : '↓ CHOOSE' + TURN) : m.page === CONTROLS_PAGE ? (m.cf >= 0 ? '↑ ↓ CHOOSE    ← → SET    ' + label('jump') + ': DO IT    ' + label('dash') + ': BACK' : '↓ CHOOSE' + TURN) : m.page === RELIC_PAGE ? '↑ ↓ ← → CHOOSE' + TURN : m.page === CODEX_PAGE ? '↑ ↓ CHOOSE    ← → A SECTION' + TURN : m.page === HUNT_PAGE ? '↑ ↓ CHOOSE    ← → A PLACE' + TURN : m.page === OUTFIT_PAGE ? (m.ofocus === 'list' ? '↑ ↓ CHOOSE    ' + label('jump') + ': SHOW IT    ' + label('dash') + ': BACK' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ALL AS WORN' + TURN) : m.page === MAP_PAGE && m.frame && (m.frame.s === 1 || m.pan?.[0] || m.pan?.[1]) ? '↑ ↓ SLIDE    ' + label('attack') + ' + ← →: SLIDE' + TURN : m.page !== 1 ? TURN.trim() : m.focus === 'list' ? '↑ ↓ CHOOSE    ← → ' + (weaponSlot(SLOTS[m.slot].id) && !m.sort?.[SLOTS[m.slot].id] ? 'NEXT KIND' : 'A PAGE') + '    ' + label('dash') + ': BACK' : m.focus === 'check' ? label('jump') + ': TICK OR CLEAR    ← → MOVE' : '← → CHOOSE    ↓ OPEN    ' + label('attack2') + ': ORDER' + TURN, x + W / 2, y + H - 21, FAINT, { align: 0.5 });
   if (m.page === 0) {
     // the hero in his niche
     const hf = (ART.atlases.hero && ART.atlases.hero.frames.idle_0) || { w: 33, h: 66 }, nw = Math.max(54, hf.w + 22), nh = Math.min(Hc - 13, hf.h + 34);
@@ -841,11 +859,13 @@ export function drawMenu(ctx) {
   else if (m.page === RELIC_PAGE) drawRelics(ctx, m, s, X, Y, Wc, Hc, touch);
   else if (m.page === CODEX_PAGE) drawCodex(ctx, m, s, X, Y, Wc, Hc, touch);
   else if (m.page === HUNT_PAGE) drawHunt(ctx, m, s, X, Y, Wc, Hc);
+  else if (m.page === SETTINGS_PAGE) drawSettingsPage(ctx, m, X, Y, Wc, Hc);
   else if (m.page === CONTROLS_PAGE) drawControlsPage(ctx, m, X, Y, Wc, Hc);
   else {
     // the chart of the castle, a grid of screens inked on parchment
-    // the whole of it will not go on one page: the chart is centred on him, and the arrows slide it about, out of one land and into the next
-    const sc = 1, cw = CW * sc, ch = CH * sc, [pcx0, pcy0] = cellOf();
+    // the whole of it will not go on one page: the chart is centred on him, and the arrows slide it about, out of one land and into the next.
+    // While what he knows is little it is drawn large, as large as still shows him all of it
+    const fr = m.frame ||= chartFrame((Wc - 24) / 2, (Hc - 53) / 2), sc = m.scale = fr.s, cw = CW * sc, ch = CH * sc, [mx, my] = cellOf(), pcx0 = fr.x, pcy0 = fr.y;
     m.pan = m.pan || [0, 0]; const pcx = pcx0 + m.pan[0], pcy = pcy0 + m.pan[1], land = m.pan[0] || m.pan[1] ? landAt(pcx) : landOf(G.room), all = Object.values(ROOMS).filter((r) => landOf(r) === land);
     const ox = X + Math.round(Wc / 2 - (pcx + 0.5) * cw), oy = Y + 23 + Math.round((Hc - 43) / 2 - (pcy + 0.5) * ch);
     ctx.drawImage(parchArt(Wc, Hc), X, Y);
@@ -856,20 +876,61 @@ export function drawMenu(ctx) {
     for (let gy = oy - Math.floor((oy - ny - 2) / ch) * ch; gy < ny + nh - 2; gy += ch) { R(ctx, HALL[4], nx + 1, gy, 2, 1); R(ctx, HALL[4], nx + nw - 3, gy, 2, 1); }
     ctx.save(); ctx.beginPath(); ctx.rect(nx + 3, ny + 3, nw - 6, nh - 6); ctx.clip();
     const vw = Math.ceil(nw / cw / 2) + 1, vh = Math.ceil(nh / ch / 2) + 1;
-    drawMap(ctx, ox, oy, sc, CHART, [pcx - vw, pcy - vh, pcx + vw, pcy + vh]);
-    marker(ctx, ox + pcx0 * cw + (cw >> 1), oy + pcy0 * ch + (ch >> 1), true);
+    const key = KEYED = { x: nx + 3, y: ny + 3, w: nw - 6, h: nh - 6, on: new Set() }; drawMap(ctx, ox, oy, sc, CHART, [pcx - vw, pcy - vh, pcx + vw, pcy + vh]); KEYED = null;
+    marker(ctx, ox + mx * cw + (cw >> 1), oy + my * ch + (ch >> 1), true);
     ctx.restore();
+    // where what he knows runs on past an edge, an arrow stands on it: the chart slides that way (under a finger the arrow is a key, and slides it half a page)
+    const half = [Math.max(1, Math.floor(nw / cw / 2)), Math.max(1, Math.floor(nh / ch / 2))], AT = touch ? 19 : 0;
+    for (const [on, dx, dy, art] of [[ox + fr.box[0] * cw < nx, -1, 0, SLIDE.l], [ox + (fr.box[2] + 1) * cw > nx + nw, 1, 0, SLIDE.r], [oy + fr.box[1] * ch < ny, 0, -1, SLIDE.u], [oy + (fr.box[3] + 1) * ch > ny + nh, 0, 1, SLIDE.d]]) if (on) {
+      const aw = art[0].length, ah = art.length, bw = AT || aw, bh = AT || ah, bx = dx < 0 ? nx + 3 : dx > 0 ? nx + nw - 3 - bw : nx + ((nw - bw) >> 1), by = dy < 0 ? ny + 3 : dy > 0 ? ny + nh - 3 - bh : ny + ((nh - bh) >> 1);
+      if (AT) ctx.drawImage(cached('slide', AT, AT, (c) => { oct(c, INK, 0, 0, AT, AT, 3); oct(c, HALL[4], 0, 0, AT, AT, 3, 1); oct(c, HALL[6], 0, 0, AT, AT, 3, 2); }), bx, by);
+      grid(ctx, bx + ((bw - aw) >> 1), by + ((bh - ah) >> 1), art, { o: INK, r: RED[3] }); m.hot.push({ x: bx - 6, y: by - 6, w: bw + 12, h: bh + 12, slide: [dx * half[0], dy * half[1]] }); }
     title(ctx, land, X + 9, Y + 6, INK, { shadow: HALL[6] });
     text(ctx, G.room.name, X + Wc - 9, Y + 10, HALL[3], { align: 1, shadow: null });
     let seen = 0, total = 0; for (const r of all) for (let j = 0; j < (r.mapH || 0); j++) for (let i = 0; i < (r.mapW || 0); i++) { total++; if (s.seen[r.mapX + i + ',' + (r.mapY + j)]) seen++; }
     text(ctx, 'EXPLORED ' + Math.round((seen / total) * 100) + '%', X + Wc - 9, Y + Hc - 14, INK, { align: 1, shadow: null });
     grid(ctx, X + 9, Y + Hc - 17, BELL_S, { 1: HALL[4], 2: HALL[4], 3: HALL[3], 4: HALL[3], 5: HALL[4] }); marker(ctx, X + 30, Y + Hc - 11, true); text(ctx, 'YOU', X + 38, Y + Hc - 14, HALL[3], { shadow: null });
-    { let lx = X + 38 + textW('YOU') + 9; if ((s.charts || []).length) { R(ctx, CHART.gwall, lx - 1, Y + Hc - 15, 8, 7); R(ctx, CHART.ghost, lx, Y + Hc - 14, 6, 5); R(ctx, CHART.glit, lx, Y + Hc - 14, 6, 1); text(ctx, 'UNEXPLORED', lx + 10, Y + Hc - 14, HALL[3], { shadow: null }); lx += 10 + textW('UNEXPLORED') + 9; }
+    { let lx = X + 38 + textW('YOU') + 9; if (key.on.has('ghost')) { R(ctx, CHART.gwall, lx - 1, Y + Hc - 15, 8, 7); R(ctx, CHART.ghost, lx, Y + Hc - 14, 6, 5); R(ctx, CHART.glit, lx, Y + Hc - 14, 6, 1); text(ctx, 'UNEXPLORED', lx + 10, Y + Hc - 14, HALL[3], { shadow: null }); lx += 10 + textW('UNEXPLORED') + 9; }
       const B = barredCount(s, (r) => landOf(r) === land);   // the ways he could not pass in this land, and those he could now
       for (const [n, open, nm] of [[B.open, true, 'CAN OPEN '], [B.shut, false, 'BARRED ']]) if (n) { lock(ctx, lx + 1, Y + Hc - 15, open); text(ctx, nm + n, lx + 10, Y + Hc - 14, open ? INK : HALL[3], { shadow: null }); lx += 10 + textW(nm + n) + 9; }
       { const n = cornerCount(s); if (n) { gilt(ctx, lx, Y + Hc - 15, 1, true); text(ctx, 'CORNERS ' + n, lx + 8, Y + Hc - 14, INK, { shadow: null }); lx += 8 + textW('CORNERS ' + n) + 9; } }
-      for (const [k, label] of [['save', 'REST'], ['warp', 'WAYRING'], ['shop', 'SHOP'], ['boss', 'BOSS']]) { if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
+      for (const [k, label] of [['save', 'REST'], ['warp', 'WAYRING'], ['shop', 'SHOP'], ['boss', 'BOSS'], ['relic', 'RELIC']]) { if (!key.on.has(MARK[k])) continue; if (lx + 8 + textW(label) > X + Wc - 20 - textW('EXPLORED 100%')) break; R(ctx, INK, lx - 1, Y + Hc - 15, 7, 7); R(ctx, MARK[k], lx, Y + Hc - 14, 5, 5); text(ctx, label, lx + 8, Y + Hc - 14, HALL[3], { shadow: null }); lx += 8 + textW(label) + 9; } }
   }
+}
+
+const SLIDE = { l: ['...oo', '..oro', '.orro', 'orrro', '.orro', '..oro', '...oo'], r: ['oo...', 'oro..', 'orro.', 'orrro', 'orro.', 'oro..', 'oo...'], u: ['...o...', '..oro..', '.orrro.', 'orrrrro', 'ooooooo'], d: ['ooooooo', 'orrrrro', '.orrro.', '..oro..', '...o...'] };
+// how the chart lies on its page: { s: three, two or one, the most that still shows every screen of this land he has walked, or has a chart of; x, y: the cell in the middle }.
+// What fits is set in the middle; what does not is centred on him, and never slid so far that the page shows blank parchment while rooms run off its other edge
+function chartFrame(hw, hh) {
+  const [px, py] = cellOf(), box = [px, py, px, py], land = landOf(G.room), far = (x, y) => { if (landAt(x) !== land) return; box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); };
+  for (const k of Object.keys(G.save.seen)) { const [x, y] = k.split(','); far(+x, +y); }
+  for (const r of Object.values(ROOMS)) if (r.mapW && charted(r)) { far(r.mapX, r.mapY); far(r.mapX + r.mapW - 1, r.mapY + r.mapH - 1); }
+  const w = box[2] - box[0] + 1, h = box[3] - box[1] + 1, s = [3, 2].find((q) => w * CW * q <= hw * 2 && h * CH * q <= hh * 2) || 1;
+  const set = (p, a, b, half) => (b - a + 1 <= half * 2 ? (a + b) / 2 : clamp(p, a + half - 0.5, b - half + 0.5)); return { s, box, x: Math.round(set(px, box[0], box[2], hw / CW / s)), y: Math.round(set(py, box[1], box[3], hh / CH / s)) };
+}
+
+// ---- the Settings page: how loud the music and the rest of it are, and how hard the picture shakes (src/settings.js). Every pip can be tapped
+const SETTINGS = [['music', 'MUSIC'], ['sfx', 'EFFECTS'], ['shake', 'SCREEN SHAKE']];
+const pip = (on, hot) => cached('pip' + on + hot, 11, 11, (c) => { grid(c, 0, 0, ['.....o.....', '....oro....', '...orbro...', '..orbbbro..', '.orbabbbro.', 'orbbbbbbbro', '.orbbbbdro.', '..orbbdro..', '...ordro...', '....oro....', '.....o.....'], on ? { o: INK, r: hot ? GOLD[4] : GOLD[2], a: MOON, b: PURPLE[3], d: PURPLE[1] } : { o: INK, r: hot ? GOLD[1] : DEEP[4], a: DEEP[1], b: DEEP[1], d: DEEP[0] }); });
+function drawSettingsPage(ctx, m, X, Y, Wc, Hc) {
+  const T = touchActive(), bh = T ? 23 : 15, bw = T ? 27 : 18, w = Math.min(Wc, 320), x = X + ((Wc - w) >> 1), x0 = x + (T ? 12 : 22), rx = x + w - (T ? 9 : 14), gap = Math.min(30, Math.floor((Hc - 9) / 4)); let y = Y + (T ? 6 : 9); panel(ctx, x, Y, w, Hc);   // (under a thumb: no headings, and every key as big as a thumb wants)
+  const mark = (i) => { if (m.cf === i && lastDevice !== 'touch') grid(ctx, x0 - 11, y + 4 + ((bh - 15) >> 1), DOT, GP); }, ink = (i) => (m.cf === i ? MOON : DIM);
+  SETTINGS.forEach(([k, name], i) => {
+    if (!T && (k === 'music' || k === 'shake')) { title(ctx, k === 'music' ? 'Sound' : 'Picture', x0, y, GOLD[4]); if (!i) text(ctx, 'KEPT ON THIS DEVICE', rx, y + 5, FAINT, { align: 1 }); y += 19; }
+    mark(i); text(ctx, name, x0, y + 4 + ((bh - 15) >> 1), ink(i));
+    if (k === 'shake') { let bx = rx; for (let n = SHAKES.length - 1; n >= 0; n--) { const sw = T ? 46 : 40; bx -= sw; action(ctx, m, SHAKES[n], bx, y, { set: k, to: n, row: i }, SET.shake === n, sw, bh, SET.shake !== n); bx -= 5; } y += T ? gap : 24; return; }
+    const v = SET[k], pw = TOP * 13, px = rx - bw - 5 - pw; action(ctx, m, '-', px - bw - 5, y, { set: k, d: -1, row: i }, v > 0, bw, bh);
+    for (let n = 1; n <= TOP; n++) { const bx = px + (n - 1) * 13; ctx.drawImage(pip(n <= v, m.cf === i), bx + 1, y + (bh >> 1) - 5); m.hot.push({ x: bx, y: y + (bh >> 1) - 12, w: 13, h: 24, set: k, to: n, row: i }); }
+    action(ctx, m, '+', rx - bw, y, { set: k, d: 1, row: i }, v < TOP, bw, bh); y += T ? gap : k === 'sfx' ? 26 : 21;
+  });
+  mark(3); action(ctx, m, 'PUT THEM AS THEY CAME', x0, y, { set: 'back', row: 3 }, !asItCame(), rx - x0, T ? 19 : 15);
+}
+function setSettings(m, act) {
+  m.cf = m.cf ?? -1; const go = (k, d) => { if (k === 'back') { if (asItCame()) sfx('deny'); else { putBack(); sfx('ok'); } } else sfx(setTurn(k, d) ? 'tick' : 'deny'); };
+  if (act && act.set) { m.cf = act.row; go(act.set, act.to === undefined ? act.d : act.to - SET[act.set]); return; }
+  if (m.cf < 0) { if (pressed.down || pressed.jump || pressed.attack) { m.cf = 0; sfx('tick'); } return; }
+  if (pressed.down && m.cf < 3) { m.cf++; sfx('tick'); } else if (pressed.up || pressed.dash) { m.cf = pressed.dash ? -1 : m.cf - 1; sfx('tick'); }
+  else if (m.cf < 3 && (pressed.left || pressed.right)) go(SETTINGS[m.cf][0], pressed.right ? 1 : -1); else if (m.cf === 3 && (pressed.jump || pressed.attack)) go('back');
 }
 
 // ---- the Controls page (a touch screen's): the screen in small with every control where it stands, and beside it how

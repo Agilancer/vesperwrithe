@@ -4,6 +4,7 @@ import {procession} from './procession_roster.js';
 import {ART} from '../assets.js';
 import {ARTS} from './procession_arts.js';
 import {part} from './_strikes.js';
+import {lean} from '../bosses/openings.js';
 
 const bounds={17:[3,37],18:[42,76],19:[107,156],20:[3,37],37:[5,55],38:[3,37],39:[42,76],40:[81,117]};
 const titles={17:'TWO HEARTS DIVIDED',18:'THE BROKEN NAVE',19:'THE KING RISES',20:'AN EMPTY CROWN',37:'UNTIL DEATH',38:'THE DEEP OPENS',39:'EYE TO EYE',40:'CUT THE STRINGS'};
@@ -266,7 +267,7 @@ function think(e,F){
   if(!free){
     if(!F.done(e)){track(e,F,k);return}
     F.releaseToken(e);
-    e.cd=e.action==='dodge'?7:e.action==='hurt'?13:k.elite?(e.phase===1?27:e.phase===2?18:12):k.n===8&&e.changed?15:n===30&&e.changed?57:31+n%13;
+    e.cd=e.action==='dodge'?7:e.action==='hurt'?(n===17?36:13):n===17?(e.phase===1?42:32):k.elite?(e.phase===1?27:e.phase===2?18:12):k.n===8&&e.changed?15:n===30&&e.changed?57:31+n%13;
     if(n===16&&e.action==='hurt')change(e,F,true);
     e.echoX=null;
   }
@@ -290,7 +291,7 @@ function think(e,F){
   if(n!==39||adx>44)F.face(e);
   if(n===33&&p.face===-e.face&&adx>64&&e.cd>0){rest();return}
   if(n===6&&e.hoard&&e.escape>0){e.escape--;e.face*=-1}
-  if(!fixed&&n!==0&&!e.evade&&adx<k.w+56&&p.atk&&canMove(e,F,-34*e.face)){
+  if(!fixed&&n!==0&&!e.evade&&!(e.openT>0)&&adx<k.w+56&&p.atk&&canMove(e,F,-34*e.face)){
     e.action='dodge';play(e,F,'dodge'+suffix);e.evade=k.elite?147:190;F.spawnFx('dust',e.x,e.y-2);return;
   }
   const drills=k.elite?k.drill.slice(e.phase===1?0:3,e.phase===1?3:n>=39&&e.phase===2?5:6):k.drill;
@@ -316,7 +317,7 @@ function think(e,F){
   const variant=k.elite?'':suffix;
   const move=spacing(clips[aim+variant]);
   const range=art?.range?.[aim]??(shot?(n===39?520:222):move.far);
-  if(!fixed&&!shot&&adx<move.near&&move.near>26&&!e.evade&&canMove(e,F,-34*e.face)&&clips['dodge'+suffix]){
+  if(!fixed&&!shot&&!(e.openT>0)&&adx<move.near&&move.near>26&&!e.evade&&canMove(e,F,-34*e.face)&&clips['dodge'+suffix]){
     e.action='dodge';play(e,F,'dodge'+suffix);e.evade=96;return;
   }
   if(!e.cd&&dy<(k.elite?145:64)&&adx<=range&&F.seen(e)&&F.claimToken(e,1,125,shot?'ranged':'melee')){
@@ -411,4 +412,17 @@ export const companies=[...procession.filter(k=>!k.elite),steed].map(k=>({id:k.i
 export const principals=procession.filter(k=>k.elite).map(k=>({
   ...k,...common,area:k.id,field:{room:k.room,x:k.x/16,y:k.y/16,x0:bounds[k.n][0],x1:bounds[k.n][1]},
   incoming(e,dmg){return e.tg&&dmg>1?Math.ceil(dmg*.7):dmg}
-}));
+})).map(k=>k.n===17?odran(k):k);
+
+// Sir Odran, by the rule the city's other lords keep (src/bosses/openings.js): behind the great lance nothing bites; once a
+// blow of his is spent (the last five keys of its clip) and until he is at the next one, everything of Straker's does. Struck
+// then he reels, once an opening. Of his blows none is quicker or longer than it was.
+const ODRAN=new Set(['charge','lance','rear','sever','cavalry','duel']);
+function odran(k){
+  return lean({...k,hp:820,atk:13,
+    hit(e,dmg,a,F){
+      if(e.action==='dodge'&&F.frame(e)>=2&&F.frame(e)<=4)return false;
+      if(e.openT>0&&dmg>1&&e.action==='idle'&&e.t>=(e.stagger||0)&&!a?.quiet){e.stagger=e.t+150;e.action='hurt';play(e,F,'hurt'+(e.changed?'2':''))}
+    }
+  },{atk:e=>ODRAN.has(e.action)&&e.key<9,reel:e=>e.action==='hurt',floor:e=>e.y,glint:e=>[e.x,e.y-(e.phase===1?142:110)]});
+}

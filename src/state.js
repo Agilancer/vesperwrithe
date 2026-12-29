@@ -114,7 +114,7 @@ function readSheet(raw) {
     // the tale (src/lore.js): the Codex's lists (an older journey's is made from the lords it has slain and the keys it
     // holds), the crown of a journey brought to its end, and the lines already said once
     s.loreSeen = raw.loreSeen && typeof raw.loreSeen === 'object' && !Array.isArray(raw.loreSeen) ? raw.loreSeen : {};
-    s.crown = raw.crown === true || !!raw.cleared; fixCodex(s);
+    s.crown = raw.crown === true || !!raw.cleared; fixCodex(s); if (!(s.velseen > 0 && s.velseen < 5)) delete s.velseen;
     s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'STRAKER';
     s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.mpMax = Math.max(1, s.mpMax); if (raw.sheet !== 2 && !(s.hp <= 0)) recount(s); else if (raw.sheet !== 2) { s.hp = s.hpMax; recount(s); } s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
     if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }
@@ -141,18 +141,21 @@ function atFont(s) {
 export function loadSave(i = slot) {
   let raw;
   try { raw = JSON.parse(localStorage.getItem(KEYS[i])); } catch (e) { return null; }
-  const s = readSheet(raw); if (!s) return null;
+  const s = readSheet(raw) || (raw && readSheet(raw.checkpoint)); if (!s) return null;   // (where he stands cannot be read: his last rest, if that can)
   // Old saves only named the lit heart. Keep all progress as a one-time starting point.
   const c = raw.checkpoint?.room && readSheet(raw.checkpoint);
   if (!c || c.heart !== s.heart || c.name !== s.name) s.checkpoint = atFont(snapshot(s));
   else s.checkpoint = c.heart ? atFont(c) : c;
   if (s.checkpoint.heart) s.heart = s.checkpoint.heart; else delete s.heart;
+  if (s.cleared && !s.checkpoint.cleared && raw.hp > 0) keepWhole(s);   // (a journey brought to its end before the ending was written like a rest, and not rested since)
   return raw.hp <= 0 ? deathSave(s) : s;
 }
-// Time played and the ending's death count belong to the journey, even for attempts lost.
+// Something is kept under a slot's name and none of it can be read: the title shows a torn page there, never an empty one.
+export function tornSave(i) { try { const raw = localStorage.getItem(KEYS[i]); return !!raw && raw !== 'null' && !loadSave(i); } catch (e) { return false; } }
+// Time played, the ending's death count and the bodies of Velscour's he has seen (src/bosses/spire.js) belong to the journey, even for attempts lost.
 export function deathSave(s = G.save) {
   const checkpoint = s.checkpoint || atFont(snapshot(s));
-  return { ...snapshot(checkpoint), checkpoint, deaths: s.deaths, time: s.time, saved: s.saved };
+  return { ...snapshot(checkpoint), checkpoint, deaths: s.deaths, time: s.time, saved: s.saved, ...(s.velseen ? { velseen: s.velseen } : {}) };
 }
 export function saveAtHeartfont(e) {
   if (G.practice || !G.player || G.player.dead) return false;
@@ -161,6 +164,13 @@ export function saveAtHeartfont(e) {
   s.checkpoint = atFont({ ...snapshot(s), px: G.player.x });
   return storeSave();
 }
+// The whole journey as it stands, written as a rest writes it, though he is at no font: he would come back at the last heart he
+// rested at (or, if he never has, where the journey began) with all of this done. The ending is written so (src/ending.js).
+function keepWhole(s) {
+  const c = s.checkpoint, now = snapshot(s);
+  s.checkpoint = s.heart || !c ? atFont(now) : Object.assign(now, { room: c.room, px: c.px, py: c.py, hp: now.hpMax, mp: now.mpMax });
+}
+export function writeJourney() { if (G.practice || !G.save) return false; keepWhole(G.save); return storeSave(); }
 export function storeSave() {
   if (G.practice) return false;   // Individual fight previews never write to a journey.
   const s = G.save, p = G.player; if (!s) return false;

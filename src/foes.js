@@ -864,12 +864,13 @@ function land(e, a, p, onDown) {
     MULT(st, [a.cls, a.id && WEAPONS[a.id] ? WEAPONS[a.id].kind : a.kind, a.el]);
   const raw0 = m === 0 ? 0 : Math.max(1, Math.round((((a.dmg ?? atkPower()) + (a.quiet ? 0 : irnd(0, 2))) * (crit && !a.quiet ? 2 : 1) - (a.pierce || armourGone(e) || down ? 0 : st.def || 0)) * m * afflictMult(e)));   // core: a.pierce (arms that go through armour); a curse or acid on it (src/afflict.js)
   const raw = a.echo ? Math.max(1, a.dmg) : raw0 && !a.quiet ? raw0 + struck(e, raw0, a) : raw0;   // an echo is a set number (its blow's crit, weakness, curse and armour are in it already) and never shatters   // a blow on a foe frozen solid shatters it
-  const dmg = down && !a.quiet ? reelBite(e, raw) : e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw;
+  const all = down && !a.quiet ? reelBite(e, raw) : e.boss && fam?.incoming ? fam.incoming(e, raw, a) : raw, pet = e.boss && a.fam, dmg = pet && all > e.hp - 2 ? Math.max(1, Math.floor(e.hp - 2)) : all;   // (a familiar never takes the last of a lord: that is Straker's own to do)
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   // A blow that is TURNED (a guard, a shell, a parry, a ward) must never read as one that landed: the foe is not flashed red
   // and does not bleed; steel rings off it, pale, for three ticks. (A lord's guards are his own module's.)
   const f0 = e.flash, s0 = e.softHit, turned = () => { if (a.quiet) return; if (!e.boss) { e.flash = f0; e.softHit = s0; e.turnT = 3; if (e.goal) e.calm = G.tick + 200; } impact(e.x - dir * (e.rings || 2), hy, 'stab', dir, false, e.boss && !e.rings ? fluid : 'silver'); sfx('shield'); };   // (e.rings: how far before him a lord's guard of steel stands)
   if (a.hits) a.hits.add(e); if (a.soft || a.echo || a.quiet) { if (!(e.flash > 0 && !e.softHit)) { e.flash = 5; e.softHit = true; } } else { e.flash = 6; e.softHit = false; }
+  if (pet && e.hp <= 2) { turned(); return; }
   if (e.warded) { if (!a.quiet) { turned(); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
   const m0 = e.boss || a.quiet ? null : e.mv, set = !e.boss && !down && steady(e, a, m);   // set: in the windup of its first blow, and a light one does not break it
   if (m0) {

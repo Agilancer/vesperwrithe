@@ -8,6 +8,7 @@
 //   masher  walks up to him and strikes as fast as the game takes it, never dodges
 //   hopper  the same, jumping all the while
 //   parkL / parkR  wakes him, then stands at the foot of the left / right wall and strikes whenever he is in reach (or always)
+//   archer  with WEAPON=<a bow, a crossbow, a pistol or a thrown arm>: stands off from 130 to 230 px, looses all the while and hops what comes low
 //   idle    walks in to 200 px of him and stands there
 //   reader  keeps out of his reach while he is shut, comes in and strikes while he is OPEN (`e.openT` > 0, the glint), jumps
 //           what comes along the floor at him, and strikes what a lord marks for it (`e.cue`: a world point a lord's
@@ -62,9 +63,13 @@ async function fight(area, bot, seed) {
           else if ((st.woke = 1) && Math.abs(p.x - wx) > 10) want[p.x < wx ? 'right' : 'left'] = true; else { face(); if (ad < reach + 40) strike(); }
           break;
         }
+        case 'archer': {   // for a bow, a pistol or a thrown arm (WEAPON=<id>): stands off at the length of a room's third and looses all the while, hopping what comes low
+          if (ad > 230) want[toward] = true; else if (ad < 130 && p.x > 60 && p.x < G.rw - 60) want[away] = true; else { face(); if (t % 6 < 2) want.attack = true; }
+          if ((shots.length || (e.tell > 0 && ad < 150)) && p.onGround) want.jump = true; break;
+        }
         case 'idle': if (!st.idleAt && ad > 200) want[toward] = true; else st.idleAt = 1; break;
         case 'ghost': case 'reader': {
-          const open = e.openT > 10 || e.open || e.stun > 0, cue = e.cue;
+          const open = e.openT > 10 || e.exposed || e.open || e.stun > 0, cue = e.cue;
           if (cue && (Math.abs(cue[0] - e.x) > 110 || open || e.cueSafe)) { const cx = cue[0] + (cue[2] || 0) * 16 - p.x; if (Math.abs(cx) > 10) want[cx > 0 ? 'right' : 'left'] = true; else { if (cue[2] && (p.face || 1) !== -cue[2]) want[cue[2] > 0 ? 'left' : 'right'] = true; if (cue[1] < p.y - 50 && p.onGround) want.jump = true; strike(); } }
           else if (open) { if (ad > reach - 14) want[toward] = true; else { face(); strike(); } }
           else if (R.behind) { const bx = e.x - (e.face || 1) * R.behind, d = bx - p.x; if (Math.abs(d) > 12) want[d > 0 ? 'right' : 'left'] = true; }

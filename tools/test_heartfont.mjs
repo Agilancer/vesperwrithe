@@ -15,7 +15,7 @@ Object.assign(globalThis, {
   matchMedia: () => ({ matches: false, addEventListener: nop }), Image: class {}, requestAnimationFrame: nop,
 });
 const { ROOMS, TILE, T } = await loadWorld();
-const { G, newSave, saveRules, loadSave, storeSave, deathSave, useSlot, wipeSave } = await import('../src/state.js');
+const { G, newSave, saveRules, loadSave, storeSave, deathSave, tornSave, useSlot, wipeSave } = await import('../src/state.js');
 const { heartfontSpot, updateShrine, tickRite } = await import('../src/shrines.js');
 const { pressed } = await import('../src/input.js');
 const { makePlayer, hurtPlayer } = await import('../src/player.js');
@@ -132,4 +132,28 @@ beginRest(market); advance(136); assert.equal(deathSave().room, market); assert.
 assert.match(G.banner.text, /SESSION ONLY/);
 localStorage.setItem = write;
 wipeSave(); assert.equal(loadSave(), null); assert.equal(loadSave(0).heart, woods);
+
+// The ending is written like a rest: a death after it takes back nothing that was done, and he comes back at the last heart he rested at.
+const { beginEnding } = await import('../src/ending.js');
+for (const rested of [true, false]) {
+  G.ending = null; G.boss = null; G.save = newSave(); G.save.name = 'JAMIE'; enter(G.save.room); if (rested) { beginRest(market); advance(136); }
+  G.save.gold = 640; G.save.lvl = 31; G.save.bosses = { spire: 1 }; enter('spire_9p'); beginEnding(); G.ending = null;
+  assert.equal(loadSave().room, 'spire_9p');   // he plays on from where he stands
+  G.save.gold = 5; die();
+  assert.ok(G.save.crown && G.save.cleared && G.save.bosses.spire); assert.equal(G.save.clears, 1); assert.equal(G.save.gold, 640); assert.equal(G.save.lvl, 31);
+  assert.equal(G.save.room, rested ? market : 'bellmourn_lodge'); assert.equal(G.save.heart, rested ? market : undefined);
+}
+// one that was finished before that was so is put right when it is opened, unless it was left dead
+for (const hp of [40, 0]) { const old = { ...newSave(), heart: market, crown: true, clears: 1, cleared: { time: 9 }, bosses: { spire: 1 }, gold: 77, hp }; old.checkpoint = { ...newSave(), heart: market, room: market, gold: 3 }; storage.set(key, JSON.stringify(old));
+  G.save = loadSave(); assert.equal(G.save.gold, hp ? 77 : 3); assert.equal(!!deathSave().cleared, hp > 0); }
+// In a trial the ending writes nothing.
+{ const was = storage.get(key); G.practice = true; G.save.bosses = { spire: 1 }; delete G.save.cleared; beginEnding(); G.ending = null; G.practice = false; assert.equal(storage.get(key), was); }
+// The bodies of Velscour's he has seen stay seen through a death and a reload, and are his journey's own.
+G.save = newSave(); enter(G.save.room); G.save.velseen = 3; die(); assert.equal(G.save.velseen, 3); storeSave(); assert.equal(loadSave().velseen, 3); assert.equal(newSave().velseen, undefined);
+storage.set(key, JSON.stringify({ ...newSave(), velseen: 'x' })); assert.equal(loadSave().velseen, undefined);
+// A torn page: what cannot be read is said to be there, never called empty; and where only the living sheet is spoilt the last rest is read.
+for (const [raw, torn] of [['{"name":"JAMIE","lvl":2', true], ['{"lvl":"?"}', true], ['null', false], ['', false]]) { storage.set(key, raw); assert.equal(loadSave(), null, raw); assert.equal(tornSave(1), torn, raw); }
+wipeSave(); assert.equal(tornSave(1), false); assert.equal(tornSave(0), false);
+{ const good = { ...newSave(), heart: market, room: market, gold: 55 }; storage.set(key, JSON.stringify({ lvl: '?', checkpoint: good })); const s = loadSave(); assert.equal(s && s.gold, 55); assert.equal(s.room, market); assert.equal(tornSave(1), false); }
+wipeSave();
 console.log('Heartfont checks passed across', fonts, 'fonts and', floors, 'breakable floors.');

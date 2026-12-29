@@ -163,9 +163,13 @@ const soldier={
   hit(e,dmg,a,F){
     if(e.anim==='dodge'&&F.frame(e)>=2&&F.frame(e)<=4)return false;
     e.loose=e.t+240;
+    // Caldris behind his guard: the steel takes it, and shows it (a grey figure, a ring, no flinch), so what is worth waiting for is plain
+    if(e.boss&&!a?.quiet&&!e.exposed&&e.anim!=='hurt'&&e.hp>dmg){
+      e.flash=0;e.hp-=dmg;F.number(e.x,e.y-F.st(e).h-14,dmg,'#8f98b5');return false;
+    }
     if(!dmg||!['idle','march'].includes(e.anim))return;
     if(e.boss&&e.staggerUntil>F.G.tick)return;
-    e.staggerUntil=F.G.tick+88;play(e,F,'hurt');
+    e.staggerUntil=F.G.tick+(e.boss?200:88);play(e,F,'hurt');
   },
   die(e,F){
     if(e.boss)F.lordFalls(e);
@@ -194,9 +198,9 @@ export const caldris={
   incoming(e,damage,attack){
     // A committed swing opens the breastplate until he recovers his guard.
     if(e.exposed)return Math.round(damage*1.35);
-    if(e.anim==='kindle')return Math.ceil(damage*.45);
-    if(e.tg&&!attack?.pierce&&!attack?.quiet)return Math.ceil(damage*.5);
-    return damage;
+    if(e.anim==='kindle')return Math.ceil(damage*.3);
+    if(e.anim==='hurt'||attack?.quiet)return damage;
+    return Math.ceil(damage*(attack?.pierce?.7:.4));
   },
   draw(ctx,e,sx,sy,F){
     if(!e.asleep&&!e.dying){

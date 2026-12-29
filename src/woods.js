@@ -7,7 +7,7 @@
 // pieces and sky are painted by tools/art/woods*.mjs):
 //   1 the wood's edge   woods_0, woods_1      the Long Road a rutted track, hedgerow and the last fields, hazel, the first oaks
 //   2 the old oakwood   woods_2, woods_3      the Blackbrook under a fallen giant, the poachers' camp
-//   3 the river         woods_4, woods_5      Rootfall Hollow down to the Sallowrun: willows, the bridge that fell, the mill
+//   3 the river         woods_4, woods_5      Rootfall Hollow down to the Sallowrun: willows, the carriers' halt and its Heartfont, the bridge that fell, the mill
 //   4 Gallows Hill      woods_6, lookout, _7  the hanging tree and the hunter's lodge, the crossroads gibbet and its shrine
 //   5 the barrows       woods_8 (and crypt)   birch and yew, the old stones, the barrow's door, the ford in the mist
 //   6 the blighted wood woods_9 .. woods_end  burnt pines and charcoal clamps, the Heartfont's ring, the way-stones, the
@@ -328,21 +328,24 @@ const BUILD = {
   // the Sallowrun: the packhorse bridge fell long ago; its stones are the way over, a fallen trunk laid across two of
   // them, a pier still standing on the islet under a willow, and on the far bank the mill, its wheel stopped
   woods_5(k) {
-    k.ground([['f', 8], ['u', 1], ['f', 107], ['d', 1]], 20);
+    k.ground([['f', 5], ['u', 1], ['f', 110], ['d', 1]], 20);
     k.water(22, 97, 20, 24);
     for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; } k.feat('isle', 70 * TILE, 20 * TILE, { layer: 'front' });   // (its foot under the water)
-    k.stand('alder0', 4, { z: 0 }); k.stand('pollard0', 12); k.stand('parapet', 16, { dx: 0 }); k.feat('abut', 22 * TILE, 19 * TILE, { layer: 'over' });
+    k.stand('alder0', 3, { z: 0 });
+    // the carriers' halt at the bridge's head: the wood's first Heartfont, half way through it. He comes up out of Rootfall Hollow to it, with the river still to cross.
+    // It wants 132 x 148 px clear, and he stands 54 to one side of it: the jamb and the lamp stand outside that, and behind it is only a wall no higher than a bench
+    k.stand('halt', 13, { dx: 0, z: 1 }); k.stand('parapet', 18, { dx: 0, z: 2 }); k.stand('crookW', 18, { dx: 0, z: 6 }); k.ent('save', 12.5, 19, { id: 'woods_5' }); k.feat('abut', 22 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('pier', 72, { foot: 19 }); k.stand('willow0', 76, { foot: 19, z: 4, dx: 4 });
     k.feat('abutE', 98 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('mill', 107, { z: 1 }); k.stand('millwheel', 97, { foot: 21, z: 2, dy: 0 }); k.stand('alder1', 118, { z: 0 });
-    k.stand('weir', 87, { foot: 20, z: 1, dy: 0 }); k.stand('punt', 10, { z: 6, dy: -6 });
-    for (const x of [19, 20, 21, 70, 78, 99]) k.stand('rush' + (x % 3), x, { z: x === 78 ? 4 : 7 });   // (the one at 78 behind the willow's low limb, or it hides his footing)
+    k.stand('weir', 87, { foot: 20, z: 1, dy: 0 });
+    for (const x of [21, 70, 78, 99]) k.stand('rush' + (x % 3), x, { z: x === 78 ? 4 : 7 });   // (the one at 78 behind the willow's low limb, or it hides his footing)
     // the stones: every one three wide, no two gaps alike in a row
     k.rock(24, 3, 19); k.rock(30, 3, 18); k.rock(37, 3, 19); k.rock(42, 3, 18); k.rock(57, 3, 18); k.log(45, 56, 18, true);
     k.rock(63, 3, 19); k.rock(82, 3, 18); k.rock(88, 3, 19); k.rock(93, 3, 18);
     k.r.trunks.push([76, 0, 19]); k.bough(76, 79, 17, 4.2); k.bough(71, 77, 14, 4.2);   // the islet's willow: a low limb, and the bough the carrier's box was thrown up into
     k.ent('chest', 73, 14, { item: 'gold', id: 'woods_5:gold' });
-    k.foe('grindylow', 28, 24); k.foe('nix', 40.5, 24);
+    k.foe('grindylow', 34.5, 24); k.foe('nix', 40.5, 24);
     k.foe('weirwarden', 61, 24); k.foe('grindylow', 86, 24);
     k.zones(2, 20, ['walker', 'bramble']); k.zones(99, 118, ['lycan', 'footpad', 'boar']);
     k.air(46, 78, 19, ['willowisp']);   // over the trunk and the islet only: nothing flies at him on the stones

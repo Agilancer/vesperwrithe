@@ -15,7 +15,7 @@
 // at once, for trying it (a journey that has not slain Velscour is not marked); `?ending=credits` goes straight to the cards,
 // `?ending=family` to the last two of them, `?ending=dawn` to the morning.
 import { teach } from './magic.js';
-import { G, storeSave } from './state.js';
+import { G, storeSave, writeJourney } from './state.js';
 import { veil, screen, canvasOf, need, draw, atlasMeta } from './assets.js';
 import { text, textW, title, titleW, read, readW, wrap, sentence } from './font.js';
 import { pressed, taps, lastDevice, label } from './input.js';
@@ -74,7 +74,7 @@ export function watchEnding() {
 
 export function beginEnding(at) {
   const s = G.save;
-  if (s.bosses && s.bosses.spire && !s.cleared) { s.cleared = { time: s.time, lvl: s.lvl, at: Date.now() }; s.clears = (s.clears || 0) + 1; s.crown = true; storeSave(); }   // the crown on the title (src/title.js)
+  if (s.bosses && s.bosses.spire && !s.cleared) { s.cleared = { time: s.time, lvl: s.lvl, at: Date.now() }; s.clears = (s.clears || 0) + 1; s.crown = true; writeJourney(); }   // the crown on the title (src/title.js), written like a rest: a death after it takes back neither the crown nor Velscour's fall
   endNight(); G.ending = { st: 'close', t: 0, rows: ledger(s), ci: 0, ct: 0, motes: [], sel: 0, hot: [] };
   if (G.player) { G.player.vx = 0; G.player.atk = null; }
   if (at === 'credits') { G.ending.st = 'credits'; G.ending.t = 0; }

@@ -7,8 +7,8 @@
 //   THE ANSWER (his own). He is glass: a blow bites a tenth (a grey number, a chip of silver, no flash). But a blow of his own blade that meets the glass is
 //              given back: a glint runs up the glass sabre (the beat), and 20 ticks later he cuts with the same swing (standing, low, or in the air) at the place
 //              where Straker stood. If that cut meets no one because he stepped or dashed out of it (more than 16 px), he is caught in his own cut: he reels,
-//              the cracks open, and for 72 ticks a blade bites in full. A man who only stood out of reach, was in the air, or had been struck away is no catch.
-//              Only a swung blade is given back: a spell, a shot, a thrown weapon or a familiar's blow never is, and while he is caught those bite half.
+//              the cracks open, and for 72 ticks a blow bites in full, struck, shot or cast. A man who only stood out of reach, was in the air, or had been struck away is no catch.
+//              Only a swung blade is given back: a spell, a shot, a thrown weapon or a familiar's blow never is. (Caught, he takes half of a familiar's blow, or a burn.)
 //   Lunge      down on the back leg with the blade drawn level, 20 ticks, then in along the floor behind the point, and a thrust at the end of it. Jump it as he comes.
 //   The glass  he walks into the nearest standing mirror and is seen walking off inside it; then he is seen walking into the one nearest Straker (36 ticks, lit),
 //              and bursts out of it low along the floor. Be away from the lit glass, or jump him.
@@ -33,10 +33,11 @@
 // tenths), his resistance (dark) a fifth less, but not while he is open.
 // Dying, the long glass comes off him a pane at a time, and there is a man of Straker's size under it, on one knee. He gets up. He takes hold of his scarf, and it
 // falls the right way. He holds up his palm; he smiles; and all the glass in the gallery goes with him.
+import { own, his } from './openings.js';
 const ONE = 'boss_mirrors', TWO = 'boss_mirrors_long';
 const TELL = { lunge: 20, shards: 36, glass: 36, plunge: 20, cut: 12, own: 10, reach: 36 };
 const LAG = 20, CAUGHT = 72, STUCK = 58, HELD = 74, BEHIND = 90, LATE = 300;   // the beat; how long he stands caught, stuck, held; how late the late glass is, and how long it walks
-const GLASS = 1 / 10, OPEN = 1, SOFT = 1 / 2;   // what a blow bites on the glass; Straker's own blade on him open; anything else on him open
+const GLASS = 1 / 10, OPEN = 1, SOFT = 1 / 2;   // what a blow bites on the glass; a blow of Straker's own on him open; anything else on him open
 const WEAK = ['holy', 'slash'], RESIST = ['dark'];
 const DMG = { copy: 0.58, cut: 0.62, lunge: 0.62, burst: 0.62, shard: 0.5, dive: 0.66, land: 0.58, late: 0.5, chop: 0.65, high: 0.62, low: 0.62, arm: 0.62, step: 0.6, up: 0.62 };   // of his attack
 const SILVER = ['#46628a', '#7896b4', '#b4d0e0', '#e6f4f4'], SP = 2.2, SILL = 16, GAP = 0.45;   // the great glass's sill; and how far down a blow may take the first of him
@@ -65,13 +66,13 @@ export default {
     e.box = [e.x - 7, e.y - 54, 14, 54]; hang(e, F, true);
   },
 
-  // the glass bites a tenth; open, Straker's own blade bites in full (anything else half). His weapon counts in a narrow spread
+  // the glass bites a tenth; open, a blow of Straker's own (blade, shot or spell) bites in full, anything else half. His weapon counts in a narrow spread
   incoming(e, raw, a) {
     if (!raw) return 0;
     let m = 1;   // (no weapon kind is in his tables: the blow's class and element are all the core weighed)
     for (const t of [a.cls, a.el]) if (t) m *= WEAK.includes(t) ? 1.5 : RESIST.includes(t) ? 0.5 : 1;
     const want = m >= 2 ? 1.3 : m > 1 ? 1.25 : m < 1 ? (open(e) ? 1 : 0.8) : 1;   // the narrow spread (the core gave it m); open, he resists nothing
-    let d = Math.max(1, Math.round(raw * (want / m) * (open(e) ? (own(a) ? OPEN : SOFT) : GLASS)));
+    let d = Math.max(1, Math.round(raw * (want / m) * (open(e) ? (his(a) ? OPEN : SOFT) : GLASS)));
     if (e.leaving) d = 1; else if (e.phase === 1) { const left = Math.ceil(e.hp - e.hpMax * GAP); if (left > 0 && d > left) d = left; else if (left <= 0 && e.hp > e.hpMax * 0.2) d = 1; }   // (the first of him cannot be broken past the change)
     return d;
   },
@@ -301,7 +302,6 @@ function running(e, F, x0) { const on = e.anim === 'run'; F.anim(e, 'run'); if (
 // what of the long man a blade can meet: from the back of his hips to his face, and as high as his head is [from, wide, high]
 const BODY = { idle: [-20, 62, 152], turn: [-16, 40, 152], chopWind: [-34, 52, 162], chop: [-30, 106, 106], stuck: [-30, 106, 106], pull: [-24, 74, 118], highWind: [-26, 74, 138], high: [-14, 76, 136], lowWind: [-28, 76, 102], low: [-14, 78, 104], stepWind: [-24, 46, 160], upWind: [-22, 68, 112], up: [-16, 40, 160], reachIn: [-18, 62, 152], reach: [-18, 64, 152], reachHold: [-18, 64, 152], held: [-24, 72, 128], out: [0, 56, 136], palm: [-18, 60, 148], guard: [-24, 60, 140] };
 const HIP = [22, 46, 58, 70, 92, 98];   // where his hips are, picture by picture of the long step
-const own = (a) => !a.quiet && !a.soft && !a.echo && !a.fam && !a.projectile && a.cls !== 'throw' && a.cls !== 'shoot';   // Straker's own swung blade
 const open = (e) => e.state === 'caught' || e.state === 'stuck' || e.state === 'held' || (e.state === 'reach' && !!e.onArm);
 const K = (e, F, name) => { const an = F.an(e), k = an && an.key ? an.key[name] : undefined; return k === undefined ? 99 : k; };   // a picture of the clip that plays, by the name its painter gave it
 const until = (an, i) => { let t = 0; for (let k = 0; k < i; k++) t += an.dur[k]; return t; };

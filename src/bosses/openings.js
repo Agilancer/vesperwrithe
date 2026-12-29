@@ -1,15 +1,18 @@
-// Openings: the lean fight pass shared by the city lords. A lord wrapped by `lean(boss, o)` is only hurt in full by his own
-// swung blade (`own`) while he is OPEN: for about 45 ticks (36 after half life) after one of his attack moves ends, and
+// Openings: the lean fight pass shared by the city lords. A lord wrapped by `lean(boss, o)` is only hurt in full by a blow of
+// Straker's own (`his`: swung, thrown, shot or cast) while he is OPEN: for 60 ticks (48 after half life) after one of his attack moves ends, and
 // while he reels. A glint over his head shows the window (and `e.openT` > 0 is the same cue for a bot). Any other blow
-// (a familiar, spell, burn, thrown blade, or a swing while he is shut) is the HIDE: a fifth, a grey figure, no flash, no
-// interruption, and never his last point of life. A man who has stood out of his reach (a ledge, a wall foot) for about
+// (a familiar's, a burn, an echo, a gin's, or any at all while he is shut) is the HIDE: six parts in a hundred, a grey figure, no flash, no
+// interruption, and never his last point of life: a pet cannot win the fight for him. A man who has stood out of his reach (a ledge, a wall foot) for about
 // four seconds is answered: a rune on his boards, and half a second after it a bolt that comes down there for a tenth of
 // his life, every three to four seconds. Nothing reaches a man in the open that way.
 //   o: { atk(e): his attack moves are running; reel(e)?: he reels; bite(e)?: what an open blow is multiplied by (1);
-//        floor(e)?: the floor's y; hide?: .2; open?: 45;
+//        floor(e)?: the floor's y; hide?: .06; open?: 60;
 //        glint?(e): where the glint hangs, a world point (over the top of his box);
-//        perch?: 240 ticks; dmg?: .1 of the hero's life }
+//        perch?: 240 ticks; dmg?: .12 of the hero's life }
 
+// `own`: a blow of the blade in his hand (or thrown from it): what a guard, a curtain or a bell asks for. `his`: that, or a shot or a spell of his:
+// what an opening asks for, and what may end a lord
+export const his = (a) => own(a) || (!!a && !a.quiet && !a.echo && !a.fam && !!(a.projectile || a.spell));
 export const own = (a) => !!a && !a.quiet && !a.soft && !a.fam && !a.projectile && !a.echo && a.cls !== 'throw' && a.cls !== 'shoot';
 const GLINT = ['#fff3a8', '#ffc23c', '#f47a18'];
 
@@ -50,10 +53,10 @@ export function lean(B, o) {
       if (b.t === 30) { e.bolt = null; F.sfx('slam'); F.spawnFx('dust', b.x, b.y); if (Math.abs(p.x - b.x) < 26 && Math.abs(p.y - b.y) < 44) blow(e, F, DMG, b.x - 20 * (p.x < b.x ? 1 : -1)); }
     } else if (e.perchT >= PERCH) { e.bolt = { x: p.x, y: p.y, t: 0 }; F.rune(p.x, p.y, 30, { w: 28 }); e.perchT = PERCH - F.irnd(150, 190); }
   };
-  B.incoming = function (e, raw, a) { return own(a) && e.openT > 0 ? Math.round(raw * (o.bite ? o.bite(e) : 1)) : Math.max(1, Math.round(raw * HIDE)); };
+  B.incoming = function (e, raw, a) { return his(a) && e.openT > 0 ? Math.round(raw * (o.bite ? o.bite(e) : 1)) : Math.max(1, Math.round(raw * HIDE)); };
   B.hit = function (e, dmg, a, F) {
     const r = hit && hit.call(this, e, dmg, a, F); if (r === false) return false;
-    if (own(a) && e.openT > 0) return true;
+    if (his(a) && e.openT > 0) return true;
     e.flash = 0; e.hp = Math.max(1, e.hp - dmg);
     if (!a.quiet) { F.number(e.x, (e.box ? e.box[1] : e.y - 100) - 8, dmg, '#8f98b5'); F.sfx('step'); }   // (a lord whose art is still loading has no box yet)
     return false;
