@@ -1,3 +1,4 @@
+import { techniqueSound } from './gameSounds.js';
 // What an afflicted or signature weapon does beyond its edge, and the arts (src/arms.js TECHS) loosed with UP + STRIKE.
 //   the look of a swing: an afflicted weapon is ringed in a glow of its affliction's ramp (two dithered rings that shimmer),
 //     its smear is recoloured into that ramp, and motes of it come off the blade while it cuts (src/afflict.js styles them)
@@ -155,7 +156,7 @@ const artInv = (p, n) => { if (G.tick - (p.artInvAt ?? -999) >= 60) { p.inv = Ma
 export function loosenTech(p, a, atk) {
   const w = WEAPONS[a.id], t = TECHS[a.tech]; if (!w || !t || G.save.mp < t.mp) return;
   if (GROUND_ARTS.has(a.tech) && !p.onGround) return;   // a floor art he left the floor during: it does not go out, and costs nothing
-  G.save.mp -= t.mp; number(p.x, p.y - 74, t.name, RAMP(w.aff)[4]); sfx('level');
+  G.save.mp -= t.mp; number(p.x, p.y - 74, t.name, RAMP(w.aff)[4]); techniqueSound(a.tech);
   const aff = w.aff || (w.el ? null : null), f = p.face, dmg = Math.max(1, Math.round(atk * t.k)), y = p.y - (a.stance === 'crouch' ? 24 : 34), base = { aff, dmg, hits: new Set(), t: 0 };
   const onKill = (z) => killed(z, w, p);
   switch (a.tech) {

@@ -40,7 +40,7 @@ let shut = null;                                         // the map as it closes
 export function openChart(from) {
   const known = G.save.warps || {}, list = rings().filter((q) => known[q.id]).sort((a, b) => a.x - b.x || a.y - b.y), i = Math.max(0, list.findIndex((q) => q.id === from)), at = list[i];
   needViews(); shut = null; taps.length = 0; world = null;
-  G.warpSel = { ids: list.map((q) => q.id), list, i, from, t: 0, hot: [], cx: at ? at.x : 0, cy: at ? at.y : 0, seen: 0, was: null, rep: 0, looked: { [i]: 1 }, back: [] }; G.prompt = null; sfx('ok'); }
+  G.warpSel = { ids: list.map((q) => q.id), list, i, from, t: 0, hot: [], cx: at ? at.x : 0, cy: at ? at.y : 0, seen: 0, was: null, rep: 0, looked: { [i]: 1 }, back: [] }; G.prompt = null; sfx('mapUnfurl'); }
 const pick = (m, i) => { if (i === m.i || i < 0 || i >= m.list.length) { sfx('deny'); m.nudge = m.t; return false; } m.was = m.list[m.i].id; m.i = i; m.looked[i] = (m.looked[i] || 0) + 1; m.seen = 0; m.asleep = null; sfx('tick'); return true; };
 // the next ring that way. Across: how far, and twice how far off the level; one he has looked at counts as further. With nothing
 // that way it comes round from the other side. Up and down: the nearest, and there it stops

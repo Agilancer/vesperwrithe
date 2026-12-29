@@ -1,3 +1,4 @@
+import { familiarSound } from './gameSounds.js';
 // The familiar at his shoulder, playing its moves (src/famkin.js says which each knows and how it grows).
 //   a Sworn Arm (kind 'blade') hovers point-up behind his shoulder and turns through the forty angles it was painted at
 //     (tools/art/packs/famarms.mjs), easing a step at a time, never a bitmap turned; on the move it leaves ghosts of itself in
@@ -288,7 +289,7 @@ export function updateFam() {
       let pick = kit.filter((k) => k !== m.last); if (!pick.length) pick = kit;
       let w = pick.map((k) => want(m, k, z)), sum = w.reduce((a, b) => a + b, 0);
       if (!sum) { pick = kit; w = pick.map((k) => want(m, k, z)); sum = w.reduce((a, b) => a + b, 0); }   // nothing but the move it just made is of use: it makes that one again, never stands idle
-      if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; if (!m.blade) strikePose(m, name, z); } else m.cd = 20; }
+      if (sum > 0) { let r = Math.random() * sum, i = 0; while (i < w.length - 1 && (r -= w[i]) > 0) i++; const name = pick[i], table = m.blade ? BLADE : BEAST; if (table[name]) { m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; familiarSound(m.id); if (!m.blade) strikePose(m, name, z); } else m.cd = 20; }
       else m.cd = 30;
     }
   } else if (!m.blade && m.cd === GATHER) gather(m);
@@ -567,5 +568,5 @@ function drawOne(ctx, o, R, x, y, cx, cy) {
 export function famForce(name) {
   const m = G.fam; if (!m) return false; const table = m.blade ? BLADE : BEAST; if (!table[name]) return false;
   const z = nearestFoe(m.x, m.y + 20, 400); if (!z && !['cry', 'mend', 'bless', 'ward', 'orbit', 'fan', 'host'].includes(name)) return false;
-  m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; if (!m.blade) strikePose(m, name, z); return true;
+  m.mv = { name, t: 0, ...table[name].start(m, z) }; m.last = name; familiarSound(m.id); if (!m.blade) strikePose(m, name, z); return true;
 }

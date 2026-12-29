@@ -80,7 +80,7 @@ export default {
     const b = F.atkBox(), f = e.face, x0 = f > 0 ? e.x - 70 : e.x - 44, x1 = x0 + 114, hide = b && b[0] < x1 && b[0] + b[2] > x0;   // rump to shoulder: the hide
     if (e.st === 'pawl' && b && e.tm > 8 && !a.quiet) {
       if ((F.p.x - e.x) * f < 24 || F.p.atk && F.p.atk.stance === 'crouch') {   // he stands behind the bar, or strikes crouched, in under it: the taut chain
-        letGo(e); e.st = 'kneel'; e.tm = 0; F.anim(e, 'kneel', true); at(e, F, 'shk'); F.sfx('clang'); F.sfx('chainrun'); F.shake(8); F.freeze(5); burst(e.bits, AX[0], AX[1], 14, IRONC, { sx: 6, sy: 4, life: 16 }); jump(e, 4);
+        letGo(e); e.st = 'kneel'; e.tm = 0; F.anim(e, 'kneel', true); at(e, F, 'shk'); F.sfx('clang'); F.sfx('chainBreak'); F.shake(8); F.freeze(5); burst(e.bits, AX[0], AX[1], 14, IRONC, { sx: 6, sy: 4, life: 16 }); jump(e, 4);
         return;
       }
       e.notch++; at(e, F, 'horn'); F.number(e.x, e.fl - 128, 'NO', '#8f98b5'); F.sfx('clank'); click(e, F, 3); burst(e.bits, AX[0], AX[1] + 10, 8, IRONC, { sx: 5, sy: 4, life: 12 });
@@ -103,11 +103,11 @@ export default {
       case 'wait': go('intro', 'idle'); e.at = frameStart(F, e, 4); e.harmless = true; F.face(e); jump(e, 5); F.sfx('clank'); break;
       case 'intro':   // the head comes up at the man who has walked in; he winds himself up against his chain; and bellows
         if (e.anim === 'idle' && F.frame(e) < 4) { F.anim(e, 'round', true); click(e, F, 2); }
-        if (e.anim === 'round') { if (e.at === frameStart(F, e, 2) || e.at === frameStart(F, e, 4)) click(e, F, 3); if (e.at >= frameStart(F, e, 6) - 1) { F.anim(e, 'break', true); e.at = frameStart(F, e, 6); F.sfx('groan'); F.shake(6); puff(e, F, 'steam'); jump(e, 4); } }
+        if (e.anim === 'round') { if (e.at === frameStart(F, e, 2) || e.at === frameStart(F, e, 4)) click(e, F, 3); if (e.at >= frameStart(F, e, 6) - 1) { F.anim(e, 'break', true); e.at = frameStart(F, e, 6); F.sfx('bullWake'); F.shake(6); puff(e, F, 'steam'); jump(e, 4); } }
         if (e.anim === 'break' && F.done(e)) { e.harmless = false; go('idle', 'idle'); e.cd = 24; }
         break;
       case 'idle': case 'walk': {
-        if (e.ph === 1 && e.hp <= e.hpMax * 0.5) { go('break', 'break'); e.harmless = true; F.sfx('groan'); F.shake(6); break; }
+        if (e.ph === 1 && e.hp <= e.hpMax * 0.5) { go('break', 'break'); e.harmless = true; F.sfx('bullWake'); F.shake(6); break; }
         if (e.hurtT > 0) { e.hurtT--; F.anim(e, 'hurt'); }
         else if (e.st === 'walk') walk(e, F, P2);
         else { F.anim(e, 'idle'); const fr = F.frame(e); if (fr !== e.wf) { e.wf = fr; if (fr === 3) puff(e, F, P2 ? 'snort' : 'steam'); if (fr === 4) { jump(e, 4); F.sfx('clank'); } } }
@@ -125,7 +125,7 @@ export default {
         if (P2 && !e.run && tm % 2 === 0 && e.at < frameStart(F, e, 5)) e.at++;   // quicker once the mask is off, but never when he has just turned at the wall
         if (e.at === frameStart(F, e, 2) || e.at === frameStart(F, e, 4)) { F.sfx('step'); F.shake(2); hoofDust(e, F); }
         if (e.at === frameStart(F, e, 5)) { F.sfx('dash'); puff(e, F, P2 ? 'snort' : 'steam'); }
-        if (F.done(e)) { go('charge', 'charge'); e.struck = 0; F.sfx('groan'); }
+        if (F.done(e)) { go('charge', 'charge'); e.struck = 0; F.sfx('bullCharge'); F.sfx('stampede'); }
         break;
       case 'charge': {
         const sp = P2 ? 6.6 : 5.5;
@@ -374,7 +374,7 @@ function puff(e, F, kind) { at(e, F, 'snout'); e.puffs.push({ x: AX[0], y: AX[1]
 const letGo = (e) => { e.pin = null; e.taut = 0; };
 // the end of the long chain hauled from where it lies to (x, y), 12 px a tick and no faster, there by the time it matters
 function drag(e, F, x, y) { const N = e.ch[1].c.n, q = N[N.length - 1]; if (!e.pin) e.pin = [q.x, q.y]; if (e.at > 26) { e.pin[0] = x; e.pin[1] = y; return; } e.pin[0] += F.clamp(x - e.pin[0], -12, 12); e.pin[1] += F.clamp(y - e.pin[1], -12, 12); }
-function click(e, F, n) { F.sfx('tick'); F.sfx('knock'); F.shake(n); hoofDust(e, F); hoofDust(e, F, true); at(e, F, 'yoke'); burst(e.bits, AX[0], AX[1] - 8, 5, FIRE, { sx: 3, sy: 3, life: 10 }); jump(e, n); }
+function click(e, F, n) { F.sfx('ratchet'); F.shake(n); hoofDust(e, F); hoofDust(e, F, true); at(e, F, 'yoke'); burst(e.bits, AX[0], AX[1] - 8, 5, FIRE, { sx: 3, sy: 3, life: 10 }); jump(e, n); }
 function jump(e, v) { for (const c of e.ch) for (let i = 1; i < c.c.n.length; i++) c.c.n[i].py += v * (0.6 + 0.4 * ((i * 7) % 5) / 5); }
 function hoofDust(e, F, hind) { at(e, F, hind ? 'hoofB' : 'hoofF'); e.puffs.push({ x: AX[0] - e.face * 4, y: e.fl, t: 0, flip: e.face > 0, kind: 'puff' }); }
 // stones from the vault: each shows a crack, a trickle of dust and a mark on the floor under it, then falls

@@ -1,6 +1,8 @@
-// Sound: synthesised effects (sword air, wet hits, candle glass, coins), the recorded score (assets/music/, below), and
+import { createSampler } from './sampler.js';
+// Sound: sampled effects, the original effects as network fallback, the recorded score (assets/music/, below), and
 // three small synthesised pieces kept as a fallback, played by a sequencer (plucked "harpsichord", organ pad, bass, bell).
 import { LEAN } from './assets.js';
+let samples, roomBed;
 let ac = null, master = null, musicGain = null, sfxGain = null, noiseBuf = null, timer = null, song = null, step = 0, nextT = 0;
 export const opts = { music: 0.5, sfx: 0.8 };
 // A browser that knows the page well (one often played in, or come back to from the game itself) lets it sound before anything has been
@@ -12,11 +14,13 @@ export function unlock() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ac = early || new AC(); early = null; ac.onstatechange = null; if (ac.state !== 'running') ac.resume();
   master = ac.createGain(); master.gain.value = 0.9; const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
   musicGain = ac.createGain(); musicGain.gain.value = opts.music * 0.5; musicGain.connect(master); sfxGain = ac.createGain(); sfxGain.gain.value = opts.sfx; sfxGain.connect(master);
+  samples = createSampler(ac, sfxGain, LEAN || navigator.maxTouchPoints > 0, () => !MUM && opts.sfx > 0);
+  samples.ambience(roomBed);
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   if (song) start(song);   // a track asked for before the first touch (the title's) starts with it
 }
 const env = (g, t, a, d, peak) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
-let MUM = false; export const mum = (on) => { MUM = on; };   // (a scene being skipped: everything it does is done in one tick, and none of it is heard)
+let MUM = false; export const mum = (on) => { MUM = on; if (on) samples?.reset(); };   // (a scene being skipped: everything it does is done in one tick, and none of it is heard)
 function tone(type, f0, f1, dur, vol, o = {}) { if (!ac || MUM) return; const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain(); osc.type = type; osc.frequency.setValueAtTime(f0, t); if (f1) osc.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, o.a || 0.005, dur, vol); osc.connect(g); g.connect(o.out || sfxGain); osc.start(t); osc.stop(t + dur + 0.05); }
 function noise(dur, vol, f0, f1, q = 1, type = 'bandpass', at = 0) { if (!ac || MUM) return; const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; s.loop = true; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); if (f1) fl.frequency.exponentialRampToValueAtTime(f1, t + dur); env(g, t, 0.004, dur, vol); s.connect(fl); fl.connect(g); g.connect(sfxGain); s.start(t, Math.random()); s.stop(t + dur + 0.05); }
 const SFX = {
@@ -104,7 +108,18 @@ const SFX = {
 };
 // a sung vowel: a reed with two formants over it, a little unsteady
 function sung(f, dur, k = 1) { tone('triangle', f, f * 1.004, dur, 0.17 * k, { a: 0.04 }); tone('sawtooth', f * 1.006, f, dur, 0.035 * k, { a: 0.05 }); tone('sine', f * 3, f * 3.02, dur * 0.8, 0.035 * k, { a: 0.06 }); }
-export const sfx = (name) => { if (ac && !MUM && SFX[name]) SFX[name](); };
+export function sfx(name, options) {
+  if (!name || !samples || MUM) return;
+  samples.play(name, options, Object.hasOwn(SFX,name) ? SFX[name] : undefined);
+}
+export function stopSound(group) { samples?.stop(group); }
+export function warmSounds(names, raw = false) { samples?.warm(names,raw); }
+export function roomSound(key) {
+  roomBed = key;
+  samples?.reset();
+  samples?.ambience(key);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) samples?.reset(); });
 // The music drawn down under a scene and let back up (src/gatescene.js): k of its level, over about t seconds.
 export function duck(k = 1, t = 0.6) { if (!ac) return; const now = ac.currentTime; musicGain.gain.cancelScheduledValues(now); musicGain.gain.setTargetAtTime(opts.music * 0.5 * k, now, Math.max(0.01, t / 3)); }
 // A voice for a scene: every other letter of a line is a short grunt, a reed's buzz through the two formants of that

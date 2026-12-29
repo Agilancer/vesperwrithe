@@ -141,7 +141,7 @@ function felled(e, F, tm) {
 const MOVE = 46, SWELL = 52, FLICK = 46;
 function change(e, F, tm) {
   const to = e.form + 1, next = FORMS[to], old = FORMS[e.form], quick = SEEN > to, sw = quick ? 26 : SWELL, fl = quick ? 28 : FLICK;
-  if (tm === 1) { clear(e, F); e.untargetable = e.harmless = true; e.glass = []; F.need(next.atlas); e.away = to >= 2 && !e.man && abs(e.x - e.m) > 24 ? MOVE : 0; e.x0 = e.man ? e.man.x : e.x; e.y0 = e.man ? e.top : e.y; e.pyre = 0; e.S = 0; }
+  if (tm === 1) { clear(e, F); e.untargetable = e.harmless = true; e.glass = []; F.sfx('blackGlass'); F.need(next.atlas); e.away = to >= 2 && !e.man && abs(e.x - e.m) > 24 ? MOVE : 0; e.x0 = e.man ? e.man.x : e.x; e.y0 = e.man ? e.top : e.y; e.pyre = 0; e.S = 0; }
   if (to >= 1) shove(e, F, WIDE[to]);
   if (e.away && tm <= e.away) {   // to the middle of the hall first, in a column of night
     if (tm === 1) { night(e, e.x, e.y, 6); F.sfx('cast'); } if (tm === 18) { e.hide = true; bats(e, F, e.x, e.y - 90, e.m, e.fl - 110, 12); } if (tm === 22) night(e, e.m, e.fl, 10); if (tm === 42) { e.x = e.x0 = e.m; e.y = e.y0 = e.fl; e.hide = false; F.shake(5); F.sfx('thud'); } if (tm < e.away) return;
@@ -150,20 +150,20 @@ function change(e, F, tm) {
   const S = ++e.S; e.m0 = to >= 2 ? e.m : e.x0; e.quake = S < sw + fl; if (old) old.swell(e, S); else if (e.man && S === 1) { e.man.c = 'shut'; e.man.t = 0; e.man.look = false; }
   if (S % 14 === 1 && S < sw + fl) { F.shake(3 + to + S * 0.05); F.sfx(S > sw ? 'groan' : 'step'); }
   if (S < sw + fl && S % 2 === 0) { const a = F.rnd(0, 6.28), r = F.rnd(70, 150 + to * 40), x0 = e.m0 + Math.cos(a) * r, y0 = e.y0 - 60 + Math.sin(a) * r * 0.7; fx(e, 'mote', x0, y0, { x0, y0, to: [e.m0, e.y0 - 60 - to * 14], arc: 0, life: 26 }); }
-  if (S === sw) { e.pyre = 1; F.sfx('fire'); F.sfx('rise'); F.shake(8); } if (e.pyre) e.pyre++;
+  if (S === sw) { e.pyre = 1; F.sfx('fire'); F.sfx('gluttonIn'); F.shake(8); } if (e.pyre) e.pyre++;
   if (S === sw + (fl >> 1) && to === 1) { e.throne = 2; for (let i = 0; i < 12; i++) fx(e, 'tb', e.m + F.rnd(-50, 50), e.top - F.rnd(20, 160), { n: i, vx: F.rnd(-5, 5), vy: F.rnd(-7, -2), g: 0.26, fall: 1 }); F.sfx('slam'); }
   if (S >= sw + fl) become(e, F, to);
 }
 function become(e, F, to) {
   const next = FORMS[to]; SEEN = max(SEEN, to); e.form = to; e.ph = to; e.man = null; e.atlas = next.atlas; e.name = next.name; e.pyre = 0; e.quake = false; if (to > 0) e.throne = 2; e.hide = false; e.oy = 0; e.sip = 0; e.hs = null;
-  e.x = to >= 2 ? e.m : e.x0; e.y = to >= 2 ? next.base || e.fl : e.y0; e.hpMax = max(20, round(F.st(e).hp * e.shares[to])); e.hp0 = round(e.hpMax * (SEEN > to ? 0.55 : 1)); e.hp = 1; next.scene(e, F); go(e, 'roar'); e.blaze = 8; F.freeze(5); F.shake(16); F.sfx('slam'); F.sfx('groan'); for (const [x] of PYRES[to]) { chips(e, F, e.x + x, e.y - 40, 6, 7); dust(e, e.x + x, to >= 2 ? e.fl : e.y); } for (const x of PYRES[to]) fx(e, 'ruin', e.x + x * 1.1, to >= 2 ? e.fl : e.y, { s: to > 1 ? 2 : 0 });
+  e.x = to >= 2 ? e.m : e.x0; e.y = to >= 2 ? next.base || e.fl : e.y0; e.hpMax = max(20, round(F.st(e).hp * e.shares[to])); e.hp0 = round(e.hpMax * (SEEN > to ? 0.55 : 1)); e.hp = 1; next.scene(e, F); go(e, 'roar'); e.blaze = 8; F.freeze(5); F.shake(16); F.sfx('slam'); F.sfx(['lord','beastForm','mountForm','fourForm','entirely'][to]); for (const [x] of PYRES[to]) { chips(e, F, e.x + x, e.y - 40, 6, 7); dust(e, e.x + x, to >= 2 ? e.fl : e.y); } for (const x of PYRES[to]) fx(e, 'ruin', e.x + x * 1.1, to >= 2 ? e.fl : e.y, { s: to > 1 ? 2 : 0 });
 }
 // he shows himself; the bar fills; and it begins
 const KEY = { flames: 0, run: 1, body: 2, n0: 3, crown: 4 };
 function roar(e, F, tm) {
   const f = FORMS[e.form], n = SEEN > e.form ? 34 : 56; if (e.form >= 2) shove(e, F, WIDE[e.form] * 0.8); f.scene(e, F);
   if (e.form === 0) e.P = tm < 34 ? ['taunt', 0] : ['idle', (tm >> 3) & 3]; else if (e.form === 1) e.P = ['roar', tm < 10 ? 0 : 1 + ((tm >> 2) & 1)]; else if (e.form === 2) { e.bd = ['gape', tm < 34 ? 2 + ((tm >> 2) & 1) : 0]; e.hd = ['hchoke', 0]; for (const s of [-1, 1]) for (const k of [1, 2, 3]) e.arm[s * k] = ['aout', k - 1]; } else if (e.form === 3) e.hs.forEach((h) => { h.fr = tm > 6 + h.i * 6 && tm < 44 ? 4 : 0; }); else { e.fc = tm < 40 ? (tm & 4 ? 5 : 2) : 0; e.cry = 1; for (const s of [-1, 1]) e.arm[s] = tm < 40 ? ['hold', 0] : ['up', 0]; }
-  if (tm % 8 === 1 && tm < 38) { F.shake(6 + e.form); if (tm % 16 === 1) F.sfx('groan'); } e.hp = max(1, round(e.hp0 * min(1, tm / (n - 8))));
+  if (tm % 8 === 1 && tm < 38) F.shake(6 + e.form); e.hp = max(1, round(e.hp0 * min(1, tm / (n - 8))));
   if (tm === n) { e.hp = e.hp0; if (e.form === 4) { e.want = 'c5'; e.wait = 0; } else begin(e, F); }   // (the last of them has something to say first)
 }
 function begin(e, F) { e.hp = e.hp0; e.untargetable = e.harmless = false; e.jaw = 0; FORMS[e.form].enter(e, F); }

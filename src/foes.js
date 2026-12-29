@@ -1,3 +1,4 @@
+import { familySound, attackSound, hurtSound, deathSound } from './gameSounds.js';
 import {respond,defend,drawResponse,reactionPose} from './bosses/responses.js';
 import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 // Every foe that is not one of the risen dead, and every boss: families of kinds in src/foes/<family>.js (atlas
@@ -109,7 +110,7 @@ export const F = {
   figure: () => figureOf(G.player), shade: (...a) => drawShade(...a), hbox: () => hbox(G.player), smite: (...a) => smiteFn(...a), power: () => atkPower(), boxOf: (e) => box(e),
   lands(id, b) { const p = G.player, a = attackBox(p); if (a && p.atk && !p.atk.hits.has(id) && overlap(a, b)) { p.atk.hits.add(id); return p.atk.cls === 'heavy' ? 2 : 1; }
     for (const s of G.shots || []) { if (s.dead || !s.hits || s.hits.has(id)) continue; const r = s.r || 5, l = s.long || 0; if (overlap([s.x - r - l, s.y - r, r * 2 + l * 2, r * 2], b)) { s.hits.add(id); if (s.once) s.dead = true; return 1; } } return 0; },
-  G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx, spawnFx, debris, blood, number,
+  G, storeSave, TILE, rnd, irnd, clamp, pickOf, overlap, floorAt, wallAt, solid, sfx: name => familySound(activeFoe, name), spawnFx, debris, blood, number,
   fluid: e => fluidOf(e,alternate),
   scatter: (e,b = box(e)) => scatter(b, Math.sign(e.x-G.player.x) || 1, fluidOf(e,alternate)),
   get p() { return aim(); },   // (whom it is after: him, or, in the dark of the mines, a light on the wall: src/davy.js)
@@ -157,12 +158,12 @@ export const F = {
     if (!solid(e.x + e.vx + Math.sign(e.vx) * st.w, e.y - st.h / 2)) e.x += e.vx; else e.vx = -e.vx * 0.3;
     if (!solid(e.x, e.y + e.vy - (e.vy < 0 ? st.h : 0))) e.y += e.vy; else e.vy = -e.vy * 0.3; },
   // a blow: box [forward, up, w, h] from its feet, facing its way; hurts him if it touches. Returns true on a hit.
-  strike(e, b, dmg) { if (early(e)) return false; e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); slipFrom(e); return !(G.tick - G.player.slipAt < 24); } if (slipped([x, e.y + b[1], b[2], b[3]])) slipFrom(e); return false; },
+  strike(e, b, dmg) { if (early(e)) return false; attackSound(e); e.did = G.tick; if (!e.mv) e.ownT = G.tick; const x = e.face > 0 ? e.x + b[0] : e.x - b[0] - b[2]; traceStrike(activeFoe || e,x,e.y+b[1],b[2],b[3]); if (!G.player.dead && overlap(hbox(G.player), [x, e.y + b[1], b[2], b[3]])) { hurtPlayer(dmg ?? fst(e).atk, e.x, { boss: e.boss }); slipFrom(e); return !(G.tick - G.player.slipAt < 24); } if (slipped([x, e.y + b[1], b[2], b[3]])) slipFrom(e); return false; },
   hurt: (dmg, fromX) => { if (!activeFoe || !early(activeFoe)) { hurtPlayer(dmg, fromX); slipFrom(activeFoe); } },   // (from a kind's own think it is a blow like any other, and no sooner)
   // a missile. o: x, y, vx, vy, g (gravity), life, dmg, r (radius), atlas + frames (names) + dur, flip, ghost (passes
   // walls), bounce (on floors, times), stick (stays where it lands, ticks), parry (his weapon knocks it out of the air),
   // spin (frames advance with time), home (turn rate toward him), think(s, F) per tick, onEnd(s, F) when it ends
-  shoot(e, o) { if (o.dmg !== 0 && !(o.r < 0)) e.did = e.shotT = e.ownT = G.tick; traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
+  shoot(e, o) { if (o.dmg !== 0 && !(o.r < 0)) { attackSound(e); e.did = e.shotT = e.ownT = G.tick; } traceStrike(e,o.x,o.y,0,0,true); const s = { t: 0, life: 180, dmg: fst(e).atk, r: 5, g: 0, vx: 0, vy: 0, atlas: e.atlas, dur: 4, from: e, ...o }; (G.foeShots || (G.foeShots = [])).push(s); return s; },
   // another foe of any family (a boss calling its adds): returns it
   spawn(kind, x, y, o = {}) { if (!KINDS[kind]) return null; if (activeFoe) traceStrike(activeFoe,x,y,0,0,true); const e = makeFoe(kind, x, y, o.lv ?? 0, o.zone || null, o); e.born = G.tick; if (landing) landing.add(e); return e; },   // (landing: what a blow brings out is not struck by the same blow; born: nor anything on the tick it comes out)
   gone: (e) => { e.dead = true; },
@@ -867,7 +868,7 @@ function land(e, a, p, onDown) {
   const dir = Math.sign(e.x - p.x) || p.face, b = box(e), hy = clamp(p.y - 30, b[1] + 6, b[1] + b[3] - 6);
   // A blow that is TURNED (a guard, a shell, a parry, a ward) must never read as one that landed: the foe is not flashed red
   // and does not bleed; steel rings off it, pale, for three ticks. (A lord's guards are his own module's.)
-  const f0 = e.flash, s0 = e.softHit, turned = () => { if (a.quiet) return; if (!e.boss) { e.flash = f0; e.softHit = s0; e.turnT = 3; if (e.goal) e.calm = G.tick + 200; } impact(e.x - dir * (e.rings || 2), hy, 'stab', dir, false, e.boss && !e.rings ? fluid : 'silver'); sfx('deny'); };   // (e.rings: how far before him a lord's guard of steel stands)
+  const f0 = e.flash, s0 = e.softHit, turned = () => { if (a.quiet) return; if (!e.boss) { e.flash = f0; e.softHit = s0; e.turnT = 3; if (e.goal) e.calm = G.tick + 200; } impact(e.x - dir * (e.rings || 2), hy, 'stab', dir, false, e.boss && !e.rings ? fluid : 'silver'); sfx('shield'); };   // (e.rings: how far before him a lord's guard of steel stands)
   if (a.hits) a.hits.add(e); if (a.soft || a.echo || a.quiet) { if (!(e.flash > 0 && !e.softHit)) { e.flash = 5; e.softHit = true; } } else { e.flash = 6; e.softHit = false; }
   if (e.warded) { if (!a.quiet) { turned(); number(e.x, b[1] - 8, 'NO', '#8f98b5'); } return; }   // a scenario's warded one: nothing touches him while his stones stand (src/scenario.js)
   const m0 = e.boss || a.quiet ? null : e.mv, set = !e.boss && !down && steady(e, a, m);   // set: in the windup of its first blow, and a light one does not break it
@@ -889,7 +890,7 @@ function land(e, a, p, onDown) {
   if (st.bleeds !== false && !st.bloodless) blood(hx, hy, a.cls === 'heavy' ? 10 : 5, dir, 1, fluid);
   if (!a.soft) { G.freeze = Math.max(G.freeze, a.cls === 'heavy' ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, a.cls === 'heavy' ? 5 : a.thump ? 3 : 2); }
   if (e.hp <= 0) { kill(e, dir, onDown, b, fluid); return; }
-  sfx(a.cls === 'heavy' ? 'squelch' : 'hit');
+  hurtSound(e, a.cls === 'heavy', st.armour || fluid === 'silver' || fluid === 'oath');
   if (start && !e.mv && !e.dying) {   // struck before it has done anything: it is not beaten where it stands. It gets clear of the next one and answers, or (the heavy) stands it and answers
     for (const k in was) if (!KEEPS[k]) e[k] = was[k]; e.roused = true; e.reel = 0;
     if (st.fly) { e.mv = { ...mv(e, 'dart'), vx: dir * 5, vy: -2.4, n: 16, after: (q) => { q.cd = 0; } }; F.trail(e, 14); }
@@ -904,9 +905,16 @@ function land(e, a, p, onDown) {
 // Some deaths trigger more blood on later animation frames. Bind the colour
 // to their helpers, never to the room (several deaths can overlap).
 const deathKits = new Map();
-function deathKit(fluid) {
+function deathKit(fluid, e) {
+  if (e?.kind === 'sumpglutton') {
+    // The grounded death clip drops on its baked slam key. Preserve the airborne landing too.
+    const kit = Object.create(deathKit(fluid));
+    kit.sfx = name => familySound(e,name);
+    return kit;
+  }
   if (deathKits.has(fluid)) return deathKits.get(fluid);
   const kit = Object.create(F);
+  kit.sfx = name => { if (name !== 'groan' && name !== 'squelch') sfx(name); };
   kit.blood = (x,y,n,dir,force) => blood(x,y,n,dir,force,fluid);
   kit.spawnFx = (name,x,y,opts) => spawnFx(name,x,y,
     name === 'burst' || name === 'burst_big' ? {...opts,fluid} : opts);
@@ -914,7 +922,7 @@ function deathKit(fluid) {
   return kit;
 }
 function kill(e, dir, onDown, struck, fluid) {
-  const st = fst(e), fam = famOf(e); e.hp = 0;
+  const st = fst(e), fam = famOf(e); e.hp = 0; deathSound(e);
   if (e.zone) e.zone.alive--; G.save.kills++; if (!e.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), e.boss ? undefined : e.lv || 0); onKill();
   if (G.deeds) G.deeds(e, (e.sore ? 1 : 0) | (reeling(e) || e.whole ? 2 : 0) | (G.byHeel ? 4 : 0));   // the Hunter's Book and the gold corners (src/hunt.js)
   codexKill(e.kind);   // one of the Unquiet Wake or the Forty Portents goes into the book (src/lore.js)
@@ -930,9 +938,9 @@ function kill(e, dir, onDown, struck, fluid) {
   // (stolen coins, summons, lingering hazards and the boss's own timeline).
   e.severed = dismember(e,dir,fluid);
   e.tg = null;   // (a tell he never got to: the dying are not wound on, and it would hang there lit to the end)
-  if (fam && fam.die && fam.die(e, deathKit(fluid))) { e.dying = true; e.state = 'death'; return; }
+  if (fam && fam.die && fam.die(e, deathKit(fluid,e))) { e.dying = true; e.state = 'death'; return; }
   if (st.flame) burstFoe(e, st, F);
-  e.dead = true; sfx('squelch'); const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']);
+  e.dead = true; const b = box(e); debris(e.x, b[1] + b[3] / 2, 10, st.bits || ['#2a2036', '#4c3e58', '#7a6c84', '#a89cac']);
 }
 // (hoisted, both: src/enemies.js hands its drop over as it loads, which may be before this module has run)
 var dropFn, smiteFn;
@@ -1055,7 +1063,7 @@ export function updateFoes(onDown) {
     if (!e.dying && sleeping(e, st.h / 2)) { e.at--; e.t--; continue; }   // out of the view: held as it stands
     if (e.dying) {
       if (e.melt) { if (++e.melt > MELT) e.dead = true; continue; }   // lying dead, and going
-      if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e))); else if (F.done(e)) e.dead = true;
+      if (fam.think && fam.dieThink) fam.dieThink(e, deathKit(F.fluid(e),e)); else if (F.done(e)) e.dead = true;
       if (e.dead && !e.severed && WHOLE.test(e.atlas)) { e.dead = false; e.melt = 1; }
       continue;
     }
@@ -1132,7 +1140,7 @@ function updateShots(p, ab, pb) {
     if (!s.dead && !s.stuck && !s.ghost && slabCatch(s.x, s.y, s.r)) { s.dead = true; impact(s.x, s.y, 'stab', -Math.sign(s.vx) || 1, false); }
     if (!s.dead && !s.stuck && slipped([s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.wide = true; slipFrom(s.from); }   // it goes through the place he stood, and on
     if (!s.dead && !s.stuck && !s.wide && !p.dead && overlap(pb, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { hurtPlayer(s.dmg, s.x - s.vx * 4, { boss: s.from && s.from.boss }); if (!s.pierce) s.dead = true; }
-    if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; p.atk.parried = true; impact(s.x, s.y, 'stab', p.face, false); sfx('hit'); }
+    if (!s.dead && s.parry && ab && p.atk && overlap(ab, [s.x - s.r, s.y - s.r, s.r * 2, s.r * 2])) { s.dead = true; p.atk.parried = true; impact(s.x, s.y, 'stab', p.face, false); sfx('shield'); }
     if (s.t > s.life || s.x < -60 || s.x > G.rw + 60 || s.y > G.rh + 60 || s.y < -200) s.dead = true;
     if (s.dead && s.onEnd) s.onEnd(s, F);
   }
