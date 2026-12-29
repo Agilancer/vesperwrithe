@@ -59,7 +59,7 @@ const ROOM = {
   approach_2(r, K) {
     night(r, { fx: 0.3, y: 66 }, { up: 60 }); K.air(1, 0, 38, 22).air(39, 0, 39, 22);
     K.solid(15, 0, 25, 17); for (let y = 0; y <= 17; y++) for (let x = 15; x <= 25; x++) r.bm[y * r.w + x] = 1;   // the gatehouse block over the passage: shut (the painted gatehouse is its face)
-    r.bars.push({ kind: 'phobos', look: 'gCastle', x0: 20, y0: 18, x1: 20, y1: 22, needs: r.lock.needs, text: r.lock.text, head: 1 }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 20] = 1;
+    r.bars.push({ kind: 'phobos', look: 'gCastle', x0: 20, y0: 18, x1: 20, y1: 22, needs: r.lock.needs, text: r.lock.text, head: 'low' }); for (let y = 18; y <= 22; y++) r.bm[y * r.w + 20] = 1;
     K.ent('sign', 10, 23, { text: 'THE CASTLE GATE' }); K.foe('vesperguard', 12, 23); r.noGarrison = true;
   },
   // The barbican's gate passage: the calm before the Captain. Up into it out of the road's last flight; a font; the

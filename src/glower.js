@@ -13,6 +13,7 @@
 import { text, textW, read, readW, wrap, sentence } from './font.js';
 import { speak, duck } from './audio.js';
 import { veil } from './assets.js';
+import { SET } from './settings.js';
 
 const FRONT = 2, WEST = 0, EAST = 4, { floor, round, max, min, random } = Math;   // the ways his head is painted: POSES in tools/art/title/lord.mjs
 const VOWEL = /[AEIOUY]/, INK = '#04030c', RULE = '#a81d2b', NAME = '#d2433a', WORDS = '#e98a6a';
@@ -71,16 +72,22 @@ const LINES = {
     ['WRITE IT CLEARLY. I LIKE TO KNOW WHO I AM STEPPING ON.', FRONT],
     ['NOBODY REMEMBERS THE NAME. THEY REMEMBER THE SCREAM.', WEST],
   ],
+  settings: [
+    ['TURN ME DOWN? NOBODY TURNS ME DOWN. NOT TWICE.', FRONT],
+    ['TURN IT UP, HERO. I LIKE THEM TO HEAR ME COMING.', FRONT],
+    ['NO SHAKING? WAIT TILL I HIT YOU. YOU WILL SHAKE.', FRONT, () => SET.shake === 0],
+    ['QUIET, PLEASE. SOME OF US ARE TRYING TO END THE WORLD.', EAST],
+  ],
 };
 export const everyLine = () => Object.values(LINES).flat().map(([l]) => (typeof l === 'function' ? l({ lvl: 17, time: 216000 * 6 }) : l));   // (tools/test_lore.mjs reads them)
 
 // how long before he first speaks on a page (soonest where nobody stays long) and between one thing and the next: ticks, from and to; and STEP, those for each part of a turn of his head
-const FIRST = { press: [150, 390], slots: [70, 230], slot: [50, 150], erase: [40, 120], name: [120, 300] }, REST = [420, 1260], STEP = 9, within = ([a, b]) => a + floor(random() * (b - a));
+const FIRST = { press: [150, 390], slots: [70, 230], slot: [50, 150], erase: [40, 120], name: [120, 300], settings: [90, 240] }, REST = [420, 1260], STEP = 9, within = ([a, b]) => a + floor(random() * (b - a));
 // what he has said already, page by page, kept in the browser: a line is marked by its place on its page
 const KEPT = 'vesperwrithe-mutters'; let said = null;
 const heard = (page) => { if (!said) { said = {}; try { const k = JSON.parse(localStorage.getItem(KEPT)); for (const p in LINES) if (k && Array.isArray(k[p])) said[p] = k[p].filter((i) => LINES[p][i]); } catch (e) { /* none kept, or unreadable: he begins again */ } } return said[page] || (said[page] = []); };
 function deal(T) {
-  const all = LINES[T.mode] || [], s = T.saves[T.mode === 'slots' ? T.sel : T.slot], can = all.map((l, i) => i).filter((i) => !all[i][2] || all[i][2](s, T)); if (!can.length) return null;
+  const all = LINES[T.mode] || [], s = T.saves[T.mode === 'slots' && T.sel < 3 ? T.sel : T.slot], can = all.map((l, i) => i).filter((i) => !all[i][2] || all[i][2](s, T)); if (!can.length) return null;
   const old = heard(T.mode), last = old[old.length - 1]; let left = can.filter((i) => !old.includes(i)); if (!left.length) { said[T.mode] = old.filter((i) => !can.includes(i)); left = can.length > 1 ? can.filter((i) => i !== last) : can; }   // (all said: the pack is shuffled again, but never the same thing twice running)
   const i = left[floor(random() * left.length)]; said[T.mode].push(i); try { localStorage.setItem(KEPT, JSON.stringify(said)); } catch (e) { /* private mode, or storage is full: kept till the page is closed */ }
   const [l, to] = all[i]; return { full: sentence(typeof l === 'function' ? l(s) : l).replace(/\bv\b/, 'V'), to };   // (his V is a name)

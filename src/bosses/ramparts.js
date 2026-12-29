@@ -24,7 +24,7 @@
 // At half its life it goes up on its haunches and roars, and the timber hoardings take fire for the rest of the fight: no standing on them.
 // It is hurt whole by his own blade while it is open (after each of its moves, and as told above); at any other time the hide turns all but a little of a blow. It does not hurt by touch.
 // Beaten, it falls (out of the sky, if it was there), and the fire goes out behind its breastbone, plate by plate. It lies there from then on (`remains`).
-import { lean, struck } from './openings.js';
+import { lean, struck, openMark } from './openings.js';
 import { frameStart } from './_phobos.js';
 import { drawJet, drawFall } from '../jetfire.js';
 import { layerBit } from '../layerbit.js';
@@ -146,8 +146,8 @@ export default lean({
     if (e.pourT) { const q = e.pourT; drawFall(ctx, q.x, q.y, e.fl, BAND, q.t, FALL, q.off, cx, cy, t); }
     const J = (F.G.foeShots || []).filter((s) => s.from === e && !s.dead && s.jet !== undefined); if (J.length && !e.fan) { const g = J.map((s) => ({ x: s.x, y: s.y, t: s.t, n: s.jet })), [ox, oy] = e.jo || [e.x, e.y]; if (e.lips && e.lips[0][2] === e.st && e.tm - e.lipT < 3) { const m = place(e, F, 'mouth'); for (const q of e.lips) g.push({ x: m[0] + (q[1] - e.jo[0]), y: m[1], t: 0, n: q[0] + 1 }); }
       g.sort((a, b) => a.n - b.n); drawJet(ctx, g, 46, cx, cy, ox, oy + 40, e.jf || e.face, t); }
-    if (e.st === 'loom' && e.at >= 12 && e.at < at(F, e, 'last')) for (const s of [-1, 1]) glint(ctx, e.x + s * SPAN - cx, e.fl - COPE - 14 - cy, t);
-    if (e.st === 'hang') { const m = place(e, F, 'head'); glint(ctx, m[0] - cx, m[1] - 34 - cy, t); }
+    if (e.st === 'loom' && e.at >= 12 && e.at < at(F, e, 'last')) for (const s of [-1, 1]) openMark(ctx, e.x + s * SPAN - cx, e.fl - COPE - 14 - cy, t);
+    if (e.st === 'hang') { const m = place(e, F, 'head'); openMark(ctx, m[0] - cx, m[1] - 34 - cy, t); }
     for (const q of e.fx) kit(q.k === 'burst' ? 'burst_' + min(5, floor((q.t / q.life) * 6)) : q.k === 'smoke' ? 'smoke_' + min(5, floor((q.t / q.life) * 6)) : q.k === 'fume' ? 'fume_' + min(4, floor((q.t / q.life) * 5)) : 'coal_' + max(0, min(q.r, floor((q.life - q.t) / 6))), q.x, q.y, q.f);
   },
 
@@ -219,7 +219,6 @@ function burst(e, x, y) { if (e.fx.length < 70) e.fx.push({ k: 'burst', x, y, vx
 function dust(e, F, w) { for (const k of [-1, -0.4, 0.4, 1]) F.spawnFx('dust', e.x + k * w, e.y - 2); }
 function spit(e, F) { const [x, y] = place(e, F, 'mouth'); for (let k = 0; k < 4; k++) coal(e, x, y, F.rnd(-2, 2), -F.rnd(0.5, 2.4), F.irnd(16, 30), F.irnd(0, 2)); smoke(e, F, x, y - 6); }
 function quiet(e, F) { for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true; e.shade = e.heat = null; e.cue = e.cueSafe = null; e.fan = 0; if (e.pourT) e.pourT.off = e.pourT.off || 1; }
-function glint(ctx, x, y, t) { const k = (t >> 3) & 1 ? 3 : 2; x = round(x); y = round(y); ctx.fillStyle = ['#fff3a8', '#ffc23c', '#f47a18'][(t >> 3) % 3]; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2); ctx.fillStyle = '#fff3a8'; ctx.fillRect(x - 1, y - 1, 2, 2); }   // (strike here: as `lean` marks an opening)
 // in the air: toward a place, gathering way and losing it
 function glide(e, F, tx, ty, sp, a = 0.18) { const dx = tx - e.x, dy = ty - e.y; e.togo = abs(dx); e.vx = F.clamp(e.vx + sign(dx) * min(a, abs(dx) * 0.02), -sp, sp); e.vy = F.clamp(e.vy + sign(dy) * min(a, abs(dy) * 0.02), -sp, sp); if (abs(dx) < 10) e.vx *= 0.84; if (abs(dy) < 10) e.vy *= 0.84; e.x += e.vx; e.y = min(e.y + e.vy, e.fl); return hypot(dx, dy); }
 // which of its movements it goes by: along with its wings laid back, or hung on them; and it comes about in the air by a movement of its own

@@ -10,11 +10,12 @@ import { nightName } from './night.js';
 import { veil, screen, canvasOf, askPic } from './assets.js';
 import { G, wipeSave } from './state.js';
 import { text, textW, title, titleW, hasGlyph } from './font.js';
-import { pressed, taps, lastDevice, label } from './input.js';
+import { pressed, taps, lastDevice, label, touchActive } from './input.js';
 import { ROOMS } from './rooms.js';
 import { sfx } from './audio.js';
 import { card, needViews } from './ringviews.js';
 import { makeGlower } from './glower.js';
+import { drawSettingsPage, setSettings } from './ui.js';
 import { loadScene, dropScene, drawScene, drawNear, drawBead, EYES_Y } from './titlescene.js';
 
 const INK = '#140d1f', NIGHT = '#04030c', MOON = '#fffbe6', PALE = '#c9d0e4', DIM = '#8f98b5', RED = '#d2433a', PURPLE = '#9a57d8';
@@ -78,11 +79,13 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
   const tried = () => trialsOf(T.saves[T.slot], T.slot);
   const T = { t: 0, load: 0, ready: false, saves: [null, null, null], torn: [], mode: 'press', turn: 0, pan: 0, rise: 0, riseTo: 0, w: 0, snap: 0, gone0: 0, at: 0, any: false, padWas: true, sel: 0, slot: 0, leave: 0, go: null, hot: [], error: '', name: '', kx: 0, ky: 0, gone: false };
   const him = makeGlower();
+  const SP = { home: 1, cf: 0, hot: [] };   // the Settings page, the book's own (src/ui.js), opened from the journeys
   const menu = () => (T.mode === 'slot' ? ['Return to the Castle', ...(T.saves[T.slot].cleared ? [nightName(T.saves[T.slot])] : []), ...(tried().length ? ['The Trials'] : []), 'Erase this Journey', 'Back'] : T.mode === 'trials' ? T.L : T.mode === 'erase' ? ['Erase it', 'Keep it'] : null);
   const leave = (fresh, trial = null) => { T.go = [T.slot, fresh, T.name.trim() || 'STRAKER', trial]; T.leave = 1; sfx('ok'); };
-  const back = () => { if (T.mode === 'trials') { T.mode = 'slot'; T.sel = 1; } else if (T.mode === 'erase' && T.saves[T.slot]) { T.mode = 'slot'; T.sel = tried().length ? 2 : 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
+  const back = () => { if (T.mode === 'settings') { T.mode = 'slots'; T.sel = 3; } else if (T.mode === 'trials') { T.mode = 'slot'; T.sel = 1; } else if (T.mode === 'erase' && T.saves[T.slot]) { T.mode = 'slot'; T.sel = tried().length ? 2 : 1; } else { T.mode = 'slots'; T.sel = T.slot; } sfx('tick'); };
   const choose = (i) => {
     if (T.leave) return;
+    if (T.mode === 'slots' && i === 3) { T.mode = 'settings'; SP.cf = 0; sfx('tick'); return; }
     if (T.mode === 'slots') { T.slot = i; if (T.saves[i]) { T.mode = 'slot'; T.sel = 0; } else if (T.torn[i]) { T.mode = 'erase'; T.sel = 1; } else { T.mode = 'name'; T.name = ''; T.kx = 0; T.ky = 0; } sfx('tick'); return; }
     if (T.mode === 'slot') { const m = menu()[i]; if (i === 0) leave(false); else if (T.saves[T.slot].cleared && m === nightName(T.saves[T.slot])) { const k = T.saves.findIndex((q, j) => !q && !T.torn[j]); if (k < 0) { T.full = T.t; sfx('deny'); } else leave(false, 'night:' + k); } else if (m === 'The Trials') { T.mode = 'trials'; T.sel = 0; T.top = 0; T.L = tried(); sfx('tick'); } else if (m !== 'Back') { T.mode = 'erase'; T.sel = 1; sfx('deny'); } else back(); return; }
     if (T.mode === 'trials') { leave(false, T.L[i][0]); return; }
@@ -129,7 +132,8 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
       if (pressed.jump || pressed.attack) key(R[T.ky][T.kx]); else if (pressed.dash) key('DEL'); else if (pressed.menu) key('DONE');
       return;
     }
-    const n = T.mode === 'slots' ? 3 : menu().length;
+    if (T.mode === 'settings') { if (pressed.dash || pressed.menu || (SP.cf === 4 && (pressed.jump || pressed.attack))) back(); else setSettings(SP); return; }
+    const n = T.mode === 'slots' ? 4 : menu().length;
     if (pressed.down || pressed.right) { T.sel = (T.sel + 1) % n; sfx('tick'); } if (pressed.up || pressed.left) { T.sel = (T.sel + n - 1) % n; sfx('tick'); }
     if (pressed.dash && T.mode !== 'slots') back();
     else if (pressed.jump || pressed.attack || pressed.menu) choose(T.sel);
@@ -140,15 +144,15 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
     // has no logo at all: the letters to tap need the room). Each says where its logo stands; what is behind the name
     // hangs from the bell, and rides from one page's place to the other's while the page turns.
     const room = vw - 12 - safe.l - safe.r;
-    const page = (press) => { const bare = !press && ((T.mode === 'name' && touchy) || (T.mode === 'trials' && vh < 250) || (T.mode === 'slot' && vh < 250 && menu().length > 4)), big = press && PIC.logo && PIC.logo.width <= room && PIC.logo.height + 46 <= vh - safe.t - safe.b, lg = bare ? null : big ? PIC.logo : PIC.logo_s;
+    const page = (press) => { const bare = !press && ((T.mode === 'name' && touchy) || (T.mode === 'trials' && vh < 250) || (T.mode === 'settings' && vh < 276) || (T.mode === 'slot' && vh < 250 && menu().length > 4)), big = press && PIC.logo && PIC.logo.width <= room && PIC.logo.height + 46 <= vh - safe.t - safe.b, lg = bare ? null : big ? PIC.logo : PIC.logo_s;
       const lw = lg ? lg.width : 233, lh = bare ? 0 : lg ? lg.height : 96, ly = press ? Math.max(safe.t + 4, Math.round((vh - safe.b + safe.t) * 0.315) - (lh >> 1)) : safe.t + (vh >= 250 ? 8 : 3);
       return { bare, big, lg, lit: big ? PIC.logo_lit : PIC.logo_s_lit, lw, lh, lx: cx - (lw >> 1), ly, by: bare ? safe.t + 30 : ly + Math.round(lh * 0.268) }; };
     const press = T.mode === 'press' || T.turn > HALF, A = page(true), B = page(false), P = press ? A : B, { lg, lit, lw, lh, lx } = P, k = T.pan > 0.995 ? 1 : T.pan;
     const by = Math.round(A.by + (B.by - A.by) * k), ly = P.ly + (press ? by - A.by : by - B.by);
     const p = T.mode === 'press' ? -1 : TURN - T.turn, calm = still && still.matches, open = p < SNAP ? 0 : Math.min(16, (p - SNAP + 1) * 5);
     // the menu's one panel: how high it is on this page, where it stands, and how far he must draw himself up to look over it
-    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : T.mode === 'trials' ? (B.bare ? 153 : 127) : T.mode === 'slot' && menu().length > 4 ? (vh >= 250 ? 120 : 105) : T.mode === 'slot' && tried().length && vh >= 250 ? 104 : 92, foot = vh - 20 - safe.b;
-    const tight = !B.bare && foot - ph < ry + 1, py0 = B.bare ? Math.max(safe.t + 2, ((foot + safe.t - ph) >> 1)) : tight ? Math.max(ry + 1, Math.min(foot - ph + 15, vh - safe.b - ph - 2)) : foot - ph;
+    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : T.mode === 'trials' ? (B.bare ? 153 : 127) : T.mode === 'settings' ? (touchActive() ? 124 : 144) : T.mode === 'slot' && menu().length > 4 ? (vh >= 250 ? 120 : 105) : T.mode === 'slot' && tried().length && vh >= 250 ? 104 : 92, foot = vh - 20 - safe.b;
+    const px0 = (vw - pw) >> 1, tight = !B.bare && foot - ph < ry + 1, py0 = B.bare ? Math.max(safe.t + 2, ((foot + safe.t - ph) >> 1)) : tight ? Math.max(ry + 1, Math.min(foot - ph + 15, vh - safe.b - ph - 2)) : foot - ph;
     T.riseTo = T.mode === 'press' ? 0 : Math.max(0, B.by + EYES_Y - (py0 - (snug ? 7 : 11)));   // (snug: a low screen's page for a name is drawn closer, so that his eyes clear the gold rule)
     const leave = T.leave, S = { t, w: T.w, vw, vh, safe, x: cx, y: by, foot: Math.min(vh - 24, A.by + 180), pan: k, rise: T.rise, room: (vw - pw >> 1) - Math.max(safe.l, safe.r), open, snap: T.snap, gone: T.gone0, dawn: Math.max(0, leave - 8) * 8, named: press ? p < SNAP - 6 : T.turn < HALF - 8, calm: !press && T.turn < HALF && leave < 12, roof: press && p < SNAP - 6 ? ly + lh - 2 : 0, pose: him.pose, jaw: him.jaw, talk: him.talk };
     drawScene(ctx, S); if (leave) drawBead(ctx, cx, by, leave / 22);
@@ -175,6 +179,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
     // between the smaller name and the panel, on the other pages
     const mutter = () => {
       if (press) him.draw(ctx, { mouth: by + EYES_Y + 20, l: cx + 38, r: Math.min(vw - safe.r - 35, cx + 192) - 34, t: ly + lh + 2, b: vh - safe.b - (vh >= 250 ? 33 : 28) });
+      else if (!lg && T.mode === 'settings') him.draw(ctx, { far: true, l: Math.max(px0, safe.l + 6), r: vw - 10 - safe.r, t: py0 + ph + 3, b: Math.min(py0 + ph + 41, vh - safe.b - 1) });   // (no room over the panel there: under it, over the line of keys)
       else if (lg) { const t0 = ly + lh + 1, b = py0 - 5, low = b - t0 < 28; him.draw(ctx, { far: low, l: low ? lx + lw + 4 : cx + 54, r: vw - 10 - safe.r, t: low ? safe.t + 4 : t0, b }); }   // (low: no room for two lines there, so clear of the end of the name)
     };
     T.hot = [];
@@ -206,6 +211,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
         if (hot) T.hot.push({ x: px, y, w: fw, h: 26, fn: () => { T.sel = i; choose(i); } });
       };
       if (T.mode === 'slots') for (let i = 0; i < 3; i++) slotRow(i, y0 + i * 27, i === T.sel, true);
+      else if (T.mode === 'settings') { SP.hot = []; drawSettingsPage(ctx, SP, px, py0, fw, ph); for (const h of SP.hot) T.hot.push({ ...h, fn: () => (h.home ? back() : setSettings(SP, h)) }); }
       else if (T.mode === 'name') {
         const cw = wide, ch = P.bare ? 21 : snug ? 12 : 13, gw = KEYROWS[0].length * cw;   // under a finger every letter is a key a thumb can hit
         text(ctx, ask, cx, y0 + 1, PALE, { align: 0.5 });
@@ -232,11 +238,13 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
           T.hot.push({ x: cx - 110, y: y - 3, w: 220, h: dy, fn: () => { T.sel = i; choose(i); } }); });
       }
       ctx.restore();
+      // the way to the Settings: under the panel at its right end, or in the corner over it where the panel stands on the foot of the screen
+      if (T.mode === 'slots' && !leave && shown >= 1) { const s = 'SETTINGS', w = textW(s) + 12, x = tight ? safe.l + 6 : px + fw - w, y = tight ? safe.t + 6 : vh - 19 - safe.b, on = T.sel === 3; box(x, y, w, 15, on); text(ctx, s, x + 6, y + 4, on ? GOLD[4] : PALE); T.hot.push({ x: x - 8, y: y - 6, w: w + 16, h: 27, fn: () => { T.sel = 3; choose(3); } }); }
       const name = T.mode === 'name', sub = T.mode !== 'slots';
-      const hint = T.full && T.t - T.full < 240 ? 'IT NEEDS AN EMPTY JOURNEY' + DOT + 'ERASE ONE FIRST' : T.mode === 'slot' && T.saves[T.slot] && T.saves[T.slot].cleared && menu()[T.sel] === nightName(T.saves[T.slot]) ? ((T.t >> 8) & 1 ? 'EVERY LORD HOLDS SOMETHING NEW' : 'HARDER, AND FROM THE START' + DOT + 'YOU KEEP YOUR ARMS, NOT THE RELICS') : lastDevice === 'touch' ? (name ? 'TAP THE LETTERS' + DOT + 'DONE WHEN IT IS RIGHT' : 'TAP TO CHOOSE' + DOT + (innerHeight > innerWidth ? 'PLAY SIDEWAYS' + DOT : '') + 'OR PRESS A BUTTON')
+      const hint = T.mode === 'settings' && lastDevice !== 'touch' ? (lastDevice === 'pad' ? 'D-PAD SET' + DOT + label('dash') + ' BACK' : 'ARROWS SET' + DOT + 'SHIFT BACK') : T.mode === 'settings' ? 'KEPT ON THIS DEVICE' : T.full && T.t - T.full < 240 ? 'IT NEEDS AN EMPTY JOURNEY' + DOT + 'ERASE ONE FIRST' : T.mode === 'slot' && T.saves[T.slot] && T.saves[T.slot].cleared && menu()[T.sel] === nightName(T.saves[T.slot]) ? ((T.t >> 8) & 1 ? 'EVERY LORD HOLDS SOMETHING NEW' : 'HARDER, AND FROM THE START' + DOT + 'YOU KEEP YOUR ARMS, NOT THE RELICS') : lastDevice === 'touch' ? (name ? 'TAP THE LETTERS' + DOT + 'DONE WHEN IT IS RIGHT' : 'TAP TO CHOOSE' + DOT + (innerHeight > innerWidth ? 'PLAY SIDEWAYS' + DOT : '') + 'OR PRESS A BUTTON')
         : lastDevice === 'pad' ? (name ? label('jump') + ' WRITE' + DOT + label('dash') + ' DELETE' + DOT + label('menu') + ' DONE' : label('jump') + ' CHOOSE' + DOT + (sub ? label('dash') + ' BACK' : 'D-PAD MOVE'))
         : name ? 'TYPE A NAME' + DOT + 'ENTER DONE' + DOT + 'BACKSPACE DELETE' : 'ARROWS MOVE' + DOT + 'SPACE CHOOSE' + (sub ? DOT + 'SHIFT BACK' : '');
-      if (!tight && !leave && shown >= 1) text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 16 - safe.b, DIM, { align: 0.5 });
+      if (!tight && !leave && shown >= 1 && !(T.mode === 'settings' && B.bare && him.say && him.say.n)) text(ctx, textW(hint) < vw - 12 ? hint : hint.split(DOT).slice(0, 2).join(DOT), cx, vh - 16 - safe.b, DIM, { align: 0.5 });
     }
     mutter();
     if (leave > GO - OUT) veil(ctx, 0, 0, vw, vh, NIGHT, Math.min(16, leave - GO + OUT));

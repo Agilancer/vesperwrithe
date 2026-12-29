@@ -912,8 +912,9 @@ function chartFrame(hw, hh) {
 // ---- the Settings page: how loud the music and the rest of it are, and how hard the picture shakes (src/settings.js). Every pip can be tapped
 const SETTINGS = [['music', 'MUSIC'], ['sfx', 'EFFECTS'], ['shake', 'SCREEN SHAKE']];
 const pip = (on, hot) => cached('pip' + on + hot, 11, 11, (c) => { grid(c, 0, 0, ['.....o.....', '....oro....', '...orbro...', '..orbbbro..', '.orbabbbro.', 'orbbbbbbbro', '.orbbbbdro.', '..orbbdro..', '...ordro...', '....oro....', '.....o.....'], on ? { o: INK, r: hot ? GOLD[4] : GOLD[2], a: MOON, b: PURPLE[3], d: PURPLE[1] } : { o: INK, r: hot ? GOLD[1] : DEEP[4], a: DEEP[1], b: DEEP[1], d: DEEP[0] }); });
-function drawSettingsPage(ctx, m, X, Y, Wc, Hc) {
-  const T = touchActive(), bh = T ? 23 : 15, bw = T ? 27 : 18, w = Math.min(Wc, 320), x = X + ((Wc - w) >> 1), x0 = x + (T ? 12 : 22), rx = x + w - (T ? 9 : 14), gap = Math.min(30, Math.floor((Hc - 9) / 4)); let y = Y + (T ? 6 : 9); panel(ctx, x, Y, w, Hc);   // (under a thumb: no headings, and every key as big as a thumb wants)
+// (the title's journeys page opens it too, on its own panel: m.home, with a way back beside the last key: src/title.js)
+export function drawSettingsPage(ctx, m, X, Y, Wc, Hc) {
+  const T = touchActive(), bh = T ? 23 : 15, bw = T ? 27 : 18, w = Math.min(Wc, 320), x = X + ((Wc - w) >> 1), x0 = x + (T ? 12 : 22), rx = x + w - (T ? 9 : 14), gap = Math.min(30, Math.floor((Hc - 9) / 4)); let y = Y + (T ? 6 : 9); if (!m.home) panel(ctx, x, Y, w, Hc);   // (under a thumb: no headings, and every key as big as a thumb wants)
   const mark = (i) => { if (m.cf === i && lastDevice !== 'touch') grid(ctx, x0 - 11, y + 4 + ((bh - 15) >> 1), DOT, GP); }, ink = (i) => (m.cf === i ? MOON : DIM);
   SETTINGS.forEach(([k, name], i) => {
     if (!T && (k === 'music' || k === 'shake')) { title(ctx, k === 'music' ? 'Sound' : 'Picture', x0, y, GOLD[4]); if (!i) text(ctx, 'KEPT ON THIS DEVICE', rx, y + 5, FAINT, { align: 1 }); y += 19; }
@@ -923,13 +924,15 @@ function drawSettingsPage(ctx, m, X, Y, Wc, Hc) {
     for (let n = 1; n <= TOP; n++) { const bx = px + (n - 1) * 13; ctx.drawImage(pip(n <= v, m.cf === i), bx + 1, y + (bh >> 1) - 5); m.hot.push({ x: bx, y: y + (bh >> 1) - 12, w: 13, h: 24, set: k, to: n, row: i }); }
     action(ctx, m, '+', rx - bw, y, { set: k, d: 1, row: i }, v < TOP, bw, bh); y += T ? gap : k === 'sfx' ? 26 : 21;
   });
-  mark(3); action(ctx, m, 'PUT THEM AS THEY CAME', x0, y, { set: 'back', row: 3 }, !asItCame(), rx - x0, T ? 19 : 15);
+  const bh1 = T ? 19 : 15, bk = m.home ? 74 : 0; mark(3); action(ctx, m, 'PUT THEM AS THEY CAME', x0, y, { set: 'back', row: 3 }, !asItCame(), rx - x0 - bk, bh1);
+  if (bk) { action(ctx, m, 'BACK', rx - bk + 6, y, { home: 1, row: 4 }, true, bk - 6, bh1); if (m.cf === 4 && lastDevice !== 'touch') { R(ctx, GOLD[4], rx - bk + 6, y - 2, bk - 6, 1); R(ctx, GOLD[4], rx - bk + 6, y + bh1 + 1, bk - 6, 1); } }
 }
-function setSettings(m, act) {
+export function setSettings(m, act) {
   m.cf = m.cf ?? -1; const go = (k, d) => { if (k === 'back') { if (asItCame()) sfx('deny'); else { putBack(); sfx('ok'); } } else sfx(setTurn(k, d) ? 'tick' : 'deny'); };
   if (act && act.set) { m.cf = act.row; go(act.set, act.to === undefined ? act.d : act.to - SET[act.set]); return; }
   if (m.cf < 0) { if (pressed.down || pressed.jump || pressed.attack) { m.cf = 0; sfx('tick'); } return; }
-  if (pressed.down && m.cf < 3) { m.cf++; sfx('tick'); } else if (pressed.up || pressed.dash) { m.cf = pressed.dash ? -1 : m.cf - 1; sfx('tick'); }
+  if (m.home && m.cf >= 3 && (pressed.left || pressed.right)) { m.cf = 7 - m.cf; sfx('tick'); return; }
+  if (pressed.down && m.cf < (m.home ? 4 : 3)) { m.cf++; sfx('tick'); } else if (m.home && !m.cf && pressed.up) { m.cf = 4; sfx('tick'); } else if (pressed.up || pressed.dash) { m.cf = pressed.dash ? -1 : m.cf - 1; sfx('tick'); }
   else if (m.cf < 3 && (pressed.left || pressed.right)) go(SETTINGS[m.cf][0], pressed.right ? 1 : -1); else if (m.cf === 3 && (pressed.jump || pressed.attack)) go('back');
 }
 

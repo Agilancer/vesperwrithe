@@ -266,7 +266,7 @@ Check these yourself first. Every one has been sent back more than once.
 - **Wind-ups are never shorter than they were.** The engine holds a marked blow 10 ticks (20 for a heavy one), so time it in play, not from the frame table.
 - **A guard ends by its own clock**, whatever hits it. Heavy blows break it.
 - Straker now hits from further off (his sword's blow reaches 70 px), so a guard that watches for his blow must work from there.
-- Many lords share a recipe in `src/bosses/openings.js`: they are hurt in full only in a glinting window after their own attack. Keep it.
+- Many lords share a recipe in `src/bosses/openings.js`: they are hurt in full only in a window after their own attack, shown by an open gold ring over them (`openMark`). Keep it. The four-pointed glint is for a blow about to come, and for nothing else.
 - A lord has `touch: 0` unless his design needs contact.
 - `docs/BOSS_OVERHAUL.md` lists patterns that are worn out across the roster (ripples along the floor, things falling from the vault, front guards, volleys). Do not add another of those.
 - If you add, drop or reorder frames, fix every frame number his module reads.

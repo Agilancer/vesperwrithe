@@ -52,6 +52,7 @@
 // out, one after another. The heap stays. (Hollow, the last thread of the wool parts to any blow: a cloth blow may end her.)
 // The arena: the apse of the chapel, painted whole (tools/art/castle/chapel.mjs), a long open floor under the glass, a rack of votives either side of the altar, one
 // tribune gallery at each end (src/areas/chapel.js).
+import { openMark } from './openings.js';
 const T = 16, PORC = ['#6e6274', '#a89ea8', '#d8cfd0', '#fbf4ea'], HOLLOW = ['#4a1a5e', '#7a3088', '#b25ab4'], BRONZE = ['#6b4421', '#b58d3e', '#dcbf6c'],
   WOOL = ['#1a182c', '#28263e', '#3a3854', '#52506c'], FIRE = ['#c83a0c', '#f47a18', '#ffc23c', '#fff3a8'];
 const FACED = 'boss_chapel', HOLLOWED = 'boss_chapel_hollow', LOOSE = 'boss_chapel_loose';   // which atlas a motion of hers is in
@@ -536,7 +537,7 @@ export default {
     if (e.cb && world && !(e.cb.ph === 'back' || (e.cb.ph === 'out' && e.cb.t < 6))) drawBell(ctx, e, F, sx, sy);
     // the votive in her palm
     if ((e.state === 'fanUp' && i >= K(e, F, 'palm')) || (e.state === 'fan' && i < K(e, F, 'cast'))) { const q = ptOf(e, F, 'hand'); if (q) still(ctx, e, F, (e.state === 'fanUp' && i < K(e, F, 'lit') ? 'wick' : 'palm') + ((e.t >> 2) & 3), sx + e.face * (q[0] + 1), sy + q[1] - 3); }
-    if (e.state === 'tollHold') { const q = ptOf(e, F, 'bell'), k = e.k % 14; if (q && k < 9) { const r = k < 3 ? 3 : k < 6 ? 6 : 4, x = Math.round(sx + e.face * (q[0] + 5)), y = Math.round(sy + q[1] - 4); ctx.fillStyle = HOLLOW[2]; ctx.fillRect(x - r, y, r * 2 + 1, 1); ctx.fillRect(x, y - r, 1, r * 2 + 1); ctx.fillStyle = '#fff6ff'; ctx.fillRect(x - 1, y - 1, 3, 3); } }   // a violet glint runs on the bell: strike it
+    if (e.state === 'tollHold') { const q = ptOf(e, F, 'bell'); if (q) openMark(ctx, sx + e.face * q[0], sy + q[1], e.t, 1 - e.k / HOLD.toll); }   // the bell is hers to lose: strike it now
     for (const b of e.bitsF || []) still(ctx, e, F, `face_${b.i}_${(b.t >> 2) & 7}`, sx + (b.x - e.x), sy + (b.y - e.y), b.vx < 0);
     if (e.bell) still(ctx, e, F, bellFrame(e.bell.a), sx + (e.bell.x - e.x), sy + (e.bell.y - e.y));
     // her flame, riding his blade: the votive along the steel in a swing (its tip is in front of him: carried())

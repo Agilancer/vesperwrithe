@@ -23,7 +23,7 @@
 // other, the crook held level across him like a rope walker's pole. Blows on him strike sparks off it. The one stilt he stands on glints: a heavy blow there, or five
 // light ones, knocks it out from under him, and he comes down on his hands with his head at a man's height, open for a
 // good while. Left alone he stamps (the raised leg, and a mark on the boards both sides of him), and goes on.
-import { lean, struck, own } from './openings.js';
+import { lean, struck, own, openMark } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, COAT = 'boss_rookeries', WINGS = 'boss_rookeries_wings', LOW = 'boss_rookeries', WOOD = ['#5a4238', '#7a5c48', '#2a1c20'], FEATH = ['#17142c', '#2c2f58', '#4a3a86'], GOLD = ['#ffc23c', '#f47a18', '#fff3a8'];
@@ -159,7 +159,7 @@ export default lean({
     for (const q of e.off) if (q.n !== 'crook') kit(q.n === 'coat' ? 'coatfly' + Math.min(2, q.t / 9 | 0) : 'hat' + ((q.t / 6 | 0) & 3), q.x, q.y, q.d < 0);
     for (const r of e.rooks) { const s = Math.abs(r.vy) / (Math.abs(r.vx) + 0.01), slope = s < 0.75 ? 0 : s < 2.1 ? 1 : 2; kit(r.st === 'dive' ? `dive${slope}${(r.t >> 2) & 1}` : 'rook' + (((r.t + r.k * 5) / 5 | 0) & 3), r.x, r.y, r.vx < 0); }
     for (const s of e.fx) { const j = s.t / s.per | 0; if (s.n === 'plume') kit(`plume${s.k & 1 ? 'b' : 'a'}${[0, 1, 0, 2, 3, 2][(s.t / 9 | 0) % 6]}`, s.x + Math.sin(s.t * 0.09 + s.k) * 9, s.y, s.k & 2); else if (s.n === 'slate') kit('slate' + ((s.k + (s.t / 5 | 0)) % 6), s.x, s.y); else kit(s.n + Math.min(3, j), s.x, s.y, s.flip); }
-    if (e.st === 'heron' && e.cue) glint(ctx, e.cue[0] - cx, fl - 30 - cy, tk);
+    if (e.st === 'heron' && e.cue) openMark(ctx, e.cue[0] - cx, fl - 30 - cy, tk);
     drawBits(ctx, e.bits, e, sx, sy);
   },
 
@@ -187,9 +187,6 @@ export default lean({
 // where the rooks sit on him while he sleeps: on his hat, along the crook, on his back
 const SAT = [['crown', -4, 2], ['hook', -14, -20], ['chest', -34, -34], ['hook', 6, 4]];
 function off(e, F, key, ox, oy) { const a = anchor(e, F, key); return [a[0] + e.face * ox, a[1] + oy]; }
-function glint(ctx, x, y, tk) {   // strike here
-  x = Math.round(x); y = Math.round(y); const k = [3, 4, 5, 4][(tk >> 2) & 3]; ctx.fillStyle = GOLD[(tk >> 3) % 3]; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2); ctx.fillStyle = GOLD[2]; ctx.fillRect(x - 1, y - 1, 2, 2);
-}
 // where it will come down: a dark-edged bar on the boards as wide as the blow; hot: it is coming
 function mark(ctx, x, y, w, hot, tk) {
   x = Math.round(x); y = Math.round(y); const h = w >> 1, on = hot && (tk >> 2) & 1; ctx.fillStyle = '#1a0810'; ctx.fillRect(x - h - 1, y - 4, w + 2, 5);

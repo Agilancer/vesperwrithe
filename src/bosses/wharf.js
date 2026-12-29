@@ -22,7 +22,7 @@
 // At half its life the barge goes to pieces on its back, and there it is, soft and bare. It runs for the old tide bell with a
 // claw waving over its head, and it can be hurt all the way there. Then it puts the bell on.
 // At its end it draws itself in for the last time. The lamp off the barge is lying where it fell. That is a good house, for somebody.
-import { lean, struck, own } from './openings.js';
+import { lean, struck, own, openMark } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, WIDE = 80, BARGE = 'boss_wharf', BELL = 'boss_wharf_bell', LOOSE = 'boss_wharf_loose', WATER = ['#72b0d2', '#c4ecee', '#3474a4'], WOOD = ['#80706e', '#5a4c50', '#3c3038'], SPARK = ['#ffc23c', '#f47a18', '#fff3a8'], BRASS = ['#dea848', '#4aa88c', '#8a5a22'];
@@ -125,7 +125,7 @@ export default lean({
     for (const s of e.fx) kit(s.n + Math.min(s.last, s.t / s.per | 0), s.x, s.y);
     if (e.mite) little(e, F, kit);
     for (const r of e.rings) ringOut(ctx, r.x - cx, r.y - cy, r.t);
-    if (e.st === 'shell' && e.cue) glint(ctx, e.cue[0] - cx, e.cue[1] - 20 - cy, tk);
+    if (e.st === 'shell' && e.cue) openMark(ctx, e.cue[0] - cx, e.cue[1] - 20 - cy, tk);
     drawBits(ctx, e.bits, e, sx, sy);
   },
 
@@ -151,9 +151,6 @@ export default lean({
 const M = { at: 150, look: 156, on: 206, lit: 236, up: 240, go: 286, end: 420 };   // the small one: when it has come to the lamp; looks at it; is in it; has it lit; is pleased; goes
 
 // ---------------------------------------------------------------- what is seen
-function glint(ctx, x, y, tk) {   // strike here
-  x = Math.round(x); y = Math.round(y); const k = [3, 4, 5, 4][(tk >> 2) & 3]; ctx.fillStyle = SPARK[(tk >> 3) % 3]; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2); ctx.fillStyle = SPARK[2]; ctx.fillRect(x - 1, y - 1, 2, 2);
-}
 // where it will come down: a dark-edged bar on the boards as wide as the blow; hot: it is coming
 function mark(ctx, x, y, w, hot, tk) {
   x = Math.round(x); y = Math.round(y); const h = w >> 1, on = hot && (tk >> 2) & 1; ctx.fillStyle = '#1a0810'; ctx.fillRect(x - h - 1, y - 4, w + 2, 5);

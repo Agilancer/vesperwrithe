@@ -22,7 +22,7 @@
 // open for a good while. Left alone he digs himself out and goes on.
 // At half his life he breaks the lantern on the ground. What was in it goes into him, the hood goes back, and there is no face there.
 // At his end the row takes him. His spade stands where he left it, and does for a headstone; and he rings, once, for whoever may be listening.
-import { lean, struck, own } from './openings.js';
+import { lean, struck, own, openMark } from './openings.js';
 import { zap, anchor, frameStart, stepBits, drawBits, burst } from './_phobos.js';
 
 const TT = 16, WIDE = 80, MAN = 'boss_boneyards', BONE = 'boss_boneyards_bone', SOIL = ['#38262c', '#523a3c', '#1c1218'], LINEN = ['#8a8078', '#5c544e', '#b8ae9e'], SPARK = ['#ffc23c', '#f47a18', '#fff3a8'], COLD = ['#2a8c84', '#5ed2b0', '#d8fff0'];
@@ -145,7 +145,7 @@ export default lean({
     for (const c of e.clods) kit('clod' + ((c.t >> 2) & 3), c.x, c.y, c.vx < 0);
     for (const s of e.souls) kit('soul' + ((s.t >> 2) & 3), s.x, s.y);
     for (const s of e.fx) kit(s.n + Math.min(s.last, s.t / s.per | 0), s.x, s.y, s.flip);
-    if (e.st === 'grave' && e.cue) glint(ctx, e.cue[0] - cx, fy - 22, tk);
+    if (e.st === 'grave' && e.cue) openMark(ctx, e.cue[0] - cx, fy - 22, tk);
     drawBits(ctx, e.bits, e, sx, sy);
   },
 
@@ -179,9 +179,6 @@ export default lean({
 const RING = [[0, 6, 10], [0, 11], [1, 18], [4, 32], [2, 42, 0, 1], [3, 52, 0, 1], [2, 62, 0, 1], [3, 72, 0, 1], [4, 90], [5, 97], [0, 104], [0, 110, 12]], RUN = 46;   // (which picture of his arm, until when, how far down, and whether the bell strikes; how long he is under way)
 
 // ---------------------------------------------------------------- what is seen
-function glint(ctx, x, y, tk) {   // strike here
-  x = Math.round(x); y = Math.round(y); const k = [3, 4, 5, 4][(tk >> 2) & 3]; ctx.fillStyle = SPARK[(tk >> 3) % 3]; ctx.fillRect(x - 1, y - 2 * k, 2, 4 * k); ctx.fillRect(x - 2 * k, y - 1, 4 * k, 2); ctx.fillStyle = SPARK[2]; ctx.fillRect(x - 1, y - 1, 2, 2);
-}
 // where it will come down: a dark-edged bar on the ground as wide as the blow; hot: it is coming
 function mark(ctx, x, y, w, hot, tk) {
   x = Math.round(x); y = Math.round(y); const h = w >> 1, on = hot && (tk >> 2) & 1; ctx.fillStyle = '#1a0810'; ctx.fillRect(x - h - 1, y - 4, w + 2, 5);

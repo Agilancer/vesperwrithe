@@ -56,7 +56,7 @@ export function zst(z) {
   scaled.set(k, st); return st;
 }
 // the locked things: shut means its cells are solid
-const setBar = (o, open) => { const r = G.room; for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) r.set(x, y, open ? T.AIR : T.SOLID); o.open = open; };
+export const setBar = (o, open) => { const r = G.room; for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) r.set(x, y, open ? T.AIR : T.SOLID); o.open = open; };
 const flag = (f) => (typeof f === 'function' ? f(G.save) : !!(G.save.abil[f]));   // a gate may ask more than one relic (the Castle Gate of Phobos: how many lords are dead)
 
 // ---- room furniture
@@ -117,8 +117,8 @@ function updateBar(e, p) {
     if (!fight && !e.open && Math.abs(p.x - e.x) < 40 && Math.abs(p.y - e.y) < 60 && G.orb && G.orb.st === 'hover') { const B = AREA[G.room.area], t = 'THE PORTCULLIS HOLDS. TAKE UP THE SOUL OF ' + ((B && B.boss) || 'THE FALLEN').toUpperCase() + '.'; if (!G.msg || G.msg.text !== t) G.msg = { text: t, t: 0 }; else G.msg.t = Math.min(G.msg.t, 40); }
     return;
   }
-  if (!e.open && e.needs && flag(e.needs)) setBar(e, true);   // opened by what he has just found
-  if (e.open || !e.text) return;
+  if (!e.open && !e.hold && e.needs && flag(e.needs)) setBar(e, true);   // opened by what he has just found (hold: it will be, but there is something to see first: src/gatestones.js)
+  if (e.open || e.hold || !e.text) return;
   const text = typeof e.text === 'function' ? e.text(G.save) : e.text;
   if (p.x + 20 > x0 && p.x - 20 < x1 && p.y > y0 - 10 && p.y < y1 + 40) { if (!G.msg || G.msg.text !== text) { G.msg = { text, t: 0 }; sfx('lockDenied'); } else G.msg.t = Math.min(G.msg.t, 40); }
 }
@@ -315,7 +315,7 @@ function updateProps() {
       if (by && G.msg && G.msg.plaque === e.id) G.msg.near = G.tick;
       if (e.t % 52 === 0 && !(G.save.codex && G.save.codex.plaques.includes(e.id))) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 4));   // unread, it catches the light
     }
-    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
+    if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround && !(G.msg && G.msg.lord)) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
     if (e.type === 'bar') { updateBar(e, p); continue; }
     if (e.type === 'vessel' && !e.taken) { if (e.t % 30 === 0) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 10)); if (overlap(pb, [e.x - 8, e.y - 20, 16, 20])) { e.taken = true; G.save.opened.push(e.id); const s = G.save, life = e.what === 'life'; if (life) { s.hpMax += VESSEL.life; s.hp = s.hpMax; } else { s.mpMax += VESSEL.mana; s.mp = s.mpMax; } const r = RELICS[e.what]; G.banner = { text: r.name.toUpperCase(), sub: r.text, t: 0, gold: true }; sfx('level'); storeSave(); } continue; }
@@ -691,6 +691,7 @@ export function drawProps(ctx, cx, cy) {
 }
 function drawBar(ctx, e, cx, cy) {
   const x0 = e.x0 * TILE - cx, y0 = e.y0 * TILE - cy, w = (e.x1 - e.x0 + 1) * TILE, h = (e.y1 - e.y0 + 1) * TILE, x = e.x - cx, y = e.y - cy, g = !!ART.atlases.gates, k = e.kind;
+  if (e.own) return;   // (one that is drawn by its own module)
   if (e.look) { if (e.atlas === 'turnwork') need(e.atlas); if (!e.open) draw(ctx, e.atlas || 'phobos', e.look, x, y); return; }   // a land's own gates (src/phobos.js), drawn whole while shut
   if (k === 'grate') { if (g) { if (h > 64) { ctx.save(); ctx.beginPath(); ctx.rect(x0 - 8, y0, w + 16, h - 64); ctx.clip(); draw(ctx, 'gates', 'grate', x, y - h + 64); ctx.restore(); } draw(ctx, 'gates', 'grate', x, y); } else for (let i = 0; i < 4; i++) { ctx.fillStyle = '#232a40'; ctx.fillRect(x0 + 1 + i * 4, y0, 2, h); } }
   else if (k === 'portc') { if (!e.open) { if (g) draw(ctx, 'gates', 'portc', x, y); else { ctx.fillStyle = '#3a4560'; ctx.fillRect(x0, y0, w, h); } } }

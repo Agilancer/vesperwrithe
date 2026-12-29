@@ -6,7 +6,7 @@
 // chapel grown out of his back, and he is still waiting for them to come in. Nothing he does is wicked. He plays, and guards, and fetches, and he weighs eleven tons.
 // His hide turns a blade (openings.js: a sixteenth, a grey figure); a blow bites in full for a second after a thing he has done, and whenever he has made a fool of himself.
 //   FETCH THE BELL his own. For the toll he sits back, chin up, with his eyes shut, and lets the bell down on its rope to swing (it glints). Cut its rope then (two blows of his own blade, or one
-//                  heavy one) and it goes away over the flags, and he cannot help it: he forgets the man and goes after it, lies down with it between his paws and gnaws the
+//                  heavy one; after the first it hangs by a cord, the wool sprung out of it, `rope`, and stays so till it is cut or hung again) and it goes away over the flags, and he cannot help it: he forgets the man and goes after it, lies down with it between his paws and gnaws the
 //                  strap, tail going, wide open for two seconds and more. Then he hangs it back. Struck again while it is still rolling it goes on again (twice), and so does he
 //   Toll           let be, he goes in behind it, three strokes along the flags, a stride to a stroke, and no higher than a man's knee: jump, or be out of the way of it
 //   Bite           a man under his nose: his head goes back and his mouth opens like a door, and all his length goes after it. Step back, or in under his chest
@@ -24,7 +24,7 @@
 //   Crash          up on his hind legs as high as he goes, and down on both fists: go in under him and out behind, or right back
 //   and he bounds twice only, but quicker, and what is left of the roof burns.
 // Dying he sits, and looks at the door. Nobody comes in at it. He goes round once and lies down with the bell by his paws, and the windows go out. He is there afterwards.
-import { lean, struck, own, his } from './openings.js';
+import { lean, struck, own, his, openMark } from './openings.js';
 import { drawCrest } from '../jetfire.js';
 const { abs, sign, min, max, round, floor, sin, cos, PI } = Math;
 
@@ -35,6 +35,7 @@ const TELL = { bite: 15, scrape: 40, crouch: 15, again: 24, toll: 54, light: 56,
 const DMG = { bite: 0.95, bound: 1, toll: 0.9, light: 0.75, shake: 0.85, crash: 1.05, stick: 1, low: 0.95 };   // shares of his attack
 const DUCK = 38;   // under this his bite does not come: a man crouched is 34 px high
 const OPEN = { chew: [130, 120], jam: 124 };
+const COMES = 14;   // of the toll's tell, the last of it: the glint, for by then the bell is coming
 const ATK = new Set(['bite', 'scrape', 'crouch', 'crouchHold', 'leap', 'tollWind', 'tollHold', 'toll', 'shineWind', 'shine', 'shakeWind', 'shakeHold', 'shake', 'crashWind', 'crashHold', 'crash', 'stickWind', 'stickHold', 'stick', 'lowWind', 'lowHold', 'low', 'pick', 'toStick', 'carry', 'break', 'look', 'curl']);
 const SLATE = ['#3a4560', '#5d6c88', '#93a3b8'], STONE = ['#726458', '#9c8c74', '#c6b896'], GLASS = ['#d8413a', '#3d6cc0', '#f0c440', '#74a8e8'], EMBER = ['#7a1608', '#f47a18', '#ffc23c', '#fff3a8'];
 // the light: the panes' colours, dark, broad, lit; how wide one is on the floor, how far from one to the next, how fast they walk
@@ -45,7 +46,7 @@ const boss = {
   hp: 520, atk: 12, def: 2, xp: 120, gold: [40, 70], w: 46, h: 118, touch: 0, armour: true, weak: ['crush'], resist: [], bloodless: true,
 
   init(e, F) {
-    Object.assign(e, { state: 'wait', cd: 50, ph: 1, lf: -1, last: '', byWay: true, liveCycle: true, fl: e.y, cut: 0, took: 0, brood: 420, fetched: 0, sinceToll: 0, bell: null, stp: null, slates: [], glass: 0, face: e.face || -1 });
+    Object.assign(e, { state: 'wait', cd: 50, ph: 1, lf: -1, last: '', byWay: true, liveCycle: true, fl: e.y, cut: 0, took: 0, brood: 420, fetched: 0, sinceToll: 0, bell: null, stub: 0, wool: [], stp: null, slates: [], glass: 0, face: e.face || -1 });
     e.atlas = ONE; F.need(TWO); e.gone0 = !!(F.G.save && F.G.save.bosses && F.G.save.bosses[e.area]);
     if (e.gone0) { e.state = 'remains'; e.st = 'remains'; e.atlas = TWO; e.ph = 2; e.harmless = true; e.untargetable = true; e.asleep = false; e.anim = 'death'; e.at = 9999; e.bell = { x: e.x + e.face * 116, y: e.fl - 11, a: 0, rest: true }; }
     F.anim(e, e.gone0 ? 'death' : 'idle'); setBox(e, F);
@@ -54,7 +55,7 @@ const boss = {
   think(e, F) {
     if (e.state === 'remains') { e.at = 9999; return; } if (!F.an(e)) return;
     const p = F.p, dx = F.dx(e), ad = abs(dx), P2 = e.ph === 2, fr = F.frame(e), first = fr !== e.lf, at = (n) => first && fr === K(e, F, n); e.lf = fr;
-    setBox(e, F); unwedge(F); tickBell(e, F); tickSteeple(e, F); tickSlates(e, F); e.sinceToll++; if (e.brood > 0) e.brood--;
+    setBox(e, F); unwedge(F); tickBell(e, F); tickSteeple(e, F); tickSlates(e, F); tickWool(e, F); e.sinceToll++; if (e.brood > 0) e.brood--;
     if (!P2 && e.hp <= e.hpMax * HALF && e.ground && (e.state === 'wait' || e.state === 'recover') && F.need(TWO)) { e.ph = 2; clearAll(e); go(e, F, 'break'); return; }
     switch (e.state) {
       case 'wait': {
@@ -87,8 +88,8 @@ const boss = {
       case 'land': if (e.at < 4 && !e.hitOnce) hitWith(e, F, [-30, -84, 140, 84], 'bound'); if (F.done(e)) { if (e.left > 0) { if (short(e) || (p.x - e.x) * e.face < -40) { e.face = -e.face; F.sfx('step'); } go(e, F, 'crouch'); } else { F.sfx('pant'); rest(e, F, 46); } } break;
 
       // ---- the bell
-      case 'tollWind': if (F.done(e)) { go(e, F, 'tollHold'); e.hold = TELL.toll; F.sfx('creak'); F.telegraph(e, 'glint', TELL.toll, { hold: false, tip: anchor(e, F, 'bell') }); } reach(e, F); break;
-      case 'tollHold': { const b = anchor(e, F, 'bell'); e.cue = [e.x + b[0] * e.face, e.fl + b[1]]; e.cueSafe = true; } if (reach(e, F)) { e.cue = null; break; } if (e.hold % 18 === 0) F.sfx('ting'); if (--e.hold <= 0) { e.cue = null; go(e, F, 'toll'); e.left = 3; } break;
+      case 'tollWind': if (F.done(e)) { go(e, F, 'tollHold'); e.hold = TELL.toll; F.sfx('creak'); } reach(e, F); break;
+      case 'tollHold': { const b = anchor(e, F, 'bell'); e.cue = [e.x + b[0] * e.face, e.fl + b[1]]; e.cueSafe = true; } if (reach(e, F)) { e.cue = null; break; } if (e.hold % 18 === 0) F.sfx('ting'); if (e.hold === COMES) F.telegraph(e, 'glint', COMES, { hold: false, tip: anchor(e, F, 'bell') }); if (--e.hold <= 0) { e.cue = null; go(e, F, 'toll'); e.left = 3; } break;
       case 'toll': {
         if (e.at === 1) { e.hitOnce = false; F.sfx('swingHeavy'); }
         const k = K(e, F, 'stroke'); if (fr === k - 1 || (fr === k && e.at < 13)) { const v = 1.9; if (inside(e.x + e.face * v)) e.x += e.face * v; }
@@ -103,7 +104,7 @@ const boss = {
       case 'after': { const s = sign(e.bell.x - e.x) || 1; e.face = s; if (abs(e.bell.x - e.x) > 132 || !e.bell.rest) { if (!F.walk(e, 2.4)) { e.bell.x = e.x + s * 100; } } else chase(e, F); if (e.tick > 200) { e.bell.x = e.x + s * 100; e.bell.rest = true; } break; }
       case 'lie': if (F.done(e)) { go(e, F, 'chew'); e.hold = OPEN.chew[e.fetched > 1 ? 1 : 0] - e.knocks * 10; e.fetched++; F.telegraph(e, 'glint', 20, { hold: false, tip: anchor(e, F, 'head') }); } break;
       case 'chew': { const w = e.x + e.face * 88; e.bell.x += (w - e.bell.x) * 0.3; e.bell.y = e.fl - 11; if (first && fr === 1) F.sfx('ting'); if (first && fr === 0 && e.tick % 3 === 0) F.sfx('pant'); if (--e.hold <= 0) { go(e, F, 'rise'); } break; }
-      case 'rise': if (at('hung')) { e.bell = null; F.sfx('clank'); F.sfx('ting'); } if (F.done(e)) { e.sinceToll = 0; rest(e, F, 16); } break;
+      case 'rise': if (at('hung')) { e.bell = null; e.stub = 0; e.cut = 0; F.sfx('clank'); F.sfx('ting'); } if (F.done(e)) { e.sinceToll = 0; rest(e, F, 16); } break;
 
       // ---- the light
       case 'shineWind': if (F.done(e)) { go(e, F, 'shine'); light(e, F); } break;
@@ -193,6 +194,8 @@ const boss = {
     if (jam) { ctx.restore(); split(ctx, round(e.bit[0] - cx) + e.face * 2, round(e.bit[1] - cy), e.face); }
     // what is left of the roof burns, till the windows go out
     if (e.alight && an && !e.gone0) { const k = e.dying ? max(0, 1 - max(0, e.dt - 150) / 60) : 1, A = an.roofA && an.roofA[i], B = an.roofB && an.roofB[i]; if (A && B && k > 0.05) { const w = (m) => [e.x + m[0] * e.face, e.y + m[1] + 2]; drawCrest(ctx, [w([B[0] + 9, B[1]]), w(B), w([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 3]), w(A)], 0.62 * k, -e.face * (e.state === 'leap' ? 1.2 : 0.1), e.face, cx, cy, tk >> 1); } }
+    if (!e.dying) rope(ctx, e, F, cx, cy, one);
+    if (e.state === 'tollHold' && e.hold > COMES) { const q = crown(e, F); if (q) openMark(ctx, round(q[0] - cx), round(q[1] - cy) - 5, e.t, (e.hold - COMES) / (TELL.toll - COMES)); }   // (round the rope, where it is to be cut; when it has shut he is about to swing it)
     if (e.bell) { const b = e.bell; one(b.rest ? 'bell_lie' : 'bell_' + (((floor(b.a) % 8) + 8) % 8), b.x, b.y, e.face < 0); }
     if (e.stp && e.stp.fly > 0) { const u = 1 - e.stp.fly / 46; one('steeple_' + (u < 0.14 ? 0 : u < 0.32 ? 1 : u < 0.52 ? 2 : u < 0.74 ? 3 : 4), e.stp.x, e.stp.y, e.stp.d < 0); }
     for (const q of e.slates) one('slate_' + ((q.t >> 2) + q.k) % 4, q.x, q.y);
@@ -203,7 +206,7 @@ const boss = {
     F.lordFalls(e); clearAll(e); e.has = false; e.state = 'dying'; e.dt = 0; e.vx = 0; e.lf = -1; e.harmless = true; e.atlas = TWO; F.anim(e, 'death', true); F.shake(9); F.sfx('whine'); for (const c of F.G.enemies) if (c.maker === e) c.dead = true; return true;
   },
   dieThink(e, F) {
-    e.dt++; tickBell(e, F); tickSteeple(e, F); tickSlates(e, F); if (e.state === 'remains') { e.at = 9999; return; }
+    e.dt++; tickBell(e, F); tickSteeple(e, F); tickSlates(e, F); tickWool(e, F); if (e.state === 'remains') { e.at = 9999; return; }
     if (e.y < e.fl) { e.vy = min(7, max(0, e.vy) + 0.3); e.y = min(e.fl, e.y + e.vy); if (e.y >= e.fl) { e.ground = true; e.vy = 0; F.sfx('thud'); F.shake(6); } }
     const fr = F.frame(e), first = fr !== e.lf, at = (n) => first && fr === K(e, F, n); e.lf = fr;
     if (at('look')) F.sfx('whine'); if (at('round')) { const b = anchor(e, F, 'bell'); e.bell = { x: e.x + e.face * 84, y: e.fl + b[1], vx: e.face * 1.5, vy: 0, a: 1, rest: false, t: 0 }; F.sfx('step'); } if (at('down')) { F.sfx('thud'); F.shake(5); for (const x of [-50, 20, 70]) F.spawnFx('dust', e.x + e.face * x, e.fl - 3); }
@@ -222,7 +225,7 @@ function choose(e, F, dx, ad, P2) {
 }
 function start(e, F, k) {
   if (k === 'bite') { go(e, F, 'bite'); e.hold = e.ph === 2 ? TELL.bite - 5 : TELL.bite; } else if (k === 'bounds') { e.left = e.ph === 2 ? 2 : 3; e.nth = 0; if (short(e)) e.face = -e.face; go(e, F, 'scrape'); e.hold = e.ph === 2 ? TELL.scrape - 12 : TELL.scrape; }
-  else if (k === 'toll') { go(e, F, 'tollWind'); e.cut = 0; e.sinceToll = 0; } else if (k === 'light') go(e, F, 'shineWind'); else if (k === 'shake') go(e, F, 'shakeWind'); else if (k === 'howl') { go(e, F, 'howl'); e.brood = 1100; }
+  else if (k === 'toll') { go(e, F, 'tollWind'); e.sinceToll = 0; } else if (k === 'light') go(e, F, 'shineWind'); else if (k === 'shake') go(e, F, 'shakeWind'); else if (k === 'howl') { go(e, F, 'howl'); e.brood = 1100; }
   else if (k === 'curl') { go(e, F, 'curl'); e.hold = TELL.curl; e.pecks = 0; e.curled = e.t + 620; } else if (k === 'crash') go(e, F, 'crashWind'); else if (k === 'stick') toStick(e, F);
 }
 function toStick(e, F) { e.state = 'toStick'; e.tick = 0; show(e, F, 'idle'); }
@@ -257,9 +260,20 @@ function clearAll(e) { e.panes = null; e.slates = []; e.next = null; e.hitOnce =
 // the man's own blade at the rope of it, while it hangs for him
 function reach(e, F) {
   const b = anchor(e, F, 'bell'), X = e.x + b[0] * e.face, Y = e.fl + b[1]; if (!struck(e, F, [X - 15, Y - 20, 30, 40], 'bell')) return false;
-  e.cut += F.p.atk.cls === 'heavy' ? 2 : 1; F.sfx('ting'); F.spawnFx('spark', X, Y - 10); if (e.cut < 2) { F.debris(X, Y - 16, 3, ['#d2433a', '#e8dcbc']); return false; }
+  e.cut += F.p.atk.cls === 'heavy' ? 2 : 1; F.sfx('ting'); F.spawnFx('spark', X, Y - 10);
+  if (e.cut < 2) { shed(e, F, 5); F.sfx('creak'); F.freeze(3); return false; }   // (one cord of it is left, and everyone can see so: it stays cut till he has tied it on again)
   e.knocks = 0; const l = e.x - LO, r = HI - e.x, s = (F.p.face || 1) * ((F.p.face || 1) > 0 ? r : l) > 0 && ((F.p.face || 1) > 0 ? r : l) > 90 ? F.p.face || 1 : r > l ? 1 : -1;
-  e.bell = { x: X, y: Y, vx: s * 4.4, vy: -4.6, a: 0, t: 0, rest: false }; F.sfx('toll'); F.freeze(6); F.shake(6); F.debris(X, Y - 16, 8, ['#d2433a', '#e8dcbc', '#dcbf6c']); go(e, F, 'yelp'); F.sfx('whine'); return true;
+  e.bell = { x: X, y: Y, vx: s * 4.4, vy: -4.6, a: 0, t: 0, rest: false }; F.sfx('toll'); F.freeze(6); F.shake(6); shed(e, F, 9); e.cut = 0; e.stub = 1; go(e, F, 'yelp'); F.sfx('whine'); return true;
+}
+// the wool that comes out of the rope: threads of it, going down slowly from side to side. While it hangs by a cord another lets go now and then
+const crown = (e, F, k = 'crown') => { const an = F.an(e), q = an && an[k] && an[k][F.frame(e)]; return q ? [e.x + q[0] * e.face, e.y + q[1]] : null; };
+function shed(e, F, n) { const q = crown(e, F) || crown(e, F, 'ring'); if (!q) return; for (let i = 0; i < n && e.wool.length < 16; i++) e.wool.push({ x: q[0] + F.irnd(-5, 5), y: q[1] + F.irnd(-5, 3), vx: F.rnd(-0.9, 0.9), v: F.rnd(0.35, 0.75), t: F.irnd(0, 30), c: i % 2 }); }
+function tickWool(e, F) { if (e.cut === 1 && e.ph === 1 && !e.dying && e.t % 34 === 0) shed(e, F, 1); if (!e.wool.length) return; for (const q of e.wool) { q.t++; q.vx *= 0.94; q.x += q.vx + sin(q.t * 0.11) * 0.35; q.y += q.v; } e.wool = e.wool.filter((q) => q.y < e.fl - 1); }
+const LEANS = [-24, 0, 24, 60, 86], WOOL = [['#d2433a', '#8c1f2c'], ['#e8dcbc', '#a89878']];
+function rope(ctx, e, F, cx, cy, one) {
+  if (e.ph === 1 && e.cut === 1) { const q = crown(e, F), r = crown(e, F, 'ring'); if (q && r) { const a = Math.atan2((q[0] - r[0]) * e.face, max(0.01, q[1] - r[1])) * 180 / PI; let k = 0; LEANS.forEach((b, i) => { if (abs(b - a) < abs(LEANS[k] - a)) k = i; }); const h = crown(e, F, 'throat') || r, d = Math.hypot(q[0] - h[0], q[1] - h[1]); if (a > -45) one(`fray_${abs(q[0] - r[0]) + abs(q[1] - r[1]) < 9 || d < 7 ? 's' : (d > 15 ? 'l' : '') + k}${(e.t >> 4) & 1}`, q[0], q[1], e.face < 0); } }   // (at the lean the bell has; swung right back it is behind his chest)
+  else if (e.stub && e.bell && e.ph === 1) { const r = crown(e, F, 'throat'); if (r) one('stub_' + ((e.t >> 3) & 1), r[0], r[1] + 14, e.face < 0); }   // (from the collar's edge as it is seen: nothing where his ear hangs before it)
+  for (const q of e.wool) { const s = (q.t >> 3) & 3, x = round(q.x - cx), y = round(q.y - cy), [a, b] = WOOL[q.c]; ctx.fillStyle = a; if (s & 1) { ctx.fillRect(x, y, 2, 1); ctx.fillRect(x + (s > 1 ? -2 : 2), y + 1, 2, 1); } else ctx.fillRect(x, y, 1, 3); ctx.fillStyle = b; ctx.fillRect(x, y + 2 + ((s & 1) ? 0 : 1), 1, 1); }
 }
 function tickBell(e, F) {
   const b = e.bell; if (!b) return; b.t = (b.t || 0) + 1; if (e.state === 'chew' || e.state === 'lie' || e.state === 'rise') return;
@@ -324,5 +338,5 @@ function beams(ctx, e, F, cx, cy) {
   ctx.globalAlpha = a0;
 }
 
-export default lean(boss, { atk: (e) => ATK.has(e.state) || (e.state === 'land' && e.left > 0), reel: (e) => /^(lie|chew|jam|reel)$/.test(e.state), hide: 0.06, open: 62, hugN: 1e9, floor: (e) => e.fl, glint: (e) => [e.x + e.face * 60, e.y - 140] });
+export default lean(boss, { atk: (e) => ATK.has(e.state) || (e.state === 'land' && e.left > 0), reel: (e) => /^(lie|chew|jam|reel)$/.test(e.state), hide: 0.06, open: 62, hugN: 1e9, floor: (e) => e.fl, glint: (e, F) => { const h = anchor(e, F, 'head'); return [e.x + (h[0] - 14) * e.face, e.y + h[1] - 14]; } });   // (on the dark of his own cap: over him it is lost among the window's roundels)
 void cos;

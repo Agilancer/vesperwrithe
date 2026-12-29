@@ -24,11 +24,14 @@ export function meat(add, kind, O, d, nm = '', k = 1, f = 0) {
   add('ties' + nm, TI, plain(LINEN, CW, -0.1), { eps: 0.3 });
 }
 // the hook a piece hangs from: its eye above, its point under
-function railhook(add, y, nm = '') { const P = [[0, -26], [0, -14], [1.4, -6], [5, -1], [5.6, 5], [1.4, 9], [-3.6, 7.6], [-6, 3]]; add('rh' + nm, P.slice(1).map((p, i) => cone([P[i][0], y + P[i][1], 3], [p[0], y + p[1], 3], 2.1 - i * 0.12, 2 - i * 0.12, 0)), plain(STEEL, CB, 0.02, 0.3), { eps: 0.4 }); add('reye' + nm, ringOf([0, y - 29, 3], [1, 0, 0], [0, 1, 0], 3.4, 1.4, 10), plain(STEEL, CB, 0.08, 0.3), { eps: 0.4 }); }
+function railhook(add, y, nm = '', turn = (q) => q) { const P = [[0, -26], [0, -14], [1.4, -6], [5, -1], [5.6, 5], [1.4, 9], [-3.6, 7.6], [-6, 3]]; add('rh' + nm, P.slice(1).map((p, i) => cone(turn([P[i][0], y + P[i][1], 3]), turn([p[0], y + p[1], 3]), 2.1 - i * 0.12, 2 - i * 0.12, 0)), plain(STEEL, CB, 0.02, 0.3), { eps: 0.4 }); add('reye' + nm, ringOf([0, y - 29, 3], [1, 0, 0], [0, 1, 0], 3.4, 1.4, 10), plain(STEEL, CB, 0.08, 0.3), { eps: 0.4 }); }
+const LEAN = [-10, -5, 5, 10];
 export const HOOKUP = 58;   // how far over the middle of what hangs the top of its hook is
 function rail(pk) {
   // (rest_: as it hangs there when nobody is minding it, a tone and a half down, so that his face is the brightest flesh in the room)
   for (const [nm, dv] of [['hang_', 0], ['rest_', 0.24]]) for (let k = 0; k < 3; k++) { const G = [], add = into(G); railhook(add, -26); const a2 = (n, q, mat, x) => add(n, q, (p, m, v) => mat(p, m, v * (1 - dv) - dv * 0.5), x); meat(a2, k, [0, -24, 0], [0, 1, 0], '', 1.04, k === 1 ? 0.5 : 0); put(pk, nm + k, cast(60, 100, 30, 62, G), 'rail'); }
+  // (lean_<piece><0..3>: swung over on its chain, about the eye of its hook: ten degrees and five to the one side, five and ten to the other)
+  LEAN.forEach((a, i) => { for (let k = 0; k < 3; k++) { const G = [], add = into(G), c = cos(a * PI / 180), s = sin(a * PI / 180), turn = ([x, y, z]) => [x * c + (y + 55) * s, -55 - x * s + (y + 55) * c, z]; railhook(add, -26, '', turn); meat(add, k, turn([0, -24, 0]), [s, c, 0], '', 1.04, k === 1 ? 0.5 : 0); put(pk, `lean_${k}${i}`, cast(84, 100, 42, 62, G), 'rail'); } });
   { const G = []; railhook(into(G), -26); put(pk, 'railhook', cast(60, 100, 30, 62, G), 'rail'); }
   // the chain: a link flat and a link on edge, in turn, 12 px the pair
   for (const [nm, n] of [['rail', 4], ['rail12', 1]]) { const L = []; for (let i = 0; i < n; i++) { const y = i * 12; L.push(...ringOf([0, y + 3, 0], [1, 0, 0], [0, 1, 0], 2.7, 1.1, 10, 4), cone([0, y + 6.4, 0.6], [0, y + 11.8, 0.6], 1.3, 1.3, 0)); } put(pk, nm, cast(20, n * 12 + 8, 10, 4, [{ name: 'c', solids: L, mat: plain(STEEL, CB, -0.04, 0.2), eps: 0.4, selfSeam: 0.8 }], { ink: false }), 'rail'); }

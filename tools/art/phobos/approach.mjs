@@ -10,6 +10,8 @@ import { hearth, armsRack, ledgers, strongbox, treadwheel, windDrum, weight, sho
 import { wardLamp, pylon } from './wardwork.mjs';
 import { rustic, pilaster, glassLantern as lantern0, STU, GILD, STUC } from './mansion.mjs';
 import { banner as vBanner, shield, vee } from '../heraldry.mjs';
+import { cup } from '../packs/gatestones.mjs';
+import { STONES } from '../../../src/phobos.js';
 import * as G from './crag.mjs';
 import * as GW from './giantwork.mjs';
 import { BAS, KST, ROCK, ROCKD, WALLB, NEARB, TRIMB, TRIMN, TRIMD, FRAME, basket, DEEPB, KING, KINGD, BLOOD, REDC, IRON, IRONL, basalt, scree, kingHead, seated, cracks, watchFire, cresset, scaffold, ladderOn, blockOn, ropeTo, stains, stoneHand, box, mod } from './crag.mjs';
@@ -162,10 +164,12 @@ function switchbacks(r) {
 function castleGate(r) {
   const B = mk(r, { ...OUT, rockAt: undefined }), K = B.K, P = B.P; watchFire(B, 128, f, { h: 100, lr: 210 }); watchFire(B, 536, f, { h: 100, lr: 210 }); B.torch(274, 308, { r: 104, k: 1.2 }).torch(384, 308, { r: 104, k: 1.2 });
   crags(K, 0, 236, f, (x) => 300 - 30 * vnoise(x / 40, 5) + x * 0.1, 31, { z: -90 }); parapet(K, 16, 180, f, { z: -40 }); parapet(K, 480, 640, f, { z: -40 });
-  tower(K, 206, 84, 26, f, { z: -10, strings: [150, 262] }); tower(K, 450, 84, 26, f, { z: -10, strings: [150, 262] }); for (const x of [206, 450]) { slit(K, x, 84, 42, -2, 1); slit(K, x, 192, 42, -2, 0); }
+  tower(K, 206, 84, 26, f, { z: -10, strings: [150, 270] }); tower(K, 450, 84, 26, f, { z: -10, strings: [150, 270] }); for (const x of [206, 450]) { slit(K, x, 84, 42, -2, 1); slit(K, x, 192, 42, -2, 0); }
   // the passage under it: ribs, and red light
-  wall(K, 240, 416, 284, f, { z: -30, seed: 77 }); for (const x of [252, 296, 362, 404]) pier(K, x, 296, f, 12, { mt: TRIMB, z: -20 }); wall(K, 236, 420, 0, 290, { z: -14, seed: 71 }); string(K, 232, 424, 44, -8); string(K, 244, 412, 262, -8); for (const x of [258, 398]) slit(K, x, 172, 46, -8, 1); niche(K, hole(328, 262, 116, 142, 0.6)); kingHead(K, 328, 178, 41, { z: -12 }); stains(K, [[306, 176, 40, 4], [352, 176, 34, 4], [328, 238, 24, 9]], 0.7); crenels(K, 238, 420, 44, { z: -6 });
-  pits(B); B.back(); return fin(B, { ash: [[0, 640]], embers: [[0, 640]], crows: [[206, 8, 1], [420, 26, -1]], smoke: [[128, 246], [536, 246]] });
+  wall(K, 240, 416, 284, f, { z: -30, seed: 77 }); for (const x of [252, 296, 362, 404]) pier(K, x, 296, f, 12, { mt: TRIMB, z: -20 }); wall(K, 236, 420, 0, 290, { z: -14, seed: 71 }); string(K, 232, 424, 44, -8); for (const x of [258, 398]) slit(K, x, 158, 46, -8, 1); niche(K, hole(328, 246, 116, 142, 0.6)); kingHead(K, 328, 162, 41, { z: -12 }); stains(K, [[306, 160, 40, 4], [352, 160, 34, 4], [328, 222, 24, 9]], 0.7); crenels(K, 238, 420, 44, { z: -6 });
+  // the band over the passage, between two courses: the eleven cups are let into it (STONES, src/phobos.js), seven, the slot the great bolt runs in, and four
+  const { x: CUPS, y: CUPY, bolt: BOLTX } = STONES; string(K, 244, 412, 246, -8); K.slab(quad(246, 256, 164, 17), { ...TRIMB, b: 1.5 }, { z: -12, bev: 1, t: -0.6 }); string(K, 244, 412, 271, -10, TRIMB, 5); for (const x of CUPS) K.field([x - 8, CUPY - 8, x + 9, CUPY + 9], (a, b) => (a + 0.5 - x) ** 2 + (b + 0.5 - CUPY) ** 2 < 52, () => -15, { ...TRIMB, b: 0.7 }); K.slab(quad(BOLTX - 7, 256, 14, 32), { ...TRIMB, b: 1.7 }, { z: -6, bev: 1.6, h: 3 }); K.slab(quad(BOLTX - 5, 256, 10, 32), { ...TRIMB, b: 0.5 }, { z: -4, bev: 1 });
+  pits(B); B.back(); for (const x of CUPS) P.back.blit(cup(), x - 5, CUPY - 5); return fin(B, { ash: [[0, 640]], embers: [[0, 640]], crows: [[206, 8, 1], [420, 26, -1]], smoke: [[128, 246], [536, 246]] });
 }
 
 // ================================================================ the gate passage before the Captain's yard
