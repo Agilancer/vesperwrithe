@@ -96,8 +96,22 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   Wayrings let you travel between rings you have awakened.
 * **The castle map** marks rest altars (blue), warp stones (violet), the librarian (green) and bosses (red),
   with a legend under the map.
-* **Sound**: a recorded score (`assets/music/`, OGG with MP3 for Safari) and effects synthesised in the browser; three
-  small synthesised pieces stand in when the score cannot play.
+* **Sound** uses the recorded score in `assets/music/` and sampled effects in `assets/sfx/`.
+  Creature profiles share recordings, with per-kind pitch and a separate sound for each boss entrance.
+  The original speech bubbles, character sounds and score retain their existing synthesis and playback paths.
+  The original event synthesizers cover missed downloads when a matching sound exists.
+
+### Sound effects
+
+`src/gameSounds.js` associates actions with animation events, enemies, rooms and equipment.
+`src/sampler.js` decodes individual MP3 streams from content-addressed packs. The touch and
+low-memory configuration budgets 12 MiB for decoded samples and 12 concurrent one-shots.
+Room ambience crossfades separately. The score and speech bubbles bypass this effects bus.
+
+Run `node tools/test_sfx.mjs` to check the packed files and gameplay registries.
+To rebuild, extract the approved Vesperwrithe_SFX masters, then run
+`python tools/build_sfx.py /path/to/Vesperwrithe_SFX` with NumPy, SciPy and FFmpeg with libmp3lame.
+The script renders the weapon takes and writes the packs and `src/sfxData.js` together.
 
 ## How the art is made
 
@@ -131,7 +145,9 @@ src/player.js             movement, attacks, scarf, afterimages, levels
 src/enemies.js            zombies, candles, chests, drops
 src/fx.js                 blood, gibs, stains, sparks, numbers, light pools
 src/ui.js, src/font.js    HUD, pause book, castle map, the game's own pixel type
-src/audio.js              the score, synthesised effects and fallback music
+src/audio.js              the score, speech bubbles and fallback sounds
+src/sampler.js            sampled effects, scheduling and memory limits
+src/gameSounds.js         creature, room and action sound selection
 src/input.js              keyboard, gamepads, touch
 tools/bake.mjs, tools/art the art pipeline        tools/shot.mjs  headless playtests and screenshots
 tools/check_castle.mjs    walks every generated room and reports any way in or out that cannot be reached

@@ -257,8 +257,8 @@ export default {
     puppet(e, F); crown(e, F); drift(e);
     if (first && TELL[e.state]) for (const [a, kind, tip, b] of TELL[e.state]) if (fr === K(e, F, a)) F.telegraph(e, kind, until(F.an(e), K(e, F, b)) - until(F.an(e), fr), { hold: false, tip: ptOf(e, F, tip) });
     switch (e.state) {
-      case 'sleep': F.face(e); go(e, F, 'wake', undefined, 'howl'); e.harmless = true; F.sfx('rise'); break;
-      case 'wake': if (at('cry')) { F.shake(5); F.sfx('groan'); } if (fin) { e.harmless = false; go(e, F, 'idle', 30); } break;
+      case 'sleep': F.face(e); go(e, F, 'wake', undefined, 'howl'); e.harmless = true; F.sfx('links'); break;
+      case 'wake': if (at('cry')) { F.shake(5); F.sfx('bloodMoon'); } if (fin) { e.harmless = false; go(e, F, 'idle', 30); } break;
       case 'idle': {   // hackles up: he holds till the volley has flown, and gives a man who parried it time to recover
         if (e.counterArt && !e.counterArt.cancelled && e.counterArt.age < 6) { F.face(e); go(e, F, 'guard', undefined, 'hackles'); break; }
         if (after(e, F)) break;
@@ -361,9 +361,9 @@ export default {
       case 'getup': if (fin) go(e, F, e.tc && e.tc.st === 'ride' ? 'throw' : 'idle', 10); break;
       // ---- the howl and the pack
       case 'howl': {
-        if (at('cry')) { F.sfx('rise'); F.shake(4); }
-        if (e.cut) { e.cut = false; go(e, F, 'yelp'); F.sfx('deny'); F.sfx('groan'); F.shake(3); F.debris(e.den, e.floor - 70, 10, SEAL[e.calls]); e.turnNext = true; break; }
-        if (fin) { const w = callWolf(e, F, e.den); if (w) e.pack.push(w); e.calls++; go(e, F, 'idle', 30); }
+        if (at('cry')) { F.sfx('bloodMoon'); F.shake(4); }
+        if (e.cut) { e.cut = false; go(e, F, 'yelp'); F.sfx('yip'); F.shake(3); F.debris(e.den, e.floor - 70, 10, SEAL[e.calls]); e.turnNext = true; break; }
+        if (fin) { const w = callWolf(e, F, e.den); if (w) { e.pack.push(w); F.sfx('packAnswer'); } e.calls++; go(e, F, 'idle', 30); }
         break;
       }
       case 'yelp': if (fin) { const bx = F.clamp(e.x - e.face * 110, WL - 30, WR + 30), w = callWolf(e, F, bx); e.calls++; e.turnNext = false; if (w) turncoat(e, F, w, 'spring'); go(e, F, 'brace', undefined, 'idle'); } break;
@@ -376,7 +376,7 @@ export default {
       case 'crownless':
         if (at('grip')) { F.sfx('groan'); F.shake(3); } if (at('off')) { F.sfx('coin'); F.shake(4); e.cape = { x: e.x, f: e.face, t: 0 }; }
         if (at('dash')) { e.crownAt = { x: F.clamp(e.x + e.face * 92, 40, F.G.rw - 40), y: e.floor - 8, cd: 40 }; kick(F, e.crownAt, e.face * 2.6, -3.4); F.sfx('thud'); F.shake(8); dust(F, e.x + e.face * 84, e.floor, 6, WOOD); }
-        if (at('roar')) { F.sfx('rise'); F.shake(8); F.freeze(4); }
+        if (at('roar')) { F.sfx('alpha'); F.shake(8); F.freeze(4); }
         if (fin) { e.p2 = true; e.harmless = false; go(e, F, 'idle', 6); }
         break;
     }
@@ -407,7 +407,7 @@ export default {
     if (e.tc && e.tc.w && !e.tc.w.dead) { e.tc.w.stun = 0; e.tc = null; }
     e.y = Math.min(e.y, e.floor); e.vy = 0; e.harmless = true; e.want = 0; e.k = 0;
     if (!e.crownAt) e.crownAt = { x: F.clamp(e.x + e.face * 150, WL, WR), y: e.floor, st: 'down' };
-    show(e, F, 'death'); e.lf = -1; F.sfx('groan'); F.shake(7);
+    show(e, F, 'death'); e.lf = -1; F.sfx('chuff2'); F.shake(7);
     for (const s of F.G.foeShots || []) if (s.from === e) s.dead = true;
     return true;
   },
@@ -419,12 +419,12 @@ export default {
     const fr = F.frame(e), first = fr !== e.lf, at = (n) => first && fr === K(e, F, n), an = F.an(e); e.lf = fr; if (!an) return;
     if (at('knees')) { F.sfx('thud'); F.shake(5); dust(F, e.x + f * 10, e.floor, 5); dust(F, e.x - f * 26, e.floor, 0); } if (at('crawl')) F.sfx('step');
     if (at('down')) { F.sfx('thud'); F.shake(7); dust(F, e.x - f * 40, e.floor, 4); dust(F, e.x + f * 50, e.floor, 6); }
-    if (at('last')) F.sfx('groan');
+    if (at('last')) F.sfx('varganFall');
     for (let i = 0; i < 6; i++) if (at('shed' + i)) { if (i % 2 === 0) F.sfx('step'); for (const x of i % 2 ? [-46] : [40]) locks(e, F, 1, e.x + f * x, e.floor - 44 + i * 5, i % 2 ? 1 : -1); }
     // and by itself, out of wherever it was, the crown comes to him: rolling on its rim, slowing, to his hand
     const to = e.x + f * 52, hand = K(e, F, 'reach');
-    if (at('look') && c.st !== 'had') { c.st = 'roll'; c.y = e.floor; c.d = 0; c.v = 0; F.sfx('coin'); }
-    if (c.st === 'roll') { const d = to - c.x, m = Math.abs(d); c.v = Math.min(3.4, c.v + 0.08, 0.7 + m * 0.05); const s = Math.sign(d) * Math.min(m, c.v); c.x += s; c.d += s; if (m > 20 && Math.floor(c.d / 26) !== Math.floor((c.d - s) / 26)) F.sfx('tick'); if (m < 0.6) { c.st = 'rock'; c.t = 0; F.sfx('coin'); } }
+    if (at('look') && c.st !== 'had') { c.st = 'roll'; c.y = e.floor; c.d = 0; c.v = 0; F.sfx('crownRoll'); }
+    if (c.st === 'roll') { const d = to - c.x, m = Math.abs(d); c.v = Math.min(3.4, c.v + 0.08, 0.7 + m * 0.05); const s = Math.sign(d) * Math.min(m, c.v); c.x += s; c.d += s; if (m > 20 && Math.floor(c.d / 26) !== Math.floor((c.d - s) / 26)) F.sfx('key2'); if (m < 0.6) { c.st = 'rock'; c.t = 0; F.sfx('coin'); } }
     if (fr === hand && c.st !== 'down' && c.st !== 'had') e.at = Math.min(e.at, until(an, hand) + 4);   // he waits for it
     if (at('take')) { c.st = 'had'; F.sfx('coin'); } if (at('on')) F.sfx('orbChime'); if (at('rest')) F.sfx('step');
     if (F.done(e) && !e.tufts.some((q) => !q.on)) { e.tufts.length = 0; e.remains = e.noBar = e.harmless = true; }

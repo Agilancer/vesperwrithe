@@ -92,7 +92,7 @@ const ST = {
   // it has not seen him: it stands, and now and then puts its nose to the ground
   idle(e, F, p, ad) {
     const P = e.pack; F.face(e); if (e.anim !== 'scent') clip(e, F, 'idle');
-    if (P.howled || (ad < 280 && F.seen(e, 0))) { if (!P.howled) { P.howled = true; go(e, F, 'howl', 'howl'); F.sfx('groan'); } else ring(e, F); return; }
+    if (P.howled || (ad < 280 && F.seen(e, 0))) { if (!P.howled) { P.howled = true; go(e, F, 'howl', 'howl'); F.sfx('forestHowl'); } else ring(e, F); return; }
     if (e.anim === 'scent') { if (F.done(e)) { clip(e, F, 'idle'); e.tm = 0; } } else if (e.tm > (e.lull ??= F.irnd(150, 330))) { e.lull = undefined; clip(e, F, 'scent'); }
   },
   howl(e, F) { if (F.done(e)) ring(e, F); },

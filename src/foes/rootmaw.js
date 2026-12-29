@@ -42,7 +42,7 @@ function spit(e,F) {
     dmg:Math.ceil(F.st(e).atk*.7),frames:['rm_glob'],
     think(s) { if(s.t%3===0) F.debris(s.x,s.y,1,['#94a426','#ecf27e']); },
     onEnd(s) { F.debris(s.x,s.y,7,['#465816','#94a426','#ecf27e']); }});
-  F.sfx('squelch');
+  F.sfx('spitjet');
 }
 export function thinkRootmaw(e,F) {
   const p=F.p, t=++e.tm, angry=e.hp<e.hpMax*.5;
@@ -53,11 +53,11 @@ export function thinkRootmaw(e,F) {
     case 'dormant':
       if(!stoodOn(e,p)) return;
       e.untargetable=false; phase(e,'wake');
-      F.shake(3); F.sfx('rise'); F.G.banner={text:'THE ROOTMAW',t:0};
+      F.shake(3); F.sfx('roots'); F.G.banner={text:'THE ROOTMAW',t:0};
       break;
     case 'wake':
       pose(REST-8*ease(t/35),mix(11,43,t/34),ease(t/24),3*ease(t/30));
-      if(t===6) F.sfx('tick');
+      if(t===6) F.sfx('skitter');
       if(t<=14 && e.deck) {
         const riding = p.onGround && p.y===e.y-e.deck.height && p.x>=e.hole+10 && p.x<=e.x+12;
         e.deck.height=BACK+Math.round(11*e.lift);
@@ -74,7 +74,7 @@ export function thinkRootmaw(e,F) {
       // He is spat at where no lunge would find him. How long it holds the coil is never twice the same.
       if(t===1) {
         if(!inReach(e,F) && !e.spat) { phase(e,'venom'); break; }
-        e.held=(angry?36:44)+F.irnd(-4,10); F.sfx('tick');
+        e.held=(angry?36:44)+F.irnd(-4,10); F.sfx('pincers');
       }
       const n=e.held;
       if(t<=n-16) e.aim=target(e,F);
@@ -85,7 +85,7 @@ export function thinkRootmaw(e,F) {
     case 'lunge': {
       e.spat=false;
       pose(mix(e.start,e.aim+8,t/12),mix(e.fromH,18,t/10),1,3-3*ease((t-7)/5));
-      if(t===1) F.sfx('swing');
+      if(t===1) F.sfx('centipede');
       if(t>=4 && t<=15 && !e.bit) e.bit=F.strike(e,[-12,-e.height-10,39,22]);
       if(t===12) { F.shake(3); F.spawnFx('dust',e.x+14,e.y); }
       if(t>=18) { e.bit=false; phase(e,'winded'); }
@@ -102,7 +102,7 @@ export function thinkRootmaw(e,F) {
     case 'venom':
       pose(mix(e.start,92,t/32),mix(e.fromH,49,t/32)+2*Math.sin(t*.15),1,3*ease(t/22));
       e.spat=true;
-      if(t===12) F.sfx('tick');
+      if(t===12) F.sfx('skitter');
       if(t===40 || t===60 || (angry && t===80)) spit(e,F);
       if(t>=(angry?103:87)) phase(e,'retreat');
       break;
@@ -112,8 +112,8 @@ export function thinkRootmaw(e,F) {
       if(t>=36) phase(e,'buried');
       break;
     case 'buried':
-      if(t===12 || t===27) { F.spawnFx('dust',e.hole+5,e.y); F.sfx('tick'); }
-      if(t>=40) { e.aim=target(e,F); phase(e,'burst'); F.sfx('rise'); }
+      if(t===12 || t===27) { F.spawnFx('dust',e.hole+5,e.y); F.sfx('skitter'); }
+      if(t>=40) { e.aim=target(e,F); phase(e,'burst'); F.sfx('centipede'); }
       break;
     case 'burst':
       pose(mix(-42,e.aim,t/24),mix(11,24,(t-9)/14),ease((t-8)/14),3*ease((t-6)/8));
@@ -133,7 +133,7 @@ export function killRootmaw(e,F) {
   e.deck=null; phase(e,'death'); e.fromLift=e.lift; e.untargetable=true; e.flash=0;
   F.G.foeShots=F.G.foeShots.filter(s=>s.from!==e);
   F.G.save.rootmawSlain=true; F.storeSave();
-  F.sfx('squelch'); F.debris(e.x,e.y-e.height,14,F.st(e).bits); F.shake(4);
+  F.sfx('branch'); F.debris(e.x,e.y-e.height,14,F.st(e).bits); F.shake(4);
   return true;
 }
 export function fallRootmaw(e,F) {
@@ -151,7 +151,7 @@ export function fallRootmaw(e,F) {
   e.height=mix(e.fromH,11,t/38)+Math.sin(Math.PI*unit(t/38))*15;
   e.lift=e.fromLift*(1-ease((t-8)/32));
   e.jaw=Math.round(3*(1-ease(t/30)));
-  if(t===38) { F.sfx('thud'); F.shake(4); F.spawnFx('dust',e.x,e.y); }
+  if(t===38) { F.sfx('shellFall'); F.shake(4); F.spawnFx('dust',e.x,e.y); }
   if(t>=48) { rest(e,true); stoodOn(e,F.p); }
 }
 

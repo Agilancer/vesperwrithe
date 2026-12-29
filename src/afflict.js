@@ -1,3 +1,4 @@
+import { statusSound } from './gameSounds.js';
 // Afflictions: what an afflicted blow leaves in a foe (src/arms.js AFFLICT), and how it looks while it lasts.
 //   burn      alight: a tick of fire every 20 for two and a half seconds, flames licking up off it
 //   frost     chill builds with each blow and slows it; full, it freezes solid (held, iced over) and the next blow shatters it
@@ -160,7 +161,7 @@ function react(e, a, aff, p0, b, mx, my) {
 export function afflict(e, aff, pow, o = {}) {
   if (!aff || !alive(e)) return;
   const a = AF(e), b = boxOf(e), mx = b[0] + b[2] / 2, my = b[1] + b[3] / 2, p = Math.max(1, pow), k = o.light ? 0 : (o.heavy ? 1.5 : 1) * clamp(o.share ?? 1, 0.15, 1.2);
-  if (!o.light && !o.chained && !o.lay) { const met = react(e, a, aff, p, b, mx, my);   // only his own blows and arts set a meeting off: a familiar, a kindled kill and an arc only lay
+  if (!o.light && !o.chained && !o.lay) { statusSound(aff); const met = react(e, a, aff, p, b, mx, my);   // only his own blows and arts set a meeting off: a familiar, a kindled kill and an arc only lay
     if (!alive(e)) return; if (met === 'SCALD' || met === 'SUNDER') return; if (met === 'CONDUCT') o = { ...o, chained: true }; if (met === 'IGNITE' && aff === 'poison') return; }
   if (!o.light) { const L = a.laidBy || (a.laidBy = {}); L[aff] = [p, G.tick]; }   // what each affliction was last laid with: a meeting is sized against the OTHER one's blow, never his own crit
   // a lord shrugs off the stun, the push and the arc: every fourth such blow of his own lands half as hard again instead

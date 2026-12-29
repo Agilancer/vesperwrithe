@@ -1,3 +1,4 @@
+import { familySound, attackSound, hurtSound, deathSound, updateCreatureSounds } from './gameSounds.js';
 import {drawTraces,traceStrike} from './attack-art.js';
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
 import { ART, draw, animAt, animLen, twoTone, canvasOf, veil, need } from './assets.js';
@@ -119,7 +120,7 @@ function updateBar(e, p) {
   if (!e.open && e.needs && flag(e.needs)) setBar(e, true);   // opened by what he has just found
   if (e.open || !e.text) return;
   const text = typeof e.text === 'function' ? e.text(G.save) : e.text;
-  if (p.x + 20 > x0 && p.x - 20 < x1 && p.y > y0 - 10 && p.y < y1 + 40) { if (!G.msg || G.msg.text !== text) { G.msg = { text, t: 0 }; sfx('deny'); } else G.msg.t = Math.min(G.msg.t, 40); }
+  if (p.x + 20 > x0 && p.x - 20 < x1 && p.y > y0 - 10 && p.y < y1 + 40) { if (!G.msg || G.msg.text !== text) { G.msg = { text, t: 0 }; sfx('lockDenied'); } else G.msg.t = Math.min(G.msg.t, 40); }
 }
 // The rotten bridge holds for a while once he is on it, then all of it goes. A long way down, then it is back as it was.
 function updateBridge(e, p) {
@@ -505,7 +506,7 @@ function hitZombie(z, a, p) {
   const dir = Math.sign(z.x - p.x) || p.face, hy = clamp(p.y - 30, z.y - st.h + 6, z.y - 10), lost = !heavy && shrouded(z, dir);
   if (a.quiet) { z.hp -= dmg; a.hits.add(z); number(z.x + rnd(-6, 6), z.y - st.h - 4, dmg, a.col || '#ffffff', a.big); if (z.hp > 0) return; }
   else {
-  if (z.state === 'brace' && dir === -z.face && !heavy) { dmg = Math.max(1, Math.round(dmg / 2)); sfx('clang'); spawnFx('spark', z.x + z.face * 10, hy); z.brace = 0; }   // the gate corpse's guard turns half a blow, and it answers
+  if (z.state === 'brace' && dir === -z.face && !heavy) { dmg = Math.max(1, Math.round(dmg / 2)); sfx('shield'); spawnFx('spark', z.x + z.face * 10, hy); z.brace = 0; }   // the gate corpse's guard turns half a blow, and it answers
   if (lost) dmg = Math.max(1, Math.round(dmg / 2));   // half a blow is lost in the veil and she does not stir
   else if (heavy && shrouded(z, dir)) z.recover = 50;   // a heavy one tears it off her, and she has nothing to answer with
   z.hp -= dmg; a.hits.add(z); if (a.onHit) a.onHit(z, dmg, crit);   // core: the weapon's special (src/player.js)
@@ -518,6 +519,7 @@ function hitZombie(z, a, p) {
   if (!a.soft) { G.freeze = Math.max(G.freeze, heavy ? 6 : a.thump ? 5 : 3); G.shake = Math.max(G.shake, heavy ? 5 : a.thump ? 3 : 2); }
   }
   if (z.hp <= 0) {
+    deathSound(z);
     if (z.boss) bossDown(z); if (G.deeds) G.deeds(z, G.byHeel ? 4 : 0);
     z.zone.alive--; G.save.kills++; if (!z.noSpoils) gainXp(Math.round(st.xp * (1 + gift('xp') / 100)), z.lv || 0); onKill(); const g = st.gold, gm = 1 + gift('gold') / 100; if (!z.noSpoils && Math.random() < 0.7) for (let i = 0; i < irnd(1, 3); i++) drop('coin', z.x, z.y - 24, { v: Math.round(irnd(g[0], g[1]) * gm) }); if (!z.noSpoils && Math.random() < 0.06) drop('vial', z.x, z.y - 24);
     { const it = !z.noSpoils && loot(z); if (it) drop('weapon', z.x, z.y - 24, { item: it, vx: 0, vy: -3.2 }); }   // (a scenario's own leave nothing)
@@ -525,7 +527,7 @@ function hitZombie(z, a, p) {
     const fall = gore(z, a.id && WEAPONS[a.id].kind === 'crush' ? 'heavy' : a.cls === 'whip' || a.cls === 'throw' ? 'slash' : a.cls === 'shoot' ? 'stab' : a.cls, dir, { crit, hy });   // a mace does not take heads off cleanly: it breaks the whole thing
     if (fall) { z.state = 'death'; z.anim = fall; z.at = 0; z.vx = dir * (a.cls === 'thrust' ? 1.9 : 1.3); } else z.dead = true;
   } else {
-    sfx(heavy ? 'squelch' : 'hit');
+    hurtSound(z, heavy, z.kind === 'guard');
     if (!heavy && !a.soft && !a.echo && !a.combo) { z.hs = G.tick - (z.hsT ?? -999) < 45 ? (z.hs || 0) + 1 : 1; z.hsT = G.tick; }   // three quick blows and it will not be held under them
     const late = z.kind === 'guard' ? 0 : 5 * [...a.hits].filter((o) => o !== z && FEET[o.kind]).length;   // several of them under one swing come back five ticks apart
     if (z.hs >= 3 && !(z.esc > G.tick) && z.state !== 'rise') { z.hs = 0; z.esc = G.tick + 200; z.hyper = 50; F.releaseToken(z); strikeZ(z, z.kind === 'guard' ? 'slam' : 'lunge'); z.late = late; return; }
@@ -598,7 +600,7 @@ function updateZombies() {
       if (z.lunge && i >= an.active[0] && i <= an.active[1] && Math.abs(dx) > st.hw + 6) {   // the lunge: a burst along the floor, its afterimages behind it
         if (canStep(z, st, z.lsp)) moveZ(z, z.lsp); z.lsp *= 0.86; if (!z.trail) F.trail(z, 10);
       }
-      if (i >= an.active[0] && i <= an.active[1] && !z.hd) { const b = an.box; traceStrike(z,z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2],z.y+b[1],b[2],b[3]); if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } else if (slipped([z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) z.hd = true; }
+      if (i >= an.active[0] && i <= an.active[1] && !z.hd) { attackSound(z); const b = an.box; traceStrike(z,z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2],z.y+b[1],b[2],b[3]); if (overlap(pb, [z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) { hurtPlayer(z.combo === 1 && z.kind === 'guard' ? Math.round(st.atk * 1.3) : st.atk, z.x); z.hd = true; } else if (slipped([z.face > 0 ? z.x + b[0] : z.x - b[0] - b[2], z.y + b[1], b[2], b[3]])) z.hd = true; }
       if (an.slam !== undefined && i === an.slam && animAt(an, z.at - 1)[0] !== i) { G.shake = Math.max(G.shake, 5); sfx('thud'); spawnFx('dust', z.x + z.face * 44, z.y, { front: false }); }
       z.at += z.rate || 1;
       if (z.combo === 2 && i > an.active[1]) { strikeZ(z, 'slam'); z.hd = false; continue; }   // the cleave turns straight into the overhead
@@ -640,7 +642,7 @@ function updateZombies() {
       if (i1 !== i0) { if (canStep(z, st, an.adv[i0])) moveZ(z, an.adv[i0]); else if (!zNav(z, st)) { setState(z, 'idle'); z.block = 30; } }
       if (tooClose(z, st, dx)) setState(z, 'idle'); // never walks through its prey
       else if (F.queued(z)) { setState(z, 'idle'); z.block = irnd(14, 30); }   // another of the dead is in front: it waits its turn, a pace back
-      if (Math.random() < 0.002) sfx('groan');
+      if (Math.random() < 0.002) familySound(z,'groan');
       if (Math.abs(dx) > 420 && !z.boss && !z.slot && !z.scen) { z.dead = true; z.zone.alive--; }
     }
     if (!/^(rise|attack|climb|fall)$/.test(z.state)) F.separate(z, 24);   if (!/^(rise|attack|climb|fall|brace)$/.test(z.state) && Math.abs(p.y - z.y) < 30 && Math.abs(z.x - p.x) < st.hw + 8) F.nudge(z, (Math.sign(z.x - p.x) || -z.face) * 1.2);   // never stands inside him   // a horde fans out rather than stacking on one pixel
@@ -661,7 +663,7 @@ export function updateEnemies() {
     }
   }
   updateProps();townTick();if(G.slowT>0)G.slowT--;
-  if(!(G.slowT&1)){updateZombies();updateFoes(bossDown)}   // half their pace, after a blow slipped at the last moment (src/player.js)
+  if(!(G.slowT&1)){updateZombies();updateFoes(bossDown);updateCreatureSounds()}   // half their pace, after a blow slipped at the last moment (src/player.js)
 }
 
 export function drawProps(ctx, cx, cy) {

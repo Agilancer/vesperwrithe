@@ -1,3 +1,4 @@
+import { updateSoundscape } from './gameSounds.js';
 import { gloom } from './gloom.js';
 import {alternate} from './bosses/selection.js';
 import { animateRoom, animateSurfaces } from './atmosphere.js';
@@ -257,7 +258,7 @@ function walkThrough() {
 }
 function lateArt() { const fl = decoReady(); if (fl) for (const l of fl) G.lights.push({ ...l, flame: true, cy: l.y + 4 }); }   // the area's props came in after the room was painted
 function update() {
-  book.on = !!(G.menu || G.shop); poll(); G.tick++; score();
+  book.on = !!(G.menu || G.shop); poll(); G.tick++; score(); updateSoundscape();
   if (G.fade > 0 && !(G.cut && G.cut.out)) G.fade = Math.max(0, G.fade - 0.06);
   if (G.ending) { updateEnding(); return; }   // the end of the journey (src/ending.js): the world waits under it
   if (G.wantHome) {   // the ending's "Home to Bellmourn": he wakes by the font in the market's Pilgrims' Court at dawn, and the town has things to say (src/lore.js)

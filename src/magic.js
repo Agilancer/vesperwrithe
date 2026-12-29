@@ -137,24 +137,25 @@ export function loose(p, a) {
   const w = WEAPONS[a.id], pk = packOf(a.id), dmg = armAtk(a.id) + edgeOf(a.id) + strPart(a.id, stat('str'), gift('atk')),   /* weighed by the throw's or the shot's length, as a swing is (src/heft.js) */ y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
   const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg,
     lead: hd && (a.cls === 'throw' || w.type === 'glaive' || w.type === 'javelin' || w.type === 'flask') ? f * Math.max(0, hd[0] - 14) : 0 };   // what is thrown is SEEN to leave his open hand (its box still starts at his breast): drawMagic eases this away as it flies
+  sfx(w.type === 'bow' ? 'bow' : w.type === 'crossbow' ? 'bolt' : w.type === 'javelin' ? 'stab' :
+    a.cls === 'throw' || w.type === 'flask' || w.type === 'glaive' ? 'swing' : 'shot');
   const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
   if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }
   looseOne(p, a, w, pk, sp, y, f, 0);
 }
 function looseOne(p, a, w, pk, sp, y, f, an) {
   const fly = (n) => [pk, `fly_${a.id}_`, n, 3], fn = (atlasMeta(pk) && atlasMeta(pk).fly && atlasMeta(pk).fly[a.id]) || 4;
-  if (w.type === 'glaive') { shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 5.2, vy: an * 5, life: 170, out: 40, cls: 'slash', art: fly(fn), spin: true, r: 9, pierce: true }); sfx('swing'); return; }   // a gyre blade wheels wide through them and home
-  if (w.type === 'javelin') { shoot({ ...sp, kind: 'blade', x: p.x + f * 16, y: y - 4, vx: f * 8.4, vy: -0.9 + an * 6, grav: 0.06, life: 70, cls: 'thrust', art: fly(3), pick: (sh) => (sh.vy < -0.5 ? 0 : sh.vy > 0.5 ? 2 : 1), r: 6, long: 12 }); sfx('swing'); return; }   // a javelin goes through a file of them
-  if (w.type === 'flask') { shoot({ ...sp, kind: 'flask', x: p.x + f * 14, y: y - 4, vx: f * 4, vy: -3.2 + an * 6, grav: 0.18, life: 120, cls: 'stab', art: fly(4), once: true, burstAt: true }); sfx('swing'); return; }   // a flask arcs and bursts where it lands
+  if (w.type === 'glaive') { shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 5.2, vy: an * 5, life: 170, out: 40, cls: 'slash', art: fly(fn), spin: true, r: 9, pierce: true }); return; }   // a gyre blade wheels wide through them and home
+  if (w.type === 'javelin') { shoot({ ...sp, kind: 'blade', x: p.x + f * 16, y: y - 4, vx: f * 8.4, vy: -0.9 + an * 6, grav: 0.06, life: 70, cls: 'thrust', art: fly(3), pick: (sh) => (sh.vy < -0.5 ? 0 : sh.vy > 0.5 ? 2 : 1), r: 6, long: 12 }); return; }   // a javelin goes through a file of them
+  if (w.type === 'flask') { shoot({ ...sp, kind: 'flask', x: p.x + f * 14, y: y - 4, vx: f * 4, vy: -3.2 + an * 6, grav: 0.18, life: 120, cls: 'stab', art: fly(4), once: true, burstAt: true }); return; }   // a flask arcs and bursts where it lands
   if (a.cls === 'throw') {
     const kind = (w.parts && w.parts.kind) || 'boomerang', old = ART.atlases.gear && ART.atlases.gear.frames[`boom_${a.id}_0`], n = (atlasMeta(pk) && atlasMeta(pk).fly && atlasMeta(pk).fly[a.id]) || 4, art = old ? ['gear', `boom_${a.id}_`, 4, 3] : [pk, `fly_${a.id}_`, n, 3];
     if (kind === 'knife') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y, vx: f * 6.4, vy: an * 6, life: 60, once: true, cls: 'stab', art });
     else if (kind === 'axe' || kind === 'star') shoot({ ...sp, kind: 'blade', x: p.x + f * 14, y: y - 4, vx: f * 4.2, vy: -2.6 + an * 6, grav: 0.13, life: 90, cls: kind === 'axe' ? 'heavy' : 'slash', heavy: kind === 'axe', art });
     else shoot({ ...sp, kind: 'boom', id: a.id, x: p.x + f * 14, y, vx: f * 4.6, vy: an * 5, life: 150, out: 34, cls: 'slash', art, spin: true });
-    sfx('swing');
   } else if (w.type === 'bow' || w.type === 'crossbow') {
-    shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: an * 8, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce }); sfx('swing');
-  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 3, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); sfx('shot'); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
+    shoot({ ...sp, kind: 'ball', x: p.x + f * 20, y: y - 1, vx: f * (w.type === 'bow' ? 8 : 9.5), vy: an * 8, life: 56, cls: 'stab', art: [pk, `shot_${a.id}_`, 1, 9], once: !w.pierce });
+  } else { shoot({ ...sp, kind: 'ball', x: p.x + f * 22, y: y - 1, vx: f * 9, vy: an * 8, life: 50, cls: 'stab', art: ['gear', 'bullet_', 1, 9], once: true }); G.mfx.push({ art: ['gear', 'muzzle_', 3, 3], x: p.x + f * 22, y: y - 1, t: 0, flip: f < 0 }); G.shake = Math.max(G.shake, 2); p.vx = -f * 0.8; }
 }
 export const boomOut = (id) => G.shots.some((s) => s.kind === 'boom' && s.id === id);
 export const flaskOut = (id) => G.shots.some((s) => s.burstAt && s.w === WEAPONS[id]);
