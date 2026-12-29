@@ -24,7 +24,7 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 | Dodge (a long hop back) | Shift / L / C | B / Circle, or the left trigger | D |
 | Cast the readied spell | I / V / F | right bumper or trigger | S |
 | Drink a Vesper Draught (as you fight: never from the book) | Q / R / H | left bumper (L1 / LB / L) | the flask key (it shows how many are left) |
-| Open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | D-pad up |
+| Rest and save at a Heartfont, open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | D-pad up |
 | Slide (Slide relic) | Down + dodge | Down + B / Circle | D-pad down + D |
 | Grave Dive (in the air: plunge, breaks cracked floors) | Down + Weapon 1 | Down + X / Square | D-pad down + A1 |
 | Wall Kick (in the air, against a wall) | Jump | A / Cross | J |
@@ -84,10 +84,16 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **Relics**: the first, the Raven Step, gives a second jump in the air and opens the ringer's perch.
 * **Saving**: three journeys, kept in the browser. The title shows each one (name, level, room and time
   played); an empty page starts a *New Journey* and asks for a name on a pixel keyboard (type it, pick letters
-  with the pad, or tap them). A journey is written at every door, pickup, level and relic, every few seconds
-  while he is on his feet, and when the page is hidden or closed, and it resumes where he last stood. Rest
-  altars (single-screen rooms with a bell) restore life and mana and write the journey; warp stones (single
-  screens too) carry him between every stone he has woken. A journey can be erased from its own menu.
+  with the pad, or tap them). A journey can be erased from its own menu.
+* **Heartfonts**: press Up beside the beating heart to rest and save. The first is beside the Wayring in
+  Bellmourn Market. When the heart burns, it restores life and mana, tops you up to at least two draughts
+  and remembers your whole journey. Die and you return to that save. Loot, purchases, levels, boss fights
+  and exploration all roll back. Time played and deaths still count. Before your first rest, death returns you to your starting point.
+  Older journeys keep their existing progress as the first checkpoint at their last known font, or the lodge
+  if they have none.
+* **Resuming**: close the game while alive and the automatic save lets you pick up where you left off.
+  Doors, pickups, menu changes and time on safe ground keep that save current without moving your Heartfont.
+  Wayrings let you travel between rings you have awakened.
 * **The castle map** marks rest altars (blue), warp stones (violet), the librarian (green) and bosses (red),
   with a legend under the map.
 * **Sound**: a recorded score (`assets/music/`, OGG with MP3 for Safari) and effects synthesised in the browser; three

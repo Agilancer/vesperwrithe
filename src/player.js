@@ -156,7 +156,7 @@ export function hurtPlayer(dmg, fromX, o = {}) {
   else if (s.hp > 0 && p.onGround && !o.heavy && d < s.hpMax * LAUNCH) { p.state = 'flinch'; setAnim(p, 'flinch'); p.at = 0; p.vx = away * 1.5 * (1 - gift('firm') / 100); p.inv = 55; p.hurtT = 11; kick(p, -away * 1.5, -1); } // a light hit: he gives ground but keeps his feet
   else { p.state = 'hurt'; setAnim(p, 'hurt'); p.at = 0; p.vx = away * 2.3; p.vy = -3.1; p.onGround = false; p.inv = 80; p.hurtT = 26; kick(p, -away * 2, -2); }
   if (s.hp > 0 && !o.share && !o.touch && !s.slips && ++struckN === 2 && !G.msg && !G.scen) teach('dodge', label('dash') + ': STEP BACK JUST AS A BLOW FALLS, AND IT MISSES YOU.');   // told once, when it would have helped him
-  if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; s.deaths = (s.deaths || 0) + 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); sfx('die'); }
+  if (s.hp <= 0) { scatter(hbox(p),away); p.dead = 1; s.deaths = (s.deaths || 0) + 1; p.state = 'dead'; p.inv = 9999; setAnim(p, 'deathAir'); storeSave(); sfx('die'); }
 }
 
 // Set back on the last sound footing: it costs him, he staggers there on his feet, and nothing can touch him for a moment

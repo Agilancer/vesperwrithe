@@ -4,16 +4,16 @@ import { animateRoom, animateSurfaces } from './atmosphere.js';
 import { WAVE, flagWork } from './flags.js';
 // Vesperwrithe: boot, the title hand-off, the fixed 60 Hz loop and the frame.
 import { loadArt, ART, draw, veil } from './assets.js';
-import { armScenario, updateScenario, drawScenario } from './scenario.js';
+import { armScenario, dropScenario, updateScenario, drawScenario } from './scenario.js';
 import { prologue } from './prologue.js';
-import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, clamp } from './state.js';
+import { G, VH, WEAPONS, newSave, loadSave, storeSave, wipeSave, useSlot, saveRules, saveSpot, deathSave, clamp } from './state.js';
 import { poll, pressed, held, initTouch, layoutTouch, lastDevice, clearInput, force, touchUI, book } from './input.js';
 import { ROOMS, TILE, T, flightAt } from './rooms.js';
 import { CW, CH, ABILITIES, testArena } from './castle.js';
 import { LODGE_CLOCK } from './town.js';   // Bellmourn, where the journey starts
 import { drawTownFront, drawTownTalk } from './folk.js';
 import { openChart, updateChart, drawChart } from './waychart.js';
-import { tickRite, startWarp, arriveWarp, idleWay, drawShrineFront } from './shrines.js';
+import { heartfontSpot, tickRite, startWarp, arriveWarp, idleWay, drawShrineFront } from './shrines.js';
 import { drawHearths, drawPendulum } from './hearths.js';
 import { drawDrift } from './drift.js';
 import { drawWoodAir, drawWoodNear, dropGlows } from './woodair.js';
@@ -37,7 +37,7 @@ import { drawBreath } from './tide.js';
 import { stepLamp, lampR, hooded } from './davy.js';
 import { drawDavy, drawCrosses } from './minework.js';
 import { stepGins, updateGins, drawGins, drawGinsFront } from './gins.js';   // the lifts, swings, presses and spikes of a room
-import { spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
+import { restoreFloors, spawnRoom, updateEnemies, drawProps, drawEnemies, drawDrops, liveLights, drawLiquids, drawLiquidsBack, drawPools, tintedZombies } from './enemies.js';
 import { loadDoors, spawnDoors, arrive, updateDoors, drawDoors } from './doors.js';
 import { text } from './font.js';
 import { AREA } from './castle.js';
@@ -70,7 +70,7 @@ for (const c of [wv, cv]) c.addEventListener('contextrestored', () => { c.getCon
 const post = makePostFx(wv);   // an optional screen filter over the world (src/postfx.js)
 const Q = new URLSearchParams(location.search);
 // what a save may point at: a room that exists and, if it names a spot, solid floor under it
-saveRules((id, x, y) => { const r = ROOMS[id]; if (!r) return false; if (x === undefined) return true; return Number.isFinite(x) && Number.isFinite(y) && x > 8 && x < r.w * TILE - 8 && r.at(Math.floor(x / TILE), Math.floor((y + 2) / TILE)) === T.SOLID && r.at(Math.floor(x / TILE), Math.floor((y - 8) / TILE)) === T.AIR; });
+saveRules((id, x, y) => { if (!Object.hasOwn(ROOMS, id)) return false; const r = ROOMS[id]; if (x === undefined) return true; return Number.isFinite(x) && Number.isFinite(y) && x > 8 && x < r.w * TILE - 8 && r.at(Math.floor(x / TILE), Math.floor((y + 2) / TILE)) === T.SOLID && r.at(Math.floor(x / TILE), Math.floor((y - 8) / TILE)) === T.AIR; }, heartfontSpot);
 
 // Whole-pixel scaling. Each canvas is a logical screen that CSS blows up by a whole number of DEVICE pixels (so it
 // stays sharp at any devicePixelRatio, fractional ones included); whatever is left over is letterboxed.
@@ -166,6 +166,20 @@ function goRoom(id, x, y, face) {
   G.boss = null; G.won = false; if (!!G.wide !== wantWide()) { G.wide = wantWide(); resize(); } else fitWorld();
   spawnRoom(); spawnDoors(); gateEnter(); keepEnter(); castleEnter(); resetMagic(); camera(true); markSeen(); armScenario(); after();
   arriveArea(); G.fade = 1; storeSave();
+}
+// Tear down the failed attempt before rebuilding the world from the saved sheet.
+// goRoom handles the usual room resets, but buffs and notices normally travel through doors.
+function riseAgain() {
+  dropScenario(); force(null); clearInput();
+  Object.assign(G, { player: null, rite: null, sip: null, buffs: {}, slowT: 0, freeze: 0, shake: 0,
+    banner: null, msg: null, prompt: null, get: null, gets: [], got: null, ink: null, wantShop: null, wantWarp: null });
+  if (G.practice) { G.save.hp = G.save.hpMax; G.save.mp = G.save.mpMax; }
+  else {
+    G.save = deathSave();
+    restoreFloors(G.save.broken);
+    nightfall();
+  }
+  goRoom(G.save.room, ...saveSpot(G.save));
 }
 // Up through a hatch or down through a trap: no cut, no fade. He keeps his speed and his stride, and the view climbs or
 // sinks with him from the one room into the other (slide, below), so the way reads as one stair. Where a flight runs
@@ -277,13 +291,17 @@ function update() {
     if(x!==p.x){p.x=x;p.vx=0}
   }
   gateWatch(); keepWatch(); castleWatch(); throneWatch(); if (G.slide && ++G.slide.t > G.slide.n) endSlide(); crossHatch(); updateDoors(); updateEnemies(); updateNight(); updateGins(attackBox(G.player)); updateOrb(); updateScenario(); updateMagic(); updateFx(); checkDoors(); zoomCheck(); camera(); filmOut(); if (G.tick % 20 === 0) markSeen(); watchBarred(); updateHunt(); updateFeats();
+  if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
+  // A pickup, trader or Wayring on the lethal tick must not trap the death screen.
+  if (G.player.dead && !G.trial) {
+    G.got = G.wantShop = G.wantWarp = null;
+    if (G.player.dead > 150 && (pressed.jump || pressed.attack || G.player.dead > 420)) riseAgain();
+    return;
+  }
   watchEnding();
   if (G.wantShop) { openShop(G.wantShop); G.wantShop = null; return; }
   if (G.wantWarp) { if (!G.trial) openChart(G.wantWarp); G.wantWarp = null; return; }
   if (G.tick % 300 === 0 && G.player.onGround && !G.player.dead) storeSave();   // the autosave: every five seconds on his feet
-  if (G.shake > 0) G.shake *= 0.86; if (G.shake < 0.4) G.shake = 0;
-  const p = G.player;
-  if (!G.trial && p.dead > 150 && (pressed.jump || pressed.attack || p.dead > 420)) { const s = G.save; s.hp = s.hpMax; s.mp = s.mpMax; G.player = null; goRoom(s.room, ...saveSpot(s)); }   // he wakes where he last stood on safe ground, the same place a reload would put him
 }
 
 // ---- the Wayrings: every one he has stood by is a way back to it. He chooses on the map (src/waychart.js), standing in the

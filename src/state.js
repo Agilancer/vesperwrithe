@@ -76,7 +76,8 @@ function recount(s) {
 // ---- the saves. Three journeys, each its own slot in localStorage (the first keeps the key of the old single save),
 // the one being played written on its own: at every door, pickup, level and relic, when the book is
 // closed, every few seconds on safe footing, and when the page is hidden or closed (phones kill tabs without warning).
-// It holds the whole sheet plus where he last stood (`px`, `py` in `room`), so a journey resumes where it was left.
+// The live sheet resumes where he left off. Its checkpoint is a separate copy from the last Heartfont.
+// One storage write commits both, so a slot can never pick up another journey's checkpoint.
 const KEYS = ['vesperwrithe.2d.v1', 'vesperwrithe.2d.v1.slot2', 'vesperwrithe.2d.v1.slot3', 'vesperwrithe.2d.v1.trial'];   // the fourth is never listed on the title: the room editor's Play (slot=3) tries rooms in it
 let slot = 0;
 export const useSlot = (i) => { slot = clamp(i | 0, 0, KEYS.length - 1); };
@@ -86,12 +87,13 @@ export const gearRules = (fn) => { gearOk = fn; };
 const MOVED = { barbican_6: 'barbican_5', barbican_7: 'barbican_5', barbican_8: 'barbican_5', barbican_j: 'barbican_e', chainmarket_7: 'chainmarket_9', chainmarket_8: 'chainmarket_9', chainmarket_b: 'chainmarket_d', chainmarket_c: 'chainmarket_d',
   cinder_8: 'cinder_7', cinder_9: 'cinder_7', cinder_a: 'cinder_2', cinder_b: 'cinder_f', cinder_d: 'cinder_f', cinder_e: 'cinder_f', cinder_g: 'cinder_5' };
 let roomOk = () => true;                                    // main.js supplies the test for "is this a room, and is that floor"
-export const saveRules = (fn) => { roomOk = fn; };
+let findFont = () => null;
+export const saveRules = (fn, font) => { roomOk = fn; if (font) findFont = font; };
 export const saveSpot = (s) => (roomOk(s.room, s.px, s.py) ? [s.px, s.py] : []);   // where he last stood, if that is still good ground
-export function loadSave(i = slot) {
+function readSheet(raw) {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEYS[i])); if (!raw || !Array.isArray(raw.weapons)) return null;
-    const d = newSave(), s = { ...d, ...raw };
+    if (!raw || !Array.isArray(raw.weapons)) return null;
+    const d = newSave(), s = { ...d, ...raw }; delete s.checkpoint;
     s.warps = { ...(raw.warps && typeof raw.warps === 'object' ? raw.warps : {}), ...d.warps }; delete s.warps.bellmourn_inn;   // the town's ring: awake for every journey, and moved from the east gate to the market
     for (const k of ['lvl', 'xp', 'hp', 'hpMax', 'mp', 'mpMax', 'str', 'con', 'lck', 'int', 'gold', 'vials', 'kills', 'time']) if (!Number.isFinite(s[k]) || s[k] < 0) s[k] = d[k];
     s.weapons = s.weapons.filter((w) => typeof w === 'string' && Object.hasOwn(WEAPONS, w)); if (!s.weapons.length) s.weapons = d.weapons; if (!s.weapons.includes(s.equip)) s.equip = s.weapons[0];
@@ -115,17 +117,58 @@ export function loadSave(i = slot) {
     s.crown = raw.crown === true || !!raw.cleared; fixCodex(s);
     s.name = (typeof raw.name === 'string' ? raw.name.toUpperCase().replace(/[^A-Z0-9 '.-]/g, '').trim().slice(0, 10) : '') || 'STRAKER';
     s.lvl = Math.max(1, s.lvl); s.hpMax = Math.max(1, s.hpMax); s.mpMax = Math.max(1, s.mpMax); if (raw.sheet !== 2 && !(s.hp <= 0)) recount(s); else if (raw.sheet !== 2) { s.hp = s.hpMax; recount(s); } s.hp = Math.min(s.hp, s.hpMax); s.mp = Math.min(s.mp, s.mpMax);
-    if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }   // the page was closed on the death screen: he wakes at the door
-    if (MOVED[s.room]) { s.room = MOVED[s.room]; delete s.px; delete s.py; }
+    if (s.hp <= 0) { s.hp = s.hpMax; s.mp = s.mpMax; delete s.px; delete s.py; }
+    if (Object.hasOwn(MOVED, s.room)) { s.room = MOVED[s.room]; delete s.px; delete s.py; }
     if (!roomOk(s.room)) { s.room = d.room; delete s.px; delete s.py; } else if (!roomOk(s.room, s.px, s.py)) { delete s.px; delete s.py; }
     return s;
   } catch (e) { return null; }
+}
+// Never copy the previous checkpoint into the next one, or share mutable lists with live play.
+const snapshot = (s) => JSON.parse(JSON.stringify({ ...s, checkpoint: undefined }));
+function atFont(s) {
+  const id = s.heart === 'bellmourn_inn' ? 'bellmourn_market' : Object.hasOwn(MOVED, s.heart) ? MOVED[s.heart] : s.heart;
+  const spot = id && findFont(id, s.room === id ? s.px : undefined);
+  if (spot) {
+    s.heart = s.room = id; [s.px, s.py] = spot;
+    s.vials = Math.max(DRAUGHT.rest, s.vials);
+  } else {
+    // An older journey without a font, or one whose font was removed.
+    delete s.heart; delete s.px; delete s.py; s.room = newSave().room;
+  }
+  s.hp = s.hpMax; s.mp = s.mpMax;
+  return s;
+}
+export function loadSave(i = slot) {
+  let raw;
+  try { raw = JSON.parse(localStorage.getItem(KEYS[i])); } catch (e) { return null; }
+  const s = readSheet(raw); if (!s) return null;
+  // Old saves only named the lit heart. Keep all progress as a one-time starting point.
+  const c = raw.checkpoint?.room && readSheet(raw.checkpoint);
+  if (!c || c.heart !== s.heart || c.name !== s.name) s.checkpoint = atFont(snapshot(s));
+  else s.checkpoint = c.heart ? atFont(c) : c;
+  if (s.checkpoint.heart) s.heart = s.checkpoint.heart; else delete s.heart;
+  return raw.hp <= 0 ? deathSave(s) : s;
+}
+// Time played and the ending's death count belong to the journey, even for attempts lost.
+export function deathSave(s = G.save) {
+  const checkpoint = s.checkpoint || atFont(snapshot(s));
+  return { ...snapshot(checkpoint), checkpoint, deaths: s.deaths, time: s.time, saved: s.saved };
+}
+export function saveAtHeartfont(e) {
+  if (G.practice || !G.player || G.player.dead) return false;
+  const s = G.save;
+  s.room = G.roomId; s.heart = e.id || G.roomId;
+  s.checkpoint = atFont({ ...snapshot(s), px: G.player.x });
+  return storeSave();
 }
 export function storeSave() {
   if (G.practice) return false;   // Individual fight previews never write to a journey.
   const s = G.save, p = G.player; if (!s) return false;
   if (p && !p.dead && s.room === G.roomId) { s.px = Math.round(p.safe[0]); s.py = Math.round(p.safe[1]); }
   s.saved = Date.now();
-  try { localStorage.setItem(KEYS[slot], JSON.stringify(s)); return true; } catch (e) { return false; /* private mode, or storage is full */ }
+  // The first room of a new journey is its fallback, including secret starts and later nights.
+  if (!s.checkpoint && !p?.dead) s.checkpoint = snapshot(s);
+  // A lethal hit writes the rollback immediately. Page hide and any late autosaves must agree.
+  try { localStorage.setItem(KEYS[slot], JSON.stringify(p?.dead ? deathSave(s) : s)); return true; } catch (e) { return false; }
 }
 export const wipeSave = (i = slot) => { try { localStorage.removeItem(KEYS[i]); localStorage.removeItem('vesperwrithe.2d.trials' + i); } catch (e) { /* */ } };

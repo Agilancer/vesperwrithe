@@ -138,10 +138,21 @@ export function plungeLand(p) {
   for (const z of foes()) if (Math.abs(z.x - p.x) < 40 && Math.abs(z.y - p.y) < 20) smite(z, Math.round(atkPower() * 1.5), p.x, p.y, { heavy: true });
   return crackUnder(p);
 }
+// Rooms live across deaths. Remember the actual tiles (including ledges and stair heads)
+// so a floor broken after the last rest is solid again before the room is painted.
+const brokenTiles = new Map();
+export function restoreFloors(broken) {
+  for (const [room, tiles] of brokenTiles) {
+    if (!broken?.[room.id]) for (const [x, y, tile] of tiles) room.set(x, y, tile);
+  }
+  brokenTiles.clear();
+}
 // a cracked floor under his boots goes: to the Grave Dive, and to the Heel in the Breaker Irons
 export function crackUnder(p) {
   const r = G.room, c = r.crack; if (!c || G.save.broken[r.id]) return false;
   if (p.x < c.x0 * TILE - 4 || p.x > (c.x1 + 1) * TILE + 4 || Math.abs(p.y - c.y0 * TILE) > 6) return false;
+  const tiles = []; brokenTiles.set(r, tiles);
+  for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) tiles.push([x, y, r.at(x, y)]);
   G.save.broken[r.id] = 1; for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) { r.set(x, y, T.AIR); debris(x * TILE + 8, y * TILE + 6, 4, ['#353558', '#4c4f76', '#6a7095']); }
   bareStair(r); eraseTiles(c.x0, c.y0, c.x1, c.y1); storeSave(); sfx('gore'); p.x = Math.max(c.x0 * TILE + 9, Math.min((c.x1 + 1) * TILE - 9, p.x)); return true;
 }
