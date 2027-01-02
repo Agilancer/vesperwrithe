@@ -1,4 +1,5 @@
 // Gameplay timing lives here, separate from Web Audio and the combat simulation.
+import { SET } from './settings.js';
 import { G } from './state.js';
 import { alternate } from './bosses/selection.js';
 import { sfx, warmSounds, roomSound, stopSound } from './audio.js';
@@ -105,7 +106,11 @@ export function deathSound(e) {
   if (p && !(scripted(e) && e.area === 'alpha') && e.kind !== 'rootmaw')
     soundAt(e,p[4],e.boss ? .76 : .62,3,.17);
 }
+// A synthetic cue for a wind-up is optional. Keep the monster, its weapon and
+// noncombat uses of the same two samples (story, menus and stagger) audible.
+export function attackCue(name) { if (SET.warnings) sfx(name); }
 export function familySound(e, name) {
+  if (name === 'glint' || name === 'tell') return attackCue(name);
   const p = e && profile(e);
   if (!p) return sfx(name);
   if (!e.boss && !nearby(e,48)) return;

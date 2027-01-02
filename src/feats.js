@@ -64,14 +64,27 @@ export function updateFeats() {
   if (!F.posts || F.done) return; const f = footing(p); if (!f) { if (F.from !== null && !F.live && p.vy < 0) { F.live = true; F.steps = 0; } return; }
   const at = F.posts.findIndex(([x, y]) => Math.abs(p.x - x * TILE - 8) < NEAR && Math.abs(p.y - y * TILE) < 6);
   if (f === 'aloft') { if (F.live) F.steps++; return; }
-  if (at >= 0) { if (F.live && F.steps && F.from !== at) { F.done = true; F.lit = [G.tick, G.tick]; win(ALOFT, p.x, p.y); return; } if (at && !F.two) { if (F.live && F.steps) { sfx('deny'); F.fail = G.tick; } F.from = null; F.live = false; if (!G.msg) teach('postend', 'THE ROAD ENDS AT THIS POST. IT STARTS FROM THE OTHER, THE ONE THAT GLINTS.'); return; }
-    if (F.from !== at) { sfx('tick'); F.lit[at] = G.tick; F.lit[1 - at] = 0; teach('posts', 'TWO WINGED POSTS. GO FROM THIS ONE TO THE OTHER, AND NEVER SET FOOT ON THE FLOOR BETWEEN THEM.'); } F.from = at; F.live = false; F.steps = 0; return; }
+  if (at >= 0) { if (F.live && F.steps && F.from !== at) { F.done = true; F.lit = [G.tick, G.tick]; win(ALOFT, p.x, p.y); return; } if (at && !F.two) { if (F.live && F.steps) { sfx('deny'); F.fail = G.tick; } F.from = null; F.live = false; F.end = G.tick; return; }
+    if (F.from !== at) { sfx('tick'); F.lit[at] = G.tick; F.lit[1 - at] = 0; F.end = undefined; } F.from = at; F.live = false; F.steps = 0; return; }
   if (F.live && F.steps) { sfx('deny'); F.fail = G.tick; } if (F.from !== null) { F.lit = [0, 0]; F.from = null; F.live = false; }   // his foot on the floor between them
+}
+// The post itself can be a screen away. Give its bearing in the HUD, using
+// the same pair and one-way flag as the crossing test.
+export function crossing() {
+  if (!F?.posts || F.id !== G.roomId || F.done || sealed() || G.player.dead) return null;
+  if (F.from == null) {
+    if (G.tick - F.fail < 84) return 'GROUND TOUCHED   TRY AGAIN';
+    if (G.tick - F.end < 100) return 'FINISH POST   START AT THE FLASHING WINGS';
+    return null;
+  }
+  const [x, y] = F.posts[1 - F.from], dx = x * TILE + 8 - G.player.x;
+  const arrow = Math.abs(dx) > 20 ? (dx > 0 ? '→' : '←') : (y * TILE > G.player.y ? '↓' : '↑');
+  return 'STAY OFF THE FLOOR   ' + arrow + '   GOLD WINGS';
 }
 // the posts, behind him and a little to the side he does not set out to (he would hide it): the one he set out from alight, both once the room is won; till then one that a road starts from glints now and then
 export function drawFeats(c, cx, cy) {
   if (!F || F.id !== G.roomId || !F.posts || !ART.atlases.posts) { if (F && F.posts) need('posts'); return; }
-  F.posts.forEach(([x, y], i) => { const lit = F.done || F.from === i || (F.from === null && (F.two || !i) && (G.tick + i * 45) % 90 < 9), X = x * TILE + 8 + (i ? 14 : -14) * (F.posts[0][0] < F.posts[1][0] ? 1 : -1) - cx, Y = y * TILE - cy; if (X < -40 || X > G.vw + 40 || Y < -10 || Y > G.vh + 50) return; draw(c, 'posts', lit ? 'post_1' : 'post_0', X, Y); });
+  F.posts.forEach(([x, y], i) => { const lit = F.done || F.from === i || (F.from === null && (F.two || !i) && (G.tick + i * 45) % 90 < 9), X = x * TILE + 8 + (i ? 14 : -14) * (F.posts[0][0] < F.posts[1][0] ? 1 : -1) - cx, Y = y * TILE - cy; if (X < -40 || X > G.ww + 40 || Y < -10 || Y > G.wh + 50) return; draw(c, 'posts', lit ? 'post_1' : 'post_0', X, Y); });
 }
 // how the clean crossing of this room stands, for the corner map: 0 nothing to be had, 1 still to be had, 2 just lost, 3 won; and the crossing off the floor
 export function cornerState() {

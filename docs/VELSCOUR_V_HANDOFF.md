@@ -1,5 +1,10 @@
 # Handoff: Velscour's new V, and putting it up over the rest of the game
 
+> **1 January 2027, conversion complete.** The shared shields, banners, seals, reliefs, tabards and atlas painters
+> now take the same grids as the title by default. The earlier opt-in steps and counts below are historical.
+> Run `node tools/v_marks.mjs all` to trace calls. Hand-painted pins and angled shields need separate inspection.
+> Bake every affected room, sprite and phase pack when changing these shapes. Keep the title original.
+
 For whoever (any Claude session, any account) is asked to change more of the V's in this game.
 
 **The owner's order, 23 December 2026.** Look at Velscour's V in the `bm` repository, use it "for direct inspiration to create an new V",

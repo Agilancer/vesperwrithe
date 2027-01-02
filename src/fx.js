@@ -15,11 +15,14 @@ export const spawnFx = (name, x, y, o = {}) => G.fx.push({ name, x, y, fluid: o.
 // the last, never on top of it), and the coloured ticks of an affliction or an echo run up one total instead of a pile.
 export function number(x, y, n, color = '#ffffff', big = false) {
   const num = typeof n === 'number' || /^\d+$/.test(String(n));
+  // Keep enemy damage at the contact point. Other words and personal
+  // gains belong to the upper HUD, out of the action and clear of his face.
+  const hud = !num || (color === '#ff5a5a' && Math.abs(x - G.player?.x) < 16);
   let top = y, hit = false;
-  for (const q of G.nums) { if (q.t >= 20 || Math.abs(q.x0 - x) > 18 || Math.abs(q.y0 - y) > 44) continue;
+  for (const q of G.nums) { if (q.hud !== hud || q.t >= 20 || Math.abs(q.x0 - x) > 18 || Math.abs(q.y0 - y) > 44) continue;
     if (num && q.num && !big && !q.big && q.color === color && color !== '#ffffff' && color !== '#ffd84a') { q.n = String(+q.n + +n); q.t = Math.min(q.t, 5); return; }
     hit = true; top = Math.min(top, q.y - (q.big ? 14 : 9)); }
-  G.nums.push({ x: hit ? x : x + rnd(-4, 4), x0: x, y0: y, y: hit ? top : y, n: String(n), num, color, big, t: 0 });
+  G.nums.push({ hud, x: hit ? x : x + rnd(-4, 4), x0: x, y0: y, y: hit ? top : y, n: String(n), num, color, big, t: 0 });
 }
 
 // ---- blood on the floor. Pools are flat and they grow: blood landing on a pool feeds it up through six sizes
@@ -314,7 +317,7 @@ export function drawFx(ctx, cx, cy, front) {
   }
   if (!front) return;
   for (const p of G.parts) { if (p.blood) drawDrop(ctx, p, cx, cy); else { ctx.fillStyle = p.c; const x = Math.round(p.x - cx), y = Math.round(p.y - cy); if (p.sh) { for (const q of p.sh) ctx.fillRect(x + q[0], y + q[1], q[2] || 1, 1); } else ctx.fillRect(x, y, p.s, p.s); } }   // sh: a mote with a shape (rows of [dx, dy, width]; src/coatfx.js)
-  for (const n of G.nums) { const k = n.t / 46, y = n.y - cy - 18 * (1 - (1 - k) * (1 - k)) - (n.t < 5 ? (5 - n.t) : 0); if (n.t > 36 && n.t & 1) continue; text(ctx, n.n, n.x - cx, y, n.color, { align: 0.5, scale: n.big ? 2 : 1 }); }
+  for (const n of G.nums) { if (n.hud) continue; const k = n.t / 46, y = n.y - cy - 18 * (1 - (1 - k) * (1 - k)) - (n.t < 5 ? (5 - n.t) : 0); if (n.t > 36 && n.t & 1) continue; text(ctx, n.n, n.x - cx, y, n.color, { align: 0.5, scale: n.big ? 2 : 1 }); }
 }
 // Warm halos, two flat discs per flame. main.js lays them on the wall and floor BEFORE any prop or actor is drawn, so a
 // glow can never sit in front of a character: thin enough that the masonry shows through, flat (never a checker).

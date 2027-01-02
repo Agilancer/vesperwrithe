@@ -1,3 +1,4 @@
+import { veeAt } from '../heraldry.mjs';
 // The Blood-red Crossbowman (kind `redbow`, atlas foe_soldiery) on the garrison's plate rig (tools/art/foes/_plate.mjs),
 // with limbs of his own: a crossbowman of Velscour's city line in the Barbican, in the line's blood red. An older man
 // than the rest, grey in the beard: a cabasset of plain iron, its pear-shaped crown rising to a little stalk over a
@@ -119,8 +120,9 @@ const prof = {
   front: (u) => (u < 4 ? 4.0 : u < 8 ? lerp(4.0, 4.6, (u - 4) / 4) : u < 13 ? lerp(4.6, 5.2, (u - 8) / 5) : u < 15.5 ? lerp(5.2, 4.6, (u - 13) / 2.5) : lerp(4.6, 3.2, (u - 15.5) / 2.9)),
   back: (u) => (u < 4 ? -4.4 : u < 8 ? lerp(-4.4, -4.2, (u - 4) / 4) : u < 14.5 ? lerp(-4.2, -5.4, (u - 8) / 6.5) : lerp(-5.4, -3.4, (u - 14.5) / 3.9)),
 };
-// Velscour's V on the breast, in gilt
-const vee = (u, v) => { const e = Math.abs(v - 2.3), uc = 11.2 + e * 1.2; return e < 2.4 && u > uc && u < uc + 1.45; };
+// Gilt horns on the breast, in the guard's local coordinates.
+const device = veeAt(7, 0, 0);
+const vee = (u, v) => device(Math.round(v - 2.3), Math.round(16 - u));
 
 const R = plateRig({
   M: MT, k: 1, wide: 0.92, chest: 1, pauldron: 0, neck: 0.5, shN: -1.4, shF: 2, rim: 4,

@@ -1,3 +1,4 @@
+import { veeAt } from '../heraldry.mjs';
 // The Blood-red Halberdier (kind `redhalberd`, atlas foe_soldiery) on the garrison's plate rig (tools/art/foes/_plate.mjs),
 // with limbs of his own: a polearm man of Velscour's city line in the Barbican, in the line's own livery (the Spearman,
 // _redspear.mjs, is the man the rest are matched to): a hauberk of mail under the blood-red tabard struck with the gilt V,
@@ -117,8 +118,9 @@ const prof = {
   front: (u) => (u < 4 ? 4.0 : u < 8 ? lerp(4.0, 4.6, (u - 4) / 4) : u < 13 ? lerp(4.6, 5.2, (u - 8) / 5) : u < 15.5 ? lerp(5.2, 4.6, (u - 13) / 2.5) : lerp(4.6, 3.2, (u - 15.5) / 2.9)),
   back: (u) => (u < 4 ? -4.4 : u < 8 ? lerp(-4.4, -4.2, (u - 4) / 4) : u < 14.5 ? lerp(-4.2, -5.4, (u - 8) / 6.5) : lerp(-5.4, -3.4, (u - 14.5) / 3.9)),
 };
-// Velscour's V on the breast, in gilt
-const vee = (u, v) => { const e = Math.abs(v - 2.3), uc = 11.4 + e * 1.2; return e < 2.4 && u > uc && u < uc + 1.45; };
+// Gilt horns on the breast, in the guard's local coordinates.
+const device = veeAt(7, 0, 0);
+const vee = (u, v) => device(Math.round(v - 2.3), Math.round(16 - u));
 
 // ---- the glaive: an ash haft taller than he is, with an iron shoe; an iron socket with its langets; a long single-edged blade, its edge
 // swelling forward and sweeping up to meet the back at the point, a hook at its back by the socket. FORE px of haft

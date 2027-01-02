@@ -240,7 +240,10 @@ const BUILD = {
     // the field's fence along the road, from the first hedge down to the foot of the bank and up it, the gate hung in it
     // at the bank's brow (its posts on the level), and on past the cross to the next hedge
     k.fence(4, 11, { end: false }); k.fence(17, 33, { post0: false }); k.feat('gate5', 12 * TILE, 18 * TILE, { z: -1 });
-    k.stand('waystone', 6); k.sign(8, 'THE GALLOWS ROAD. BELLMOURN BEHIND, PHOBOS THROUGH THE WOOD TO THE EAST.');
+    k.stand('waystone', 6); k.ent('sign', 8, k.top(8), { lesson: 'On the road', text: 'Press {jump} to jump. Use {attack} to strike. Break candles for supplies. Open chests with UP.' });
+    k.ent('sign', 34, k.top(34), { lesson: 'Arms and spells', text: 'Use {attack2} for your other hand and {spell} for an equipped spell. Press {menu} to change your gear.' });
+    k.ent('sign', 54, k.top(54), { lesson: 'The backstep', text: 'Dodge with {dash} just before a hit to regain mana. Clear a room unharmed for a gold map corner.' });
+    k.ent('sign', 82, k.top(82), { lesson: 'Winged posts', text: 'Optional challenge! Jump from the flashing wings to the right post. Stay off the ground for a gold map corner.' });
     k.stand('cross', 24);
     for (const [x, v] of [[23, 0], [48, 2], [70, 1], [78, 0]]) k.stand('hazel' + v, x, { z: 1 });
     k.stand('oakB', 65, { z: 0, dx: 0 }); k.stand('oakA', 97, { z: 0 }); k.stand('oakB', 116, { z: 0 });   // the first oak whole on its level (columns 60 to 69), the boulder before its west roots
@@ -269,7 +272,7 @@ const BUILD = {
     k.bough(61, 68, 25); k.bough(51, 60, 28); k.bough(61, 65, 32); k.bough(56, 60, 35); k.bough(61, 68, 38); k.bough(56, 61, 41);
     k.ent('chest', 13, 44, { item: 'spark', id: 'woods_1:spell', glint: true });   // on the bank as he comes in: his first spell, with the bats of the crowns to try it on
     k.ent('chest', 51, 19, { item: 'gold', id: 'woods_1:gold' });
-    k.sign(61, 'CUT IN THE OAK: THE OLD CAPS THROW A MAN WHO LANDS ON THEM. SO DOES A SKULL. IN THE AIR, DOWN AND JUMP.');   // the heel (src/player.js), beside the first cap that throws him
+    k.ent('sign', 61, k.top(61), { lesson: 'A kick from above', text: 'In the air, hold DOWN and press {jump} to kick off a mushroom cap or an enemy. Use the bounce to climb.' });   // the heel (src/player.js), beside the first cap that throws him
     // high in the middle crown, out of reach of anything that only jumps: a life vessel
     k.bough(34, 40, 5); k.ent('vessel', 36.5, 5, { what: 'life', id: 'woods_vessel_elm' }); k.stand('plamp', 40, { foot: 5, dx: 4, dy: 0 });   // its lamp: a hint seen from below
     k.zones(2, 77, ['walker', 'wolf', 'mourner', 'sporepod', 'tick'], { max: 2 });

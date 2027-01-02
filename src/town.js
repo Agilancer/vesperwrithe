@@ -74,7 +74,7 @@ export const COURT = { x0: 43, x1: 68, ring: 48, font: 60 };
   r.down(17, 12, 11);                           // the stair down to his study
   r.treads = 0;                                 // painted as 8 px treads (tools/art/bellmourn.mjs)
   r.ent('candle', 2, 12); r.ent('candle', 13.5, F); r.ent('candle', 19.5, F); r.ent('candle', 29, F);   // by the bed's head, by the wing chair, by the clock, by the desk
-  r.ent('sign', 8, 12, { text: 'YOU SLEPT. THE BELL WOKE YOU. CASTLE VELSCOUR IS EAST, A LONG WAY DOWN THE ROAD.' });
+  r.ent('sign', 12, 12, { lesson: 'The road east', text: 'Head right and down the stairs to market. Press UP to read or close red books.' });
   r.door(39, 18, 1, 5, 'bellmourn_market', 1, F, { leaf: { hinge: 40 * TILE - 30, top: 18 * TILE + 2 } });
 }
 // ---------------------------------------------------------------- the market street
@@ -88,7 +88,9 @@ export const COURT = { x0: 43, x1: 68, ring: 48, font: 60 };
   r.solid(95, 21, 96, 22);                      // the tun before the guildhall's arcade
   r.plat(92, 103, 17);                          // the gallery of the old guildhall
   for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 71], ['wren', 87], ['zafir', 106], ['jamie', 122], ['fortunato', 136]]) r.ent('folk', x, F, { who });
-  r.ent('sign', 4, F, { text: 'BELLMOURN MARKET. NO BLADES DRAWN.' });
+  r.ent('sign', 5, F, { lesson: 'Bellmourn Market', text: 'Press UP beside a merchant to trade. Spend gold on supplies. Your blades stay sheathed in town.' });
+  r.ent('sign', 42, F, { lesson: 'Wayrings', text: 'Step on this ring to wake it. Wake another in the woods. Press UP on either to travel.' });
+  r.ent('sign', 55, F, { lesson: 'Heartfont', text: 'Press UP at the beating heart to heal and save. Death returns you to your last save.' });
   // the Pilgrims' Court, a chapel with no roof that the market grew up round (tools/art/town_court.mjs): the town's way ring, awake from
   // his first morning (newSave, src/state.js), and beside it the first Heartfont
   r.ent('warp', COURT.ring, F); r.ent('save', COURT.font, F);
@@ -131,7 +133,7 @@ export const COURT = { x0: 43, x1: 68, ring: 48, font: 60 };
   r.solid(0, 0, 5, 15);                         // the gatehouse's outer arch
   r.door(0, 16, 1, 7, 'bellmourn_inn', 78, F, { leaf: { hinge: 30, top: 16 * TILE + 2 } });   // the same door the Long Road sees from its other side
   r.door(39, 16, 1, 7, 'woods_0', 1, F);        // on into the woods (another land; until it is built the way is not open)
-  r.ent('sign', 16, F, { text: 'THE LONG ROAD EAST. THE WOODS, THEN PHOBOS, THEN THE CASTLE.' });
+  r.ent('sign', 16, F, { lesson: 'The long road', text: 'Open the map with {menu}. Earn gold corners for optional feats. Every ten raise life and mana.' });
 }
 
 bookRoom(ROOMS.bellmourn_gate);   // his first fight (src/encounters/town.js)

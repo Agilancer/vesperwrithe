@@ -5,7 +5,7 @@
 // as the player asks), nothing scaled.
 import { PLACES as HUNT_PLACES, placeName, pageOf, statsOf, bounties, soreWords, huntPic, dropHunt, pagesFilled, PAGES_ALL, PAID, pays } from './hunt.js';
 import { HUNTBOOK } from './huntbook.js';
-import { cornerState, stillUnder, cornersOf, cornerCount, hasPosts, ALOFT, CLEAN } from './feats.js';
+import { crossing, cornerState, stillUnder, cornersOf, cornerCount, hasPosts, ALOFT, CLEAN } from './feats.js';
 import { atkOf } from './heft.js';
 import { ART, draw, canvasOf, screen, veil, need, swept } from './assets.js';
 import { G, WEAPONS, DRAUGHT, xpFor, storeSave, clamp } from './state.js';
@@ -146,7 +146,7 @@ export function tickHud() {
   // been read makes way for the next
   if (G.get && ++G.get.t > getLife(G.get)) G.get = null;
   const q = G.gets; if (q && q.length) { const b = G.get; if (!b) G.get = q.shift(); else if (b.t > 60 && b.t < getLife(b) - TAB_OUT) b.t = getLife(b) - TAB_OUT; }
-  if (G.msg) { const m = G.msg; const life = m.life || MSG_LIFE; if (m.sign && G.tick - m.near > 3 && m.t < life - 50) m.t = life - 50; if (++m.t > life) G.msg = null; }   // (a lord's line has its own time: src/lore.js sayBoss)   // a sign he has walked away from is gone within a second
+  if (G.msg && (!G.banner || G.msg.lord || G.msg.board)) { const m = G.msg; const life = m.life || MSG_LIFE; if (m.sign && G.tick - m.near > 3 && m.t < life - 50) m.t = life - 50; if (++m.t > life) G.msg = null; }   // (a lord's line has its own time: src/lore.js sayBoss)   // a sign he has walked away from is gone within a second
 }
 const BANNER_LIFE = 112, CARD_LIFE = 180, MSG_LIFE = 190;
 const lifeOf = (b) => b.life || (b.gold && b.sub ? 200 : BANNER_LIFE), getLife = (b) => (b.item && ITEM(b.item) && ITEM(b.item).rare ? 270 : CARD_LIFE);   // a relic is given its time
@@ -190,24 +190,66 @@ export function drawHud(ctx) {
   const hudR = handX + (s.eq.spell ? 20 : 0);
   if (s.eq.spell) { const sp = SPELLS[s.eq.spell], ok = s.mp >= sp.mp, bx = handX + 2; ctx.drawImage(tinySlot(ok ? 1 : 0), bx, y + 8); const [at, fr] = iconOf(s.eq.spell); iconIn(ctx, at, fr, bx + 1, y + 9, 16, 16); if (!ok) veil(ctx, bx + 1, y + 9, 16, 16, NIGHT, 8); text(ctx, sp.mp, bx + 9, y + 27, ok ? BLUE[4] : FAINT, { align: 0.5 }); }
   miniMap(ctx, G.vw - 4 - safe.r, 4 + safe.t);
-  let promptR = null;
-  if (G.prompt) { /* above the hero's head, never across him */ const p = promptArt(G.prompt.text === 'UP' ? '↑ OPEN' : G.prompt.text === 'TRADE' ? '↑ TRADE' : G.prompt.text); const v = G.view; /* the world is drawn at its own scale under the HUD */ const px = Math.round(v.wx + (G.prompt.x - Math.round(G.cam.x)) * v.k - p.width / 2); let py = Math.round(v.wy + (G.prompt.y - Math.round(G.cam.y) - 41) * v.k) - p.height; if (G.prompt.foot && py < safe.t + (px < hudR + 4 ? 38 : 4)) py = Math.round(v.wy + (G.prompt.foot - Math.round(G.cam.y)) * v.k) + 9; /* (a tall thing in a low view: under its foot) */ ctx.drawImage(p, px, py + ((G.tick >> 4) & 1)); promptR = [px - 1, py - 1, p.width + 2, p.height + 3]; }   // its foot stays 71 world px above the thing, clear of his head
-  // what a scenario asks of him (src/scenario.js), and the marks on what is left to do (src/marks.js), kept off the notice
-  let noteR = null, bannerR = null, getR = null;
-  if (G.get && !G.got) getR = drawFound(ctx, hudR, safe);
-  const B = G.banner && !G.got ? hangBanner(G.banner, safe) : null; if (B) bannerR = [B.x - 2, B.y - 2, B.a.width + 4, B.a.height + 4];
-  else if (G.note) { const a = noteArt(G.note); noteR = [Math.round(G.vw / 2 - a.width / 2) - 2, 38 + safe.t, a.width + 4, a.height + 4]; }
-  if (G.scen && !G.got) drawMarks(ctx, { note: noteR, banner: bannerR, get: getR, prompt: promptR });
-  if (B) wipeDraw(ctx, B.a, B.x, B.y, inOut(G.banner.t, 12, lifeOf(G.banner), 14));
-  if (G.note && !G.banner) { const a = noteArt(G.note); ctx.drawImage(a, Math.round(G.vw / 2 - a.width / 2), 40 + safe.t); }
-  if (G.msg) drawCaption(ctx, G.msg, safe);
+  // One fixed reading position. The caption, prompt and objective never
+  // chase the camera. Keep the top row for status, pickups and the map.
+  const mid = Math.round((G.vw + safe.l - safe.r) / 2), width = G.vw - safe.l - safe.r - 12;
+  const get = G.get && !G.got ? drawFound(ctx, hudR, safe) : null;
+  const banner = G.got ? null : G.banner, active = G.scen?.phase === 'run';
+  const boss = G.boss && !G.boss.asleep && !G.boss.dead && !G.boss.noBar && !G.banner;
+  const blocked = { get };
+  let row = safe.t + (boss ? 62 : 39);
+  const place = (kind, art, k = 1) => {
+    const x = mid - (art.width >> 1);
+    // Leave the lane in place during jumps. Briefly clear the text if
+    // his sprite crosses it. No swapping sides or following his feet.
+    const v = G.view, p = G.player;
+    const px = v.wx + (p.x - G.cam.x) * v.k, py = v.wy + (p.y - G.cam.y) * v.k;
+    if (!G.msg?.board && py + 3 >= row && py - 64 * v.k < row + art.height + 3 &&
+        px + 15 * v.k > x && px - 15 * v.k < x + art.width) return;
+    blocked[kind] = [x - 2, row - 1, art.width + 4, art.height + 2];
+    if (k >= 1) ctx.drawImage(art, x, row);
+    else wipeDraw(ctx, art, x, row, k);
+    row += art.height + 1;
+  };
+  if (banner?.scenario) {
+    const a = challengeArt(banner, width);
+    place('banner', a, inOut(banner.t, 12, lifeOf(banner), 12));
+    if (blocked.banner && banner.t >= 12 && banner.t <= lifeOf(banner) - 12) {
+      const [x, y] = blocked.banner;
+      crestLight(ctx, x + 2, y + 1, a.width, banner.t);
+    }
+  } else if (banner && (!G.msg?.board || active)) {
+    const a = bannerArt(banner);
+    place('banner', a.width <= width ? a : capArt({ text: [banner.text, banner.sub].filter(Boolean).join('. ') }, width - 42),
+      inOut(banner.t, 12, lifeOf(banner), 14));
+  }
+  if (G.note && !banner) {
+    const a = noteArt(G.note);
+    place('note', a.width <= width ? a : narrowNote(G.note, width));
+  }
+  const m = G.msg;
+  if (m && !banner?.scenario && !(active && isName(m) && !m.board) && (!blocked.banner || m.lord)) {
+    place('caption', capArt(m, Math.min(322, width - 44)), inOut(m.t, 8, m.life || MSG_LIFE, 10));
+  }
+  const ask = G.prompt?.text;
+  if (ask && !m?.board && !G.got && !(blocked.caption && blocked.banner)) {
+    const prompt = ask === 'UP' ? '↑ OPEN' : /^(READ|TRADE|TRAVEL|TAKE THE CHART)$/.test(ask) ? '↑ ' + ask : ask;
+    place('prompt', promptArt(prompt));
+  } else if (!m && !banner && !G.got && !active) {
+    const route = crossing();
+    if (route) place('prompt', promptArt(route));
+  }
+  if (G.scen && !G.got) drawMarks(ctx, blocked);
+  // Short combat words and personal restores have their own fixed slot.
+  const feedback = G.nums.length ? G.nums.filter(q => q.hud).slice(-2) : G.nums;
+  if (feedback.length && !G.got && !m && !banner) {
+    const words = feedback.map(q => q.n).join('   ');
+    if (textW(words) < width - 12) place('feedback', promptArt(words));
+  }
 }
 const promptArt = (s) => cached('prompt|' + s, textW(s) + 12, 15, (c, w, h) => { plate(c, 0, 0, w, h, DEEP[1]); text(c, s, 6, 4, GOLD[4], { shadow: null }); });
-// ---- what is READ. A sign, a seal, a word of warning: a slip of night hung in the air over the thing itself, with a
-// tail that points at it, never a box across the foot of the screen (where his feet, the floor and a phone's thumbs
-// are). Its ends dissolve into the room through the same ordered screens as every wipe; a hairline of gold above and
-// below, a lozenge at its head. Sentences are set in the reading face; a sign that is only a name is a name-plate.
-const LOZ = ['..o..', '.o4o.', 'o454o', '.o2o.', '..o..'], DOT = ['.4.', '4p4', '.2.'], TAIL = ['o3nnnnnnn2o', '.o3nnnnn2o.', '..o3nnn2o..', '...o3n2o...', '....o4o....', '.....o.....'];
+// Fixed reading slips under the status row.
+const LOZ = ['..o..', '.o4o.', 'o454o', '.o2o.', '..o..'], DOT = ['.4.', '4p4', '.2.'];
 function slip(c, w, h) {
   for (let j = 0; j < h; j++) { const ins = Math.round((Math.abs(j + 0.5 - h / 2) / (h / 2)) * 7); R(c, INK, ins, j, w - ins * 2, 1); if (j > 0 && j < h - 1) R(c, DEEP[0], ins + 2, j, w - ins * 2 - 4, 1); }
   rules(c, 11, w - 22, 1, h - 2);
@@ -216,39 +258,75 @@ function slip(c, w, h) {
 function rules(c, x, w, y0, y1) { const t = Math.round(w / 3); R(c, GOLD[1], x, y0, w, 1); R(c, GOLD[3], x + t, y0, w - 2 * t, 1); R(c, GOLD[0], x, y1, w, 1); R(c, GOLD[1], x + t, y1, w - 2 * t, 1); }
 const isName = (m) => !!m.sign && !/[.!?:,]/.test(m.text);
 function capArt(m, ww) {
-  const plate = isName(m), body = plate ? titled(m.text) : sentence(m.text), lines = plate ? [body] : wrap(body, ww, readW);
-  const tw = Math.max(...lines.map(plate ? titleW : readW)), w = (tw + (plate ? 60 : 40)) & ~1, h = plate ? 22 : lines.length * 11 + 7;
-  return cached('cap|' + ww + '|' + plate + '|' + m.text, w, h + 2, (c) => {
+  const heading = !touchActive() && G.vh >= 240 && m.board?.lesson, plate = isName(m), body = plate ? titled(m.text) : sentence(m.text), lines = plate ? [body] : wrap(body, ww, readW);
+  const tw = Math.max(heading ? textW(heading) : 0, ...lines.map(plate ? titleW : readW)), w = (tw + (plate ? 60 : 40)) & ~1, h = plate ? 22 : lines.length * 11 + 7 + (heading ? 11 : 0);
+  return cached('cap|' + (heading || '') + '|' + ww + '|' + plate + '|' + m.text, w, h + 2, (c) => {
     c.translate(0, 2); slip(c, w, h); grid(c, (w >> 1) - 2, -2, LOZ, GP);
+    if (heading) text(c, heading.toUpperCase(), w / 2, 5, GOLD[4], { align: 0.5 });
     if (plate) { title(c, body, w / 2, 5, GOLD[4], { align: 0.5 }); for (const fx of [0, 1]) grid(c, fx ? (w >> 1) + Math.ceil(tw / 2) + 7 : (w >> 1) - Math.ceil(tw / 2) - 10, 8, DOT, GP); }
-    else lines.forEach((l, i) => read(c, l, w / 2, 5 + i * 11, PALE, { align: 0.5 }));
+    else lines.forEach((l, i) => read(c, l, w / 2, (heading ? 16 : 5) + i * 11, PALE, { align: 0.5 }));
   });
 }
-// the clear floor of a phone's screen below y: from the pad's edge to the first key's
-function betweenThumbs(y) { const P = touchUI.dpad; let l = P.cy + P.r > y ? P.cx + P.r + 5 : 6, r = G.vw - 6; for (const k of TOUCH_KEYS) { const b = touchUI.btn[k]; if (b.cy + b.r > y) { if (b.cx > G.vw / 2) r = Math.min(r, b.cx - b.r - 5); else l = Math.max(l, b.cx + b.r + 5); } } return P.cx > G.vw / 2 ? [6, Math.min(r, P.cx - P.r - 5)] : [l, r]; }
-// a banner has the head of the screen; one with a `floor` (the world's y of the ground: a rest at a font) goes under his feet on a phone, where the head of the screen is his own
-function hangBanner(b, safe) {
-  let a = bannerArt(b); if (b.floor !== undefined && touchActive()) {
-    const y = Math.round(G.view.wy + (b.floor - Math.round(G.cam.y) + 9) * G.view.k), [l, r] = betweenThumbs(y); if (a.width > r - l && b.sub) a = bannerArt(b.bare ||= { text: b.text });
-    if (a.width <= r - l && y + a.height <= G.vh - 2 - safe.b) return { a, x: clamp(Math.round(G.vw / 2 - a.width / 2), l, r - a.width), y };
-  }
-  return { a: bannerArt(b), x: Math.round(G.vw / 2 - bannerArt(b).width / 2), y: 42 + safe.t };
+// The seal splits open along the gold rule. A pair of hooked feathers frames
+// a bloodstone, with one glint travelling out along each blade.
+const PINION = [
+  '......................ooo',
+  '..................oooo54o',
+  '..............oooo55441o.',
+  '..........oooo5544311oo..',
+  '......oooo55443111oo4o...',
+  '...ooo55443111oooo431o...',
+  '.oo5443111oooo44311oo....',
+  'o53111oooo443111ooo......',
+  '.ooooo443111oooo41o......',
+  '....o211oooo4431oo.......',
+  '.....ooo44311ooo.........',
+  '.......o11ooo............',
+  '........oo...............',
+];
+const RUBY = ['....o....','...o5o...','..o54go..','.o54dd1o.','o4hddrr1o',
+  '.ogdrr1o.','..o3r1o..','...o2o...','....o....'];
+const ENAMEL = { ...GP, h: RED[5], g: GOLD[3], d: RED[4], r: RED[2] };
+function challengeArt(b, width) {
+  const name = titled(b.text), goal = sentence(b.sub);
+  const tag = textW('SCENARIO') + 10, show = titleW(name) + tag + 84 <= width;
+  const head = titleW(name) + (show ? tag : 0);
+  const lines = wrap(goal, width - 44, readW);
+  const side = Math.max(90, Math.ceil(head / 2) + 41, ...lines.map(l => Math.ceil(readW(l) / 2) + 22));
+  const w = Math.min(width & ~1, side * 2), h = 23 + lines.length * 11;
+  return cached('scenario|' + w + '|' + name + '|' + goal, w, h, (c) => {
+    slip(c, w, h);
+    const tx = w >> 1, d = Math.min(tx - 33, Math.ceil(head / 2) + 6);
+    for (const east of [false, true]) {
+      const x = east ? tx + d : tx - d;
+      grid(c, east ? x : x - 25, 3, PINION, GP, !east);
+      grid(c, x - 4, 6, RUBY, ENAMEL);
+    }
+    if (show) text(c, 'SCENARIO', tx - (head >> 1), 7, RED[5]);
+    title(c, name, tx + (show ? tag >> 1 : 0), 4, GOLD[4], { align: 0.5 });
+    lines.forEach((l, j) => read(c, l, tx, 19 + 11 * j, PALE, { align: 0.5 }));
+  });
 }
-function drawCaption(ctx, m, safe) {
-  const p = G.player, v = G.view; if (m.x === undefined) { m.x = p.x; m.y = p.y; }   // a word about where he stands is hung there
-  let a = capArt(m, Math.min(232, G.vw - 64 - safe.l - safe.r)), w = a.width, h = a.height;
-  const sx = Math.round(v.wx + (m.x - Math.round(G.cam.x)) * v.k), over = Math.round(v.wy + (m.y - Math.round(G.cam.y) - 64) * v.k), under = Math.round(v.wy + ((m.floor ?? m.y) - Math.round(G.cam.y) + 7) * v.k);   // (floor: the ground under a tall thing)
-  let x = clamp(sx - (w >> 1), 6 + safe.l, Math.max(6 + safe.l, G.vw - 6 - safe.r - w)), top = 46 + safe.t + (G.banner || G.note ? 50 : G.boss && !G.boss.asleep && !G.boss.dead && G.boss.state !== 'remains' && !G.boss.noBar ? 14 : 0);   // (clear of a lord's life, too)
-  // over his head; where the head of the screen leaves no room for that, under his feet
-  const fray = G.lock || G.enemies.some((e) => !e.dead && !e.asleep && Math.abs(e.x - m.x) < 170 && Math.abs(e.y - m.y) < 90);   // never hung across a foe's wind-up
-  let y = over - 4 - h, tail = true; if (m.top) { tail = false; y = top; } else if (y < top || fray || m.low) { tail = false; y = !touchActive() && under + h <= G.vh - 4 - safe.b + (m.low ? 12 : 0) ? Math.min(under, G.vh - 2 - safe.b - h) : top; }   // on a phone the foot of the screen is the pad's and the keys'
-  // but what lies between those two is nobody's: where the head of the screen would hang it across his face, it goes there, under his feet
-  if (!tail && !m.top && y === top && touchActive() && (m.foot ??= m.floor !== undefined || y + h > over + 6 && Math.abs(sx - x - w / 2) < w / 2 + 8)) {
-    const [l, r] = betweenThumbs(under), b = r - l >= 170 ? capArt(m, Math.min(232, r - l - 40)) : null;
-    if (b && under + b.height <= G.vh - 4 - safe.b) { a = b; w = a.width; h = a.height; x = clamp(sx - (w >> 1), l, r - w); y = under; }
+function crestLight(c, x, y, w, t) {
+  if (SET.shake === 0) return;
+  const phase = (t - 12) % 68;
+  if (phase >= 26) return;
+  const d = Math.round((w / 2 - 15) * phase / 26);
+  for (const dir of [-1, 1]) {
+    const sx = x + w / 2 + dir * d;
+    R(c, GOLD[4], sx - 3, y + 1, 7, 1);
+    R(c, GOLD[5], sx, y, 1, 3);
   }
-  const k = inOut(m.t, 8, m.life || MSG_LIFE, 10); wipeDraw(ctx, a, x, y, k);
-  if (tail && k >= 1) grid(ctx, clamp(sx - 5, x + 16, x + w - 27), y + h - 2, TAIL, { ...GP, n: DEEP[0] });
+}
+// Very narrow screens keep every counter on a second line.
+function narrowNote(n, width) {
+  if (typeof n === 'string') return capArt({ text: n }, width - 44);
+  const goal = capArt({ text: n.text.split(/\s{3,}/)[0] }, width - 44);
+  const stats = noteArt({ ...n, text: '', tally: n.tally || n.text.split(/\s{3,}/)[1] });
+  const a = canvasOf(Math.max(goal.width, stats.width), goal.height + stats.height);
+  const c = a.getContext('2d');
+  for (const src of [goal, stats]) c.drawImage(src, (a.width - src.width) >> 1, src === goal ? 0 : goal.height);
+  return a;
 }
 // what a scenario asks of him, and how far along he is: the same slip, at the head of the screen. Its goal; after a point
 // its tally (the wave); the time left by an hourglass (red in the last ten seconds); then, after a plain gap, what is
@@ -910,30 +988,30 @@ function chartFrame(hw, hh) {
 }
 
 // ---- the Settings page: how loud the music and the rest of it are, and how hard the picture shakes (src/settings.js). Every pip can be tapped
-const SETTINGS = [['music', 'MUSIC'], ['sfx', 'EFFECTS'], ['shake', 'SCREEN SHAKE']];
+const SETTINGS = [['music', 'MUSIC'], ['sfx', 'EFFECTS'], ['warnings', 'ENEMY ATTACK CUE'], ['shake', 'SCREEN SHAKE']];
 const pip = (on, hot) => cached('pip' + on + hot, 11, 11, (c) => { grid(c, 0, 0, ['.....o.....', '....oro....', '...orbro...', '..orbbbro..', '.orbabbbro.', 'orbbbbbbbro', '.orbbbbdro.', '..orbbdro..', '...ordro...', '....oro....', '.....o.....'], on ? { o: INK, r: hot ? GOLD[4] : GOLD[2], a: MOON, b: PURPLE[3], d: PURPLE[1] } : { o: INK, r: hot ? GOLD[1] : DEEP[4], a: DEEP[1], b: DEEP[1], d: DEEP[0] }); });
 // (the title's journeys page opens it too, on its own panel: m.home, with a way back beside the last key: src/title.js)
 export function drawSettingsPage(ctx, m, X, Y, Wc, Hc) {
-  const T = touchActive(), bh = T ? 23 : 15, bw = T ? 27 : 18, w = Math.min(Wc, 320), x = X + ((Wc - w) >> 1), x0 = x + (T ? 12 : 22), rx = x + w - (T ? 9 : 14), gap = Math.min(30, Math.floor((Hc - 9) / 4)); let y = Y + (T ? 6 : 9); if (!m.home) panel(ctx, x, Y, w, Hc);   // (under a thumb: no headings, and every key as big as a thumb wants)
+  const T = touchActive(), bh = T ? 23 : 15, bw = T ? 27 : 18, w = Math.min(Wc, 320), x = X + ((Wc - w) >> 1), x0 = x + (T ? 12 : 22), rx = x + w - (T ? 9 : 14), gap = Math.min(30, Math.floor((Hc - 6) / 5)); let y = Y + (T ? 4 : 6); if (!m.home) panel(ctx, x, Y, w, Hc);   // (under a thumb: no headings, and every key as big as a thumb wants)
   const mark = (i) => { if (m.cf === i && lastDevice !== 'touch') grid(ctx, x0 - 11, y + 4 + ((bh - 15) >> 1), DOT, GP); }, ink = (i) => (m.cf === i ? MOON : DIM);
   SETTINGS.forEach(([k, name], i) => {
     if (!T && (k === 'music' || k === 'shake')) { title(ctx, k === 'music' ? 'Sound' : 'Picture', x0, y, GOLD[4]); if (!i) text(ctx, 'KEPT ON THIS DEVICE', rx, y + 5, FAINT, { align: 1 }); y += 19; }
     mark(i); text(ctx, name, x0, y + 4 + ((bh - 15) >> 1), ink(i));
-    if (k === 'shake') { let bx = rx; for (let n = SHAKES.length - 1; n >= 0; n--) { const sw = T ? 46 : 40; bx -= sw; action(ctx, m, SHAKES[n], bx, y, { set: k, to: n, row: i }, SET.shake === n, sw, bh, SET.shake !== n); bx -= 5; } y += T ? gap : 24; return; }
+    if (k === 'shake' || k === 'warnings') { const labels = k === 'shake' ? SHAKES : ['OFF', 'ON']; let bx = rx; for (let n = labels.length - 1; n >= 0; n--) { const sw = T ? 46 : 40; bx -= sw; action(ctx, m, labels[n], bx, y, { set: k, to: n, row: i }, SET[k] === n, sw, bh, SET[k] !== n); bx -= 5; } y += T ? gap : 20; return; }
     const v = SET[k], pw = TOP * 13, px = rx - bw - 5 - pw; action(ctx, m, '-', px - bw - 5, y, { set: k, d: -1, row: i }, v > 0, bw, bh);
     for (let n = 1; n <= TOP; n++) { const bx = px + (n - 1) * 13; ctx.drawImage(pip(n <= v, m.cf === i), bx + 1, y + (bh >> 1) - 5); m.hot.push({ x: bx, y: y + (bh >> 1) - 12, w: 13, h: 24, set: k, to: n, row: i }); }
-    action(ctx, m, '+', rx - bw, y, { set: k, d: 1, row: i }, v < TOP, bw, bh); y += T ? gap : k === 'sfx' ? 26 : 21;
+    action(ctx, m, '+', rx - bw, y, { set: k, d: 1, row: i }, v < TOP, bw, bh); y += T ? gap : 20;
   });
-  const bh1 = T ? 19 : 15, bk = m.home ? 74 : 0; mark(3); action(ctx, m, 'PUT THEM AS THEY CAME', x0, y, { set: 'back', row: 3 }, !asItCame(), rx - x0 - bk, bh1);
-  if (bk) { action(ctx, m, 'BACK', rx - bk + 6, y, { home: 1, row: 4 }, true, bk - 6, bh1); if (m.cf === 4 && lastDevice !== 'touch') { R(ctx, GOLD[4], rx - bk + 6, y - 2, bk - 6, 1); R(ctx, GOLD[4], rx - bk + 6, y + bh1 + 1, bk - 6, 1); } }
+  const bh1 = T ? 19 : 15, bk = m.home ? 74 : 0; mark(4); action(ctx, m, 'PUT THEM AS THEY CAME', x0, y, { set: 'back', row: 4 }, !asItCame(), rx - x0 - bk, bh1);
+  if (bk) { action(ctx, m, 'BACK', rx - bk + 6, y, { home: 1, row: 5 }, true, bk - 6, bh1); if (m.cf === 5 && lastDevice !== 'touch') { R(ctx, GOLD[4], rx - bk + 6, y - 2, bk - 6, 1); R(ctx, GOLD[4], rx - bk + 6, y + bh1 + 1, bk - 6, 1); } }
 }
 export function setSettings(m, act) {
   m.cf = m.cf ?? -1; const go = (k, d) => { if (k === 'back') { if (asItCame()) sfx('deny'); else { putBack(); sfx('ok'); } } else sfx(setTurn(k, d) ? 'tick' : 'deny'); };
   if (act && act.set) { m.cf = act.row; go(act.set, act.to === undefined ? act.d : act.to - SET[act.set]); return; }
   if (m.cf < 0) { if (pressed.down || pressed.jump || pressed.attack) { m.cf = 0; sfx('tick'); } return; }
-  if (m.home && m.cf >= 3 && (pressed.left || pressed.right)) { m.cf = 7 - m.cf; sfx('tick'); return; }
-  if (pressed.down && m.cf < (m.home ? 4 : 3)) { m.cf++; sfx('tick'); } else if (m.home && !m.cf && pressed.up) { m.cf = 4; sfx('tick'); } else if (pressed.up || pressed.dash) { m.cf = pressed.dash ? -1 : m.cf - 1; sfx('tick'); }
-  else if (m.cf < 3 && (pressed.left || pressed.right)) go(SETTINGS[m.cf][0], pressed.right ? 1 : -1); else if (m.cf === 3 && (pressed.jump || pressed.attack)) go('back');
+  if (m.home && m.cf >= 4 && (pressed.left || pressed.right)) { m.cf = 9 - m.cf; sfx('tick'); return; }
+  if (pressed.down && m.cf < (m.home ? 5 : 4)) { m.cf++; sfx('tick'); } else if (m.home && !m.cf && pressed.up) { m.cf = 5; sfx('tick'); } else if (pressed.up || pressed.dash) { m.cf = pressed.dash ? -1 : m.cf - 1; sfx('tick'); }
+  else if (m.cf < 4 && (pressed.left || pressed.right)) go(SETTINGS[m.cf][0], pressed.right ? 1 : -1); else if (m.cf === 4 && (pressed.jump || pressed.attack)) go('back');
 }
 
 // ---- the Controls page (a touch screen's): the screen in small with every control where it stands, and beside it how

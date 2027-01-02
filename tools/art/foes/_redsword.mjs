@@ -1,3 +1,4 @@
+import { veeAt } from '../heraldry.mjs';
 // The Blood-red Swordsman (kind `redsword`, atlas foe_soldiery) on the garrison's plate rig (tools/art/foes/_plate.mjs),
 // with limbs of his own: the common swordsman of Velscour's blood-red city line, the man Straker crosses blades with
 // most. He is dressed as the line is (the Spearman, tools/art/foes/_redspear.mjs, sets it): a hauberk of mail under the
@@ -114,8 +115,9 @@ const prof = {
   front: (u) => (u < 4 ? 4.0 : u < 8 ? lerp(4.0, 4.6, (u - 4) / 4) : u < 13 ? lerp(4.6, 5.2, (u - 8) / 5) : u < 15.5 ? lerp(5.2, 4.6, (u - 13) / 2.5) : lerp(4.6, 3.2, (u - 15.5) / 2.9)),
   back: (u) => (u < 4 ? -4.4 : u < 8 ? lerp(-4.4, -4.2, (u - 4) / 4) : u < 14.5 ? lerp(-4.2, -5.4, (u - 8) / 6.5) : lerp(-5.4, -3.4, (u - 14.5) / 3.9)),
 };
-// Velscour's V on the breast, in gilt: two bands from the shoulders meeting low at the middle of the chest
-const vee = (u, v) => { const e = Math.abs(v - 3.1), uc = 11.4 + e * 1.3; return e < 2.1 && u > uc && u < uc + 1.45; };
+// Gilt horns on the breast, in the guard's local coordinates.
+const device = veeAt(7, 0, 0);
+const vee = (u, v) => device(Math.round(v - 3.1), Math.round(16 - u));
 
 const R = plateRig({
   M: MT, k: 1, wide: 0.92, chest: 1, pauldron: 0, neck: 0.5, shN: -2.2, shF: 2, rim: 4,

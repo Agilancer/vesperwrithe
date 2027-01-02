@@ -63,7 +63,7 @@ export function hearth(B, cx, f, w, h, o = {}) { const near = o.near || C.near, 
     const G = arch(cx, f, w, h, 0.3), Bx = [cx - w / 2 - 1, f - h - 1, cx + w / 2 + 1, f]; K.erase(G, Bx); K.stones(G, Bx, { ...C.deep, b: 0.7 }, { ch: [6, 7], cl: [10, 14], z: -10, seed: cx + 2, gone: 0 }); ring(K, cx, f, w, h, 0.3, 0, 7, z + 13, 11, trim); K.slab(quad(cx - W / 2 - 5, f - h - 24, W + 10, 8), trim, { z: z + 22, bev: 2.2, h: 3 }); K.slab(quad(cx - W / 2 - 1, f - h - 17, W + 2, 4), trim, { z: z + 16, bev: 1.4, t: -0.6 }); for (const s of [-1, 1]) K.slab([[cx + s * (W / 2 - 13), f - h - 13], [cx + s * (W / 2 + 1), f - h - 13], [cx + s * (W / 2 - 2), f - h + 4], [cx + s * (W / 2 - 11), f - h + 9]], trim, { z: z + 17, bev: 2, h: 3 });
     for (const s of [-1, 1]) { K.timber(cx + s * w * 0.33, f, cx + s * w * 0.33, f - 15, 3, M.iron, { z: 8, wob: 0, rough: 0 }); K.slab(disc(cx + s * w * 0.33, f - 16, 2.6), M.iron, { box: box(cx + s * w * 0.33, f - 16, 4), z: 10, bev: 2 }); } for (const [a, b, l] of [[-0.36, 4, 0.7], [-0.28, 9, 0.6]]) K.timber(cx + a * w, f - b, cx + (a + l) * w, f - b - 1, 6, M.oakD, { z: 3, wob: 0.6 }); }); }
 // the V on a cloth of blood red, hung from its rod
-function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 12, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 6), y - 4); }
+function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 24, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 12), y - 4); }
 
 // ================================================================ the Gate Tower
 function tower(r) {

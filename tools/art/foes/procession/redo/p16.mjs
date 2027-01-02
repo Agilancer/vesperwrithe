@@ -391,20 +391,20 @@ const HV = { E: AU[4], C: AU[3], B: AU[2], e: AU[4], c: AU[3], r: GORE.blood[2],
 const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   CEEEEEEEECB
   CrrrrrrrrrB
-  CreerrrccrB
-  CreerrrccrB
-  CrreerccrRB
+  CrerrrrrcrB
+  CeeerrrcccB
+  CreerRrccrB
   .CreerccRB.
   .CrreecrRB.
-  ..CreecRB..
+  ..CReecRB..
   ..CrreRRB..
   ...CRRRB...
   ....CBB....` }, HV), '13': mk({ pivot: [5, 7], px: `
   .EE.........
   .EEEEEE.....
   .ErrrrEEEEE.
-  .EreerrrrrEB
-  ErreerrrccRB
+  .ErerrrrrrEB
+  ErreerrrrcRB
   ErreerrrccRB
   ErrreerccrRB
   EErreeccrRB.
@@ -417,9 +417,9 @@ const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   ..EE.........
   .ErEEE.......
   .ErrrEEE.....
-  EEreerrrEE...
+  EErerrrrEE...
   ErreerrrrrEE.
-  ErreerrrccRRB
+  ErreerrrrcRRB
   ErreerrcccRB.
   ErreerccrRRB.
   CrreeccrRRB..
@@ -432,10 +432,10 @@ const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   ...EECC......
   ..EErrCC.....
   .EErrrrCC....
-  .ErreerrCC...
+  .ErrerrrCC...
   EErreerrrCC..
   ErreeerrrrCC.
-  ErreerrrccrCC
+  ErreerrrrcrCC
   ERreecccccRRB
   EReeccccrRRB.
   CReccrrrRRB..
@@ -444,8 +444,8 @@ const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   ..BBBB.......` }, HV), '-13': mk({ pivot: [6, 6], px: `
   ......EEEEEB.
   ..EEEEErrRRB.
-  CErrrrrrccRB.
-  CrreerrrccRB.
+  CErrrrrrrcRB.
+  CrrerrrrccRB.
   CrreerrrccRRB
   .CrreerccrRRB
   .CrreeeccrRB.
@@ -458,9 +458,9 @@ const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   .........EE..
   .......EEERB.
   .....EEErRRB.
-  ...EErrrccRBB
+  ...EErrrrcRBB
   .EErrrrrccRRB
-  CrreerrrccrRB
+  CrrerrrrccrRB
   .CreeerrccrRB
   .CrrreeeccrrB
   ..CrrreeccrrB
@@ -472,11 +472,11 @@ const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   .......EC.....
   ......EERC....
   .....EErRRC...
-  ....EErccRRC..
+  ....EErrcRRC..
   ...EErrccrRRB.
   ..EErrrrccrRB.
   .EErrrrrccrrB.
-  EEreeeerccrrRB
+  EErereerccrrRB
   CCrreeeeeccRRB
   .CCrrreeeecRRB
   ..CCrrrrreeRRB
@@ -484,7 +484,7 @@ const SHIELD = { '0': mk({ pivot: [5, 5], px: `
   .....BBBBBBBB.` }, HV), '-84': mk({ pivot: [6, 5], px: `
   .EEEEECC.....
   .ERRRRRCC....
-  .ErccrRRRCC..
+  .ErrcrRRRCC..
   .ErcccrrrRCC.
   .ErrccccrRRC.
   .ErrrrccceRRC

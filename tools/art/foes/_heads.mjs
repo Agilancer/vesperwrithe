@@ -605,7 +605,7 @@ export const BOOTS = {
 
 // devices for tabards and shields: a b c dark, mid, light
 export const DEVICES = {
-  v: { at: [2, 1], g: `c...c\nb...b\n.b.b.\n..a..` },
+  v: { at: [2, 1], g: `c...b\ncc.bb\n.cbab\n.bab.\n..b..` },
   skull: { at: [2, 2], g: `.ccc.\ncbcbc\ncacac\n.cbc.\n.b.b.` },
   chain: { at: [3, 1], g: `.bc.bc.\nb..c..c\n.ab.ab.` },
   eye: { at: [2, 1], g: `.bcb.\nbcacb\n.bcb.` },

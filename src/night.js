@@ -17,6 +17,7 @@ import { hurtPlayer, atkPower } from './player.js';
 import { smite } from './enemies.js';
 import { spawnFx } from './fx.js';
 import { sfx } from './audio.js';
+import { attackCue } from './gameSounds.js';
 import { teach, pickTiered } from './magic.js';
 import { RAMP } from './afflict.js';
 import { grid, INK, GOLD } from './ui.js';
@@ -58,7 +59,7 @@ export function updateNight() {
 function fell(e) {
   for (let i = 0; i < 6; i++) G.drops.push({ type: 'coin', x: e.x + irnd(-8, 8), y: e.y - 24, vx: irnd(-12, 12) / 10, vy: -irnd(20, 36) / 10, t: 0, rest: false, v: 12 + (e.lv || 0) * 4 });
   if (Math.random() < 0.34) { const it = pickTiered(14, 17); if (it) G.drops.push({ type: 'weapon', x: e.x, y: e.y - 24, vx: 0, vy: -3.2, t: 0, rest: false, item: it }); }
-  if (e.sworn === 'e') { blasts.push({ x: Math.round(e.x), y: Math.round(e.y), t: 0, atk: 9 + (e.lv || 0) * 6 }); sfx('tell'); }
+  if (e.sworn === 'e') { blasts.push({ x: Math.round(e.x), y: Math.round(e.y), t: 0, atk: 9 + (e.lv || 0) * 6 }); attackCue('tell'); }
 }
 // three flames, the middle one taller: two frames of each, the light in the heart of them
 const cut = (L) => L.map((t) => t.split('|')), BIG = cut(['...o...|..oBo..|..oBo..|.oCBo..|.oCBBo.|oCBABo.|oCBAABo|oCAAABo|oCBAABo|.oCBBo.|..ooo..', '...o...|..oBo..|...oBo.|..oBBo.|.oCBBo.|.oCBABo|oCBAABo|oCBAAAo|oCBAABo|.oCBBo.|..ooo..']), SMALL = cut(['..o..|.oBo.|.oBo.|oCBBo|oCABo|oCAAo|oCABo|.ooo.', '..o..|.oBo.|..oBo|.oBBo|oCBAo|oCAAo|oCABo|.ooo.']);

@@ -3,6 +3,35 @@
 Written 11 December 2026, at the merge of the 2D rebuild (branch `pixel-rebirth`). Read this first if you are
 picking the project up, human or Claude.
 
+## Player guidance and the horned V · 1 January 2027
+
+The title and the book share **Enemy Attack Cue**, saved per device and initially off. Keep a monster's voice, its attack,
+the glint drawn at the weapon and the time allowed for dodging independent of this setting. Use `attackCue` for the advance
+sound only. Keep music, story sounds and Straker's own sounds independent too.
+
+Ten red books replace the opening lessons. Read or close with Up. Other actions put the book down and take effect on that tick.
+Repaint the four frames with `node tools/art/lectern.mjs`. In the Gallowswood, `woods_0` starts its optional crossing at
+column 86 and ends at 115. Go right by the branches. The wings mark the endpoints, the prize is a gold map corner.
+`src/ui.js` reserves a fixed row below status and makes room for Straker when he jumps. The winged scenario heading gives
+the objective, then yields to the live count. Keep new scenario types in `objective` and run `node tools/check_guidance.mjs`.
+
+An approaching wave prefers connected ground. The first Barbican ambush used to leave spearmen at the support at columns
+66–67 or on the platform above the cart. The extra check in `valve` looks for a blocked walker, telegraphs its return
+and moves that same foe if still stuck. Its life, the number left, the captain mark and the safe arrival distance are preserved.
+
+The six cuts of the title V now feed the shared painters and Bull's raw grid. See `node tools/v_marks.mjs`. Keep steel
+on cloth, relief on stone and the small points of the hand-made soldier pins. Rebuild the affected phases, Hunter's Book,
+doors, landmarks, arena sheets, moving beasts, clockwork, death sheets and room layers together. Keep the dimensions and offsets of each animated cloth strip with its room.
+
+### Two visual reviews
+
+In round one both reviewers requested revisions. The designer flagged the duplicate scenario strips, the book behind
+the lodge rail and shield readability. The veteran flagged touch-screen overlap, reading under attack and the tiny mark on
+the Gatewarden. We raised the book, paused simulation for reading, shortened the text, kept the heading clear of jumps,
+moved the crest inside the rim and switched the Barracks, Keep and Banner Knight cloth to steel. Both approved the second
+set of gameplay and sprite captures, including the phone jump apex. Applied after that review without a third round
+were the designer's optional-challenge label and the move of the weapons book onto level ground, tested from the left.
+
 ## 0. LIVE STATUS: the big expansion, in progress (read this first)
 
 ### What the outside review asked for, second part · 29 December 2026
@@ -101,8 +130,7 @@ alive, Velscour's eyes must blink; and last, he must look forward, then to one s
 - **Where**: `src/titlescene.js` (the picture), `src/blaze.js` (live fire, smoke, sparks: read off the clock, no store of particles,
   still when the system asks for less motion), `src/title.js` (name, bell, pages); painters `tools/art/title/lord.mjs` (Velscour, on the
   forge of the prologue's face), `scene.mjs` (sky, ring, city, crags, banner), `straker.mjs`. Bake: `node tools/art/title.mjs assets/title`.
-- **The V**: `tools/art/heraldry_horned.mjs`. Only the title bears it. The other 111 are for later sessions, an area at a time, by
-  [the V's handoff](VELSCOUR_V_HANDOFF.md) (`node tools/v_marks.mjs` counts them).
+- **The V** now uses the horned title design on every shared carrier. See [the handoff](VELSCOUR_V_HANDOFF.md).
 - **The critics**, four rounds on the picture and two on his turning head and the mutters: both approved it at 9.5.
 - **Left over**: Straker's brow and eye can still pass for spectacles at phone size (his brow is a shade browner here than in the game; his head is the
   owner's, so no more was done); the lit gables by the left fire are evenly spaced; the 47 px V's ring has a few loose thorns; while a journey is taken up one

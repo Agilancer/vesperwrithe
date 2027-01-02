@@ -75,11 +75,11 @@ const chain = (c, a, b, fire = 0) => { const k = c.k, d = len(sub(b, a)) / k, sa
 const flail = (c, h, U, p) => { const F = flailOf(h, U, p, c.k); haft(c, h, U, -6, HF - 0.6, 1.2, { ramp: ENV.wood, wrap: [[-2.8, 3, LE], [-6, -4.6, IR], [6.4, 7.6, IR], [HF - 3.4, HF - 0.6, IR]], cap: IR }); c.V.ball(F.e, 1.5 * c.k, (q) => metal(IR, nq(q), 1), c.G('weapon')); chain(c, F.e, add(F.cr, F.D, -2.6 * c.k), p.cf); bell(c, F.cr, F.D, { fire: p.bf }); };
 
 // ---------------------------------------------------------------- the shield: a gate's breadth of wine and iron, and one crack
-const V23 = VEE(23, GD, WN[0], { crown: true }), CRK = [[13, 5.4], [9.4, 3], [6.8, 4.6], [2.4, 1.6], [-1.6, 3.4], [-5, 1.8]];
+const V15 = VEE(15, GD, WN[0], { crown: true }), CRK = [[13, 5.4], [9.4, 3], [6.8, 4.6], [2.4, 1.6], [-1.6, 3.4], [-5, 1.8]];
 const SH = { top: 17, foot: -21, w: 10.6, hw: (a) => (a > 14 ? 10.6 - (a - 14) * 0.5 : a > -4 ? 10.6 - (14 - a) * 0.05 : 9.7 * Math.sqrt(Math.max(0.004, 1 - ((-4 - a) / 17.2) ** 1.7))), curve: 3, yaw: 44, out: 4, rim: IR, rimR: 1.15,
   face(a, b, e, n, x) { if (e < 1.7) return e > 0.6 && ((a + b * 0.7 + 60) % 4.4) < 1.1 ? IR[5] : metal(IR, n, 0); if (e < 2.1) return WN[0]; if (e < 2.8) return gilt(n, 0); if (e < 3.2) return WN[0];
     for (let i = 0; i + 1 < CRK.length; i++) { const [a0, b0] = CRK[i], [a1, b1] = CRK[i + 1]; if (a <= a0 && a >= a1) { const t = (a0 - a) / (a0 - a1), d = b - lerp(b0, b1, t); if (Math.abs(d) < 0.42 + 0.16 * Math.sin(a * 2)) return VOID; if (d > 0 && d < 1) return WN[4]; } }
-    const v = V23(x.x, (1 - a) * K); if (v) return v; const q = Math.abs((b + 40) % 5.2 - 2.6) < 0.2 ? -1 : 0; return wine(n, q); } };
+    const v = V15(x.x, (-1.8 - a) * K); if (v) return v; const q = Math.abs((b + 40) % 5.2 - 2.6) < 0.2 ? -1 : 0; return wine(n, q); } };
 const gate = (c, A) => { const q = c.p.sh || {}, S = shield(c, A, { ...SH, ...q }); c.V.tube([S.P(17.4, 0), S.P(23, 0, -0.8)], [1.5 * c.k, 0.25 * c.k], (e) => metal(IR, nq(e), 1), c.G('shield')); };
 
 // ---------------------------------------------------------------- the plate
