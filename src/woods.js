@@ -7,10 +7,10 @@
 // pieces and sky are painted by tools/art/woods*.mjs):
 //   1 the wood's edge   woods_0, woods_1      the Long Road a rutted track, hedgerow and the last fields, hazel, the first oaks
 //   2 the old oakwood   woods_2, woods_3      the Blackbrook under a fallen giant, the poachers' camp
-//   3 the river         woods_4, woods_5      Rootfall Hollow down to the Sallowrun: willows, the carriers' halt and its Heartfont, the bridge that fell, the mill
+//   3 the river         woods_4, woods_5      Rootfall Hollow down to the Sallowrun: willows, the carriers' halt and its Weeping Sun, the bridge that fell, the mill
 //   4 Gallows Hill      woods_6, lookout, _7  the hanging tree and the hunter's lodge, the crossroads gibbet and its shrine
 //   5 the barrows       woods_8 (and crypt)   birch and yew, the old stones, the barrow's door, the ford in the mist
-//   6 the blighted wood woods_9 .. woods_end  burnt pines and charcoal clamps, the Heartfont's ring, the way-stones, the
+//   6 the blighted wood woods_9 .. woods_end  burnt pines and charcoal clamps, the Weeping Sun's ring, the way-stones, the
 //                                              road paved again under the glow of Phobos (`phobos_gate`)
 // All of it can be walked with no relic at all; what the woods hide wants the castle's relics on the way back: a high
 // bough (Spire Leap or Bat Wing), a chest on the Blackbrook's bed (Tidebreath), a sett under the roots (the Low Road), a
@@ -335,7 +335,7 @@ const BUILD = {
     k.water(22, 97, 20, 24);
     for (let x = 70; x <= 78; x++) { k.solid(x, 19, x, 24); k.r.surf[x] = 19; } k.feat('isle', 70 * TILE, 20 * TILE, { layer: 'front' });   // (its foot under the water)
     k.stand('alder0', 3, { z: 0 });
-    // the carriers' halt at the bridge's head: the wood's first Heartfont, half way through it. He comes up out of Rootfall Hollow to it, with the river still to cross.
+    // the carriers' halt at the bridge's head: the wood's first Weeping Sun, half way through it. He comes up out of Rootfall Hollow to it, with the river still to cross.
     // It wants 132 x 148 px clear, and he stands 54 to one side of it: the jamb and the lamp stand outside that, and behind it is only a wall no higher than a bench
     k.stand('halt', 13, { dx: 0, z: 1 }); k.stand('parapet', 18, { dx: 0, z: 2 }); k.stand('crookW', 18, { dx: 0, z: 6 }); k.ent('save', 12.5, 19, { id: 'woods_5' }); k.feat('abut', 22 * TILE, 19 * TILE, { layer: 'over' });
     k.stand('pier', 72, { foot: 19 }); k.stand('willow0', 76, { foot: 19, z: 4, dx: 4 });
@@ -453,14 +453,14 @@ const BUILD = {
     k.zones(2, 22, ['lycan', 'walker', 'wolf']); k.zones(99, 118, ['lycan', 'hedgeknife', 'poacher']);
     k.air(20, 100, 20, ['willowisp']);
   },
-  // the Heartfont's clearing: a ring of old stones the fire never crossed, lanterns hung high on iron crooks
+  // the Weeping Sun's clearing: a ring of old stones the fire never crossed, lanterns hung high on iron crooks
   woods_rest(k) {
     k.ground([['f', 7], ['d', 2], ['f', 23], ['u', 2]], 20);   // a dell: the stones stand down out of the wind
     k.stand('burnt0', 3, { z: 0 }); k.stand('burnt2', 36, { z: 0 }); k.stand('stump1', 33);
     k.stand('men3', 6, { z: 3 }); k.stand('ringst0', 13, { z: 4 }); k.stand('ringst2', 26, { z: 4 }); k.stand('ringst1', 31, { flip: true }); k.stand('recum', 22, { z: 1, dx: 0 });
     k.stand('crook', 10, { z: 6 }); k.stand('crookW', 28, { z: 6 });   // (its crook reaching west; never a mirrored post, lit from the wrong side)
     k.ent('save', 19.5, 22, { id: 'woods_rest' });
-    k.sign(34, 'THE HEARTFONT. THE OLD STONES KEPT THE FIRE FROM THIS GROUND. REST: PHOBOS IS A MILE ON.');
+    k.sign(34, 'THE WEEPING SUN. THE OLD STONES KEPT THE FIRE FROM THIS GROUND. REST: PHOBOS IS A MILE ON.');
   },
   // the Wayring, in a ring of standing stones older than the road: the stones stand well out to either side, and behind him is only the sky
   woods_warp(k) {

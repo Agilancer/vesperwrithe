@@ -1,6 +1,7 @@
 // The drowned chapel. The vanishing point and the centre of the rose are fixed to
-// the Heartfont. The camera may crop the arcade, never the heart or the lettering.
+// the Weeping Sun. The camera may crop the arcade, never the eclipse or the lettering.
 // Run node tools/art/title.mjs assets/title to bake the whole set.
+import { eclipse, KEYS } from '../weeping_sun.mjs';
 import { Img, clamp, fbm, vnoise, hash, bayer, lerp } from '../px.mjs';
 import { ENV as E, HERO as H, GORE as G } from '../palette.mjs';
 const { abs, min, max, sin, cos, sqrt, round, floor, hypot, atan2, PI } = Math;
@@ -140,57 +141,6 @@ function chains() {
   return I;
 }
 
-// Hand-cut ventricular planes. Every key is rasterised again, including the
-// mouths of the great vessels and the fine gold repairs across the glass.
-function heart(k) {
-  const I=new Img(100,110), x0=50, y0=54, pulse=k/7;
-  const map=([x,y])=>[round(x0+x*(1+0.093*pulse)+pulse*y*0.032),round(y0+y*(1+0.043*pulse)-1.4*pulse)];
-  const facet=(coords,v)=>I.poly(coords.map(map),pick(ruby,v+1.3*pulse));
-  const line=(coords,v,r=ruby)=>path(I,coords.map(map),pick(r,v+0.87*pulse));
-  const tube=(coords,w) => {
-    for(let j=0;j<coords.length-1;j++) {
-      const [ax,ay]=map(coords[j]), [bx,by]=map(coords[j+1]), len=hypot(bx-ax,by-ay);
-      for(let n=0;n<=len*2;n++) {
-        const x=lerp(ax,bx,n/(2*len)),y=lerp(ay,by,n/(2*len));
-        I.ellipse(x,y,w,w,(i,h,u,v)=>pick(ruby,(u<-0.7?8:u<-0.2?5:u<0.4?3:u<0.68?4:2)+pulse));
-      }
-    }
-    const [x,y]=map(coords.at(-1));
-    I.ellipse(x,y,w+1,3.6,brass[2]).ellipse(x,y-1,w+1,3.2,brass[6]).ellipse(x,y-1,w-0.5,2,ruby[1]).hline(x-2,x+1,y-3,brass[8]);
-  };
-  tube([[-18,-8],[-20,-24],[-25,-32]],5);
-  tube([[12,-9],[13,-22],[21,-30]],4);
-  tube([[-8,-12],[-8,-26],[-3,-33],[4,-33],[10,-26],[10,-18]],7);
-  for(const [x,y] of [[-5,-39],[2,-43],[9,-39]]) tube([[x,-28],[x+(x<0?-2:2),y]],3);
-  const O=[[-30,-9],[-26,-17],[-17,-21],[-6,-19],[2,-15],[11,-21],[21,-20],[29,-13],[32,-2],[31,9],[26,22],[18,34],[11,41],[1,36],[-12,29],[-24,18],[-31,6]];
-  const inner=[[-24,-5],[-16,-12],[-8,-12],[2,-6],[14,-13],[24,-8],[22,6],[17,23],[10,33],[-5,23],[-20,12]];
-  const f=(a,b,c,v)=>facet([a,b,c],v);
-  facet(O,2);
-  for(const [j,p,v] of [[0,0,5],[1,1,7],[2,1,5],[3,2,3],[4,4,5],[5,4,7],[6,5,4],[7,5,6],[8,6,2],[9,6,4],[10,7,3],[11,8,6],[12,8,3],[13,9,3],[14,10,3],[15,10,2],[16,0,3]]) f(O[j],O[(j+1)%17],inner[p],v);
-  for(const [j,p,v] of [[1,0,8],[3,1,4],[4,2,5],[4,3,4],[6,4,6],[8,5,4],[10,6,2],[11,7,4],[13,8,5],[14,9,2],[16,10,4]]) f(O[j],inner[p],inner[(p+1)%11],v);
-  const A=[-8,4],B=[8,11];
-  for(const [j,v] of [6,5,4,6,7,5,6,4,5,3,5].entries()) f(inner[j],inner[(j+1)%11],j<3||j>8?A:B,v);
-  f(A,B,inner[3],7);f(A,B,inner[9],6);
-  for(const [j,v] of [8,8,5,3,6,8,5,7,4,6,4,7,4,4,2,5,7].entries()) line([O[j],O[(j+1)%17]],v);
-  line([inner[0],inner[1],inner[2]],8);line([inner[3],inner[4],inner[5]],8);
-  line([inner[6],B,inner[7],inner[8]],7);line([inner[10],A,inner[1]],4);
-  tube([[-2,-9],[-2,-17],[2,-23],[14,-28]],4.2);
-  // The gold sutures follow the coronary branches.
-  for(const P of [
-    [[-28,-4],[-19,-5],[-10,-8],[-1,-7],[4,-1],[5,8],[11,17],[10,25],[13,33]],
-    [[-3,-7],[8,-5],[13,-8],[22,-8],[29,-4]],[[4,-1],[13,1],[18,5],[25,6],[29,10]],
-    [[13,1],[17,-2],[22,-2]],[[10,18],[16,16],[19,12],[25,11]],[[6,9],[3,16],[5,23],[4,27]],
-    [[-10,-8],[-12,0],[-19,7],[-21,13]], [[-12,0],[-10,7],[-4,14],[-3,18]], [[-18,6],[-26,4]],
-  ]) {
-    line(P.map(([x,y])=>[x+1,y+1]),1); line(P,2);
-    line(P.slice(0,3).map(([x,y])=>[x,y-1]),5.4,brass);
-  }
-  for(const [x,y,len] of [[-25,-12,5],[-18,-15,3],[14,-16,4],[26,-7,2],[-28,0,3],[19,26,2],[11,35,2]]) {
-    const [a,b]=map([x,y]); I.line(a,b,a+len,b-len+1,ruby[9]).line(a,b+1,a+len-1,b-len+3,ruby[8]);
-  }
-  return I.outline(ruby[0]);
-}
-
 // Wrought ribs. A cubic backbone, with a raised ridge, two bevels, and teeth
 // cast along its outside edge. The root stays bolted to the same pin as it opens.
 function rib(I,points,w,s,pal=steel,teeth=0) {
@@ -245,8 +195,8 @@ function font(){
       I.px(93+i,y+j-round(d*d*4),pick(pal,l));
     }
   }
-  I.ellipse(93,11,57,6,brass[6]).ellipse(93,11,54,5,ruby[1]).ellipse(93,12,49,3,ruby[5]);
-  I.ellipse(93,12,25,2,ruby[7]).ellipse(93,12,10,1,ruby[9]);
+  I.ellipse(93,11,57,6,brass[6]).ellipse(93,11,54,5,brass[2]).ellipse(93,12,49,3,brass[4]);
+  I.ellipse(93,12,25,2,E.flame[3]).ellipse(93,12,10,1,E.flame[4]);
   for(let j=-4;j<=4;j++){
     const x=93+round(sin(j*0.34)*46),y=24-round(abs(j)*0.6);
     diamond(I,x,y,6,10,brass[1]); diamond(I,x,y-1,4,8,brass[6]);
@@ -283,9 +233,16 @@ function sheet(n,cols,paint){
   for(let i=0;i<n;i++) I.blit(i?paint(i):frame,(i%cols)*frame.w,floor(i/cols)*frame.h);
   return I;
 }
+// Both sizes share one request, and are released together on leaving the title.
+function sunSheet() {
+  const full = sheet(KEYS, 6, k => eclipse(k, 80)), short = sheet(KEYS, 6, k => eclipse(k, 56));
+  const I = new Img(full.w, full.h + short.h);
+  I.blit(full, 0, 0); I.blit(short, 0, full.h);
+  return I;
+}
 export function bakeDrowned() {
   return {moths:sheet(12,12,moth),incense:mist(),nave:nave(), rose:windowRose(false),vespers:windowRose(true),chains:chains(),ciborium:font(),
-    ventricles:sheet(8,8,heart), guard:sheet(17,6,wings),brier_l:brier(-1),brier_r:brier(1)};
+    weeping_sun:sunSheet(), guard:sheet(17,6,wings),brier_l:brier(-1),brier_r:brier(1)};
 }
 
 // A pale death's-head moth. Each downstroke changes the foreshortening of the

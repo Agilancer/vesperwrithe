@@ -1,7 +1,6 @@
 // The two rites of the road.
-//   The Heartfont (ent 'save'): a heart of blood-glass that beats over a font, in a guard that opens to him (src/heartfont.js draws
-//   it and its blood). To rest, his blood goes out of him into the heart, it burns, and comes back to him whole: life and mana
-//   restored, the journey written.
+//   The Weeping Sun (ent 'save') draws its gold back from the basin. At
+//   the flare it restores life and mana and writes the journey.
 //   The Wayring (ent 'warp'): a platform he stands ON, and nothing behind it (src/wayring.js draws it and its storm). It wakes
 //   under him and glows while he looks over the map for where to go (src/waychart.js); when he has chosen, the light swirls
 //   up round him till he blinks out, and on the far platform it all runs backwards and leaves him standing.
@@ -15,10 +14,9 @@ import { FONT, stepFont, drawFont, drawGift, giveTo, holdBreath, burn, giveBack 
 import { pressed, force, rawHeld, ACTIONS } from './input.js';
 import { found } from './magic.js';
 import { sfx } from './audio.js';
-// the font's blood-glass is the same blood-magic Velscour hoards: it holds his place by drawing on it, and the debt is the world's
-export const HEARTFONT_PACT = 'THE BLOOD-GLASS REMEMBERS YOU. DIE, AND YOU WAKE AT YOUR LAST HEARTFONT. ALL SINCE THEN IS LOST.';
+export const HEARTFONT_PACT = 'THE WEEPING SUN REMEMBERS YOU. DIE, AND YOU WAKE AT YOUR LAST SAVE. ALL SINCE THEN IS LOST.';
 
-const BLOOD = ['#5e0818', '#981020', '#d42a2a', '#ff7a6a', '#ffe3c6'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
+const GOLD = ['#6e4312', '#a8721c', '#f47a18', '#ffc23c', '#fff6c4'], ICE = ['#1c4874', '#2e6c94', '#5296b4', '#8cc4d2', '#cceeee'];
 let motes = [], room = null;
 const fresh = () => { if (room !== G.roomId) { room = G.roomId; motes = []; } };
 
@@ -84,14 +82,14 @@ function fontSide(room, e, x) {
 }
 export function heartfontSpot(id, x) {
   if (!Object.hasOwn(ROOMS, id)) return null;
-  const room = ROOMS[id]; room.at(0, 0);   // build a lazy room before looking for the heart
+  const room = ROOMS[id]; room.at(0, 0);   // build a lazy room before looking for the shrine
   const e = room.ents.find((q) => q.type === 'save');
   return e ? [e.x + fontSide(room, e, x) * STAND_OFF, e.y] : null;
 }
 // the Wayring's clock, in ticks: the storm builds for GATHER, shuts, and the line of light it leaves takes LINE to go up. Arriving is the same, backwards
 const GATHER = 74, LINE = 15, stormAt = (t) => 0.2 + 0.8 * Math.min(1, t / GATHER) ** 1.25;
 // how far into his oath (the clip `vesperOath`) he is at each tick of the rite: he goes down on his knee as he gives, is held there while the
-// heart drinks and burns, and only then does the rose window open behind him, as the blood comes home (it starts at the clip's 36th tick)
+// sun takes back its gold, and only then does the rose window open behind him, as the gold comes home (it starts at the clip's 36th tick)
 export const oathAt = (t) => Math.max(0, Math.round(t <= 20 ? t - 1 : t <= BACK ? 19 + (t - 20) * 16 / (BACK - 20) : 35 + (t - BACK) * 96 / (SAVE_LEN - BACK)));
 export function startWarp(e, toRoom) { G.rite = { kind: 'warp', e, t: 0, to: toRoom }; sfx('wayOut'); }
 export function arriveWarp(e) { G.rite = { kind: 'arrive', e, t: 0 }; if (G.player) G.player.gone = true; fresh(); }
@@ -106,18 +104,20 @@ export function tickRite() {
   const r = G.rite; if (!r) return null; const p = G.player, e = r.e; if (!p || p.dead) { G.rite = null; force(null); return null; }
   r.t++; const t = r.t, chest = [p.x + p.face * 2, p.y - 38];
   if (r.kind === 'save') {
-    const hx = e.x, hy = e.y - FONT.HEART;
-    // The walk up to the heart is part of the rite. A hit before the burn cancels it.
+    const hx = e.x, hy = e.y - FONT.SUN;
+    // The walk up to the shrine is part of the rite. A hit before the burn cancels it.
     if (G.save.hp < r.hp) {
       if (t <= BURN) { G.rite = null; force(null); return null; }
       r.struck = true; if (t < WHOLE) r.t = WHOLE - 1;
     }
     r.hp = G.save.hp;
-    // he stands a pace to one side of the font and faces it, so the blood crosses open air between them (its other side, if there is no floor on his)
+    // he stands a pace to one side of the font and faces it, so the gold crosses open air between them (its other side, if there is no floor on his)
     if (r.side === undefined) r.side = fontSide(G.room, e, p.x);
     const want = e.x + r.side * STAND_OFF, gap = want - p.x;
     if (!r.set) { if (Math.abs(gap) > 2 && t < 90) { force({ [gap > 0 ? 'right' : 'left']: true }); r.t = 0; r.walk = (r.walk || 0) + 1; if (r.walk < 90) return null; } r.set = true; r.t = 1; }
     force({}); p.face = -r.side; const u = r.t;
+    // The eclipse flares on the checkpoint tick. No change to the 136-tick rite.
+    e.sunAge = u <= BURN ? 2.05 * u / BURN : 2.05 + (u - BURN) / 60;
     if (u === 1) sfx('heartGive');
     if (u < GIVE) giveTo(e, u / GIVE); else if (u < BURN) holdBreath(e); else if (u > BACK && u <= WHOLE) giveBack(e, (u - BACK) / (WHOLE - BACK)); else if (u > WHOLE) e.give = 0;
     if (u === BURN) {
@@ -128,10 +128,10 @@ export function tickRite() {
       burn(e); sfx('heartBurn');
       if (!still()) {
         G.shake = Math.max(G.shake || 0, 3);
-        for (let i = 0; i < 22; i++) out(hx + rnd(-8, 8), hy + rnd(-10, 10), BLOOD, rnd(1.2, 3.2), { life: irnd(16, 30) });
+        for (let i = 0; i < 22; i++) out(hx + rnd(-8, 8), hy + rnd(-10, 10), GOLD, rnd(1.2, 3.2), { life: irnd(16, 30) });
       }
     }
-    if (!still() && u > BACK + 10 && u < WHOLE && u % 6 === 0) out(p.x + rnd(-6, 6), p.y - 40 + rnd(-12, 10), BLOOD, 0.7, { life: 12 });   // (it goes home in him)
+    if (!still() && u > BACK + 10 && u < WHOLE && u % 6 === 0) out(p.x + rnd(-6, 6), p.y - 40 + rnd(-12, 10), GOLD, 0.7, { life: 12 });   // (it goes home in him)
     if (u === WHOLE) {
       const sub = r.filled ? 'LIFE AND MANA RESTORED. TWO DRAUGHTS TO CARRY.' : 'LIFE AND MANA RESTORED.';
       G.banner = r.written || G.practice

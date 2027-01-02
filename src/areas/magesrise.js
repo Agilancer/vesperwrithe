@@ -220,7 +220,7 @@ const ROOM = {
   // up the crown's first terrace to the Wardwright's door; the font through the west door.
   magesrise_d(r, K) {
     night(r, { fx: 0.6, y: 56 }, { up: 90 }); K.air(1, 0, 38, 22).solid(34, 20, 38, 22).up(31, 22, 3, 22);
-    K.ent('sign', 14, 23, { text: 'THE AVENUE OF WARDS. THE WARDWRIGHT\'S CIRCLE IS ON THE CROWN BEYOND. THE FONT IS WEST.' });
+    K.ent('sign', 14, 23, { text: 'THE AVENUE OF WARDS. THE WARDWRIGHT\'S CIRCLE IS ON THE CROWN BEYOND. THE WEEPING SUN IS WEST.' });
   },
   magesrise_f(r, K) { K.air(1, 2, 38, 22); },
   // The quarry gallery: the cutters' gallery from the Crag's east wall to the Great Stair. Up its cut steps onto the

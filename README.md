@@ -15,8 +15,8 @@ python tools/serve.py 8410 --lan  # prints an address to open on your phone
 
 ## The drowned chapel
 
-The Heartfont beats above the water. Press a button or tap to sound the bell and open
-the iron ribs. The coloured panes follow the selected journey. Shift or the controller’s
+The Weeping Sun sheds gold into the basin. Press a button or tap to reverse the
+flow of gold and open the iron ribs. The coloured panes follow the selected journey. Shift or the controller’s
 backstep button returns from the journey list to the opening screen. On a touch screen,
 tap the logo above the list to return. The title honours
 the system’s reduced motion preference.
@@ -36,7 +36,7 @@ fresh Playwright browser contexts. Set `CHROME` to a local Chromium executable i
 | Dodge (a long hop back) | Shift / L / C | B / Circle, or the left trigger | D |
 | Cast the readied spell | I / V / F | right bumper or trigger | S |
 | Drink a Vesper Draught (as you fight: never from the book) | Q / R / H | left bumper (L1 / LB / L) | the flask key (it shows how many are left) |
-| Rest and save at a Heartfont, open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | D-pad up |
+| Rest and save at a Weeping Sun, open a chest, trade with the librarian, use a warp stone | Up / E | D-pad or stick up | D-pad up |
 | Slide (Slide relic) | Down + dodge | Down + B / Circle | D-pad down + D |
 | Grave Dive (in the air: plunge, breaks cracked floors) | Down + Weapon 1 | Down + X / Square | D-pad down + A1 |
 | Wall Kick (in the air, against a wall) | Jump | A / Cross | J |
@@ -97,8 +97,8 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **Saving**: three journeys, kept in the browser. The title shows each one (name, level, room and time
   played); an empty page starts a *New Journey* and asks for a name on a pixel keyboard (type it, pick letters
   with the pad, or tap them). A journey can be erased from its own menu.
-* **Heartfonts**: press Up beside the beating heart to rest and save. The first is beside the Wayring in
-  Bellmourn Market. When the heart burns, it restores life and mana, tops you up to at least two draughts
+* **Weeping Suns**: press Up beside the black sun to rest and save. The first is beside the Wayring in
+  Bellmourn Market. When the sun flares, it restores life and mana, tops you up to at least two draughts
   and remembers your whole journey. Die and you return to that save. Loot, purchases, levels, boss fights
   and exploration all roll back. Time played and deaths still count. Before your first rest, death returns you to your starting point.
   Older journeys keep their existing progress as the first checkpoint at their last known font, or the lodge
@@ -106,7 +106,7 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
   A journey that has been damaged shows on the title as *A Torn Page*. Nothing is written over it unless you choose to erase it.
 * **Settings**: the book's *Settings* page, which the title opens too, sets the music, the effects and how hard the screen shakes, for this device.
 * **Resuming**: close the game while alive and the automatic save lets you pick up where you left off.
-  Doors, pickups, menu changes and time on safe ground keep that save current without moving your Heartfont.
+  Doors, pickups, menu changes and time on safe ground keep that save current without moving your checkpoint.
   Wayrings let you travel between rings you have awakened.
 * **The castle map** marks rest altars (blue), warp stones (violet), the librarian (green) and bosses (red),
   with a legend under the map.
@@ -152,7 +152,7 @@ slice is the first step of.
 
 ```
 index.html, src/title.js   the page and the title screen (drawn on the game canvas)
-src/titlescene.js         the flooded chapel, Heartfont, stained glass, moths and reflections
+src/titlescene.js         the flooded chapel, Weeping Sun, stained glass, moths and reflections
 tools/art/title/drowned.mjs   the chapel and its animation sheets
 src/main.js               boot, fixed 60 Hz loop, frame
 src/rooms.js              room collision grids, doors, spawn zones (shared with the art bake)

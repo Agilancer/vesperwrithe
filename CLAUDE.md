@@ -311,7 +311,7 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   (`BEAT`, the baked `walk` clip) and stops for Lord Straker. Stevie has brown curls and hazel-green eyes, Lily Belle straight brown hair and bright icy blue eyes (the owner's: keep them, at any size). A trader's greeting is `hello` in `src/vendors.js`; what
   everyone goes on to say is `CHATTER` in `src/townlines.js` (`node tools/check_town_lines.mjs` must report 0 faults).
   A balloon hangs where it was said, over the TRADE prompt, and nothing moves it. The town's way ring stands in the
-  Pilgrims' Court in the market (`COURT` in `src/town.js`) and is awake from the first morning (`newSave`), the first Heartfont beside it. A stall's name board is `name` in its `stall(...)`.
+  Pilgrims' Court in the market (`COURT` in `src/town.js`) and is awake from the first morning (`newSave`), the first Weeping Sun beside it. A stall's name board is `name` in its `stall(...)`.
 - **The Wayrings** are a platform he stands ON and nothing else (the owner's: no ring, arch, hoop or veil behind him; keep
   what stands behind one in a room clear of him too). Painted by `tools/art/wayring.mjs` (packs `wayring`, `_town`, `_woods`,
   `wayfx`), drawn by `src/wayring.js`: it rises under him and glows while he chooses, the storm swirls up round him and he
@@ -321,12 +321,14 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   ring that way (either alone comes to them all: `go`, `AGAIN`), UP / DOWN the nearest, and beside it a picture of the ring's
   room (`assets/ringviews.png`). Those pictures are baked: after changing a room with a ring in it run
   `node tools/bake_ringviews.mjs` (serve first); `node tools/check_ringviews.mjs` must report 0 faults.
-- **The Heartfont** (his save point, ent `save`; `src/heartfont.js` draws and wakes it, the resting rite's clock is in `src/shrines.js`): a heart of blood-glass that
-  beats over a font whose blood goes UP to it, in a guard that is shut till he comes (`NEAR`) and then OPENS. The heart is one, the font and guard are the land's own (`fontLand`): the castle's iron
+- **The Weeping Sun** (his save point, ent `save`; `src/heartfont.js` draws and wakes it, the resting rite's clock is in `src/shrines.js`): a black eclipse shedding gold into a basin,
+  drawn back up when he rests, in a guard that is shut till he comes (`NEAR`) and then OPENS. The eclipse is shared, the font and guard are the land's own (`fontLand`): the castle's iron
   ribs, the city's gauntlet, the woods' briar, Bellmourn's cover of leaves. Painted by `tools/art/heartfont.mjs` (packs `heartfont`, `_city`, `_woods`, `_town`, `bloodglass`; look:
-  `node tools/art/heartfont.mjs <out.png>`, `APSE=<png>` for the castle's chapel, which stands only in rooms of kind `save`). The heart that holds his place (`save.heart`) stays full, its signs lit and its guard
+  `node tools/art/heartfont.mjs <out.png>`, `APSE=<png>` for the castle's chapel, which stands only in rooms of kind `save`). The last save (`save.heart`) keeps its signs lit and its guard
   ajar. It takes 132 x 148 px clear, and he stands 54 px to one side of it to rest: no chest, candle or stair foot nearer than that. Bellmourn's stands in the **Pilgrims' Court** with the way ring
   (`tools/art/town_court.mjs`): behind the ring only low footings, roofs down the hill and sky.
+  The title and world share `tools/art/weeping_sun.mjs` (native corona frames) and `src/weepingsun.js` (gold and light). Keep the old save keys.
+  Bake with `node tools/art/title.mjs assets/title`, `node tools/bake_packs.mjs heartfont`, and `node tools/bake_dawn.mjs rooms`.
 - **What is kept when he dies**: a rest writes the whole journey (`save.checkpoint`) and a death goes back to it; only `deaths`, `time`, `saved` and what Velscour has shown him (`velseen`) carry over (`deathSave`, `src/state.js`). The ending is written like a rest (`writeJourney`), so nothing after it can lose the crown.
   A journey that cannot be read is shown on the title as **a torn page** (`tornSave`) and is written over only if he chooses to erase it. `node tools/test_heartfont.mjs` holds all of it.
 - **The surveyor's charts** (`src/charts.js`): one an area, sold by Malakor and Master Aldric Pell (three at a time) and one

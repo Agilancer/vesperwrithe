@@ -61,7 +61,7 @@ export const SMITHY = {
 // (tools/art/bm_chamber.mjs longcase), and by the game, which swings it (src/hearths.js).
 export const LODGE_CLOCK = { x: 300, y: 311, len: 28, throw: 3, beat: 120 };
 
-// The Pilgrims' Court in the market, in tiles: its first and last, and where the way ring and the Heartfont stand in it. Shared by the painter.
+// The Pilgrims' Court in the market, in tiles: its first and last, and where the way ring and the Weeping Sun stand in it. Shared by the painter.
 export const COURT = { x0: 43, x1: 68, ring: 48, font: 60 };
 
 // ---------------------------------------------------------------- where he wakes
@@ -90,9 +90,10 @@ export const COURT = { x0: 43, x1: 68, ring: 48, font: 60 };
   for (const [who, x] of [['garrick', 13], ['stevie', 29], ['lily', 71], ['wren', 87], ['zafir', 106], ['jamie', 122], ['fortunato', 136]]) r.ent('folk', x, F, { who });
   r.ent('sign', 5, F, { lesson: 'Bellmourn Market', text: 'Press UP beside a merchant to trade. Spend gold on supplies. Your blades stay sheathed in town.' });
   r.ent('sign', 42, F, { lesson: 'Wayrings', text: 'Step on this ring to wake it. Wake another in the woods. Press UP on either to travel.' });
-  r.ent('sign', 55, F, { lesson: 'Heartfont', text: 'Press UP at the beating heart to heal and save. Death returns you to your last save.' });
+  // Leave room for the 30px reading range and the Sun's 62px save range.
+  r.ent('sign', 54, F, { lesson: 'Weeping Sun', text: 'Press UP at the Weeping Sun to heal and save. Death returns you to your last save.' });
   // the Pilgrims' Court, a chapel with no roof that the market grew up round (tools/art/town_court.mjs): the town's way ring, awake from
-  // his first morning (newSave, src/state.js), and beside it the first Heartfont
+  // his first morning (newSave, src/state.js), and beside it the first Weeping Sun
   r.ent('warp', COURT.ring, F); r.ent('save', COURT.font, F);
 }
 // ---------------------------------------------------------------- the smithy

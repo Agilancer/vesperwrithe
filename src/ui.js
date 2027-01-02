@@ -784,7 +784,7 @@ function describe(ctx, id, px, py, pw, yMax, worn, slot = null) {
     for (const [oid, o] of [[s.equip, WEAPONS[s.equip]], [s.equip2, WEAPONS[s.equip2]], [s.eq.fam, ITEM(s.eq.fam)]]) { const m = o && oid !== id && meetOf(it.aff, o.aff); if (m) words(['WITH ' + o.name.toUpperCase() + ': ' + m], GOLD[3]); }   // what it makes with what else he bears (src/afflict.js)
   } else {
     const facts = kind === 'chart' ? [] : kind === 'spell' ? [it.el + ' ' + it.kind, 'MANA ' + it.mp, ...(it.kind === 'ward' || it.kind === 'haste' ? [] : ['POWER ' + spellPower(it)])] : kind === 'fam' ? [FAM_NOTE[it.kind], ...(it.aff ? [AFFLICT[it.aff].word] : []), 'LEVEL ' + famLevel((s.famXp || {})[id]), ...(it.pow ? ['POWER ' + famPow(it.pow, famLevel((s.famXp || {})[id]))] : [])] : [SUB_NAME[kind] || '', ...(it.tier !== undefined ? [it.rare ? 'RELIC' : 'DEPTH ' + it.tier] : [])];
-    if (kind === 'chart') { const c = chartCount(id), left = c.rooms - c.walked; words([c.rooms + ' ROOMS', c.walked ? c.walked + ' WALKED' : 'NONE WALKED'], PURPLE[4]); words([c.rings + (c.rings === 1 ? ' WAYRING' : ' WAYRINGS'), c.fonts + (c.fonts === 1 ? ' HEARTFONT' : ' HEARTFONTS'), ...(c.shops ? [c.shops + ' SHOP' + (c.shops > 1 ? 'S' : '')] : [])], BLUE[4]); if (!left) words(['NOTHING LEFT TO SHOW'], RED[5]); } else words(facts, PURPLE[4]);
+    if (kind === 'chart') { const c = chartCount(id), left = c.rooms - c.walked; words([c.rooms + ' ROOMS', c.walked ? c.walked + ' WALKED' : 'NONE WALKED'], PURPLE[4]); words([c.rings + (c.rings === 1 ? ' WAYRING' : ' WAYRINGS'), c.fonts + (c.fonts === 1 ? ' WEEPING SUN' : ' WEEPING SUNS'), ...(c.shops ? [c.shops + ' SHOP' + (c.shops > 1 ? 'S' : '')] : [])], BLUE[4]); if (!left) words(['NOTHING LEFT TO SHOW'], RED[5]); } else words(facts, PURPLE[4]);
     if (kind === 'fam' && it.moves) {   // what it does now, and what it learns as it grows: a move a level, by the reckoning in famkin
       const lv = famLevel((s.famXp || {})[id]), known = movesAt(it.moves, lv);
       words(known.map((m) => MOVES[m] || m.toUpperCase()), BLUE[4]);
@@ -1256,7 +1256,7 @@ export function drawDeath(ctx) {
   });
   wipeDraw(ctx, a, Math.round(G.vw / 2 - w / 2), Math.round(G.vh / 2) - 30, clamp((p.dead - 110) / 16, 0, 1));
   if (p.dead > 150 && (G.tick >> 4) & 1) {
-    const action = G.practice ? 'RISE AGAIN' : G.save.heart ? 'RETURN TO YOUR HEARTFONT' : 'RETURN TO THE START';
+    const action = G.practice ? 'RISE AGAIN' : G.save.heart ? 'RETURN TO THE WEEPING SUN' : 'RETURN TO THE START';
     text(ctx, (lastDevice === 'touch' ? 'TAP ' : 'PRESS ') + label('jump') + ' TO ' + action, G.vw / 2, Math.round(G.vh / 2) + 16, MOON, { align: 0.5 });
   }
 }

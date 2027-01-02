@@ -39,7 +39,8 @@ async function exercise(browser,touch) {
   await until(()=>window.__game?.title?.ready && __game.title.t-__game.title.at>30);
   await state('press');
   console.log(touch?'Touch title ready':'Desktop title ready',files.length,'title pictures');
-  assert(files.some(s=>s.endsWith('/ventricles.png')));
+  assert(files.some(s=>s.endsWith('/weeping_sun.png')));
+  assert(!files.some(s=>s.endsWith('/ventricles.png')));
   assert(!files.some(s=>/\/(lord|eyes|head|straker|flag|phobos)[_.]/.test(s)));
   if(touch) {
     const still=await p.evaluate(()=>{const c=document.querySelector('#view'),a=c.toDataURL(); __game.title.t+=110; __game.title.draw(c.getContext('2d'));return a===c.toDataURL();});
