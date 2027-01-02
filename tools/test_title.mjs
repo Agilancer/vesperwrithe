@@ -29,9 +29,10 @@ async function exercise(browser,touch) {
     await p.touchscreen.tap(...pos);
   };
   const key=async code=>{
-    const t=await p.evaluate(()=>__game.title.t);
+    // Start the hold on delivery. A busy renderer can advance several ticks
+    // between a time read in Playwright and dispatch of the keyboard event.
     await p.keyboard.down(code);
-    await p.waitForFunction(t=>__game.title.t>=t+2,t);
+    await p.waitForFunction(t=>__game.title.t>=t+2,await p.evaluate(()=>__game.title.t));
     await p.keyboard.up(code);
     await p.waitForFunction(t=>__game.title.t>=t+2,await p.evaluate(()=>__game.title.t));
   };
@@ -71,6 +72,9 @@ async function exercise(browser,touch) {
     await tap(0); await until(()=>__game.title.name==='A');
   } else {
     await key('ArrowUp'); await until(()=>__game.title.sel===3);
+    await key('Space'); await state('settings');
+    assert.equal(await p.evaluate(async()=> (await import('/src/settings.js')).SET.warnings),0);
+    await key('ArrowUp'); await key('Space'); await state('slots');
     await key('Space'); await state('settings'); await key('ShiftLeft'); await state('slots');
     await key('ShiftLeft'); await state('press'); await until(()=>__game.title.t-__game.title.at>14); await key('Space'); await state('slots');
     await key('ArrowDown'); await until(()=>__game.title.sel===0);
