@@ -54,7 +54,23 @@ assert.equal(G.save.name, 'JAMIE'); assert.equal(G.save.room, 'bellmourn_lodge')
 assert.equal(G.save.gold, 150); assert.equal(G.save.deaths, 1);
 
 Object.assign(G.save, { gold: 71, vials: 0, hp: 3, mp: 1, bosses: {}, broken: {}, hunt: { walker: [3, 1] } });
-beginRest(market); advance(136);
+beginRest(market);
+// The gold reverses into the Sun, which flares exactly when the checkpoint is written.
+const sun = G.rite.e, initialFlow = sun.goldTime;
+for (let n = 1; n <= 136; n++) {
+  tickRite();
+  updateShrine(sun, G.player);
+  if (n === 32) assert.ok(sun.goldTime < initialFlow);
+  if (n === 57) assert.notEqual(G.save.heart, market);
+  if (n === 58) {
+    assert.equal(sun.sunAge, 2.05);
+    assert.equal(loadSave().checkpoint.room, market);
+  }
+  if (n === 136) assert.equal(sun.sunAge, -1);
+}
+const after = sun.goldTime;
+updateShrine(sun, G.player);
+assert.ok(sun.goldTime > after);
 assert.equal(G.save.heart, market); assert.equal(G.save.vials, 2);
 G.save.gold = 8; G.save.time = 777; G.save.vials--; G.save.lvl++;
 G.save.opened.push('chest'); G.save.bosses.road = 1; G.save.abil.raven = 1; G.save.hunt.walker[0]++;
@@ -87,6 +103,10 @@ for (const r of Object.values(ROOMS)) {
   r.at(0, 0);
   for (const e of r.ents.filter((q) => q.type === 'save')) {
     fonts++;
+    // UP must never open a tutorial and start a save on the same tick.
+    for (const q of r.ents.filter(q => q.lesson && Math.abs(q.y - e.y) < 12)) {
+      assert.ok(Math.abs(q.x - e.x) >= 30 + 62, r.id + ': ' + q.lesson);
+    }
     G.save.gold = fonts;
     beginRest(r.id); advance(136);
     assert.equal(loadSave().checkpoint.room, r.id);

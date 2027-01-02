@@ -42,7 +42,7 @@ export const PLAQUES = [
   { id: 'bm_flame', room: 'bellmourn_cathedral', x: 22, y: 48, name: 'The Pew', text: 'CUT IN AN OLD PEW: TESSARIEL, EMBER THAT FALLS, KEEP THE FLAME WHERE THE NIGHT IS LONGEST. IN BELLMOURN THEY STILL SAY HER NAME. NOWHERE EAST OF IT.' },
   { id: 'bm_slate', room: 'bellmourn_lodge', x: 32, y: 23, name: "Bram's Slate", text: "BRAM KETTLE'S SLATE: A CHALK MARK FOR EVERY STRANGER WHO STAYED A NIGHT. FORTY ROOFS, ONE WELL, AND NOT ONE STRANGER CAME BACK. YOUR MARK IS FRESH." },
   { id: 'bm_ruts', room: 'bellmourn_gate', x: 27, y: 23, name: 'The Carters\' Ruts', text: 'CART RUTS RUN EAST INTO THE TREES AND STOP. NO CARTER HAS COME BACK UP THE LONG ROAD SINCE THE MIDNIGHT FELL. THE LAST WHEEL LIES IN THE DITCH.' },
-  { id: 'wd_font', room: 'woods_rest', x: 27, y: 22, name: 'The Blood-Glass', text: 'CUT IN THE HEARTFONT\'S BLOOD-GLASS: WHAT RESTS YOU HERE WAS DRAWN OUT OF THE WORLD, AS HIS WAS. TAKE IT, AND OWE IT BACK.' },
+  { id: 'wd_font', room: 'woods_rest', x: 27, y: 22, name: 'The Weeping Sun', text: 'BENEATH THE WEEPING SUN, CUT INTO THE STONE: THE GOLD FALLS FOR THE LIVING. WHEN IT RISES, IT CARRIES YOUR NAME.' },
   // the City State of Phobos
   { id: 'ph_toll', room: 'barbican_f', x: 32, y: 23, name: 'The Toll Board', text: 'A TOLL BOARD BY THE WINCH HOUSE: INTO PHOBOS, ONE COPPER. OUT OF PHOBOS, NO PRICE IS GIVEN.' },
   { id: 'ph_tariff', room: 'chainmarket_h', x: 21, y: 23, name: "The Duke's Tariff", text: "THE CHAIN DUKE'S TARIFF: ALL TRADE IN THE CITY PAYS ITS TITHE TO THE CASTLE. A DEBT UNPAID IS PAID IN LINKS, AND THE LINKS ARE WORN." },

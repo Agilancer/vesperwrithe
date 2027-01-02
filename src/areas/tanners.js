@@ -101,7 +101,7 @@ const ROOM = {
     K.solid(8, 0, 19, 1).solid(26, 0, 36, 1).solid(80, 0, 91, 1).solid(98, 0, 110, 1);   // the yards over the stairs' heads: their decks
     channel(r, K, 'weld', 46, 52); channel(r, K, 'madder', 56, 62); channel(r, K, 'woad', 66, 72);
     K.solid(121, 20, 143, 22).up(118, 22, 3, 22).down(144, 20, 3, 22);   // the hide yard's dock: the bone witch's own ground
-    K.ent('sign', 155, 23, { text: 'THE DYE CULVERT. THE FONT IS AT ITS END.' }).ent('sign', 27, 23, { text: 'THE WOAD PITS ARE UNDER THIS STAIR. THE LIME YARD IS UP IT.' }).ent('sign', 79, 23, { text: 'THE BARK MILL.' }).ent('sign', 104, 23, { text: 'THE DYERS\' CELLAR.' });
+    K.ent('sign', 155, 23, { text: 'THE DYE CULVERT. THE WEEPING SUN IS AT ITS END.' }).ent('sign', 27, 23, { text: 'THE WOAD PITS ARE UNDER THIS STAIR. THE LIME YARD IS UP IT.' }).ent('sign', 79, 23, { text: 'THE BARK MILL.' }).ent('sign', 104, 23, { text: 'THE DYERS\' CELLAR.' });
     K.foe('gutspool', 13, 23).foe('bonewitch', 134, 20).foe('plaguedead', 99, 23).foe('plaguedead', 60, 24);
   },
   // The bark mill: over the culvert. The great edge-stone that rolls oak bark to dust; the bark loft over the west end, up its

@@ -1,10 +1,10 @@
-// The Pilgrims' Court in Bellmourn's market: the town's way ring and the first Heartfont, in a place made for the two of them.
+// The Pilgrims' Court in Bellmourn's market: the town's way ring and the first Weeping Sun, in a place made for the two of them.
 // It is older than the street: a chapel of Tessariel's that lost its roof before anyone's grandmother was born, and the market
 // grew up on either side of it. Its east end still stands, a pointed arch of two orders under what is left of its gable, and the
 // font is where it always was, under the arch. From there the wall comes down in broken courses, past a lancet with some of her
 // blue glass still in its head, to nothing: behind the way ring there is only the night. One pier of the west door is left, with
 // the first few stones of its arch. The town keeps candles burning on the sill, and that is all it has done to the place.
-//   courtLights(P)  its lights: the cold one of the way-stones, the heart's red one, the candles
+//   courtLights(P)  its lights: the cold one of the way-stones, the sun's red one, the candles
 //   court(P)        the walls, laid on P.back
 //   flags(P)        its paving, laid over the street's own
 // Where the ring and the font stand is COURT in src/town.js.
@@ -13,13 +13,14 @@ import { inPoly, rect as quad, disc, worn, ivy, foot } from './woods_works.mjs';
 import { backRow } from './town_street.mjs';
 import { stand } from './town_goods.mjs';
 import { pinnacle } from './town_minster.mjs';
-import { FONT as HF, HEART, body, guard, heart } from './heartfont.mjs';
+import { SHRINE, restingSun } from './weeping_sun.mjs';
+import { FONT as HF, body, guard } from './heartfont.mjs';
 import { WAY, wayFrames, fxFrames, bandAt } from './wayring.mjs';
 import { TILE } from '../../src/rooms.js';
 import { COURT } from '../../src/town.js';
 const { sin, cos, abs, max, min, floor, round, sqrt, hypot, PI, atan2 } = Math;
 const X0 = COURT.x0 * TILE + 6, X1 = (COURT.x1 + 1) * TILE - 10, RING = COURT.ring * TILE + 8, FONT = COURT.font * TILE + 8, W = X1 - X0;   // 694 to 1094
-// its stone is the town's, on ramps of its own so that the heart's red (key 5) falls on this place and on nothing else in Bellmourn
+// its stone is the town's, on ramps of its own so that the sun's red (key 5) falls on this place and on nothing else in Bellmourn
 const CR = E.carpet, HL = E.hall, RS = reds([...ST], [ST[0], ST[1], CR[0], CR[1], CR[1], CR[2], HL[5], HL[6]]), RM = reds([...MOSS], [CR[0], CR[0], CR[1], CR[1], CR[2]]);
 warms(RS, inLamp(ST)); colds(RS, [...ST.slice(0, 3), E.pool[3], E.pool[4], E.pool[5], E.pool[6], E.pool[7]]);
 const mossy = (cut, low = 0.1) => [{ R: RM, b: 1.9, cut, up: 0.66, sc: 11, low }];
@@ -48,10 +49,10 @@ export function court(P) {
   const gx = cx, gb = 164, gt = 218, half = 74; K.stones((x, y) => { const v = HT - y - 0.5, d = x + 0.5 - gx, k = (gt - v) / (gt - gb) * half; return v >= gb && v < gt && abs(d) < k && !arc(out - 4)(x, y) && (d > -26 + (hash(floor(v / 7), 3) - 0.5) * 12 || v < 178 + (hash(floor((d + 90) / 8), 5) - 0.5) * 9); }, [gx - half, Y(gt), gx + half, Y(gb)], WALL, { ch: [8, 11], cl: [12, 20], seed: 41, tone: 1.2, z: 1 });
   { const n = 7; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 0.94) / n, p = (t) => [gx + 6 + (half - 2) * (1 - t), Y(gb + (gt - gb) * t)]; const [ax, ay] = p(a), [bx, by] = p(b); K.slab([[ax + 3, ay + 3], [ax + 3, ay - 5], [bx + 3, by - 5], [bx - 3, by + 2]], CUT, { z: 9, bev: 1.8, h: 2.6, t: 0.3 + (hash(i, 8) - 0.5) * 0.8 }); } }
   K.slab([[gx - 5, Y(gt - 9)], [gx + 13, Y(gt - 9)], [gx + 11, Y(gt + 3)], [gx - 3, Y(gt + 3)]], CUT, { z: 10, bev: 2, h: 3 }); K.slab(quad(gx + 1, Y(gt + 17), 5, 15), CUT, { z: 11, bev: 1.6, h: 2.6 }); K.slab([[gx - 1, Y(gt + 13)], [gx + 13, Y(gt + 14)], [gx + 14, Y(gt + 9)], [gx - 1, Y(gt + 9)]], CUT, { z: 11, bev: 1.6, h: 2.6 });
-  // ---- within the arch: the east wall in its own shade, the arch of a walled-up window on it, and nothing else, for the heart hangs before it
+  // ---- within the arch: the east wall in its own shade, the arch of a walled-up window on it, and nothing else, for the sun hangs before it
   K.stones(arc(R0), [cx - R0, Y(top(R0)) - 1, cx + R0, HT], DEEP, { ch: [10, 12], cl: [15, 22], z: -20, seed: 77, tone: 0.8, gone: 0, jit: 0.8, roll: 0, bev: 1.2 });
   { const w = (r) => (x, y) => { const d = abs(x + 0.5 - cx), v = HT - y - 0.5; return v > 20 && (v < 96 ? d < r : hypot(d + r * 0.5, v - 96) < r * 1.5); }; K.slab((x, y) => w(37)(x, y) && !w(33.5)(x, y), { ...TOOL, b: 2.6 }, { box: [cx - 39, Y(150), cx + 39, Y(19)], z: -17, bev: 1.2, h: 2 }); K.slab(quad(cx - 41, Y(22), 82, 4), { ...TOOL, b: 2.8 }, { z: -15, bev: 1.4, h: 2 }); }
-  K.tint((x, y, z) => (z < -12 && arc(R0)(x, y) ? (x + 0.5 - cx) / R0 * 0.6 - (HT - y > SP ? (HT - y - SP) / 70 : 0) - 0.2 - 1.3 * clamp(1.6 - hypot((x + 0.5 - cx) / 25, (HT - y - 72) / 30)) : 0));   // (darkest just behind the heart)
+  K.tint((x, y, z) => (z < -12 && arc(R0)(x, y) ? (x + 0.5 - cx) / R0 * 0.6 - (HT - y > SP ? (HT - y - SP) / 70 : 0) - 0.2 - 1.3 * clamp(1.6 - hypot((x + 0.5 - cx) / 25, (HT - y - 72) / 30)) : 0));   // (darkest just behind the sun)
   // ---- the arch: two orders of cut stones; its shafts, their bases and capitals; the hood with a head at either foot
   const orders = [[R0, R0 + 7, 3], [R0 + 7, out, 9]]; orders.forEach(([a, b, z], k) => { const I = arc(a), O = arc(b); for (let n = -8; n <= 8; n++) { const ang = (n / 7.5) * 1.32, sect = (x, y) => { const t = atan2(x + 0.5 - cx, HT - y - SP + 8); return (t >= ang - 0.088 || n === -8) && (t < ang + 0.088 || n === 8); }; K.slab((x, y) => Y(SP) > y && O(x, y) && !I(x, y) && sect(x, y), CUT, { box: [cx - b - 2, Y(top(b)) - 3, cx + b + 2, Y(SP)], z: z - (hash(n + 9, k, 3) < 0.16 ? 2 : 0), bev: 1.6, h: 2.6, t: (hash(n + 9, k, 5) - 0.5) + (n > 0 ? 0.3 : -0.2) }); }
     for (const s of [-1, 1]) { const x = cx + s * ((a + b) / 2), l = min(cx + s * a, cx + s * b); K.stones(inPoly(quad(l, Y(SP), b - a, SP)), [l, Y(SP), l + b - a, HT], CUT, { ch: [13, 16], cl: [9, 9], z: z - 3, seed: 5 + k, tone: 0.9, gone: 0, jit: 0.5, roll: 0 });
@@ -85,7 +86,7 @@ export function court(P) {
 // in the epilogue's morning (town_dawn.mjs) nobody rests and nobody travels, so the two of them are painted in: the ring asleep, the font standing open to the sun
 function byDay(P) { const y0 = P.FLY, at = (im, ox, oy, x, y) => SUN.blit(P, im, x - ox, y - oy);
   const W0 = Object.fromEntries([...wayFrames('town'), ...fxFrames()].map((f) => [f.name, f])), lay = (n, x, y) => { const f = W0[n]; if (f) at(f.img, f.ox || 0, f.oy || 0, x, y); }, t = y0 - WAY.TREAD; lay('table_0', RING, t); for (const [x, n, w] of bandAt(0)) lay(`sign_${n}_${w}_0`, RING + x, t + WAY.BAND); lay('clasp_0', RING, t); lay('seat_0', RING, y0);
-  for (const im of [body('town', 0), guard('town', HF.OPEN - 1, -1)]) at(im, HF.W / 2, HF.H, FONT, y0); at(heart(HF.FULL - 1, 0), HEART.X, HEART.Y, FONT, y0 - HF.HEART); at(guard('town', HF.OPEN - 1, 1), HF.W / 2, HF.H, FONT, y0); }
+  for (const im of [body('town', 0), guard('town', HF.OPEN - 1, -1)]) at(im, HF.W / 2, HF.H, FONT, y0); at(restingSun(HF.LIP.town[0]), SHRINE, SHRINE, FONT, y0 - HF.SUN); at(guard('town', HF.OPEN - 1, 1), HF.W / 2, HF.H, FONT, y0); }
 
 // the court's paving: great worn flags, moss in the joints, a cut kerb at either end, and one ring of darker setts where the way ring stands
 export function flags(P) { const x0 = X0 + 4, w = X1 - X0 - 12, K = Object.assign(new Town(P, x0, P.FLY, w, 13), { ground: 7 }); for (let x = 0, k = 0; x < w; k++) { const end = !k || x > w - 30, L = end ? 12 : 27 + floor(hash(k, 51) * 15), r = min(L, w - x); K.slab((a, b) => a >= x && a < x + r - 1 && b >= 0 && b < 11 - (end ? 0 : floor(hash(k, 52) * 2)), end ? CUT : PAVE, { box: [x, 0, x + r, 12], z: end ? 3 : 2, bev: 2.2, h: 2.2, dome: 0.5, t: (hash(k, 53) - 0.5) * 0.9 }); x += L; }

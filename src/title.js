@@ -94,7 +94,6 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
       if (++T.leave > GO) { T.gone = true; T.leave = 0; dropScene(); onStart(...T.go); }
       return;
     }
-    if (T.ready && T.mode==='press' && !still?.matches && T.t%83===9) sfx('heartFar');
     if (T.turn && --T.turn === TURN-5) sfx('toll');
     if (!T.ready) { T.any = false; return; }
     if (T.mode === 'press') {   // the name alone, until any button, key or finger

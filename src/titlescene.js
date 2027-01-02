@@ -1,6 +1,7 @@
 // The drowned chapel. Coordinates are in HUD pixels. Source plates are baked in
 // tools/art/title/drowned.mjs. The pool samples the completed chapel BEFORE the
-// bank, name and controls are drawn, so it can reflect the beating heart.
+// bank, name and controls are drawn, so it can reflect the Weeping Sun.
+import { drawSun, charge, reversal } from './weepingsun.js';
 import { askPic, canvasOf, veil } from './assets.js';
 
 const { round, floor, sin, cos, min, max, abs, PI } = Math;
@@ -12,7 +13,7 @@ const rand = i => fract(sin(i*127.1+13.8)*43758.5453);
 const crimson = ['#2a0410','#5e0818','#981020','#d42a2a','#ff7a6a','#ffe3c6'];
 const gold = ['#6b4421','#b58d3e','#dcbf6c','#fff6c4'];
 const blue = ['#0c1632','#152850','#234474','#2e6c94','#5296b4','#8cc4d2','#cceeee'];
-const names = ['nave','rose','ventricles','guard','ciborium','vespers','chains','brier_l','brier_r','moths','incense'];
+const names = ['nave','rose','weeping_sun','guard','ciborium','vespers','chains','brier_l','brier_r','moths','incense'];
 let P, mirror;
 export function loadScene() {
   const kit = P = {};
@@ -70,27 +71,9 @@ function windowLight(c,X,Y,t,turn,slot,leave,still) {
   c.clip(); c.drawImage(P.vespers,X-122,Y-122); c.restore();
 }
 
-// Blood rises in two counterwound streams. Each bead leaves the bowl slowly,
-// then accelerates toward a different vessel. The nearer strand passes in front.
-function blood(c,X,Y,lip,t,beat,near) {
-  for (let i=0;i<(near?13:34);i++) {
-    const s=i%2?1:-1, r=rand(i+23), u=fract(t/(105+42*r)+i*0.619+(near?0.3:0));
-    const v=u*u*0.55+u*0.45;
-    const d=(near?30:37)+r*14;
-    const theta=PI*v;
-    const x=X+s*(sin(theta)*d+(1-v)*(r-0.5)*45+v*13+sin(v*7+t/27+i)*2);
-    const y=lip-(lip-Y+29)*v;
-    const w=r>0.64?3:r>0.23?2:1, h=round((1+v*2+r*1.5)*(1+beat*0.3));
-    dot(c,x-1,y+1,crimson[0],w+1,h); dot(c,x,y,crimson[near?3:2],w,h);
-    dot(c,x,y,crimson[beat>0.55?5:4],1,max(1,h-2));
-    if(w===3) dot(c,x+1,y-1,crimson[4],1,2);
-  }
-  if(!near) for(let i=0;i<9;i++) {
-    const v=fract(t/48+i*0.111), x=X+sin(v*6+t/19)*3+8*v;
-    dot(c,x-1,lip-(lip-Y-35)*v,crimson[2],3,3);
-    dot(c,x,lip-(lip-Y-35)*v,crimson[4],1,2);
-  }
-}
+// The lower six rows of the sheet are a second, native painting for short screens.
+function fullSun(c,x,y,k) { c.drawImage(P.weeping_sun,k%6*161,floor(k/6)*161,161,161,x-80,y-80,161,161); }
+function shortSun(c,x,y,k) { c.drawImage(P.weeping_sun,k%6*113,966+floor(k/6)*113,113,113,x-56,y-56,113,113); }
 
 function water(c,X,y,w,h,t,beat,stroke) {
   const depth=h-y;
@@ -113,8 +96,8 @@ function water(c,X,y,w,h,t,beat,stroke) {
   for(let i=0;i<156;i++) {
     const d=rand(i*5), px=X+(rand(i+121)-0.5)*w*1.4, glint=sin(t*0.032+i*6.1);
     const j=round(d*depth+sin(i+t*0.018));
-    const a=abs(px-X), hot=a<18+d*13, tone=hot?crimson:blue;
-    const col=glint>0.48 ? tone[hot?2+round(beat*2):a<85?3:1] : night;
+    const a=abs(px-X), hot=a<24+d*18, tone=hot?gold:blue;
+    const col=glint>0.48 ? tone[hot?1+round(beat*2):a<85?3:1] : night;
     dot(c,px+8*sin(i+t/46),y+j,col,2+floor(rand(i*34)*19));
   }
   // Concentric wave packets move out from the foot of the font.
@@ -133,6 +116,7 @@ function water(c,X,y,w,h,t,beat,stroke) {
 function petals(c,X,Y,w,h,t,stroke) {
   for(let i=0;i<48;i++) {
     const r=rand(i), q=fract((t+1000*r)/(320+r*650)), x=round(w*rand(i+62)-q*65+24*sin(8*q+i)), y=round(q*h+6*sin(21*q+i));
+    if ((x-X)**2+(y-Y+17)**2<1750) continue;
     if (i%4) { dot(c,x,y,(i%3?gold:blue)[1+round(1+sin(i+t*0.044))],i%5===0?2:1); continue; }
     const v=sin(q*36+i), b=round(1+abs(v)*3), z=round(1+abs(cos(q*24))*2);
     dot(c,x,y,crimson[2],b,z); dot(c,x+1,y-1,crimson[3],b,1); dot(c,x+(v>0?b:0),y-2,crimson[4]);
@@ -152,8 +136,8 @@ export function drawScene(c,{vw:w,vh:h,x:X,t,turn,slot,leave,still,closing=0}) {
   if(still) { t=115; turn=turn<0?-1:75; }
   const stroke=still || turn<5?-1:turn-5, pan=max(closing,ease(stroke/38));
   const Y=round(h*0.39)-round(5*pan), lip=Y+min(72,round(h*0.254)), pool=min(lip+44,round(h*0.79));
-  const phase=t%83, pulse=(d,len)=>max(0,1-abs(phase-d)/len)**2;
-  const beat=max(pulse(10,9),0.61*pulse(24,8),stroke>0?1-ease(stroke/23):0,ease(leave/25));
+  const age=still||turn<0?-1:turn/60, light=charge(age);
+  const beat=clamp(.38+.22*sin(t/30)+.4*light+ease(leave/25));
   const put=(n,x,y)=>{ if(P[n]) c.drawImage(P[n],round(x),round(y)); };
   put('nave',X-584,Y-198+round(pan*4));
   put('rose',X-122,Y-122);
@@ -165,7 +149,7 @@ export function drawScene(c,{vw:w,vh:h,x:X,t,turn,slot,leave,still,closing=0}) {
     }
   }
   put('chains',X-570,Y-194-round(9*pan));
-  const opening=still?(turn<0?0:1):max(closing,ease(stroke/37),0.12*(1+sin(t/45)),ease(leave/18));
+  const opening=max(.80+.06*sin(t/57),pan,ease(leave/18));
   const index=round(16*opening);
   if(P.guard) c.drawImage(P.guard,index%6*232,floor(index/6)*224,232,224,X-116,lip-180,232,224);
   put('ciborium',X-93,lip-12);
@@ -173,12 +157,10 @@ export function drawScene(c,{vw:w,vh:h,x:X,t,turn,slot,leave,still,closing=0}) {
     const x=X+s*(61+j*7), y=pool-(j%3)*3, size=[16,27,19,11,14][j];
     dot(c,x-3,y-3,night,11,8); candle(c,x,y-size,size,t,j+s*11);
   }
-  const y=Y+round(3*sin(t/41))-round(4*pan);
-  blood(c,X,y,lip,t,beat,false);
-  if(P.ventricles) c.drawImage(P.ventricles,100*round(7*beat),0,100,110,X-50,y-54,100,110);
-  blood(c,X,y,lip,t,beat,true);
-  flare(c,X-22,y-15,round(beat*6));
-  flare(c,X+20,y+27,round(pulse(24,8)*4));
+  if (P.weeping_sun) {
+    const short=h<243, cy=short?max(58,Y-10):max(81,Y-17);
+    drawSun(c,X,cy,lip,47,short?.7:1,t/60,age,t/60-reversal(age),short?shortSun:fullSun);
+  }
   if(stroke>0 && stroke<49) {
     for(let i=0;i<12;i++) {
       const a=i*PI/6, d=stroke*2.33;
