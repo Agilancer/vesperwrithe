@@ -13,6 +13,18 @@ python tools/serve.py 8410        # then open http://localhost:8410
 python tools/serve.py 8410 --lan  # prints an address to open on your phone
 ```
 
+## The drowned chapel
+
+The Heartfont beats above the water. Press a button or tap to sound the bell and open
+the iron ribs. The coloured panes follow the selected journey. Shift or the controller’s
+backstep button returns from the journey list to the opening screen. On a touch screen,
+tap the logo above the list to return. The title honours
+the system’s reduced motion preference.
+
+Rebuild the title with `node tools/art/title.mjs assets/title`. With the game running
+on port 8410, `node tools/test_title.mjs` checks the keyboard and touch paths in
+fresh Playwright browser contexts. Set `CHROME` to a local Chromium executable if needed.
+
 ## Controls
 
 | | Keyboard | Controller | Phone |
@@ -140,8 +152,8 @@ slice is the first step of.
 
 ```
 index.html, src/title.js   the page and the title screen (drawn on the game canvas)
-src/titlescene.js, src/blaze.js   the picture behind the title, and its live fire, smoke and sparks
-src/glower.js                 what Velscour does on the title: looks about him, and mutters
+src/titlescene.js         the flooded chapel, Heartfont, stained glass, moths and reflections
+tools/art/title/drowned.mjs   the chapel and its animation sheets
 src/main.js               boot, fixed 60 Hz loop, frame
 src/rooms.js              room collision grids, doors, spawn zones (shared with the art bake)
 src/castle.js             the generated castle: areas, gates, relics, room layout and contents

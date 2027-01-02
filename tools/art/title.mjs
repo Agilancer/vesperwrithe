@@ -1,13 +1,13 @@
 // The title screen's own pictures (assets/title/*.png, drawn by src/title.js before anything else has loaded):
 // the owner's logo (tools/art/title/source.png: the name in gold blackletter under a cracked bell in black ironwork)
-// brought down to the game's pixel and onto the master ramps; and what stands behind it (tools/art/title/scene.mjs).
+// brought down to the game's pixel and onto the master ramps; and what stands behind it (tools/art/title/drowned.mjs).
 // The cold light and the banks of fog the name used to stand in are the night the ending's words are read in (src/ending.js).
 //   node tools/art/title.mjs <out dir>   writes them alone, for a look
 import fs from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { Img, C, clamp, smooth, hash, fbm, bayer, rgb } from './px.mjs';
 import { ENV as E, HERO as H, INK } from './palette.mjs';
-import { bakeScene } from './title/scene.mjs';
+import { bakeDrowned } from './title/drowned.mjs';
 
 // ---- a plain PNG reader (8-bit RGB or RGBA, not interlaced): enough for the source picture
 function readPNG(file) {
@@ -159,10 +159,10 @@ export function glints() { const G = [E.ice[6], E.gold[5]], out = [];
 
 export const SIZES = { logo: 140, logo_s: 94 };   // the name alone before a button is pressed; smaller over the journeys
 export function bakeTitle() {
-  const big = logo(SIZES.logo), small = logo(SIZES.logo_s), g = glints();
+  const big = logo(SIZES.logo), small = logo(SIZES.logo_s), name = logo(111), g = glints();
   return {
-    logo: big, logo_lit: lit(big), logo_bell: bellOf(big), logo_s: small, logo_s_lit: lit(small),
-    glow: glow(448, 250), ...fogs(), ...bakeScene(),
+    name, name_lit: lit(name), logo: big, logo_lit: lit(big), logo_bell: bellOf(big), logo_s: small, logo_s_lit: lit(small),
+    glow: glow(448, 250), ...fogs(), ...bakeDrowned(),
     glint0: g[0], glint1: g[1], glint2: g[2],
   };
 }
