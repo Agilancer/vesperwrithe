@@ -1,3 +1,4 @@
+import { VEE } from '../../../heraldry.mjs';
 // The blood-red line, drawn again from nothing (the owner's order, 25 December 2026): men, not suits. Every one of them is built as
 // Lord Straker and the folk of Bellmourn are: a head pixelled by hand on Straker's own skull (tools/art/folk/heads.mjs has the
 // rules: the brow on row 4, the eye on row 5, the nose's tip proud on row 6, the mouth on row 8), a hand pixelled by hand, and
@@ -155,7 +156,7 @@ export const flat = (o) => round({ x0: o.x0, x1: o.x1, y: o.y, ry: o.ry, t0: o.t
 // a man on his back: x where his hips lie, w his weapon on the flags [x, height, angle, z] (null: gone); knee: which knee is left standing
 export const laid = (P, x, w, o = {}) => P({ hip: [x, 6.4], lean: -89, curl: 0, yaw: 58, wn: null, handN: 'open', handF: 'open', hn: [x - 1, 3, 16], hf: [x - 23, 3, -14], ...(w ? { floorW: w } : {}), fn: [6, 0, 0], ff: [0, 0, 0], legs: { n: [[x + 5, 5, 8], [x + 20, 3.8, 8], -74], f: o.flat ? [[x + 6, 5.4, -3], [x + 19, 3.8, -5], -60] : [[x + 4, 15, -3], [x + 14, 3.8, -5], -20] }, eye: 4, ...o.p });
 // a small V of his lord's, seven across, for a breast: gold, its left stroke the lit one
-export const VEE7 = ['ll...dd', 'll...dd', '.ll.dd.', '.ll.dd.', '..lld..', '..lld..', '...l...'], VGOLD = { l: GD[4], d: GD[3] };
+export const VEE7 = VEE[7].map(row => row.replace(/[#+]/g, 'l').replace(/-/g, 'd')), VGOLD = { l: GD[4], d: GD[3] };
 // a flag at the head of a haft: at(g) -> its corner on the haft and the way down it; len, wide
 export const PENNON = (o) => ({ zone: 'arm', id: 'pennon', kn: 6, g: 0.5, damp: 0.88, flare: 0.1, body: false, len: o.len, wide: o.wide, when: (p) => p.wn !== null, pins: (g) => Array.from({ length: 4 }, (_, j) => ({ p: add(add(g.armN.hand, g.U, o.at - (g.p.gs || 0) - (j * o.wide) / 3), [0, 0, 1], 1.4), len: o.len - j * (o.taper ?? 1) })),
   draw(c, N) { const W = sheet(N, 3, 3), rows = W.length, cols = W[0].length; c.V.mesh(W, (q) => { const t = q.i / (rows - 1), a = q.j / (cols - 1); if (Math.abs(a - 0.5) * 1.5 < (t - 0.62) * 1.7) return 0; return o.R[clamp((lum(q) > 0.4 ? 3 : 2) + (a < 0.34 ? 1 : 0) - (t < 0.12 ? 1 : 0), 0, 5)]; }, FG.prop, { flip: true }); } });

@@ -113,13 +113,11 @@ The game must keep running on phones (iPhone Safari is the strictest) and with B
   a `well`. The city's own sky is `phobosSky` (`src/nightsky.js`, pictures `tools/art/phobos/skyline.mjs`).
 - **Heraldry** (`docs/HERALDRY.md`: the rules, and the table of what is still to bear it): this is Velscour's castle and
   his V is on it. The mark, and every shield, banner, standard, seal, relief and tabard that carries it, is painted from
-  `tools/art/heraldry.mjs` (the V set by hand at 7 to 47 px, never scaled; the left stroke the lit one; gold on blood red,
-  gold on black, blood on black for war; never gold on blue; look: `node tools/art/heraldry.mjs <out dir>`). A statue is a
-  statue knight (`statueKnight` in `tools/art/panels/_statue.mjs`: this game's horned knights in stone, iron or bronze on
-  a real plinth, the shield cut in the statue's own stuff), never a figure of flat fills. Velscour's ground only: no V in
-  Bellmourn or the Gallowswood. **He has a new V** (the owner's, 23 December 2026: two horned blades, steel on blood red,
-  `tools/art/heraldry_horned.mjs`): so far only the title screen bears it, and the rest are to be changed an area at a time, when
-  the owner asks, by `docs/VELSCOUR_V_HANDOFF.md` (examples, sizes, what to bake); `node tools/v_marks.mjs` lists every one left.
+  `tools/art/heraldry.mjs`. It uses the title's horned blades from `tools/art/heraldry_horned.mjs` at six hand-set sizes
+  from 7 to 47 px. Use steel on blood red or black cloth, red on black for war, gold on metal and relief on stone.
+  A statue is a statue knight (`statueKnight` in `tools/art/panels/_statue.mjs`) on a real plinth, its shield cut in its
+  own material. Keep Velscour's arms out of Bellmourn and the Gallowswood. See `docs/VELSCOUR_V_HANDOFF.md` for the
+  exemplars. Run `node tools/v_marks.mjs` to check the grids and inventory the callers.
 - **The lords are being overhauled one by one** (`docs/BOSS_OVERHAUL.md`: the owner's brief, the loop, the roster and each
   lord's own mechanic; the Marble Warden is the worked example). **The lords who are not knights were made again from 22 December 2026**
   (`docs/BOSS_HANDOFF.md`: who is done (everyone: the seven lesser lords of the Black Procession too; the Cathedral Hound, `src/bosses/hound.js`, is their worked example, room and all, and The Last Procession, `src/bosses/procession.js`, of a lord who is several figures at once, and Throne Without a King, `src/bosses/throne.js`, of one who gets hold of Straker, and The Siege Bride, `src/bosses/bride.js`, of one with a veil and a hollow gown, and The Bell Diver, `src/bosses/diver.js`, of one with somebody else inside him, and The Unburied Giant, `src/bosses/giant.js`, of one who is a pair of hands and then a face as big as the wall, and Maestro Malrec, `src/bosses/malrec.js`, of a puppet on six strings and then the man who worked it), how, and what they still owe): solid figures on `tools/art/bosses/_solid.mjs` and `_figure.mjs`, one to three atlases a lord,

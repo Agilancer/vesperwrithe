@@ -44,7 +44,7 @@ const halberd = (c, h, U, p) => {
   spike(c, q(AT + 4), U, W, 14, 1.7, { M: ST }); c.tube([q(AT + 3.4), q(AT + 5.6)], [1.8, 1.4], (e) => gilt(nq(e)), 'weapon');
 };
 // ---------------------------------------------------------------- the standard on his back: its pole in his own planes, its cloth its own
-const SW = 24, SL = 37, BV = VEE(31, GD, RD[0], { crown: true });
+const SW = 24, SL = 37, BV = VEE(31, ENV.marble.slice(2), RD[0], { crown: true });
 const flag = (c, q, m, w = SW, L = SL) => { const t = q.i / (m.rows - 1), a = q.j / (m.cols - 1), x = (a - 0.5) * w, y = t * L, cut = L - Math.abs(Math.abs(a - 0.5) * 2 - 0.5) * 8 - (Math.sin(a * 31) + 1) * 0.35; if (y > cut) return 0; const n = nq(q); if (y > cut - 1 || Math.abs(x) > w / 2 - 0.9) return gilt(n); if (y > cut - 1.7 || Math.abs(x) > w / 2 - 1.5) return RD[0]; if (y < 1.2) return gilt(n, 1);
   const V = BV((q.back ? -x : x) * c.k, (y - 14.5) * c.k); if (V) return V; if (y > cut - 3 && y < cut - 2.4) return GD[2]; return RD[clamp(step(lum(n) * 0.5 + 0.3, [0.15, 0.55, 0.92]) + (q.back ? 0 : 1), 0, 4)]; };
 // where the pole stands: slung at his back, or where a pose has it (p.std: [x, h, angle] of its foot)

@@ -16,7 +16,7 @@ import { dukesHall } from './dukeshall.mjs';
 const FS = E.firestone, CLAYR = F.apron; const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, FL = E.flame, LS = E.lampstone, box = (cx, cy, r) => [cx - r, cy - r, cx + r, cy + r];
 const HALL = { ...BRICKD, b: 2.05 }, NEAR = { ...LIMEW, b: 2.15 }, INW = { ...LIMEW, b: 1.55 }, S0 = { trim: { ...LIMEST, b: 2.8 }, near: NEAR, wall: INW };
 export const air = (B, o = {}) => ({ fires: B.P.lights.filter((l) => l.lamp === 2).map((l) => [l.x, l.y, 0]), moths: B.P.lights.filter((l) => l.lamp === 1).slice(0, 6).map((l) => [l.x, l.y]), ...o });
-export function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 12, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 6), y - 4); }
+export function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 24, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 12), y - 4); }
 
 // ---------------------------------------------------------------- pieces of this quarter alone
 // the guild's great scales, brass, hung over a door: beam, two pans, the tongue

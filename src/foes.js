@@ -1,4 +1,4 @@
-import { familySound, attackSound, hurtSound, deathSound } from './gameSounds.js';
+import { attackCue, familySound, attackSound, hurtSound, deathSound } from './gameSounds.js';
 import {respond,defend,drawResponse,reactionPose} from './bosses/responses.js';
 import {traceStrike,drawTraces,drawWake,sampleWake} from './attack-art.js';
 // Every foe that is not one of the risen dead, and every boss: families of kinds in src/foes/<family>.js (atlas
@@ -317,7 +317,7 @@ export const F = {
     const tip = o.tip && o.tip.length === 2 ? [o.tip[0], o.tip[1], 0, 0] : o.tip || null;   // a tip may be a point: without a width and a height the star was never drawn
     e.tg = { k: kind, t: 0, n: ticks, hold: o.hold ?? true, tip, socket: o.socket, ring: o.ring };
     e.tgA = e.anim; e.tgAt = e.at; e.tgDone = true;   // a hand-made tell stands in for the automatic one on this play
-    if (F.seen(e, 40)) sfx(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
+    if (F.seen(e, 40)) attackCue(kind === 'heavy' ? 'tell' : 'glint'); return e.tg;
   },
   rune(x, y, ticks = 24, o = {}) { const r = { x, y, t: 0, n: ticks, w: o.w || 16, to: o.to || null }; (G.runes || (G.runes = [])).push(r); return r; },
   // a missile's velocity from (x, y) at speed sp toward his chest (`up` above his feet), leading his run by `lead` (0..1)

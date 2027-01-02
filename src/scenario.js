@@ -66,7 +66,37 @@ import { GAMES } from './scengames.js';   // the twelve later kinds (the two fil
 
 export const SCEN_ODDS = 1 / 15;
 const TITLES = { ambush: 'AMBUSH', vigil: 'THE VIGIL', snuff: 'THE WARD', hunt: 'THE HUNT', kindle: 'THE COLD', toll: 'THE BELLS', ward: 'THE KEEPING', nests: 'THE NESTS', sigils: 'THE WARDED ONE', flight: 'THE RUN' };
-const TEXTS = { ambush: 'THE DOORS ARE SEALED. SLAY ALL WHO COME.', vigil: 'THE DOORS ARE SEALED. STAND IN THE LIGHT UNTIL THE BELL.', snuff: 'A WARD HOLDS THE DOORS. PUT OUT EVERY CANDLE, AND ITS SPARKS.', hunt: 'THE DOORS ARE SEALED. CUT DOWN THE MARKED ONE.', kindle: 'THE DOORS ARE SEALED. KINDLE EVERY BRAZIER.', toll: 'THE DOORS ARE SEALED. RING EVERY BELL BEFORE THE HOUR.', ward: 'THE DOORS ARE SEALED. KEEP IT WHOLE.', nests: 'THE DOORS ARE SEALED. BREAK EVERY NEST.', sigils: 'WARD STONES SHIELD THE MARKED ONE. BREAK THEM FIRST.', flight: 'THE DOORS ARE SEALED. REACH THE FAR DOOR BEFORE THE BELL.' };
+// Opening instructions describe the win condition. The live strip below
+// keeps the room's changing target, counts and timer throughout the fight.
+export function objective(d) {
+  if (d.type === 'ambush') return d.waves.length > 1
+    ? 'Fight through ' + d.waves.length + ' waves. Kill the marked captain to open the doors.'
+    : 'Kill every attacker to open the doors.';
+  if (d.type === 'duel') return 'Defeat the challenger before he hits you ' + (d.touches || 4) + ' times.';
+  return GOAL[d.type] || d.text || kindOf(d.type).text;
+}
+const GOAL = {
+  vigil: 'Stay in the light until the bell. Kills feed the flame.',
+  snuff: 'Strike every candle. Destroy the escaping spark.',
+  hunt: 'Chase the marked quarry and kill it before time runs out.',
+  kindle: 'Hold UP at each cold brazier. Carry fire to light the next faster.',
+  toll: 'Strike every bell before time runs out.',
+  ward: 'Protect the marked target. Kill the attackers before they break it.',
+  nests: 'Smash the nests before they hatch. Kill the last creature.',
+  sigils: 'Break the ward stones, then kill the marked enemy.',
+  flight: 'Reach the open gold door before time runs out.',
+  procession: 'Kill the bearers before they carry the coffin out.',
+  keystone: 'Take the stone. Run back to the entrance before the roof falls.',
+  souls: 'Gather the lights and bring them to the lamp. Hits knock them loose.',
+  tide: 'Climb above the water. Hold UP to turn the wheel.',
+  lost: 'Lead the light to the far door. Protect its three flames.',
+  shadow: 'Break the mirrors and stay clear of your double.',
+  wager: 'Track the purse as the chests move. Open the one that holds it.',
+  thief: 'Hit the fleeing thief five times before time runs out.',
+  dance: 'Kill the dancers before the music ends. Stand still to freeze them.',
+  breath: 'Look away, then strike only the statue that moved.',
+  volley: 'Jump low bolts. Duck high ones. Four hits end the trial.',
+};
 export const KINDLE = 120;   // ticks of UP at a cold brazier (two seconds)
 const SMOTHER = 80;          // a foe this near a brazier smothers the tinder
 const STUCK = 600;           // ticks a foe may stay out of the fight before the valve takes it
@@ -120,7 +150,7 @@ export function playAgain(stake) { const r = G.room, d = scenOf(r), p = G.player
 function spring(S) {
   const d = S.def, K = kindOf(d.type);
   G.scenRoom = G.room; S.phase = 'run'; S.t = 0; S.hurtT = G.player.hurtT || 0; setLock(true); sfx('door'); G.shake = Math.max(G.shake, 5);
-  G.banner = { text: d.title || TITLES[d.type] || K.title, sub: d.text || TEXTS[d.type] || K.text, t: 0 };
+  G.banner = { text: d.title || TITLES[d.type] || K.title, sub: objective(d), t: 0, life: 132, scenario: true };
   if (K.start) K.start(S, d, roomLv(G.room));
 }
 // every way out through the floor or the vault: the hatches, and a room's own holes in its floor (r.holes, [x0, x1]: a
@@ -152,6 +182,36 @@ export function place(S, o) {
   }
   return null;
 }
+// A scripted spawn may be behind a newly built wall (the Barbican arcade)
+// or on an upper walk with no way down. Trace the actual floor from the
+// target, in half tiles, once per call. Keep the authored side if possible.
+// Gaps, tall steps and low roofs end this guaranteed approach.
+export function approach(S, o) {
+  const p = o.goal || G.player, K = KINDS[o.kind];
+  if (!K || isAir(K) || K.rooted || !p || (!o.goal && !p.onGround)) return null;
+  const h = Math.min(52, K.h || 40), hw = Math.min(8, K.w || 8);
+  const f = ground(p.x, p.y - 10, p.y + 12);
+  if (f === null) return null;
+  const dir = Math.sign(o.x - p.x) || 1;
+  let best = null, score = Infinity;
+  for (const s of [dir, -dir]) {
+    let y = f;
+    for (let d = 8; d <= 480; d += 8) {
+      const x = Math.round(p.x + s * d);
+      if (x < 24 || x > G.rw - 24) break;
+      const floor = ground(x, y - 17, y + 17);
+      if (floor === null || wallAt(x, floor, hw, h, 18)) break;
+      y = floor;
+      if (d < NEAR || !clear(S, x, y) || wallAt(x, y, hw, h, 6)) continue;
+      const occupied = q => Math.abs(q.x - x) < 56 && Math.abs(q.y - y) < 48;
+      if (S.tells.some(occupied) || S.foes.some(e => !gone(e) && occupied(e))) continue;
+      const cost = Math.abs(o.x - x) + Math.abs(o.y - y);
+      if (cost < score) { score = cost; best = { ...o, x, y }; }
+    }
+  }
+  return best;
+}
+const entry = (S, o) => ((S.def.type === 'ambush' || o.trickle || o.goal) && approach(S, o)) || place(S, o);
 export function bring(S, o, lv) {
   const at = place(S, o); if (!at) return null;   // (the caller tries again later)
   const K = KINDS[o.kind], y = at.y, n0 = G.enemies.length;
@@ -165,18 +225,19 @@ export function bring(S, o, lv) {
 // What is to come out is told first: its place shows (a red mark closing on the floor, or in the air) for n ticks, and then it
 // is there. If he has walked up to the place meanwhile it waits, and looks for another. got(e): what is done with it then.
 export function call(S, o, lv, n = TELL, got = null) {
-  const at = place(S, o); if (!at) return false;
+  const at = entry(S, o); if (!at) return false;
   S.tells.push({ o, lv, x: at.x, y: at.y, air: isAir(KINDS[o.kind]), t: 0, n, held: 0, got, soft: !!o.trickle }); return true;
 }
 function tells(S) {
   for (const q of S.tells) {
     if (++q.t < q.n) continue;
-    if (!clear(S, q.x, q.y)) { if (++q.held > 600) q.dead = true; else if (q.held % 20 === 0) { const at = place(S, q.o); if (at) { q.x = at.x; q.y = at.y; q.t = q.n - 34; } } continue; }
+    if (q.recall) { returnWalker(q); q.dead = true; continue; }
+    if (!clear(S, q.x, q.y)) { if (++q.held > 600) q.dead = true; else if (q.held % 20 === 0) { const at = entry(S, q.o); if (at) { q.x = at.x; q.y = at.y; q.t = q.n - 34; } } continue; }
     const e = bring(S, { ...q.o, x: q.x, y: q.y }, q.lv); q.dead = true; if (e && q.got) q.got(e);
   }
   S.tells = S.tells.filter((q) => !q.dead);
 }
-export const coming = (S) => alive(S) + S.tells.length;
+export const coming = (S) => alive(S) + S.tells.reduce((n, q) => q.recall ? n : n + 1, 0);
 // the floor he can walk from (x, y) without a jump: [its left end, its right end, its height there], or null
 // the ground at x: past the foot of a flight that is only leapt onto (src/rooms.js flightAt), not up it
 export const ground = (x, y0, y1) => floorAt(x, y0, y1, true, true) ?? floorAt(x, y0, y1);
@@ -236,6 +297,38 @@ function keepers(S, d, lv, haste = 1) {
   if (S.t < S.next || coming(S) >= max) return; const pt = pick(d.points); if (Math.abs(pt[0] - p.x) <= 70) return;
   if (call(S, { kind: pick(d.pool), x: pt[0], y: pt[1], trickle: true, opt: { noSpoils: true } }, lv, SOON)) S.next = S.t + every;
 }
+// If the player changes sides of a barrier, a pursuer can lose the route
+// after appearing. Give it time to use its own jumps and drops. A blocked
+// walker may re-enter at a warned point, retaining HP, identity and rewards.
+function blocked(e, p) {
+  const dx = p.x - e.x, dy = p.y - e.y;
+  const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 8);
+  for (let i = 1; i < n; i++) if (solid(e.x + dx * i / n, e.y - 22 + dy * i / n)) return true;
+  return false;
+}
+function canRegroup(e) {
+  const K = KINDS[e.kind];
+  if (!K || K.rooted || isAir(K) || e.led || e.anchored || e.noNav || e.boss || !e.ground) return false;
+  if (e.stun > 0 || e.tg || e.mv || e.tech) return false;
+  return /^(walk|idle|move|run|pace|wait|stalk)$/.test(e.state);
+}
+function regroup(S, e, to, d) {
+  if (!canRegroup(e)) return;
+  const at = approach(S, { kind: e.kind, x: to.x + 216 * (Math.sign(e.x - to.x) || 1), y: to.y, goal: e.goal });
+  if (at) {
+    S.tells.push({ x: at.x, y: at.y, t: 0, n: SOON, soft: true, recall: e, distance: d });
+    e.seenT = G.tick;
+  }
+}
+function returnWalker(q) {
+  const e = q.recall, to = e.goal || G.player;
+  if (gone(e) || !clear(G.scen, q.x, q.y) || e.flash > 0 || !canRegroup(e) ||
+      Math.abs(e.x - to.x) + Math.abs(e.y - to.y) < q.distance - 32) return;
+  spawnFx('burst_big', e.x, e.y - 24);
+  e.x = q.x; e.y = q.y; e.vx = e.vy = 0; e.vd = undefined;
+  e.face = Math.sign(to.x - q.x) || e.face;
+  spawnFx('burst_big', e.x, e.y - 24);
+}
 // The safety valve of a fight that must be finished: a foe that has been neither near him, nor struck, nor closing on
 // him (or on what it raids) for ten seconds is shut in somewhere, or across a gap it cannot cross: it is put out, and the
 // one that matters is set down near him instead.
@@ -244,8 +337,17 @@ export function valve(S) {
   for (const e of S.foes) {
     if (gone(e)) continue;
     const to = e.goal && !e.goal.dead ? e.goal : p, d = Math.abs(e.x - to.x) + Math.abs(e.y - to.y);
-    if (e.vd === undefined || e.flash > 0 || (Math.abs(e.x - p.x) < 220 && Math.abs(e.y - p.y) < 140) || d < e.vd - 32) { e.vd = d; e.seenT = G.tick; continue; }
-    if (G.tick - (e.seenT ?? G.tick) < STUCK) continue;
+    if (e.vd === undefined || e.flash > 0 || d < e.vd - 32) { e.vd = d; e.seenT = G.tick; continue; }
+    const idle = G.tick - (e.seenT ?? G.tick);
+    if (idle < 90) continue;
+    const wall = blocked(e, to);
+    if (!wall && Math.abs(e.x - to.x) < 220 && Math.abs(e.y - to.y) < 140) {
+      e.vd = d; e.seenT = G.tick; continue;
+    }
+    if (idle < STUCK) {
+      if ((wall || idle >= 180) && idle % 15 === 0) regroup(S, e, to, d);
+      continue;
+    }
     e.seenT = G.tick; e.vd = undefined;
     if (e.marked) { const at = place(S, { kind: e.kind, x: p.x + (p.x < G.rw / 2 ? 150 : -150), y: p.y }); if (at) { spawnFx('burst_big', e.x, e.y - 24); e.x = at.x; e.y = at.y; e.vx = e.vy = 0; e.mv = null; spawnFx('burst_big', e.x, e.y - 24); } }
     else clearFoe(e);
@@ -322,7 +424,7 @@ const KIND = {
         S.pour = q;
       }
       const w = Math.min(n, Math.max(1, S.wave + 1));
-      G.note = S.cap ? { text: d.lastNote || 'PUT DOWN THE GREAT ONE', bar: [S.cap.hp, S.cap.hpMax], barK: 'kill' } : { text: d.note || 'SLAY THEM ALL', tally: 'WAVE ' + w + ' OF ' + n, kill: coming(S) + (S.pour ? S.pour.length : 0) };
+      G.note = S.cap ? { text: d.lastNote || 'KILL THE MARKED CAPTAIN', bar: [S.cap.hp, S.cap.hpMax], barK: 'kill' } : { text: d.note || 'DEFEAT THE ATTACKERS', tally: 'WAVE ' + w + ' OF ' + n, kill: coming(S) + (S.pour ? S.pour.length : 0) };
     },
     marks: (S) => [...tellMarks(S), ...(S.cap && !gone(S.cap) ? [foeMark(S.cap, { main: true })] : []), ...foeMarks(S, S.cap ? true : false, S.cap ? 'minor' : 'kill')],
   },
@@ -399,7 +501,7 @@ const KIND = {
       S.at = at; root(hold);
       if (at) {
         if (near) G.prompt = { x: at.x, y: at.y - 30, text: 'THE DARK IS TOO NEAR' };
-        else if (!hold) G.prompt = { x: at.x, y: at.y - 30, text: '↑ KINDLE' };
+        else if (!hold) G.prompt = { x: at.x, y: at.y - 30, text: 'HOLD ↑ TO KINDLE' };
         else { p.vx = 0; at.heat = (at.heat || 0) + (S.brand > 0 ? 5 : 1); if (S.t % 8 === 1) { spawnFx('spark', at.x + irnd(-5, 5), at.y - 24); sfx('tick'); } if (at.heat >= KINDLE) { light(S, at); S.brand = BRAND; root(false); } }
       }
       const left = fires().filter((f) => f.cold);

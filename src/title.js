@@ -132,7 +132,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
       if (pressed.jump || pressed.attack) key(R[T.ky][T.kx]); else if (pressed.dash) key('DEL'); else if (pressed.menu) key('DONE');
       return;
     }
-    if (T.mode === 'settings') { if (pressed.dash || pressed.menu || (SP.cf === 4 && (pressed.jump || pressed.attack))) back(); else setSettings(SP); return; }
+    if (T.mode === 'settings') { if (pressed.dash || pressed.menu || (SP.cf === 5 && (pressed.jump || pressed.attack))) back(); else setSettings(SP); return; }
     const n = T.mode === 'slots' ? 4 : menu().length;
     if (pressed.down || pressed.right) { T.sel = (T.sel + 1) % n; sfx('tick'); } if (pressed.up || pressed.left) { T.sel = (T.sel + n - 1) % n; sfx('tick'); }
     if (pressed.dash && T.mode !== 'slots') back();
@@ -151,7 +151,7 @@ export function makeTitle(onStart, trialsOf = () => []) {   // trialsOf: what a 
     const by = Math.round(A.by + (B.by - A.by) * k), ly = P.ly + (press ? by - A.by : by - B.by);
     const p = T.mode === 'press' ? -1 : TURN - T.turn, calm = still && still.matches, open = p < SNAP ? 0 : Math.min(16, (p - SNAP + 1) * 5);
     // the menu's one panel: how high it is on this page, where it stands, and how far he must draw himself up to look over it
-    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : T.mode === 'trials' ? (B.bare ? 153 : 127) : T.mode === 'settings' ? (touchActive() ? 124 : 144) : T.mode === 'slot' && menu().length > 4 ? (vh >= 250 ? 120 : 105) : T.mode === 'slot' && tried().length && vh >= 250 ? 104 : 92, foot = vh - 20 - safe.b;
+    const pw = Math.min(330, vw - 30 - safe.l - safe.r), ry = B.bare ? safe.t + 4 : B.ly + B.lh, snug = T.mode === 'name' && !B.bare && vh < 250, ph = T.mode === 'name' ? (B.bare ? 158 : snug ? 108 : 118) : T.mode === 'trials' ? (B.bare ? 153 : 127) : T.mode === 'settings' ? (touchActive() ? 128 : 146) : T.mode === 'slot' && menu().length > 4 ? (vh >= 250 ? 120 : 105) : T.mode === 'slot' && tried().length && vh >= 250 ? 104 : 92, foot = vh - 20 - safe.b;
     const px0 = (vw - pw) >> 1, tight = !B.bare && foot - ph < ry + 1, py0 = B.bare ? Math.max(safe.t + 2, ((foot + safe.t - ph) >> 1)) : tight ? Math.max(ry + 1, Math.min(foot - ph + 15, vh - safe.b - ph - 2)) : foot - ph;
     T.riseTo = T.mode === 'press' ? 0 : Math.max(0, B.by + EYES_Y - (py0 - (snug ? 7 : 11)));   // (snug: a low screen's page for a name is drawn closer, so that his eyes clear the gold rule)
     const leave = T.leave, S = { t, w: T.w, vw, vh, safe, x: cx, y: by, foot: Math.min(vh - 24, A.by + 180), pan: k, rise: T.rise, room: (vw - pw >> 1) - Math.max(safe.l, safe.r), open, snap: T.snap, gone: T.gone0, dawn: Math.max(0, leave - 8) * 8, named: press ? p < SNAP - 6 : T.turn < HALF - 8, calm: !press && T.turn < HALF && leave < 12, roof: press && p < SNAP - 6 ? ly + lh - 2 : 0, pose: him.pose, jaw: him.jaw, talk: him.talk };

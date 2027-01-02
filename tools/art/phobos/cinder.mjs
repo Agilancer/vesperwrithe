@@ -17,7 +17,7 @@ import { chandlery } from './chandlery.mjs';
 const { sin, cos, abs, max, min, floor, ceil, round, sqrt, hypot, PI, atan2 } = Math, FS = E.firestone, box = (cx, cy, r) => [cx - r, cy - r, cx + r, cy + r];
 const S0 = { trim: { ...CAP, b: 2.75 }, near: { ...SLAGW, b: 2.15 }, wall: { ...CLINK, b: 2.05 } }, IRC = [...IR], IRON2 = { ...M.iron, R: IRC, b: 1.7 }; warms(IRC, [IR[0], IR[1], IR[2], IR[3], IR[4], BZ[4]], [IR[0], IR[1], IR[2], IR[3], IR[4], FS[5]]);   // (iron far from the fire keeps its own grey, and takes the light on its edge)
 const air = (B, o = {}) => ({ fires: [...B.P.lights.filter((l) => l.lamp === 2).map((l) => [l.x, l.y, 0]), ...(B.hot || [])], moths: B.P.lights.filter((l) => l.lamp === 1).slice(0, 4).map((l) => [l.x, l.y]), ...(B.P.pours ? { pours: B.P.pours } : {}), ...(B.P.melt ? { melt: B.P.melt } : {}), ...o });
-function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 12, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 6), y - 4); }
+function redBanner(P, layer, cx, y, w, h, o = {}) { if (CLOTH.bare && o.out) return; const I = new Img(w + 24, h + 16); vBanner(I, { w, len: h, ...o }); P[layer].blit(I, round(cx - w / 2 - 12), y - 4); }
 const fire = (B, x, y, w, h, rise) => { B.hearths.push({ x, y, w, h, rise }); (B.hot ||= []).push([x, y - h * 0.6, 1]); };
 
 // the same relief with everything set dz nearer: what stands in an arch whose back has come forward

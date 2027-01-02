@@ -1,3 +1,4 @@
+import { veeAt } from '../heraldry.mjs';
 // The Blood-red Shield-bearer (kind `redshield`, atlas foe_soldiery) on the garrison's plate rig (tools/art/foes/_plate.mjs),
 // with legs of his own: the big man of Velscour's blood-red city line in the Barbican, a soldier and not a knight. A
 // visored sallet of plain steel; the line's blood-red tabard hemmed in gold over a skirt of mail, steel pauldrons and
@@ -42,6 +43,7 @@ const SALLET = { at: [9, 10], mt: [7, 0], shear: 0.18, pal: { k: VOID, m: MAIL[2
 // lying on its face (flat: edge on, the rim over a band of its red)
 const SW = 16, SHH = 36, VT = 22;
 function shieldRows() {
+  const device = veeAt(11, SW / 2, 7);
   const half = (r) => (r === 0 ? 5.6 : r === 1 ? 7.2 : r === SHH - 1 ? 7 : 8);
   const inside = (x, r) => r >= 0 && r < SHH && Math.abs(x + 0.5 - SW / 2) <= half(r);
   const rows = [];
@@ -54,10 +56,8 @@ function shieldRows() {
       if (U) { s += x > 3 ? 'I' : 'i'; continue; }
       if (Rt) { s += r < SHH * 0.6 ? 'I' : 'i'; continue; }
       if (D || L) { s += 'o'; continue; }
-      // the V: two gold bands from the upper corners down to a point low in the middle
-      const dx = x + 0.5 - SW / 2, arm = (VT - r) / 2.15;
-      if (r > 3 && r <= VT + 0.5) { const e = Math.abs(dx) - arm; if (e > -1.1 && e < 0.9) { s += dx > 0 ? (e < -0.2 ? 'G' : 'g') : e < -0.2 ? 'g' : 'a'; continue; } }
-      if (r > VT && r < VT + 1.6 && Math.abs(dx) < 1) { s += 'g'; continue; }
+      const cut = device(x, r);
+      if (cut) { s += cut === '+' ? 'G' : cut === '-' ? 'a' : 'g'; continue; }
       const t = (x + 0.5) / SW;
       s += t < 0.2 ? 'b' : t < 0.48 ? 'c' : t < 0.64 ? 'd' : t < 0.84 && r < SHH * 0.72 ? 'e' : 'd';
     }

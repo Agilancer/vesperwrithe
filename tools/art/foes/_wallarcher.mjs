@@ -1,3 +1,5 @@
+import { veeAt } from '../heraldry.mjs';
+const device = veeAt(7, 0, 0);
 // The Wall Archer (kind `wallarcher`, atlas foe_soldiery) on the plate rig (tools/art/foes/_plate.mjs), with limbs of
 // his own: a bowman of Velscour's city line on the Barbican walls, in the city's blood red. No knight and no armour but
 // his hat: a kettle hat of plain steel over a red arming hood, his face bare under its brim; a quilted gambeson of
@@ -145,9 +147,8 @@ function torso({ u, v, df, db, bl }) {
   if (u > 15.6) return RD[df < 1.2 ? 3 : db < 1 ? 1 : 2];                                    // the hood's cape
   if (u > 15.0) return RD[0];                                                                // its hem
   if (u > bl - 0.8 && u < bl + 0.9) { if (v > 1.2 && v < 3.0) return GO[u > bl ? 4 : 2]; return LT[db < 1 ? 1 : u > bl + 0.2 ? 3 : 2]; }
-  // the V: two bands of gold from the shoulders' line down to a point low on the chest
-  const vy = 9.6 + Math.abs(v - 1.6) * 1.25;
-  if (u > 8.6 && u < 14.6 && u > vy - 0.55 && u < vy + 0.75) return GO[v > 1.6 ? (u > vy ? 4 : 3) : u > vy ? 3 : 2];
+  const cut = device(Math.round(v - 1.6), Math.round(15 - u));
+  if (cut) return GO[cut === '+' ? 4 : cut === '-' ? 2 : 3];
   if (df < 1) return RD[4];
   if (df < 2.2 && u > 6) return RD[4];
   if (db < 1) return RD[1];

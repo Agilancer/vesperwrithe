@@ -23,6 +23,7 @@ import { floorAt, solid, onScreen } from './world.js';
 import { clearFoe, smite } from './enemies.js';
 import { spawnFx, debris, motes } from './fx.js';
 import { sfx } from './audio.js';
+import { attackCue } from './gameSounds.js';
 import { hbox, attackBox, hurtPlayer, shownName, shownT } from './player.js';
 import { pressed, rawHeld } from './input.js';
 import { ART, animAt, draw, need, twoTone } from './assets.js';
@@ -92,7 +93,7 @@ export const GAMES = {
     tick(S, d, lv) {
       const p = G.player, m = S.mark, most = d.touches || 4;
       if (!m) {
-        if (!S.tells.length && S.t > 30) { const [x, y] = facing(S, 260); call(S, { kind: pick(d.kinds), x, y, elite: true, life: d.life || 7, opt: { noCall: true } }, Math.max(0, Math.round(lv * 0.65) - 2), 80, (e) => { e.marked = true; S.mark = e; e.stun = 40; sfx('tell'); }); }
+        if (!S.tells.length && S.t > 30) { const [x, y] = facing(S, 260); call(S, { kind: pick(d.kinds), x, y, elite: true, life: d.life || 7, opt: { noCall: true } }, Math.max(0, Math.round(lv * 0.65) - 2), 80, (e) => { e.marked = true; S.mark = e; e.stun = 40; attackCue('tell'); }); }
         G.note = { text: 'SOMEONE COMES' }; return;
       }
       if (gone(m)) return finish(S, false, S.kneel ? { text: 'IT IS FINISHED' } : {});
@@ -105,7 +106,7 @@ export const GAMES = {
         return;
       }
       const k = m.hp / m.hpMax, step = k < 0.34 ? 2 : k < 0.67 ? 1 : 0;
-      if (step > S.step) { S.step = step; m.stun = Math.max(m.stun || 0, 26); sfx('tell'); spawnFx('spark', m.x, m.y - 40); G.banner = { text: step > 1 ? 'IN EARNEST NOW' : 'HE HAS YOUR MEASURE', t: 0 }; }
+      if (step > S.step) { S.step = step; m.stun = Math.max(m.stun || 0, 26); attackCue('tell'); spawnFx('spark', m.x, m.y - 40); G.banner = { text: step > 1 ? 'IN EARNEST NOW' : 'HE HAS YOUR MEASURE', t: 0 }; }
       if (S.step && m.cd > 0 && G.tick % (4 - S.step) === 0) m.cd--;   // each third of his life he gives less time between his blows
       if (k <= 0.16) { S.kneel = 1; S.purse = 8; m.mv = null; m.tg = null; sfx('groan'); G.shake = Math.max(G.shake, 3); return; }
       valve(S); G.note = { text: d.note || 'LAY HIM LOW', bar: [m.hp, m.hpMax], barK: 'kill', tally: 'TOUCHED ' + S.touch + ' OF ' + most };
@@ -219,7 +220,7 @@ export const GAMES = {
       const under = p.y - S.y > 46; S.air = under ? S.air - 1 : Math.min(150, S.air + 4); if (under && S.t % 12 === 0) spawnFx('spark', p.x + irnd(-4, 4), p.y - 48);
       if (S.air <= 0) return lose(S, d.lost || 'THE WATER HAS THE ROOM', 'IT DRAINS AWAY, AND YOU WITH IT.');
       const by = p.onGround && !p.atk && Math.abs(p.x - w.x) < 24 && Math.abs(p.y - w.y) < 14, hold = by && rawHeld('up') && !S.hitNow; root(hold);
-      if (hold) { p.vx = 0; w.turn++; if (w.turn % 12 === 1) sfx('wheel'); if (w.turn >= 80) return finish(S); } else { w.turn = Math.max(0, w.turn - 0.5); if (by) G.prompt = { x: w.x, y: w.y - 30, text: '↑ TURN THE WHEEL' }; }
+      if (hold) { p.vx = 0; w.turn++; if (w.turn % 12 === 1) sfx('wheel'); if (w.turn >= 80) return finish(S); } else { w.turn = Math.max(0, w.turn - 0.5); if (by) G.prompt = { x: w.x, y: w.y - 30, text: 'HOLD ↑ TO TURN THE WHEEL' }; }
       trickle(S, d, lv, (d.points || []).filter(([, y]) => y < S.y - 30 && y < p.y + 60), { every: d.every || 170, max: d.max || 2, budget: 8 });
       G.note = under ? { text: 'UP, OUT OF THE WATER', bar: [S.air, 150], barK: 'kill' } : { text: d.note || 'CLIMB TO THE WHEEL', bar: [Math.max(0, Math.min(400, S.y - p.y + 46)), 400] };
     },
@@ -401,7 +402,7 @@ export const GAMES = {
       const p = G.player, most = 4, time = d.time || 2400, A = S.A.filter((e) => !gone(e)); for (const e of A) { e.warded = true; const q = S.Q.find((o) => o.e === e); lead(e, 0, { pose: q ? 'attack' : 'idle' }); e.face = e.side; }
       if (S.t > 200 && !A.length) return finish(S); const on = p.x > S.lo && p.x < S.hi && (!p.onGround || Math.abs(p.y - S.y) < 40), k = S.good / time; if (on && A.length) S.good++;
       if (A.length && S.t > S.next && on && S.good < time - 60) {   // one, then the other; past half, both together, and always at one height
-        const both = k > 0.5 && S.n % 3 === 2 && A.length > 1, high = S.n < 2 ? S.n === 1 : Math.random() < 0.5; for (const e of both ? A : [A[S.n % A.length]]) { S.Q.push({ e, high, t: 0 }); } S.n++; sfx('tell'); S.next = S.t + Math.round(104 - 46 * k) + (both ? 24 : 0);
+        const both = k > 0.5 && S.n % 3 === 2 && A.length > 1, high = S.n < 2 ? S.n === 1 : Math.random() < 0.5; for (const e of both ? A : [A[S.n % A.length]]) { S.Q.push({ e, high, t: 0 }); } S.n++; attackCue('tell'); S.next = S.t + Math.round(104 - 46 * k) + (both ? 24 : 0);
       }
       for (const q of S.Q) if (++q.t >= 42) { q.dead = true; if (!gone(q.e)) { S.B.push({ x: q.e.x + q.e.side * 16, y: S.y - (q.high ? 45 : 9), vx: q.e.side * (3.9 + k * 0.9), high: q.high }); sfx('shot'); } } S.Q = S.Q.filter((q) => !q.dead);
       for (const b of S.B) { b.x += b.vx; if (!(p.inv > 0) && overlap(hbox(p), [b.x - 7, b.y - 1, 14, 3])) { b.dead = true; S.struck++; bruise(0.05, b.x - b.vx * 4); spawnFx('spark', b.x, b.y); } if (b.x < S.lo - 8 || b.x > S.hi + 8 || solid(b.x, b.y)) { b.dead = true; spawnFx('spark', b.x, b.y); sfx('tick'); } } S.B = S.B.filter((b) => !b.dead);

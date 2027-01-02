@@ -61,9 +61,14 @@ export function found(b) {
 export function draughtFound(x, y) { const s = G.save; if (s.vials < DRAUGHT.most) { s.vials++; sfx('vial'); found({ vial: true }); return; } const v = 15 + 3 * (s.deep || 0); s.gold += v; sfx('coin'); number(x, y - 12, '+' + v + ' GOLD', '#f7d868'); }
 // take something into his keeping. It goes on only if its place on him is empty (a second ring on the free hand); the
 // weapon in his hand is never swapped, and a familiar is never called up by picking it up: everything else goes in the pack.
-// a thing told once a journey, on a slip over his head, the first time he has the use of a button
+// a thing told once a journey in the upper HUD, the first time he has the use of a button
 const taught = (k) => !!(G.save.taught || {})[k];
-export function teach(k, words) { if (taught(k)) return; G.save.taught = { ...(G.save.taught || {}), [k]: 1 }; if (G.player) G.msg = { text: words, t: 0, x: G.player.x, y: G.player.y, life: 300 }; }
+// The opening lessons live on readable boards. Keep later contextual hints.
+const onBoards = new Set(['strike', 'slip', 'dodge', 'spell', 'hand', 'clean', 'corner']);
+export function teach(k, words) {
+  if (taught(k) || G.msg?.board) return;
+  if (onBoards.has(k) && ['bellmourn', 'woods'].includes(G.room?.area)) return;
+  G.save.taught = { ...(G.save.taught || {}), [k]: 1 }; if (G.player) G.msg = { text: words, t: 0, x: G.player.x, y: G.player.y, life: 300 }; }
 export function grant(id, quiet = false) {
   const s = G.save, k = kindOf(id); if (!k || owns(id)) return false;
   s[ownList(id)].push(id);

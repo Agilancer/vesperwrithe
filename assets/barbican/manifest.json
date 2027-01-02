@@ -3169,13 +3169,13 @@
     "at": "wall"
    },
    "war_banner": {
-    "title": "The banner of the breach: gold on blood red, the V under its crown, torn and scorched, hung still from a rod between two wall irons",
+    "title": "The banner of the breach: steel on blood red, the horned V and dagger, torn and scorched, hung still from a rod between two wall irons",
     "w": 95,
-    "h": 83,
+    "h": 88,
     "at": "wall"
    },
    "house_banner": {
-    "title": "The household's banner: dull gold on black iron, whole, hung still from a rod between two wall irons",
+    "title": "The household's banner: steel on black iron, whole, hung still from a rod between two wall irons",
     "w": 79,
     "h": 97,
     "at": "wall"

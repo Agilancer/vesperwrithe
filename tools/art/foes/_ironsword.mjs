@@ -1,3 +1,4 @@
+import { veeAt } from '../heraldry.mjs';
 // The Iron Ward Swordsman (kind `ironsword`, atlas foe_soldiery) on the garrison's plate rig (tools/art/foes/_plate.mjs):
 // a soldier of General Varkoth's Iron Ward in the Barracks, the owner's grey-with-gold livery. A drilled man, not a
 // lord: plate of plain gunmetal grey, its edges gilt (the plackart's rim, the pauldrons' lowest lames), a grey arming
@@ -62,6 +63,7 @@ const LOOSE = { g: [...HELM.g.slice(0, 9), HELM.g[9].replace(/[hpqrt]/g, '.')], 
 const SW = 14, SHH = 24;
 const halfW = (r) => (r === 0 ? 4.8 : r < 9 ? 7 : 7 * Math.pow(1 - (r - 8) / (SHH - 8), 0.85) + 0.4);
 function shieldRows() {
+  const device = veeAt(11, SW / 2, 3);
   const inside = (x, r) => r >= 0 && r < SHH && Math.abs(x + 0.5 - SW / 2) <= halfW(r);
   const rows = [];
   for (let r = 0; r < SHH; r++) {
@@ -71,9 +73,8 @@ function shieldRows() {
       const L = !inside(x - 1, r), Rt = !inside(x + 1, r), U = !inside(x, r - 1), D = !inside(x, r + 1);
       if (U || L || Rt || D) { s += U ? (x > SW / 2 ? 'I' : 'i') : Rt ? (r < 12 ? 'I' : 'i') : L ? 'o' : 'o'; continue; }
       const t = (x + 0.5) / SW;
-      // the V: two gilt bands from the upper corners meeting low in the middle
-      const cx = SW / 2, vy = 15.2 - Math.abs(x + 0.5 - cx) * 1.5, dv = r + 0.5 - vy;
-      if (dv > -1.6 && dv < 0.4 && r > 1) { s += x + 0.5 > cx ? (dv > -0.6 ? 'G' : 'g') : dv > -0.6 ? 'g' : 'a'; continue; }
+      const cut = device(x, r);
+      if (cut) { s += cut === '+' ? 'G' : cut === '-' ? 'a' : 'g'; continue; }
       s += t < 0.22 ? 'b' : t > 0.62 && r < 13 ? 'd' : 'c';
     }
     rows.push(s);

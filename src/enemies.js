@@ -1,7 +1,7 @@
 import { familySound, attackSound, hurtSound, deathSound, updateCreatureSounds } from './gameSounds.js';
 import {drawTraces,traceStrike} from './attack-art.js';
 // The dead and the things in the rooms: zombies that claw up through the floor, candles, chests, braziers, seals, drops.
-import { ART, draw, animAt, animLen, twoTone, canvasOf, veil, need } from './assets.js';
+import { ART, askPic, draw, animAt, animLen, twoTone, canvasOf, veil, need } from './assets.js';
 import { afflict, afflictHooks, afflictTick, afflictMult, struck, heldTint, HELD_TONES } from './afflict.js';
 import { TILE, T } from './rooms.js';
 import { AREA, roomLv, rng, hashStr, CW } from './castle.js';
@@ -78,6 +78,10 @@ export function spawnRoom() {
     if (e.type === 'chest') { o.id = G.roomId + ':' + e.item; o.open = G.save.opened.includes(o.id); o.look = chestLook(e, G.roomId, tierAt(roomLv(G.room)) / 17); o.x = besideCandle(e, G.room.ents, (x) => [-12, 0, 12].every((d) => tile(x + d, e.y + 4) !== T.AIR && !solid(x + d, e.y - 6))); reserve(e.item); }
     if (e.type === 'candle') { G.lights.push({ x: e.x, cy: e.y - (e.fy ?? 29) - 4, ent: o }); o.pool = pools.find((p) => p.at[0] === e.x && p.at[1] === e.y) || e.pool || null; }   // (fy: a wick's height, where a room's own iron carries the candle, and e.pool its light: src/areas/barbican.js)   // its light on the wall goes out with it
     if (e.type === 'brazier') G.lights.push({ x: e.x, cy: e.y - 36, big: true, ent: o });   // (a cold one throws none: a scenario's to kindle)
+    if (o.lesson && !lectern && !readingArt) {
+      readingArt = true;
+      askPic('assets/lectern.png', img => { lectern = img; }, () => { readingArt = false; });
+    }
     G.ents.push(o);
   }
   // the stones of the tale (src/lore.js PLAQUES): a low stone to stop at and read, set down where its room has floor for it
@@ -314,6 +318,20 @@ function updateProps() {
       if (by && !p.atk) { if (!open) G.prompt = { x: e.x, y: e.y - 30, text: 'READ' }; if (pressed.up) { if (open) { G.msg = null; sfx('tick'); } else { G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true, near: G.tick, plaque: e.id }; sfx('tick'); if (codexAdd('plaques', e.id)) storeSave(); } } }
       if (by && G.msg && G.msg.plaque === e.id) G.msg.near = G.tick;
       if (e.t % 52 === 0 && !(G.save.codex && G.save.codex.plaques.includes(e.id))) spawnFx('spark', e.x + irnd(-6, 6), e.y - 10 - irnd(0, 4));   // unread, it catches the light
+    }
+    if (e.type === 'sign' && e.lesson) {
+      if (p.onGround && !p.atk && Math.abs(p.x - e.x) < 30 && Math.abs(p.y - e.y) < 12 && !G.msg?.lord) {
+        const open = G.msg?.board === e;
+        if (open) { G.msg.near = G.tick; G.msg.t = Math.min(40, G.msg.t); }
+        else G.prompt = { x: e.x, y: e.y, text: '↑ READ   ' + e.lesson.toUpperCase() };
+        if (pressed.up) {
+          G.prompt = null;
+          G.msg = open ? null : { board: e, sign: true, t: 0, near: G.tick,
+            text: e.text.replace(/\{(\w+)\}/g, (_, action) => label(action)) };
+          sfx('tick');
+        }
+      }
+      continue;
     }
     if (e.type === 'sign' && Math.abs(p.x - e.x) < 20 && Math.abs(p.y - e.y) < 8 && p.onGround && !(G.msg && G.msg.lord)) { if (!G.msg || G.msg.text !== e.text) G.msg = { text: e.text, t: 0, x: e.x, y: e.y, sign: true }; else G.msg.t = Math.min(G.msg.t, 40); G.msg.near = G.tick; }
     if (e.type === 'seal' && e.needs && flag(e.needs)) continue;
@@ -666,11 +684,17 @@ export function updateEnemies() {
   if(!(G.slowT&1)){updateZombies();updateFoes(bossDown);updateCreatureSounds()}   // half their pace, after a blow slipped at the last moment (src/player.js)
 }
 
+let lectern, readingArt = false;
 export function drawProps(ctx, cx, cy) {
   const P = ART.atlases.props.anims;
   for (const e of G.ents) {
     const x = e.x - cx, y = e.y - cy; if (x < -40 || x > G.ww + 40) continue;
-    if (e.type === 'candle') { if (e.broken) continue; if (!e.fy) draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - (e.fy ?? 29)); }
+    if (e.lesson) {
+      const glint = (G.tick + Math.round(e.x)) % 135;
+      const frame = glint < 15 ? 1 + Math.floor(glint / 5) : 0;
+      if (lectern) ctx.drawImage(lectern, frame * 42, 0, 42, 61, Math.round(x) - 21, Math.round(y) - 60, 42, 61);
+    }
+    else if (e.type === 'candle') { if (e.broken) continue; if (!e.fy) draw(ctx, 'props', 'candlestand', x, y); draw(ctx, 'props', P.flame.frames[animAt({ ...P.flame, loop: true }, e.t)[0]], x, y - (e.fy ?? 29)); }
     else if (e.type === 'brazier') { draw(ctx, 'props', 'brazier', x, y); if (!e.cold) draw(ctx, 'props', P.fire.frames[animAt({ ...P.fire, loop: true }, e.t)[0]], x, y - 27); }   // cold: a scenario's, to be kindled (src/scenario.js)
     else if (e.type === 'chest') draw(ctx, 'props', `chest_${e.look}_${chestFrame(e)}`, x, y);
     else if (e.type === 'folk') drawFolk(ctx, e, cx, cy);

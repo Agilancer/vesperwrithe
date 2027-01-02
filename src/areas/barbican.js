@@ -147,7 +147,7 @@ const lowVault = (r, K, y) => { const open = r.links.filter((l) => l.dir === 'N'
 // the winch-house, back to front: each piece's middle and foot in room px (node tools/art/barbican/arena.mjs prints them)
 const MID = { layer: 'mid' }, WINCH = [
   ['wall', 640, 368], ['gate', 412, 368], ['weight_w', 292, 170], ['weight_e', 577, 210],
-  ['house_banner', 203, 220], ['war_banner', 1061, 197], ['yoke', 62, 232],
+  ['house_banner', 203, 220], ['war_banner', 1061, 202], ['yoke', 62, 232],
   ['bar_rack', 574, 368], ['capstan', 872, 368], ['haul_chain', 679, 180], ['lantern', 955, 368], ['pricket', 80, 368], ['pricket', 1200, 368],
   ['soffit', 640, 32, MID], ['end_w', 8, 304, MID], ['end_e', 1272, 304, MID], ['floor', 640, 400, MID]];
 // its candles stand two and two on the prickets: the wick's height, and the light each iron's pair throws while one burns
