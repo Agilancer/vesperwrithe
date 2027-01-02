@@ -1,5 +1,5 @@
 import { createSampler } from './sampler.js';
-// Sound: sampled effects, the original effects as network fallback, the recorded score (assets/music/, below), and
+// Sound: sampled effects, Straker's synthesised actions, the recorded score (assets/music/, below), and
 // three small synthesised pieces kept as a fallback, played by a sequencer (plucked "harpsichord", organ pad, bass, bell).
 import { LEAN } from './assets.js';
 let samples, roomBed;
@@ -111,6 +111,11 @@ const SFX = {
 };
 // a sung vowel: a reed with two formants over it, a little unsteady
 function sung(f, dur, k = 1) { tone('triangle', f, f * 1.004, dur, 0.17 * k, { a: 0.04 }); tone('sawtooth', f * 1.006, f, dur, 0.035 * k, { a: 0.05 }); tone('sine', f * 3, f * 3.02, dur * 0.8, 0.035 * k, { a: 0.06 }); }
+// Straker's steps, jumps and weapons use the original synths on the effects fader.
+// Other actors can play the same event names through the sampler.
+export function playerSfx(name) {
+  if (ac && !MUM && opts.sfx > 0 && !document.hidden && Object.hasOwn(SFX, name)) SFX[name]();
+}
 export function sfx(name, options) {
   if (!name || !samples || MUM) return;
   samples.play(name, options, Object.hasOwn(SFX,name) ? SFX[name] : undefined);

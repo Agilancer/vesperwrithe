@@ -101,7 +101,9 @@ the standard layout are handled too (hat-switch and axis d-pads). `?paddebug` sh
 * **Sound** uses the recorded score in `assets/music/` and sampled effects in `assets/sfx/`.
   Creature profiles share recordings, with per-kind pitch and a separate sound for each boss entrance.
   The original speech bubbles, character sounds and score retain their existing synthesis and playback paths.
-  The original event synthesizers cover missed downloads when a matching sound exists.
+  Straker's footsteps, jumps, landings, swings and shots use the original Web Audio synthesizers.
+  They follow the effects volume. Other actors still use samples for the same actions.
+  The original event synthesizers also cover missed downloads when a matching sound exists.
 
 ### Sound effects
 
@@ -111,6 +113,7 @@ low-memory configuration budgets 12 MiB for decoded samples and 12 concurrent on
 Room ambience crossfades separately. The score and speech bubbles bypass this effects bus.
 
 Run `node tools/test_sfx.mjs` to check the packed files and gameplay registries.
+Run `node tools/test_weapon_slots.mjs` to check Straker's action sounds and weapon timing.
 To rebuild, extract the approved Vesperwrithe_SFX masters, then run
 `python tools/build_sfx.py /path/to/Vesperwrithe_SFX` with NumPy, SciPy and FFmpeg with libmp3lame.
 The script renders the weapon takes and writes the packs and `src/sfxData.js` together.

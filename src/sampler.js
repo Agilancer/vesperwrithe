@@ -3,7 +3,7 @@ import { packs, slices, events, takes } from './sfxData.js';
 
 const CORE = ['menuMove', 'menuYes', 'menuNo', 'bronze', 'warning', 'heavyTell', 'coinTake', 'leap',
   'landStone', 'damage', 'sidestep', 'staggered', 'dashAir', 'candleBreak', 'swing', 'swingHeavy',
-  'stab', 'hit', 'squelch', 'gore', 'shot', 'hardHit', 'shield', 'bow', 'bolt', 'lash'];
+  'stab', 'hit', 'squelch', 'gore', 'shot', 'hardHit', 'shield'];
 const levels = { step: .23, tick: .28, ok: .45, deny: .47, coin: .42, clockA: .18, clockB: .18,
   heartFar: .19, heartNear: .36, heartLoud: .66, thud: .43, land: .45, jump: .36, dash: .5,
   swing: .5, swingHeavy: .59, stab: .51, shot: .62, hit: .64, squelch: .64, gore: .48,

@@ -28,8 +28,8 @@ export function updateSoundscape() {
     currentRoom = G.room; currentArea = area;
     roomSound(areas[area] || null);
     if (area) {
-      warmSounds([ground(), 'landHard','folioOpen','folioClose','bookPage','lockDenied','equip','chestOpen','draught']);
-      const ability = {raven:'ravenStep',wing:'wingRush',slide:'slide',kick:'wallKick',grapple:'briarGrapple',dive:'graveDive',leap:'spireLeap'};
+      warmSounds(['folioOpen','folioClose','bookPage','lockDenied','equip','chestOpen','draught']);
+      const ability = {slide:'slide',grapple:'briarGrapple'};
       warmSounds(Object.keys(ability).filter(id => G.save?.abil?.[id]).map(id => ability[id]));
       if (G.boss) prime(G.boss);
       if (G.room.ents?.some(e => e.type === 'warp')) warmSounds(['wayStone','wayAwaken','wayCharge','wayDepart','wayReturn','mapUnfurl']);
@@ -40,21 +40,6 @@ export function updateSoundscape() {
   const id = G.save?.eq?.spell;
   if (id && id !== currentSpell) { currentSpell = id; warmSounds(spells[id] || []); }
 }
-function ground(wet) {
-  const area = (G.room?.area || G.room?.id);
-  if (wet?.kind === 'water') return 'wet';
-  if (area === 'woods' || area === 'gardens' || area === 'conservatory') return 'leaf';
-  if (['road','mines','boneyards','menagerie'].includes(area)) return 'earth';
-  if (['wharf','tanners','rookeries','carnival'].includes(area)) return 'board';
-  if (['hall','lab','mirrors','chapel','spire'].includes(area)) return 'tile';
-  return 'stone';
-}
-export function footstep(wet, hard = false) {
-  const material = ground(wet);
-  const key = !hard || material === 'wet' ? material : ['leaf','earth'].includes(material) ? 'landSoft' : 'landHard';
-  sfx(key,{vol:hard ? .55 : .25, group:'boots', gap:.085, rank:hard ? 3 : 1});
-}
-
 const aerial = new Set(['wingRush','flaps','flutter','wingCloth','skitter','swarm','swim','spirit','wispTrail','cold']);
 function prime(e) {
   const p = profile(e);

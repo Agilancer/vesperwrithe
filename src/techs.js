@@ -18,7 +18,7 @@ import * as A from './artfx.js';
 import { ART, draw, animAt, canvasOf, need, atlasMeta, swept } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { number, spawnFx } from './fx.js';
-import { sfx } from './audio.js';
+import { sfx, playerSfx } from './audio.js';
 import { foes, foeBox, smite } from './enemies.js';
 import { afflict, burst, mote, arc, hazard } from './afflict.js';
 import { figureOf } from './player.js';   // (likewise a cycle, called only at run time)
@@ -160,9 +160,9 @@ export function loosenTech(p, a, atk) {
   const aff = w.aff || (w.el ? null : null), f = p.face, dmg = Math.max(1, Math.round(atk * t.k)), y = p.y - (a.stance === 'crouch' ? 24 : 34), base = { aff, dmg, hits: new Set(), t: 0 };
   const onKill = (z) => killed(z, w, p);
   switch (a.tech) {
-    case 'wave': T().push({ ...base, kind: 'wave', x: p.x + f * 22, y, vx: f * 6.2, life: 46, h: w.cls === 'heavy' ? 26 : 20, f, onKill }); sfx('swingHeavy'); break;
+    case 'wave': T().push({ ...base, kind: 'wave', x: p.x + f * 22, y, vx: f * 6.2, life: 46, h: w.cls === 'heavy' ? 26 : 20, f, onKill }); playerSfx('swingHeavy'); break;
     case 'hurl': { need(packOf(a.id)); const pk = packOf(a.id), keys = Object.keys((atlasMeta(pk) || {}).frames || {}).filter((k) => k.startsWith('w_' + a.id + '_')).map((k) => +k.split('_').pop());
-      T().push({ ...base, kind: 'hurl', x: p.x + f * 16, y, vx: f * 5.4, vy: 0, life: 150, out: 30, id: a.id, pk, spin: spinOrder(keys.filter((k) => k % 5 === 0).length >= 8 ? keys.filter((k) => k % 5 === 0) : keys), reach: w.reach || 30, f, onKill }); sfx('swing'); break; }
+      T().push({ ...base, kind: 'hurl', x: p.x + f * 16, y, vx: f * 5.4, vy: 0, life: 150, out: 30, id: a.id, pk, spin: spinOrder(keys.filter((k) => k % 5 === 0).length >= 8 ? keys.filter((k) => k % 5 === 0) : keys), reach: w.reach || 30, f, onKill }); playerSfx('swing'); break; }
     case 'flurry': for (let k = 0; k < 5; k++) T().push({ ...base, kind: 'cut', x: p.x + f * (14 + (w.reach || 30) * 0.5), y: y + rnd(-10, 8), at: 3 + k * 4, life: 3 + k * 4 + 8, r: 12 + (w.reach || 30) * 0.45, tilt: rnd(-0.9, 0.9), f, strike: true, hits: new Set(), onKill }); break;
     case 'blink': { const x0 = p.x; let x1 = p.x; for (let s = 0; s < 124; s += 4) { if (wallAt(p.x + f * (s + 4), p.y, 6, 50) || floorAt(p.x + f * (s + 4), p.y - 8, p.y + 10) === null) break; x1 = p.x + f * (s + 4); }
       const H = ART.atlases.hero, cur = H.anims[a.name], fr = cur ? cur.frames[animAt(cur, a.t)[0]] : null;
@@ -170,25 +170,25 @@ export function loosenTech(p, a, atk) {
       hitBox([Math.min(x0, x1) - 10, p.y - 56, Math.abs(x1 - x0) + 20, 56], dmg, { ...base, aff, cls: 'slash', onKill }); p.x = x1; artInv(p, 20); G.shake = Math.max(G.shake, 3); sfx('dash');
       for (let k = 0; k < 10; k++) burst(aff || 'void', x0 + (x1 - x0) * Math.random(), p.y - rnd(8, 48), 1, 2); break; }
     case 'pillar': { let x0 = p.x + f * 40; for (const z of foes()) { const b = foeBox(z), zx = b[0] + b[2] / 2, d = (zx - p.x) * f; if (d > 24 && d < (x0 - p.x) * f + 140 && Math.abs(z.y - p.y) < 40) { x0 = zx; break; } }   // the first bursts under the foe in front of him
-      for (let k = 0; k < 4; k++) { const x = x0 + f * k * 30, fy = floorAt(x, p.y - 40, p.y + 40); if (fy === null || solid(x, p.y - 20)) break; T().push({ ...base, kind: 'pillar', x, y: fy, at: k * 7, life: k * 7 + 22, hits: new Set(), onKill }); } sfx('swingHeavy'); break; }
-    case 'quake': for (const d of [-1, 1]) T().push({ ...base, kind: 'quake', x: p.x + d * 14, x0: p.x + d * 14, y: p.y, vx: d * 4.6, life: 38, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 6); sfx('land'); break;
-    case 'shards': for (let k = -2; k <= 2; k++) { const an = k * 0.2; T().push({ ...base, kind: 'shard', x: p.x + f * 20, y, vx: f * Math.cos(an) * 6.6, vy: Math.sin(an) * 6.6, life: 42, hits: new Set(), onKill }); } sfx('swing'); break;
+      for (let k = 0; k < 4; k++) { const x = x0 + f * k * 30, fy = floorAt(x, p.y - 40, p.y + 40); if (fy === null || solid(x, p.y - 20)) break; T().push({ ...base, kind: 'pillar', x, y: fy, at: k * 7, life: k * 7 + 22, hits: new Set(), onKill }); } playerSfx('swingHeavy'); break; }
+    case 'quake': for (const d of [-1, 1]) T().push({ ...base, kind: 'quake', x: p.x + d * 14, x0: p.x + d * 14, y: p.y, vx: d * 4.6, life: 38, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 6); playerSfx('land'); break;
+    case 'shards': for (let k = -2; k <= 2; k++) { const an = k * 0.2; T().push({ ...base, kind: 'shard', x: p.x + f * 20, y, vx: f * Math.cos(an) * 6.6, vy: Math.sin(an) * 6.6, life: 42, hits: new Set(), onKill }); } playerSfx('swing'); break;
     case 'chain': { let from = [p.x + f * 24, y], n = 0, first = null, back = false; const hit = new Set();
       for (let k = 0; k < 5; k++) { let best = null, bd = k ? 130 : 230; for (const z of foes()) { if (hit.has(z)) continue; const b = foeBox(z), zx = b[0] + b[2] / 2, zy = b[1] + b[3] / 2; if (!k && Math.sign(zx - p.x) === -f && Math.abs(zx - p.x) > 16) continue; const d = Math.hypot(zx - from[0], zy - from[1]); if (d < bd) { bd = d; best = [z, zx, zy]; } }
         if (!best && k === 1 && first) { best = first; back = true; }   // nothing else to leap to: it comes back once on the first
         if (!best) break; if (!first) first = best; hit.add(best[0]); T().push({ kind: 'link', x0: from[0], y0: from[1], x1: best[1], y1: best[2], z: best[0], at: k * 3, t: 0, life: k * 3 + 1, aff: aff || 'shock', dmg, onKill }); from = [best[1], best[2]]; n++; if (back) break; }
       if (!n) arc(p.x + f * 20, y, p.x + f * 120, y + rnd(-10, 10), aff || 'shock', 8); sfx('tick'); break; }
-    case 'nova': T().push({ ...base, kind: 'nova', x: p.x, y: p.y - 30, life: 18, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 4); sfx('swingHeavy'); break;
+    case 'nova': T().push({ ...base, kind: 'nova', x: p.x, y: p.y - 30, life: 18, hits: new Set(), onKill }); G.shake = Math.max(G.shake, 4); playerSfx('swingHeavy'); break;
     case 'rain': { const fy = p.y, tg = foes().map((z) => { const b = foeBox(z); return [b[0] + b[2] / 2, (b[0] + b[2] / 2 - p.x) * f, z]; }).filter((q) => q[1] > 8 && q[1] < 240 && Math.abs(q[2].y - p.y) < 90).sort((a, b) => a[1] - b[1]).slice(0, 6);   // the six nearest ahead: the blades fall on them (twice or more on a lone one), or in a row if there is nobody
       const cap = { n: new Map(), max: 2 }, slots = [...tg, ...tg].slice(0, 6), last = tg.length ? tg[tg.length - 1][0] : p.x + f * 14;   // two on any one foe at the most; the rest fall on in a row beyond
-      for (let k = 0; k < 6; k++) { const x = k < slots.length ? slots[k][0] + (k >= tg.length ? rnd(-6, 6) : 0) : last + f * 22 * (k - slots.length + 1) + rnd(-4, 4); T().push({ ...base, cap, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } sfx('swing'); break; }
+      for (let k = 0; k < 6; k++) { const x = k < slots.length ? slots[k][0] + (k >= tg.length ? rnd(-6, 6) : 0) : last + f * 22 * (k - slots.length + 1) + rnd(-4, 4); T().push({ ...base, cap, kind: 'blade', x, y: Math.max(G.cam.y - 10, fy - 190), vy: 0, fy, at: k * 4, life: 70, hits: new Set(), onKill }); } playerSfx('swing'); break; }
     case 'drill': T().push({ ...base, kind: 'drill', f, life: 20, hits: new Set(), every: 5, onKill }); artInv(p, 22); sfx('dash'); break;
-    case 'vortex': T().push({ ...base, kind: 'vortex', x: p.x + f * 30, y: p.y, vx: f * 2.6, life: 84, every: 12, onKill }); sfx('swing'); break;
+    case 'vortex': T().push({ ...base, kind: 'vortex', x: p.x + f * 30, y: p.y, vx: f * 2.6, life: 84, every: 12, onKill }); playerSfx('swing'); break;
     case 'bloom': hazard(p.x + f * 60, p.y, aff || 'poison', Math.max(1, dmg), { kind: 'cloud', life: 190, w: 76, every: 20 }); for (let k = 0; k < 14; k++) burst(aff || 'poison', p.x + f * 60 + rnd(-30, 30), p.y - rnd(4, 40), 1, 2); sfx('squelch'); break;
     case 'souls': G.tfx = T().filter((o) => o.kind !== 'orbit'); for (let k = 0; k < 3; k++) T().push({ ...base, kind: 'orbit', a: (k * Math.PI * 2) / 3, life: 240, cd: new Map(), onKill }); sfx('level'); break;   // one choir at a time: a second casting renews it
-    case 'muster': for (let k = 0; k < 4; k++) T().push({ ...base, kind: 'host', x: p.x - f * (18 + k * 16), y: p.y, vx: f * 5, f, at: k * 4, life: 70 + k * 4, hits: new Set(), onKill }); sfx('swingHeavy'); break;
-    case 'iai': G.freeze = Math.max(G.freeze, 10); T().push({ ...base, kind: 'iai', x: p.x + f * 10, y, f, len: 300, life: 22, onKill }); sfx('swingHeavy'); break;
-    case 'whirl': T().push({ ...base, kind: 'whirl', life: 26, every: 8, f0: p.face, onKill }); sfx('swingHeavy'); break;
+    case 'muster': for (let k = 0; k < 4; k++) T().push({ ...base, kind: 'host', x: p.x - f * (18 + k * 16), y: p.y, vx: f * 5, f, at: k * 4, life: 70 + k * 4, hits: new Set(), onKill }); playerSfx('swingHeavy'); break;
+    case 'iai': G.freeze = Math.max(G.freeze, 10); T().push({ ...base, kind: 'iai', x: p.x + f * 10, y, f, len: 300, life: 22, onKill }); playerSfx('swingHeavy'); break;
+    case 'whirl': T().push({ ...base, kind: 'whirl', life: 26, every: 8, f0: p.face, onKill }); playerSfx('swingHeavy'); break;
     case 'volley': case 'split': break;   // ranged: loose() fires the fan (src/magic.js)
   }
 }
@@ -220,10 +220,10 @@ export function updateTechs() {
         if (o.t === o.out) o.hits.clear();
         if (o.t >= o.out) { const dx = p.x - o.x, dy = p.y - 36 - o.y, d = Math.hypot(dx, dy) || 1; o.vx += (dx / d) * 0.55; o.vy += (dy / d) * 0.55; const v = Math.hypot(o.vx, o.vy); if (v > 5.6) { o.vx *= 5.6 / v; o.vy *= 5.6 / v; } if (d < 14) { o.t = o.life; sfx('tick'); } } else o.vx *= 0.975;
         o.x += o.vx; o.y += o.vy; hitBox([o.x - 12, o.y - 12, 24, 24], o.dmg, o); if (o.aff && o.t % 3 === 0) burst(o.aff, o.x, o.y, 1, 6); break; }
-      case 'cut': if (o.strike && o.t === o.at) { hitBox([o.f > 0 ? o.x - o.r : o.x - o.r, o.y - o.r, o.r * 2, o.r * 2], o.dmg, o); sfx('swing'); if (o.aff) burst(o.aff, o.x, o.y, 3, o.r * 0.6); } break;
+      case 'cut': if (o.strike && o.t === o.at) { hitBox([o.f > 0 ? o.x - o.r : o.x - o.r, o.y - o.r, o.r * 2, o.r * 2], o.dmg, o); playerSfx('swing'); if (o.aff) burst(o.aff, o.x, o.y, 3, o.r * 0.6); } break;
       case 'twin': if (o.t - TWIN[0] >= o.log.length && o !== swing) o.t = o.life; break;
-      case 'twinned': if (o.t === TWIN[0] && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, o.x - o.f * 20, o.z.y - 30, { cls: 'slash', soft: true, echo: true, col: '#c2e2ff' }); sfx('swing'); } break;
-      case 'echo': if (o.t === o.at && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, p.x, o.z.y - 30, { cls: 'slash', soft: true, echo: true, aff: o.aff, el: elOf(o.aff), col: RAMP(o.aff)[4] }); sfx('swing'); } break;
+      case 'twinned': if (o.t === TWIN[0] && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, o.x - o.f * 20, o.z.y - 30, { cls: 'slash', soft: true, echo: true, col: '#c2e2ff' }); playerSfx('swing'); } break;
+      case 'echo': if (o.t === o.at && o.z && !o.z.dead && o.z.hp > 0) { const b = foeBox(o.z); o.x = b[0] + b[2] / 2; o.y = b[1] + b[3] / 2; smite(o.z, o.dmg, p.x, o.z.y - 30, { cls: 'slash', soft: true, echo: true, aff: o.aff, el: elOf(o.aff), col: RAMP(o.aff)[4] }); playerSfx('swing'); } break;
       case 'pillar': if (o.t === o.at + 3) { hitBox([o.x - 9, o.y - 64, 18, 64], o.dmg, o); G.shake = Math.max(G.shake, 2); } if (o.t > o.at && o.t < o.at + 16 && o.t % 2 === 0) burst(o.aff || 'burn', o.x + rnd(-6, 6), o.y - rnd(4, 60), 1, 0); break;
       case 'quake': { const nx = o.x + o.vx, fy = floorAt(nx, o.y - 16, o.y + 16); if (fy === null || wallAt(nx, fy, 4, 16)) { o.t = o.life; break; } o.x = nx; o.y = fy; hitBox([o.x - 9, o.y - 24, 18, 24], o.dmg, { ...o, heavy: true }); if (o.t % 3 === 0) mote(o.x, o.y - 4, o.aff || 'quake', { sh: 'chip', vx: rnd(-1.2, 1.2) - o.vx * 0.15, vy: rnd(-3.6, -2), g: 0.22, life: irnd(14, 22) }); if (o.t % 4 === 0) spawnFx('dust', o.x, o.y, { front: false }); break; }
       case 'shard': o.x += o.vx; o.y += o.vy; if (solid(o.x, o.y)) { o.t = o.life; burst(o.aff || 'frost', o.x - o.vx, o.y, 4, 3); break; } if (hitBox([o.x - 4, o.y - 4, 8, 8], o.dmg, o)) { o.t = o.life; burst(o.aff || 'frost', o.x, o.y, 4, 3); } break;
@@ -242,7 +242,7 @@ export function updateTechs() {
       case 'host': if (o.t < o.at) break; { const nx = o.x + o.vx; if (wallAt(nx, o.y, 6, 40) || floorAt(nx, o.y - 10, o.y + 10) === null) { o.t = o.life; break; } o.x = nx; hitBox([o.x - 10, o.y - 54, 20, 54], o.dmg, o); if (o.t % 3 === 0) burst(o.aff || 'radiance', o.x - o.f * 8, o.y - rnd(10, 50), 1, 0); } break;
       case 'iai': if (o.t === 2) { const x0 = o.f > 0 ? o.x : o.x - o.len, box = [x0, o.y - 16, o.len, 32]; for (const z of foes()) if (overlap(box, foeBox(z))) { smite(z, o.dmg, p.x, z.y - 30, { cls: 'slash', aff: o.aff, el: elOf(o.aff), onKill: o.onKill, col: '#ffd84a' }); burst(o.aff || 'gust', z.x, z.y - 30, 8, 8); } G.shake = Math.max(G.shake, 6); } break;
       case 'whirl': if (!o.back) { if (p.atk && o.t < o.life - 2) p.face = Math.floor(o.t / 4) & 1 ? -o.f0 : o.f0; else { p.face = o.f0; o.back = true; } }   // he turns round with the blade, and ends facing as he began
-        if (o.t % o.every === 1) { o.hits.clear(); hitBox([p.x - 62, p.y - 58, 124, 58], o.dmg, o); sfx('swing'); } if (o.t % 2 === 0) burst(o.aff || 'gust', p.x + Math.cos(o.t * 0.5) * 50, p.y - 28 + Math.sin(o.t * 0.5) * 18, 1, 0); break;
+        if (o.t % o.every === 1) { o.hits.clear(); hitBox([p.x - 62, p.y - 58, 124, 58], o.dmg, o); playerSfx('swing'); } if (o.t % 2 === 0) burst(o.aff || 'gust', p.x + Math.cos(o.t * 0.5) * 50, p.y - 28 + Math.sin(o.t * 0.5) * 18, 1, 0); break;
     }
   }
   G.tfx = L.filter((o) => o.t < o.life);
