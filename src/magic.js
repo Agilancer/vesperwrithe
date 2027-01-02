@@ -6,7 +6,7 @@ import { SETS } from './kit.js';
 import { ART, draw, animAt, need, atlasMeta, lazyNames } from './assets.js';
 import { floorAt, wallAt, solid } from './world.js';
 import { spawnFx, number } from './fx.js';
-import { sfx } from './audio.js';
+import { sfx, playerSfx } from './audio.js';
 import { label } from './input.js';
 import { smite, foes, foeBox } from './enemies.js';
 import { castSpell, updateSpells, drawSpells, resetSpells, wardStruck } from './spellfx.js';
@@ -137,8 +137,7 @@ export function loose(p, a) {
   const w = WEAPONS[a.id], pk = packOf(a.id), dmg = armAtk(a.id) + edgeOf(a.id) + strPart(a.id, stat('str'), gift('atk')),   /* weighed by the throw's or the shot's length, as a swing is (src/heft.js) */ y = p.y + (hd ? hd[1] + 1 : -(a.stance === 'crouch' ? 26 : 40)), f = p.face;
   const sp = { el: w.el, aff: w.aff, w, slow: w.slow || (w.el === 'ice' && !w.aff ? 40 : 0), stun: Math.random() * 100 < (w.stun || 0) ? 40 : 0, push: w.knock || 0, leech: w.drain || 0, face: f, dmg,
     lead: hd && (a.cls === 'throw' || w.type === 'glaive' || w.type === 'javelin' || w.type === 'flask') ? f * Math.max(0, hd[0] - 14) : 0 };   // what is thrown is SEEN to leave his open hand (its box still starts at his breast): drawMagic eases this away as it flies
-  sfx(w.type === 'bow' ? 'bow' : w.type === 'crossbow' ? 'bolt' : w.type === 'javelin' ? 'stab' :
-    a.cls === 'throw' || w.type === 'flask' || w.type === 'glaive' ? 'swing' : 'shot');
+  playerSfx(w.type === 'pistol' ? 'shot' : 'swing');   // once per release, even for a fan
   const fan = a.tech === 'volley' ? [-0.24, -0.12, 0, 0.12, 0.24] : a.tech === 'split' ? [-0.2, 0, 0.2] : [0];   // an art: five loosed in a fan, or one thrown that splits in three
   if (fan.length > 1) { for (const an of fan) looseOne(p, a, w, pk, { ...sp, dmg: an ? Math.round(dmg * 0.75) : dmg }, y, f, an); return; }
   looseOne(p, a, w, pk, sp, y, f, 0);

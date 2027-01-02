@@ -28,11 +28,29 @@ ART.atlases = atlases;
 G.room = { at: (x, y) => y >= 10 ? T.SOLID : T.AIR };
 G.rw = 640; G.rh = 320;
 
+// Record each filter and oscillator's starting frequency. Straker's original cues
+// must start on the action frame, even before the first sample pack arrives.
+const frequencies = [];
+const param = { setValueAtTime: noop, exponentialRampToValueAtTime: noop, setTargetAtTime: noop, cancelScheduledValues: noop };
+const node = () => ({ connect: noop, start: noop, stop: noop, gain: { ...param }, Q: {},
+  frequency: { ...param, setValueAtTime: hz => frequencies.push(hz) } });
+globalThis.window = globalThis;
+globalThis.AudioContext = class {
+  state = 'running'; currentTime = 0; sampleRate = 48000;
+  createGain = node; createDynamicsCompressor = node; createBiquadFilter = node;
+  createOscillator = node; createBufferSource = node;
+  createBuffer() { return { getChannelData: () => new Float32Array(this.sampleRate) }; }
+};
+globalThis.fetch = async () => ({ ok: false, status: 503 });
+const { unlock, mum, setLevels } = await import('../src/audio.js');
+unlock();
+
 function reset(first = 'shortsword', second = null) {
   G.save = newSave(); G.player = makePlayer(300, 10 * TILE); G.shots = []; G.fx = []; G.mfx = [];
   grant(first, true); equip('weapon', first);
   if (second) { grant(second, true); equip('weapon2', second); }
   force({}); poll();
+  frequencies.length = 0;
   return G.player;
 }
 function tick(actions = {}) {
@@ -43,6 +61,40 @@ function advanceUntil(done, actions) {
   for (let i = 0; i < 90 && !done(); i++) tick(actions);
   assert(done(), 'expected transition within 90 ticks');
 }
+
+reset();
+for (let i = 0; i < 55; i++) tick({ right: true });
+assert.deepEqual(frequencies, [420, 420, 420, 420], 'running steps');
+reset();
+G.save.abil.raven = true;
+tick({ jump: true }); tick(); tick({ jump: true });
+assert.deepEqual(frequencies, [600, 600], 'jump and double jump');
+advanceUntil(() => G.player.onGround);
+assert.deepEqual(frequencies, [600, 600, 420], 'soft landing');
+reset();
+tick({ jump: true });
+advanceUntil(() => G.player.onGround, { jump: true });
+assert.deepEqual(frequencies, [600, 90, 500], 'hard landing');
+reset();
+G.save.abil.leap = true;
+tick({ down: true }); tick({ jump: true, up: true });
+assert(G.player.leapUp);
+assert.deepEqual(frequencies, [600], 'Spire Leap');
+reset();
+G.save.abil.kick = true;
+Object.assign(G.player, { onGround: false, y: 10 * TILE - 24, wallDir: 1, wallT: 6 });
+tick({ jump: true });
+assert.deepEqual(frequencies, [600], 'Wall Kick');
+reset();
+G.save.abil.wing = true;
+tick({ jump: true }); tick(); tick({ jump: true });
+assert.deepEqual(frequencies, [600, 2600], 'Bat Wing');
+reset();
+mum(true); tick({ jump: true }); mum(false);
+assert.deepEqual(frequencies, [], 'skipped scene');
+reset();
+setLevels(1, 0); tick({ jump: true }); setLevels(1, 1);
+assert.deepEqual(frequencies, [], 'effects muted');
 
 reset();
 saved = JSON.stringify({ weapons: ['shortsword', 'dagger'], equip: 'dagger' });
@@ -106,6 +158,9 @@ for (const [index, id] of ids.entries()) {
   }
   if (w.cls === 'throw' || w.cls === 'shoot') assert.equal(G.shots.length, 1, id);
   else assert(hit, id);
+  const cue = w.type === 'pistol' ? [300, 110] : w.cls === 'heavy' || w.anim === 'crush' ? [300, 120, 90, 500] :
+    ['slash', 'shoot', 'throw'].includes(w.cls) ? [900] : [2400];
+  assert.deepEqual(frequencies, cue, id + ' attack sound');
   assert.equal(tick()?.id, other, id);
 }
 
@@ -150,4 +205,4 @@ tick({ attack: true });
 advanceUntil(() => !p.atk);
 assert.equal(tick({ attack: true }), null);   // only the thrown weapon has to return
 assert.equal(tick({ attack2: true }).id, 'ravenwing');
-console.log('PASS: ' + ids.length + ' weapon animations, input, equipment, saves, shop and recovery timing');
+console.log('PASS: ' + ids.length + ' weapon animations, action sounds, input, equipment, saves, shop and recovery timing');

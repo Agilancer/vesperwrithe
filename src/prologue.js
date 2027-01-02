@@ -11,7 +11,7 @@
 // Try it: ?play=new&prologue   (&prologue=<mark>: tale, nine, home, dead, books, road, town, head, boot, wake). Every word is in script().
 import { G, clamp } from './state.js';
 import { ART, need, draw, veil, canvasOf, atlasMeta } from './assets.js';
-import { sfx, voice, duck } from './audio.js';
+import { sfx, playerSfx, voice, duck } from './audio.js';
 import { film, STRAKER } from './cine.js';
 import { drawFire } from './hearths.js';
 import { slideTone, LAMP } from './tint.js';
@@ -189,7 +189,7 @@ function script() {
     ['mark'], run((C) => { C.noSkip = false; Q.man = null; Q.head = 0; Q = null; L = null; B = null; clean(); C.stage = null; C.dark = 1; W = { c: 'bed_sleep', t: 0, boots: [] }; G.fade = 0; }), wait(16), run(() => { sfx('toll'); duck(0.75, 4); }), ['till', (C, t) => { C.dark = clamp(1 - (t - 16) / 70, 0, 1); return t >= 100; }], run((C) => { C.dark = 0; }),
     run(() => lie('bed_wake')), wait(56), run(() => lie('bed_up')), wait(40), run(() => lie('bed_sit')), S('…THAT DREAM WENT ON A LONG, LONG TIME.'), wait(20),
     drop(104), ['till', () => !W.boots[0] || W.boots[0].still, 160], wait(16), run(() => lie('bed_look')), wait(56), drop(84), ['till', () => !W.boots[1] || W.boots[1].still, 160], wait(70), run(() => lie('bed_sit')), wait(20),
-    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boots = []; sfx('step'); } return t >= 24; }], wait(16), run(() => { W = null; G.player.gone = false; G.player.face = 1; sfx('land'); }), wait(24), S('STILL NO MORNING.'), wait(30), S('FINE. I\'LL GO AND FETCH ONE.'),
+    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boots = []; playerSfx('step'); } return t >= 24; }], wait(16), run(() => { W = null; G.player.gone = false; G.player.face = 1; playerSfx('land'); }), wait(24), S('STILL NO MORNING.'), wait(30), S('FINE. I\'LL GO AND FETCH ONE.'),
     ['mark'], wait(10),
   ];
 }
@@ -224,7 +224,7 @@ function again() {
     ['mark'], run((C) => { C.noSkip = false; Q.man = null; Q.head = 0; Q = null; L = null; B = null; clean(); C.stage = null; C.dark = 1; W = { c: 'bed_sleep', t: 0, boots: [] }; G.fade = 0; }), wait(16), run(() => { sfx('toll'); duck(0.75, 4); }), ['till', (C, t) => { C.dark = clamp(1 - (t - 16) / 70, 0, 1); return t >= 100; }], run((C) => { C.dark = 0; }),
     run(() => lie('bed_wake')), wait(56), run(() => lie('bed_up')), wait(40), run(() => lie('bed_sit')), S('…NO.'), wait(40), S('I ONLY JUST GOT THAT MORNING.'), wait(20),
     drop(104), ['till', () => !W.boots[0] || W.boots[0].still, 160], wait(16), run(() => lie('bed_look')), wait(40), drop(84), ['till', () => !W.boots[1] || W.boots[1].still, 160], wait(50), run(() => lie('bed_sit')), wait(20),
-    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boots = []; sfx('step'); } return t >= 24; }], wait(16), run(() => { W = null; G.player.gone = false; G.player.face = 1; sfx('land'); }), wait(24), S('FINE. I\'LL GO AND FETCH ANOTHER ONE.'),
+    ['till', (C, t) => { C.dark = t < 10 ? t / 10 : Math.max(0, 2.2 - t / 10); if (t === 11) { lie('bed_edge'); W.boots = []; playerSfx('step'); } return t >= 24; }], wait(16), run(() => { W = null; G.player.gone = false; G.player.face = 1; playerSfx('land'); }), wait(24), S('FINE. I\'LL GO AND FETCH ANOTHER ONE.'),
     ['mark'], wait(10),
   ];
 }
