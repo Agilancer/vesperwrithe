@@ -1,84 +1,225 @@
-// What stands behind the game's name on the title (src/title.js): the sun Lord Velscour put out, hanging exactly round the
-// bell in the name; himself under it, the size of the sky, the sun between his horns and two embers of eyes just below the
-// letters; Phobos on fire at the foot of him, its flames and smoke and sparks alive (src/blaze.js); and near to, on a crag, one man come to fetch the morning back. Painted by
-// tools/art/title/scene.mjs, a picture a layer; laid here from the sun's middle, so that wherever a page hangs the name the
-// rest of it follows, the nearer the farther. Everything goes on one wind, from the east: the fog, the smoke, the sparks, the
-// banner, his coat and his scarf (`w`, the wind's own clock: it gusts when the bell tolls). All of it stands still when the
-// system asks for less motion. It is let go of when a journey is taken up (`dropScene`): the game has better things to keep in memory.
-import { makeBlaze, sparks, spark } from './blaze.js';
-import { askPic } from './assets.js';
+// The drowned chapel. Coordinates are in HUD pixels. Source plates are baked in
+// tools/art/title/drowned.mjs. The pool samples the completed chapel BEFORE the
+// bank, name and controls are drawn, so it can reflect the beating heart.
+import { askPic, canvasOf, veil } from './assets.js';
 
-const motion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)');
-const { sin, cos, floor, round, min, max, sqrt } = Math, frac = (v) => v - floor(v), hash = (a, b = 0) => frac(sin(a * 127.1 + b * 311.7) * 43758.5453), ease = (v) => v * v * (3 - 2 * v);
-const GOLD = ['#a8721c', '#d9a633', '#f7d868', '#fff6c4'], DEEP = '#04030c';
-const NAMES = ['sky', 'sun', 'ring0', 'ring1', 'ring2', 'ring3', 'ring_flare', 'ring_dawn', 'cloud0', 'cloud1', 'lord', 'lord_gold', 'lord_dim', 'head', 'eyes', 'haze', 'phobos', 'phobos_lit', 'glow_on', 'sea1', 'crag_l', 'crag_r', 'flag', 'straker', 'straker_dawn', 'crow_sit', 'crow_up', 'crow_mid', 'crow_down'];
-let P = {}, blaze = null;
-export function loadScene() { for (const n of NAMES) askPic('assets/title/' + n + '.png', (im) => { if (P) P[n] = im; }, () => {}); }
-export function dropScene() { P = null; blaze = null; }
-// where each picture's own zero is (the same numbers as tools/art/title/scene.mjs and lord.mjs)
-const AT = { sky: [360, 112], ring: [150, 104], sun: [44, 44], cloud: [360, 60], lord: [320, 90], head: [92, -34], eyes: [22, -109], phobos: [320, 128], glow_on: [320, -2], crag_l: [118, 30], crag_r: [82, 24], flag: [44, 92], straker: [110, 90] };
-const R = 41, BEAD = -0.46, HEAD = [184, 146];
-// the fires, as tools/art/title/scene.mjs has them (BLAZE: x in the city's picture, half the width, the height), the row of the city's picture
-// their feet stand on, and when a roof goes in under each; and the smoke of the three great ones
-const CLOAK = '#080818', HORNS = [[-28, 82], [-64, 80], [-101, 60], [-121, 24], [-117, -8], [-101, -30], [-83, -39], [83, -39], [101, -30], [117, -8], [121, 24], [101, 60], [64, 80], [28, 82]];   // (the middle line of his horns, tip to tip: P in tools/art/title/lord.mjs)
-const FIRES = [{ x: 196, y: 88, R: 56, T: 60, heads: 3, seed: 3, every: 660, at: 520 }, { x: 458, y: 88, R: 42, T: 64, heads: 2, seed: 8, every: 820, at: 210 }, { x: 596, y: 90, R: 42, T: 42, heads: 2, seed: 5, every: 1010, at: 700 }, { x: 44, y: 90, R: 42, T: 44, heads: 2, seed: 11, every: 930, at: 60 }];
-const SMOKES = [{ w: 236, h: 190, x: 166, y: 188, r: 17, g: 0.2, H: 162, lean: 0.52, T: 26, sx: 0.55, sy: -0.75 }, { w: 190, h: 176, x: 132, y: 174, r: 13, g: 0.17, H: 116, lean: 0.36, T: 27, sx: -0.55, sy: -0.75 }, { w: 150, h: 126, x: 108, y: 124, r: 11, g: 0.18, H: 106, lean: 0.46, T: 25, sx: -0.7, sy: -0.6 }].map((q, i) => ({ ...q, seed: FIRES[i].seed + 2, every: FIRES[i].every, at: FIRES[i].at }));
-export const EYES_Y = 113;   // his eyes, under the sun's middle
+const { round, floor, sin, cos, min, max, abs, PI } = Math;
+const TAU = 2 * PI, night = '#04030c';
+const clamp = v => max(0,min(1,v));
+const ease = v => (v = clamp(v), v*v*(3-2*v));
+const fract = v => v-floor(v);
+const rand = i => fract(sin(i*127.1+13.8)*43758.5453);
+const crimson = ['#2a0410','#5e0818','#981020','#d42a2a','#ff7a6a','#ffe3c6'];
+const gold = ['#6b4421','#b58d3e','#dcbf6c','#fff6c4'];
+const blue = ['#0c1632','#152850','#234474','#2e6c94','#5296b4','#8cc4d2','#cceeee'];
+const names = ['nave','rose','ventricles','guard','ciborium','vespers','chains','brier_l','brier_r','moths','incense'];
+let P, mirror;
+export function loadScene() {
+  const kit = P = {};
+  for (const name of names) askPic('assets/title/'+name+'.png', im => {
+    if (P === kit) kit[name] = im;
+    else im.close?.();
+  }, () => {});
+}
+export function dropScene() {
+  for (const im of Object.values(P || {})) im.close?.();
+  P = null;
+  if (mirror) mirror.width = mirror.height = 0;
+  mirror = null;
+}
 
-// o: t the clock; w the wind's; vw, vh, safe; x, y the sun's middle; foot the row Phobos stands on; pan 0..1 how far the page has
-// turned to the journeys; rise how far he has drawn himself up against the sun; room how wide the margin is beside their plates;
-// pose 0..4 the way he looks, west to east; jaw 0..2 how far his mouth is open; talk: he is muttering (src/glower.js, all three);
-// open 0..16 how far his eyes are; snap the ticks since they flew open (0: not lately); gone ticks since the crow was startled (0: it sits)
-export function drawScene(ctx, o) {
-  ctx.fillStyle = DEEP; ctx.fillRect(0, 0, o.vw, o.vh); if (!P) return;
-  const still = motion && motion.matches, t = still ? 0 : o.t, wd = still ? 0 : o.w, { vw, vh, x: X, y: Y, foot, pan } = o, sway = (k, a, ph = 0) => round(sin(t / k + ph) * a), put = (n, at, x, y) => { const im = P[n]; if (im) ctx.drawImage(im, round(x) - at[0], round(y) - at[1]); };
-  const wrap = (n, x, y) => { const im = P[n]; if (!im) return; const w = im.width; for (let a = ((round(x) % w) + w) % w - w; a < vw; a += w) ctx.drawImage(im, a, round(y)); };
-  // the night, the ring (it gutters, and leaps when his eyes open), the dead sun, the clouds
-  put('sky', AT.sky, X, Y); const flare = o.snap > 0 && o.snap < 9 && (o.snap < 5 || o.snap === 7); put(flare ? 'ring_flare' : 'ring' + ((floor(t / (o.open > 15 ? 7 : 13))) & 3), AT.ring, X, Y); if (o.dawn > 0) flood(ctx, 'ring_dawn', X - AT.ring[0], Y - AT.ring[1], X, Y, o.dawn); put('sun', AT.sun, X, Y); put('cloud0', AT.cloud, X + sway(420, 3), Y - 4 * pan); put('cloud1', AT.cloud, X + sway(300, 5, 2), Y + 6 * pan);
-  // Phobos's smoke goes up behind him, off on the wind; the red air it stands in
-  blaze = blaze || makeBlaze(FIRES, SMOKES); const wt = still ? 900 : wd + 900, fy = foot - AT.phobos[1], fx = X - AT.phobos[0], seen = (q, m) => fx + q.x > -m && fx + q.x < vw + m;
-  const ly = Y - round(o.rise || 0) + (sin(t / 46) > 0.4 ? 1 : 0); put('haze', AT.phobos, X, foot);
-  // (none of it crosses the ring: it is kept out of the round of his horns, and the cut lies behind them)
-  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, vw, vh); HORNS.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](X + x, ly + y)); ctx.closePath(); ctx.clip('evenodd');
-  SMOKES.forEach((q, i) => { if (seen(FIRES[i], 110)) blaze.smoke(ctx, i, fx + FIRES[i].x, fy + FIRES[i].y + 2, wt); }); ctx.restore();
-  // himself (he breathes); the edge the ring draws on him goes down where the name hangs before it, and to gold when the sun comes out
-  // his eyes: two embers. Now and then they flare and light his face, and always, open or not, he blinks (but not in the middle of a remark). Awake they burn in a flicker
-  // of three; and there is the first look of all. In the morning's light he narrows them, and the dark comes back over his face
-  const lid = o.snap > 0 && o.snap < 80 ? 0 : o.dawn > 60 ? 1 : o.talk ? 0 : blink(still ? 0 : o.t), glare = o.open > 0 ? o.open : o.talk ? 9 : still ? 5 : max(5, look(o.t)), lvl = o.dawn > 104 ? 0 : [glare, min(glare, 9), 0, 0][lid];
-  // (his head is a picture apart: a column for each way he looks, a row for how it is lit; see tools/art/title/scene.mjs)
-  const pose = o.pose ?? 2, head = (row) => { const im = P.head; if (im) ctx.drawImage(im, pose * HEAD[0], row * HEAD[1], HEAD[0], HEAD[1], X - AT.head[0], ly - AT.head[1], HEAD[0], HEAD[1]); };
-  if (P.head) { put('lord', AT.lord, X, ly); head(lvl > 12 ? 2 : lvl < 4 ? 0 : o.jaw ? 2 + o.jaw : 1); }
-  { const im = P.lord, y = ly - AT.lord[1] + (im ? im.height : 0); ctx.fillStyle = CLOAK; for (let d = 0; im && y + d < foot; d++) { const [l, r] = [-208, 207].map((x, i) => round(x + (i ? 1 : -1) * (d * 1.15 + 3 * sin(d / 7 + i * 2) + 2 * sin(d / 3.1 + i)))); ctx.fillRect(X + l, y + d, r - l + 1, 1); } }   // (where he has drawn himself up so far that his picture ends above the roofs, his cloak falls on)
-  if (o.named) { put('lord_dim', AT.lord, X, ly); head(5); } if (o.dawn > 0) flood(ctx, 'lord_gold', X - AT.lord[0], ly - AT.lord[1], X, Y, o.dawn * 1.3 - 20);
-  if (P.eyes && lid < 3) { const f = o.snap > 0 && o.snap < 7 ? 4 : lid === 2 ? 6 : glare > 5 ? (lid ? 5 : floor(o.t / 5) % 3) : lid ? 6 : 3; ctx.drawImage(P.eyes, (pose * 7 + f) * 44, 0, 44, 8, X - AT.eyes[0], ly - AT.eyes[1], 44, 8); }
-  // the fires, the city before them, and as much of it as a fire at its height lights up
-  FIRES.forEach((q, i) => { if (seen(q, 80)) blaze.fire(ctx, i, fx + q.x, fy + q.y + 12, wt, o.calm, o.roof && Math.abs(q.x - AT.phobos[0]) < 160 ? max(24, fy + q.y + 12 - o.roof) : 0); }); put('phobos', AT.phobos, X, foot);
-  if (P.phobos_lit) FIRES.forEach((q, i) => { const k = blaze.glow(i, wt); if (k < 0.24 || !seen(q, 90)) return; const w = round((k > 0.5 ? 2.2 : 1.3) * q.R), x0 = max(0, q.x - w), x1 = min(640, q.x + w); ctx.drawImage(P.phobos_lit, x0, 0, x1 - x0, 150, fx + x0, fy, x1 - x0, 150); });
-  if (!still) FIRES.forEach((q, i) => { if (seen(q, 90)) sparks(ctx, q, fx + q.x, fy + q.y, wt, [26, 20, 14, 12][i], [X - 40, ly + 60, X + 46, ly + 160]); });
-  wrap('sea1', 60 - wd * 0.11, foot - 10 + sway(210, 1, 1)); const low = foot - 10 + 91; if (low < vh) { ctx.fillStyle = '#04040c'; ctx.fillRect(0, low, vw, vh - low); } put('glow_on', AT.glow_on, X + sway(33, 2), foot);
-  // embers that have come all this way on the wind, a good deal nearer than the rest
-  if (!still) for (let i = 0; i < 9; i++) { const L = 420 + 260 * hash(i, 3), p = (o.w + i * 173) / L, n = floor(p), u = p - n, at = (v) => [vw + 20 - v * (vw + 60), foot - 6 - vh * (0.12 + 0.62 * hash(i, n)) * v - 14 * sin(v * 11 + i) - 30 * hash(n, i)], a = at(u), b = at(u - 0.004); if (Math.abs(a[0] - X) < 46 && Math.abs(a[1] - ly - EYES_Y) < 56) continue;   // (never across his face)
-    if ((floor(o.w / 9) + i) % 7) spark(ctx, a[0], a[1], a[0] - b[0], a[1] - b[1], 0.2 + 0.55 * u, i % 3 !== 0); }
+function dot(c,x,y,color,w=1,h=1) {
+  c.fillStyle = color;
+  c.fillRect(round(x),round(y),w,h);
 }
-// how far down his lids are: 0 open, 1 half, 2 a line, 3 shut. A slow heavy blink every few seconds, at no beat, and now and then two
-const BLINK = [1, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1, 1];
-const blink = (t) => { const n = floor(t / 210), q = t - n * 210 - floor(30 + 120 * hash(n, 4)); return BLINK[q] || (hash(n, 9) < 0.35 && BLINK[q - 20]) || 0; };
-// and on the first page, twice in a while, a look: how far his eyes come open (0..16)
-const look = (t) => { const q = t % 640 - 470; return q < 0 || q > 58 ? 0 : q < 4 ? 5 : q < 8 ? 10 : q < 46 ? 16 : q < 52 ? 9 : 4; };
-// a picture turning to gold from the place where the sun breaks out: that much of the gold one as lies within r of it
-function flood(ctx, name, x0, y0, X, Y, r) { const im = P[name]; if (!im || r <= 0) return; const bx = X + round(cos(BEAD) * R), by = Y + round(sin(BEAD) * R); for (let y = max(0, by - r, y0); y < min(by + r, y0 + im.height); y += 2) { const q = round(sqrt(max(0, r * r - (y - by) ** 2)) + 3 * sin(y * 0.6 + r * 0.2)), a = max(x0, bx - q), b = min(x0 + im.width, bx + q); if (b > a) ctx.drawImage(im, a - x0, y - y0, b - a, min(2, y0 + im.height - y), a, y, b - a, min(2, y0 + im.height - y)); } }
-// what is nearest, drawn over the name's own fog: his crag with him on it, and the war banner across from him. They stand off as the page turns
-export function drawNear(ctx, o) {
-  if (!P) return; const still = motion && motion.matches, t = still ? 0 : o.t, w = still ? 0 : o.w, { vw, vh, safe, x: X, pan } = o, fy = vh - max(25, safe.b + 14), k = ease(pan);
-  const goL = o.room > 62 ? safe.l + min(46, (o.room >> 1) + 12) : -80, goR = o.room > 62 ? vw - safe.r - min(35, o.room >> 1) : vw + 90, x0 = max(safe.l + 66, X - 176), x1 = min(vw - safe.r - 35, X + 192), xl = round(x0 + (goL - x0) * k), xr = round(x1 + (goR - x1) * k), yl = fy + round(4 * k), yr = fy + 6 + round(4 * k);
-  const im = (n, at, x, y, i, w) => { const q = P[n]; if (q) ctx.drawImage(q, i * w, 0, w, q.height, x - at[0], y - at[1], w, q.height); };
-  im('flag', AT.flag, xr, yr, floor(w / 8) % (P.flag ? P.flag.width / 92 : 1), 92); if (P.crag_r) ctx.drawImage(P.crag_r, xr - AT.crag_r[0], yr - AT.crag_r[1]);
-  { const bx = xr - 26, by = yr - 95, g = o.gone; if (!g) { const c = P.crow_sit, d = floor(t / 260) % 3 === 1; if (c) { ctx.save(); if (d) { ctx.translate(bx * 2 + 9, 0); ctx.scale(-1, 1); } ctx.drawImage(c, bx, by - 7); ctx.restore(); } } else if (g < 170) { const c = P['crow_' + ['up', 'mid', 'down', 'mid'][(g >> 2) & 3]]; if (c) ctx.drawImage(c, round(bx + g * 0.6 + g * g * 0.012), round(by - 7 - g * 0.8 - g * g * 0.004 + 3 * sin(g * 0.3))); } }
-  if (P.crag_l) ctx.drawImage(P.crag_l, xl - AT.crag_l[0], yl - AT.crag_l[1]); im(o.dawn > 60 ? 'straker_dawn' : 'straker', AT.straker, xl, yl, floor(w / 6) % 8, 170);
+function flare(c,x,y,l,colors=gold) {
+  if(l<1) return;
+  const n = colors.length-1;
+  for(let i=0;i<l;i++) {
+    const a = colors[max(1,n-floor(i*3/l))];
+    dot(c,x-i,y,a,i*2+1);
+    dot(c,x,y-i,a,1,i*2+1);
+  }
+  dot(c,x-1,y,colors[n],3); dot(c,x,y-1,colors[n],1,3);
 }
-// a journey is taken up: at the edge of the dead sun, one bead of the real one. k 0..1
-export function drawBead(ctx, X, Y, k) {
-  if (k <= 0) return; k = min(1, k); const a0 = BEAD, w = 1.5 * ease(k); for (let r = 0; r < 3; r++) for (let a = -w; a <= w; a += 0.012) { if (r === 2 && Math.abs(a) > w * 0.45) continue; ctx.fillStyle = Math.abs(a) < w * 0.35 ? GOLD[3] : Math.abs(a) < w * 0.7 ? GOLD[2] : GOLD[1]; ctx.fillRect(round(X + cos(a0 + a) * (R - 1 + r)), round(Y + sin(a0 + a) * (R - 1 + r)), 1, 1); }
-  const x = round(X + cos(a0) * R), y = round(Y + sin(a0) * R), n = round(3 + 26 * ease(k)), m = round(2 + 6 * k); for (let j = -n; j <= n; j++) { const q = round(m * (1 - Math.abs(j) / n) ** 2.4); ctx.fillStyle = q > 2 ? GOLD[3] : q > 0 ? GOLD[2] : GOLD[1]; ctx.fillRect(x - q, y + j, q * 2 + 1, 1); ctx.fillRect(x + j, y - q, 1, q * 2 + 1); }
-  for (let j = -m - 2; j <= m + 2; j++) { const q = m + 2 - Math.abs(j); ctx.fillStyle = GOLD[3]; ctx.fillRect(x - q, y + j, q * 2 + 1, 1); }
+function candle(c,x,y,h,t,i) {
+  const w=3+(i%2), f=sin(t*0.18+i*5)+0.5*sin(t*0.39+i), a=round(f*0.72);
+  dot(c,x-1,y,night,w+2,h);dot(c,x,y,'#8a5a55',w,h);dot(c,x,y,'#e4c690',w-1,h-2);
+  dot(c,x,y,'#fff3a8',w-1,1);dot(c,x+1,y,'#efe4c4',1,round(h*0.42));
+  dot(c,x+1,y-2,night,1,2);
+  dot(c,x,y-5,'#c83a0c',3,4);dot(c,x+a+1,y-7+round(f),'#f47a18',1,4);
+  dot(c,x,y-4,'#ffc23c',3,2);dot(c,x+1,y-5,'#fff3a8',1,4);
+  if(f>0.5) dot(c,x-1,y-3,'#f47a18');
+}
+
+// A narrow travelling crest on the rose. A stroke of the bell lights all twelve
+// sections. Three steady pairs remain lit, one pair for each selected journey.
+function windowLight(c,X,Y,t,turn,slot,leave,still) {
+  if (!P.vespers) return;
+  const wax=turn<0?0:ease((turn-4)/30), wane=turn<0?0:ease((turn-36)/29);
+  const wave=still || turn>=0 ? 0:fract((t+150)/435);
+  c.save(); c.beginPath();
+  for(let i=0;i<12;i++) {
+    const centre=(i-3)*TAU/12;
+    const selected=slot>=0 && (i===(slot*2+10)%12 || i===slot*2+4);
+    const span=max(wax-(selected?0:wane),ease(leave/26),0.88*max(0,1-abs(wave*17-i-1)*0.66));
+    if(span<=0) continue;
+    const h=span*PI/12;
+    c.moveTo(X,Y); c.arc(X,Y,97,centre-h,centre+h); c.closePath();
+  }
+  c.clip(); c.drawImage(P.vespers,X-122,Y-122); c.restore();
+}
+
+// Blood rises in two counterwound streams. Each bead leaves the bowl slowly,
+// then accelerates toward a different vessel. The nearer strand passes in front.
+function blood(c,X,Y,lip,t,beat,near) {
+  for (let i=0;i<(near?13:34);i++) {
+    const s=i%2?1:-1, r=rand(i+23), u=fract(t/(105+42*r)+i*0.619+(near?0.3:0));
+    const v=u*u*0.55+u*0.45;
+    const d=(near?30:37)+r*14;
+    const theta=PI*v;
+    const x=X+s*(sin(theta)*d+(1-v)*(r-0.5)*45+v*13+sin(v*7+t/27+i)*2);
+    const y=lip-(lip-Y+29)*v;
+    const w=r>0.64?3:r>0.23?2:1, h=round((1+v*2+r*1.5)*(1+beat*0.3));
+    dot(c,x-1,y+1,crimson[0],w+1,h); dot(c,x,y,crimson[near?3:2],w,h);
+    dot(c,x,y,crimson[beat>0.55?5:4],1,max(1,h-2));
+    if(w===3) dot(c,x+1,y-1,crimson[4],1,2);
+  }
+  if(!near) for(let i=0;i<9;i++) {
+    const v=fract(t/48+i*0.111), x=X+sin(v*6+t/19)*3+8*v;
+    dot(c,x-1,lip-(lip-Y-35)*v,crimson[2],3,3);
+    dot(c,x,lip-(lip-Y-35)*v,crimson[4],1,2);
+  }
+}
+
+function water(c,X,y,w,h,t,beat,stroke) {
+  const depth=h-y;
+  if(depth<=0) return;
+  // One bounded scratch surface. Reading a canvas back into itself for every
+  // scanline makes mobile browsers flush their drawing queue on every row.
+  if(!mirror) mirror=canvasOf(w,h);
+  if(mirror.width!==w || mirror.height!==h) { mirror.width=w; mirror.height=h; }
+  const m=mirror.getContext('2d');
+  m.drawImage(c.canvas,0,0);
+  for(let j=0;j<depth;j++) {
+    const a=j/depth, sy=max(0,y-1-round(j*2.36+sin(j*0.47-t*0.05)*3+sin(j*1.48+t/17)*1.8));
+    const wave=sin(j*0.73+t/15)*2+sin(j*0.34-t/24)*3+sin(j*1.28+t/14)*2;
+    const dx=round(wave*(0.48+1.15*a));
+    dot(c,0,y+j,night,w);
+    if(j%3!==1 && j%7!==3) c.drawImage(mirror,0,sy,w,1,dx,y+j,w,1);
+  }
+  veil(c,0,y,w,depth,night,3);
+  for(let i=0;i<3;i++) veil(c,0,y+floor(depth*(0.26+0.26*i)),w,depth,night,4+i*3);
+  for(let i=0;i<156;i++) {
+    const d=rand(i*5), px=X+(rand(i+121)-0.5)*w*1.4, glint=sin(t*0.032+i*6.1);
+    const j=round(d*depth+sin(i+t*0.018));
+    const a=abs(px-X), hot=a<18+d*13, tone=hot?crimson:blue;
+    const col=glint>0.48 ? tone[hot?2+round(beat*2):a<85?3:1] : night;
+    dot(c,px+8*sin(i+t/46),y+j,col,2+floor(rand(i*34)*19));
+  }
+  // Concentric wave packets move out from the foot of the font.
+  for(let i=0;i<3;i++) {
+    const p=i===2?stroke/66:fract(t/135+i*0.5);
+    if(p<0||p>=1) continue;
+    const r=26+(i===2?260:96)*p;
+    for(let j=0;j<72;j++) {
+      if(sin(j*4+t/13)<-0.47) continue;
+      const a=j*PI/72, k=sin(a)*p;
+      dot(c,X+cos(a)*r,y+1+k*depth*0.71,(i===2?gold:blue)[i===2?round(3*(1-p)):round(4-2*p)],1+round(sin(a)*r*0.043));
+    }
+  }
+}
+
+function petals(c,X,Y,w,h,t,stroke) {
+  for(let i=0;i<48;i++) {
+    const r=rand(i), q=fract((t+1000*r)/(320+r*650)), x=round(w*rand(i+62)-q*65+24*sin(8*q+i)), y=round(q*h+6*sin(21*q+i));
+    if (i%4) { dot(c,x,y,(i%3?gold:blue)[1+round(1+sin(i+t*0.044))],i%5===0?2:1); continue; }
+    const v=sin(q*36+i), b=round(1+abs(v)*3), z=round(1+abs(cos(q*24))*2);
+    dot(c,x,y,crimson[2],b,z); dot(c,x+1,y-1,crimson[3],b,1); dot(c,x+(v>0?b:0),y-2,crimson[4]);
+  }
+  if(stroke<0 || stroke>66) return;
+  for(let i=0;i<82;i++) {
+    const a=i*2.4, p=stroke/66, d=(1-(1-p)**3)*(56+rand(i+12)*144), x=X+d*cos(a), y=Y+d*sin(a)+p*p*55;
+    if (p>0.5+rand(i)*0.5) continue;
+    dot(c,x,y,(i%2?gold:crimson)[round(3-2*p)],1+round(3*(1-p)),2);
+    dot(c,x,y-1,gold[3]);
+  }
+}
+
+export function drawScene(c,{vw:w,vh:h,x:X,t,turn,slot,leave,still,closing=0}) {
+  dot(c,0,0,night,w,h);
+  if(!P) return;
+  if(still) { t=115; turn=turn<0?-1:75; }
+  const stroke=still || turn<5?-1:turn-5, pan=max(closing,ease(stroke/38));
+  const Y=round(h*0.39)-round(5*pan), lip=Y+min(72,round(h*0.254)), pool=min(lip+44,round(h*0.79));
+  const phase=t%83, pulse=(d,len)=>max(0,1-abs(phase-d)/len)**2;
+  const beat=max(pulse(10,9),0.61*pulse(24,8),stroke>0?1-ease(stroke/23):0,ease(leave/25));
+  const put=(n,x,y)=>{ if(P[n]) c.drawImage(P[n],round(x),round(y)); };
+  put('nave',X-584,Y-198+round(pan*4));
+  put('rose',X-122,Y-122);
+  windowLight(c,X,Y,t,turn,slot,leave,still);
+  if (P.incense) {
+    for(let i=0;i<2;i++) {
+      const dx=floor(t/(i?8:15)+192*i)%512;
+      for(let x=-dx;x<w;x+=512) put('incense',x,pool-54+i*12);
+    }
+  }
+  put('chains',X-570,Y-194-round(9*pan));
+  const opening=still?(turn<0?0:1):max(closing,ease(stroke/37),0.12*(1+sin(t/45)),ease(leave/18));
+  const index=round(16*opening);
+  if(P.guard) c.drawImage(P.guard,index%6*232,floor(index/6)*224,232,224,X-116,lip-180,232,224);
+  put('ciborium',X-93,lip-12);
+  for(const s of [-1,1]) for(let j=0;j<5;j++) {
+    const x=X+s*(61+j*7), y=pool-(j%3)*3, size=[16,27,19,11,14][j];
+    dot(c,x-3,y-3,night,11,8); candle(c,x,y-size,size,t,j+s*11);
+  }
+  const y=Y+round(3*sin(t/41))-round(4*pan);
+  blood(c,X,y,lip,t,beat,false);
+  if(P.ventricles) c.drawImage(P.ventricles,100*round(7*beat),0,100,110,X-50,y-54,100,110);
+  blood(c,X,y,lip,t,beat,true);
+  flare(c,X-22,y-15,round(beat*6));
+  flare(c,X+20,y+27,round(pulse(24,8)*4));
+  if(stroke>0 && stroke<49) {
+    for(let i=0;i<12;i++) {
+      const a=i*PI/6, d=stroke*2.33;
+      flare(c,X+d*cos(a),Y+d*sin(a),round(sin(stroke*PI/49)*4));
+    }
+  }
+  water(c,X,pool,w,h,t,beat,stroke);
+  const bank=round(11*pan), edge=max(0,round((270-h)*0.7));
+  put('brier_l',-24-bank-edge*0.42,h-152+edge*0.23);
+  put('brier_r',w-208+bank+edge*0.42,h-152+edge*0.23);
+  petals(c,X,Y,w,h,t,stroke);
+}
+
+// A visitor from the cloister. The downstroke is a keyed sheet, with a slower
+// cycle at rest. The bell scatters a clutch of smaller moths out of the rose.
+export function drawMoths(c,t,turn,X,Y,lx,ly,still) {
+  if(!P?.moths) return;
+  // Keep the flight that was in progress at the bell. Never start another
+  // cycle while the journey list is opening, even if the idle clock wraps.
+  const phase=turn<0 ? t%700 : (t-turn)%700+turn;
+  const v=ease(phase/197), go=max(ease((phase-450)/125),ease((turn-4)/75));
+  const perchX=lx+14, perchY=ly-3, u=1-v;
+  const x=perchX-u*(perchX+28)+u*65*sin(phase/41)+go*182;
+  const y=perchY+u*(26+29*cos(t/26))-36*sin(v*PI)-go*(perchY+36);
+  const rest=!go && v===1;
+  if(!still && turn<98 && y>-18) {
+    const k=rest?round(2+1.2*sin(t/27)):floor(t/1.75)%12;
+    c.drawImage(P.moths,k*40,0,40,32,round(x)-20,round(y)-15,40,32);
+  }
+  if(turn<4 || turn>156 || still) return;
+  for(let i=0;i<18;i++) {
+    const f=(turn-4-24*rand(7*i))/(82+58*rand(i));
+    if(f<0 || f>=1) continue;
+    const a=i*2.4, q=f*(1.7-f*0.7);
+    const px=X+round((22+q*225)*cos(a)+14*sin(16*f+i));
+    const py=Y+round(28*sin(a)+q*67*sin(a)-238*q*q+9*cos(18*f+i));
+    const span=round(2.5+2*sin(0.36*t+i)), tip=round(cos(0.36*t+i)*3);
+    for(const s of [-1,1]) {
+      dot(c,px+(s<0?-span:1),py+tip,blue[6],span,2);
+      dot(c,px+s,py+round(tip*0.5),gold[3],1,2);
+    }
+    dot(c,px,py,night,1,3);
+  }
 }
